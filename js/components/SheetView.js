@@ -71,6 +71,7 @@ export function SheetView({
     const charData = characterSheetData; // Alias para compatibilidade com código legado
 
     const [isEditingInventory, setIsEditingInventory] = useState(false);
+    const [activeSpellPopup, setActiveSpellPopup] = useState(null);
     const [effectClass, setEffectClass] = useState(''); // Classe global (shake, sparkle, rest)
     const [bagEffect, setBagEffect] = useState(''); // Efeito local da mochila
     const [showSetupModal, setShowSetupModal] = useState(!!isNewCharacter); // Abre auto para novos
@@ -1844,7 +1845,30 @@ export function SheetView({
 
                                         if (isSlotEmpty && idx !== firstEmptyIndex) return null;
 
-                                        return el('div', { key: idx, className: "bg-slate-950/60 border border-slate-800 rounded-[2rem] p-6 focus-within:border-blue-500/50 relative group/spell" }, [
+                                        return el('div', { 
+                                            key: idx, 
+                                            className: "bg-slate-950/60 border border-slate-800 rounded-[2rem] p-6 focus-within:border-blue-500/50 relative group/spell",
+                                            onMouseMove: (e) => {
+                                                if (!nomeMagia) return;
+                                                const isMobile = window.innerWidth < 768 || ('ontouchstart' in window);
+                                                if (isMobile) return; // Hover behavior only on desktop
+                                                setActiveSpellPopup(prev => {
+                                                    if (prev && prev.isMobile) return prev; // Do not close if modal is open
+                                                    return {
+                                                        name: nomeMagia,
+                                                        nivel,
+                                                        desc: descMagia,
+                                                        x: e.clientX + window.scrollX + 20,
+                                                        y: e.clientY + window.scrollY - 20,
+                                                        isMobile: false
+                                                    };
+                                                });
+                                            },
+                                            onMouseLeave: () => {
+                                                // Only clear if it's the hover tooltip, keep modal open if clicked
+                                                setActiveSpellPopup(prev => (prev && prev.isMobile) ? prev : null);
+                                            }
+                                        }, [
 
                                             // Botão para Limpar apenas uma Magia
                                             nomeMagia && el('button', {
@@ -1874,6 +1898,23 @@ export function SheetView({
                                                         }
                                                     }),
                                                     nomeMagia && el('button', {
+                                                        key: "btn-info-spell",
+                                                        className: "text-[10px] md:text-xs font-black text-blue-300 hover:text-white bg-blue-900/40 hover:bg-blue-600/60 px-2 py-1 md:px-3 md:py-1.5 rounded-xl transition-all ml-2 cursor-pointer shadow-sm border border-blue-500/30 flex items-center gap-1 uppercase tracking-widest",
+                                                        onClick: (e) => {
+                                                            e.stopPropagation();
+                                                            setActiveSpellPopup({
+                                                                name: nomeMagia,
+                                                                nivel,
+                                                                desc: descMagia,
+                                                                isMobile: true // Force modal centered mode on click for max readability
+                                                            });
+                                                        },
+                                                        title: "Ver Detalhes da Magia"
+                                                    }, [
+                                                        el('span', { className: "text-sm md:text-base" }, "📖"),
+                                                        el('span', { className: "hidden md:inline" }, "Detalhes")
+                                                    ]),
+                                                    nomeMagia && el('button', {
                                                         key: "btn-pin-spell",
                                                         className: `text-[12px] transition-all ml-2 ${hotbarItems.some(i => i.name === nomeMagia && i.type === 'magia') ? 'text-amber-500' : 'text-slate-600 hover:text-amber-500'}`,
                                                         onClick: () => addToHotbar({ 
@@ -1889,8 +1930,8 @@ export function SheetView({
                                                     }, "📌")
                                                 ]),
 
-                                                // Casting (Conjuração) e Efeito/Dano
-                                                nomeMagia && el('div', { className: "grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900/40 p-3 rounded-2xl border border-slate-800/80 mt-1" }, [
+                                                // Casting, Dano, Alcance e Formato (Grid de 2 colunas, 2 por linha)
+                                                nomeMagia && el('div', { className: "grid grid-cols-2 gap-4 bg-slate-900/40 p-3 rounded-2xl border border-slate-800/80 mt-1" }, [
                                                     // Casting (Conjuração)
                                                     el('div', { className: "flex items-center justify-center gap-2" }, [
                                                         el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-wider" }, "CASTING:"),
@@ -1909,15 +1950,15 @@ export function SheetView({
                                                                 const bonusVal = (rawVal && rawVal.trim() !== "") ? parseInt(rawVal) : getSpellcastingStats().attackBonus;
                                                                 triggerExternalRoll(20, false, isNaN(bonusVal) ? 0 : bonusVal, 'normal', 1, `Cast: ${nomeMagia}`);
                                                             },
-                                                            className: "text-lg md:text-sm hover:scale-125 transition-transform text-blue-400",
+                                                            className: "text-lg md:text-sm hover:scale-125 transition-transform text-blue-400 cursor-pointer",
                                                             title: "Rolar Conjuração (1d20 + Bônus)"
                                                         }, "🎲")
                                                     ]),
                                                     // Dano / Efeito
-                                                    el('div', { className: "flex items-center justify-center gap-2 md:border-l md:border-slate-800/80 md:pl-4" }, [
+                                                    el('div', { className: "flex items-center justify-center gap-2" }, [
                                                         el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-wider" }, "DANO/EFEITO:"),
                                                         el('input', {
-                                                            className: "bg-slate-900 px-2 py-1 rounded-lg text-blue-400 font-black text-xs border border-slate-800 shadow-inner w-20 text-center outline-none focus:border-blue-500",
+                                                            className: "bg-slate-900 px-2 py-1 rounded-lg text-blue-400 font-black text-xs border border-slate-800 shadow-inner w-16 text-center outline-none focus:border-blue-500",
                                                             placeholder: "1d6",
                                                             defaultValue: characterSheetData.outros?.[`spell_damage_${nivel}_${idx}`] || "",
                                                             onBlur: (e) => updateSheetField('outros', `spell_damage_${nivel}_${idx}`, e.target.value)
@@ -1934,16 +1975,36 @@ export function SheetView({
                                                                 } else {
                                                                     triggerExternalRoll(6, false, 0, 'normal', 1, `Dano: ${nomeMagia}`);
                                                                 }
-                                                            },
-                                                            className: "text-lg md:text-sm hover:scale-125 transition-transform text-blue-400",
+                                                             },
+                                                            className: "text-lg md:text-sm hover:scale-125 transition-transform text-blue-400 cursor-pointer",
                                                             title: "Rolar Dano/Efeito da Magia"
                                                         }, "💥")
-                                                    ])
+                                                    ]),
+                                                    // Alcance
+                                                    el('div', { className: "flex items-center justify-center gap-2" }, [
+                                                        el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-wider" }, "ALCANCE:"),
+                                                        el('input', {
+                                                            className: "bg-slate-900 px-2 py-1 rounded-lg text-blue-400 font-black text-xs border border-slate-800 shadow-inner w-16 text-center outline-none focus:border-blue-500",
+                                                            placeholder: "Melee",
+                                                            defaultValue: characterSheetData.outros?.[`spell_range_${nivel}_${idx}`] || "",
+                                                            onBlur: (e) => updateSheetField('outros', `spell_range_${nivel}_${idx}`, e.target.value)
+                                                        })
+                                                     ]),
+                                                    // Formato
+                                                    el('div', { className: "flex items-center justify-center gap-2" }, [
+                                                        el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-wider" }, "FORMATO:"),
+                                                        el('input', {
+                                                            className: "bg-slate-900 px-2 py-1 rounded-lg text-blue-400 font-black text-xs border border-slate-800 shadow-inner w-16 text-center outline-none focus:border-blue-500",
+                                                            placeholder: "Alvo Único",
+                                                            defaultValue: characterSheetData.outros?.[`spell_format_${nivel}_${idx}`] || "",
+                                                            onBlur: (e) => updateSheetField('outros', `spell_format_${nivel}_${idx}`, e.target.value)
+                                                        })
+                                                     ])
                                                 ]),
 
-                                                // Descrição
-                                                el('textarea', {
-                                                    className: "w-full bg-transparent text-[11px] text-slate-500 italic mt-1 outline-none resize-none leading-relaxed",
+                                                // Descrição (Exibida apenas no modo de edição)
+                                                characterSheetData.allowEditing && el('textarea', {
+                                                    className: "w-full bg-transparent text-sm text-slate-400 italic mt-2 outline-none resize-none leading-relaxed min-h-[60px]",
                                                     placeholder: "Descrição...",
                                                     defaultValue: descMagia,
                                                     onBlur: (e) => updateSheetField('outros', `spell_desc_${nivel}_${idx}`, e.target.value)
@@ -2485,7 +2546,61 @@ export function SheetView({
             ])
         ]),
 
+        // --- POPUP DE DETALHES DE MAGIA ---
+        activeSpellPopup && (
+            activeSpellPopup.isMobile ? (
+                // MODAL CELULAR/PERSISTENTE (Com Blur, Glassmorphism e animação Scale Up)
+                el('div', { 
+                    key: 'spell-modal', 
+                    className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in" 
+                }, [
+                    el('div', { 
+                        className: "bg-slate-950 border-2 border-blue-500/30 p-6 rounded-[2.5rem] w-full max-w-md shadow-2xl relative animate-scale-up" 
+                    }, [
+                        el('button', { 
+                            onClick: () => setActiveSpellPopup(null), 
+                            className: "absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-lg cursor-pointer" 
+                        }, "✕"),
+                        
+                        el('div', { className: "space-y-4" }, [
+                            el('div', null, [
+                                el('span', { className: "text-[9px] font-black text-blue-400 uppercase tracking-widest" }, activeSpellPopup.nivel),
+                                el('h3', { className: "text-2xl font-black text-white uppercase tracking-tighter mt-1" }, activeSpellPopup.name)
+                            ]),
 
+                            el('div', { className: "border-t border-slate-800 pt-4" }, [
+                                el('div', { className: "text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap" }, activeSpellPopup.desc || "Sem descrição.")
+                            ])
+                        ])
+                    ])
+                ])
+            ) : (
+                // TOOLTIP FLUTUANTE DESKTOP (Com posições absolutas baseadas no mouse/ícone)
+                el('div', {
+                    key: 'spell-tooltip',
+                    style: {
+                        position: 'absolute',
+                        left: `${activeSpellPopup.x}px`,
+                        top: `${activeSpellPopup.y}px`,
+                        transform: 'translate(-50%, -100%)',
+                        zIndex: 9999,
+                        pointerEvents: 'none'
+                    },
+                    className: "bg-slate-950/95 border border-blue-500/30 p-5 rounded-[2rem] w-[400px] shadow-2xl backdrop-blur-xl animate-fade-in"
+                }, [
+                    el('div', { className: "space-y-3" }, [
+                        el('div', null, [
+                            el('span', { className: "text-[8px] font-black text-blue-400 uppercase tracking-widest" }, activeSpellPopup.nivel),
+                            el('h3', { className: "text-base font-black text-white uppercase tracking-tighter" }, activeSpellPopup.name)
+                        ]),
+
+                        el('div', { className: "border-t border-slate-800 pt-2" }, [
+                            el('p', { className: "text-slate-300 text-sm italic leading-normal whitespace-pre-wrap" }, activeSpellPopup.desc || "Sem descrição.")
+                        ])
+                    ])
+                ])
+            )
+        )
 
     ]);
 }
