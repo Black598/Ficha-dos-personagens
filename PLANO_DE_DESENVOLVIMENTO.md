@@ -181,6 +181,7 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **Distribuição Prática:** Interface visual para gerenciar os resultados das rolagens de atributos.
 
 ### 🎒 21. Interface de Abas Estilo Minecraft & Painéis Separados
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Abas Temáticas:** Menu hambúrguer substituído por um menu superior com abas inspiradas no inventário do Minecraft (Inventário, VTT, Customização, Devils Bargain, Grimório/FAQ, Biblioteca, Configurações).
@@ -188,22 +189,26 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **PIN Seguro:** O botão "Setar PIN" foi removido do menu de ações e realocado exclusivamente dentro do menu de Configurações, melhorando a UX.
 
 ### 👑 22. Nova Dashboard do Mestre com Abas Minecraft
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Consistência Visual:** O antigo painel hambúrguer do mestre foi substituído pela mesma interface ultra-premium de abas horizontais do jogador, unificando a experiência.
 
 ### 💀 23. Grimório de Almas Avançado com IA & Regras Customizadas
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Regras Flexíveis:** Permite que o mestre configure o preço das almas e altere as regras de contagem (se conta automaticamente quando o HP zera ou se segue outra regra).
   - ✅ **Sugestões por IA (Gemini):** Botão para solicitar sugestões e efeitos temáticos para as almas, recebendo respostas ricas em contexto com base no lore.
 
 ### ⏰ 24. Ajuste Manual do Relógio de Sessão
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Precisão de Tempo:** O mestre pode clicar ou dar duplo clique diretamente no relógio de sessão na tela para inserir manualmente o horário/minutos da campanha sem depender apenas de botões de avanço.
 
 ### 🎨 25. Editor de GUI Arraste-e-Solte Dinâmico (Mestre)
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Mural Editável:** Modo de edição de interface ativável via engrenagem nas Configurações.
@@ -238,34 +243,38 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **Crachás de Identificação nos Tokens:** Pílulas de nomes em acrílico translúcido com desfoque de fundo centralizadas abaixo de cada token no VTT, com efeitos de realce dourado neon ao passar o mouse.
 
 ### 29. 📏 Praticidade Tática, Régua de Medição, Pings & HUD de Tokens
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Régua de Medição Dinâmica:** As ferramentas de linha/régua, cone e círculo agora exibem badges em acrílico translúcido calculando a distância exata em tempo real (número de Quadrados, Pés/ft e Metros/m). A pílula de texto de medição rotaciona de forma inteligente na direção oposta ao ângulo do desenho para permanecer 100% horizontal e legível!
   - ✅ **Ping Sincronizado Expandido:** Disparo de sinalizações animadas no mapa usando o botão do meio do mouse (Middle-click) ou duplo clique no fundo do cenário, com propagação e auto-limpeza em tempo real para todos os jogadores.
   - ✅ **HUD de HP Rápido e Seleção:** Clicar em um token agora o seleciona ativando um anel de brilho neon dourado e revelando um painel flutuante de HP (barra de progresso de vida, leitura de PV atual/máximo, botões de atalho rápidos `-5`, `-1`, `+1`, `+5` e controle de alteração livre). Visível apenas para o mestre e proprietário do personagem.
+
 ### 30. 👓 Imersão Visual Premium, Filtros Atmosféricos & Climas Realistas (Clima v2)
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Filtro de Noite & Lua de Sangue Realistas:** Substituição dos antigos filtros de matiz (`hue-rotate(200deg)` e `hue-rotate(40deg)`) que distorciam as cores de avatares, moedas e componentes de UI. O novo filtro de noite preserva matizes originais, ajustando apenas brilho, contraste e saturação com um leve tom azulado extremamente cinematográfico!
   - ✅ **Filtro de Veneno Não Distorcido:** O ambiente de veneno agora aplica um filtro sutil e doentio sem transformar os avatares em monstros verdes neon, mantendo o design do jogo intacto e limpo!
   - ✅ **Partículas Globais Expandidas (VTT & Ficha):** A sobreposição climática global (`WeatherOverlay`) agora renderiza partículas animadas complexas para **todos** os 10 climas integrados:
-    * 🌧️ **Chuva**: Gotas fluidas caindo.
-    * 🌩️ **Tempestade**: Chuva torrencial pesada acoplada a efeitos de relâmpagos estroboscópicos e flashes de luz rápidos!
-    * ❄️ **Neve**: Flocos geométricos suaves girando em queda livre.
-    * 🌫️ **Névoa**: Nuvens de fumaça e névoa densa com opacidade flutuante.
-    * 🔥 **Fogo**: Fagulhas e cinzas incandescentes subindo com vento lateral.
-    * 🏜️ **Tempestade de Areia**: Grãos de poeira e areia fina cortando a tela horizontalmente em alta velocidade.
-    * 🌸 **Pétalas**: Pétalas de cerejeira cor-de-rosa caindo e girando suavemente.
-    * ☣️ **Veneno**: Esporos tóxicos verdes e bolhas radioativas flutuando de baixo para cima com desfoque de lente!
-  - ✅ **Lua de Sangue Celestial em Órbita Parabólica:** Quando o clima de *Lua de Sangue* está ativo, a partir das **17:30** do relógio do jogo, um corpo celeste em formato de esfera carmesim e halo brilhante surge na extrema esquerda (horizonte leste), sobe até o topo do céu (meio-céu) às 23:45 e desce em um arco geométrico perfeito até se pôr na extrema direita (horizonte oeste) às **06:00** da manhã seguinte! A posição da lua atualiza-se de forma sincronizada com os minutos reais de jogo.
+    - 🌧️ **Chuva**: Gotas fluidas caindo.
+    - 🌩️ **Tempestade**: Chuva torrencial pesada acoplada a efeitos de relâmpagos estroboscópicos e flashes de luz rápidos!
+    - ❄️ **Neve**: Flocos geométricos suaves girando em queda livre.
+    - 🌫️ **Névoa**: Nuvens de fumaça e névoa densa com opacidade flutuante.
+    - 🔥 **Fogo**: Fagulhas e cinzas incandescentes subindo com vento lateral.
+    - 🏜️ **Tempestade de Areia**: Grãos de poeira e areia fina cortando a tela horizontalmente em alta velocidade.
+    - 🌸 **Pétalas**: Pétalas de cerejeira cor-de-rosa caindo e girando suavemente.
+    - ☣️ **Veneno**: Esporos tóxicos verdes e bolhas radioativas flutuando de baixo para cima com desfoque de lente!
+  - ✅ **Lua de Sangue Celestial em Órbita Parabólica:** Quando o clima de _Lua de Sangue_ está ativo, a partir das **17:30** do relógio do jogo, um corpo celeste em formato de esfera carmesim e halo brilhante surge na extrema esquerda (horizonte leste), sobe até o topo do céu (meio-céu) às 23:45 e desce em um arco geométrico perfeito até se pôr na extrema direita (horizonte oeste) às **06:00** da manhã seguinte! A posição da lua atualiza-se de forma sincronizada com os minutos reais de jogo.
   - ✅ **Lua Prateada Celestial e Camada por Trás da Ficha:** Adicionamos o mesmo trajeto orbital parabólico cinematográfico para a **Lua Normal** (uma belíssima esfera 3D prateada/brilhante) no clima de noite comum. Para garantir que nenhuma lua interfira na legibilidade ou bloqueie informações, o corpo celeste é renderizado com `z-index: 1` enquanto o container principal das fichas tem `z-index: 10`, fazendo com que os astros fiquem elegantemente posicionados **por trás** dos cards do personagem, visíveis apenas nos fundos e margens da interface.
   - ✅ **Sistema Multiclimal Sincronizado (Multi-Environments):** O Rastreador de Ambiente agora suporta a **seleção de múltiplos climas simultâneos** através de arrays reativos no Firebase. O mestre pode combinar a Noite com Chuva, Tempestade com Névoa, ou até Lua de Sangue com Fuligem de Fogo! O processador de partículas e os filtros de tintura da tela sobrepõem e integram os efeitos de forma otimizada e automática para todos os jogadores em tempo real!
 
 ### 🔊 31. Configurações de Som Customizáveis e Praticidades de Áudio (QoL)
+
 - **Status:** Concluído ✅
 - **Features:**
   - ✅ **Chave Geral de Silenciamento**: Controle mestre para ligar ou desligar completamente todos os efeitos sonoros de interface.
-  - ✅ **Sons por Ação Configuráveis**: Caixa de configurações premium que permite ativar/desativar ou definir qualquer link customizado (MP3/WAV/YouTube) para ações específicas como *Abrir Ficha*, *Dados*, *Moedas/Inventário*, *Cura*, *Dano*, *Descanso Longo*, *Subir de Nível*, *Impacto Crítico* e *Magias*.
+  - ✅ **Sons por Ação Configuráveis**: Caixa de configurações premium que permite ativar/desativar ou definir qualquer link customizado (MP3/WAV/YouTube) para ações específicas como _Abrir Ficha_, _Dados_, _Moedas/Inventário_, _Cura_, _Dano_, _Descanso Longo_, _Subir de Nível_, _Impacto Crítico_ e _Magias_.
   - ✅ **Filtro de Soundpad de Outros Jogadores**: Interruptor de privacidade para que o jogador decida se deseja escutar as faixas do Soundpad tocadas por terceiros.
   - ✅ **Mute Total nos Lobbies**: Silenciamento total de músicas ambientes, dados 3D, efeitos climáticos ou sonoros durante as telas de lobby/seleção.
   - ✅ **Persistência Local**: Configurações salvas de forma persistente e independente em `localStorage`, dando autonomia total a cada participante da mesa.
@@ -274,6 +283,10 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **Atributos de Magia e Salvaguarda Automáticos por Classe 🔮**: Integramos as regras oficiais do D&D 5e de forma reativa. O sistema detecta a classe do personagem (ex: Inteligência para Mago/Artífice, Sabedoria para Clérigo/Druida/Ranger, Carisma para Bardo/Sorcerer/Paladino/Warlock) e calcula instantaneamente a **CD de Salvaguarda**, **Modificador de Conjuração** e **Bônus de Ataque Mágico** no cabeçalho do Grimório. Slots de magia usam esse bônus de classe calculado como padrão automático se o campo específico de Casting estiver vazio!
 
 ## 🚀 Próximas Implementações (Pendentes)
+
+### 2. 🥷🏿 Roubar ideia do roll20 para criar personagem do zero com as informações do wikidot e ficha 5e
+
+- **Conceito:** Criar um passo a passo de criação de personagem do zero com as informações do wikidot e ficha 5e para todos os jogadores não tão experientes com o sistema. Com dados rolando em 3D, informações da ficha 5e do wikidot.
 
 ### 3. 🎙️ Narrador Inteligente (Gemini)
 
@@ -312,24 +325,26 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
 ## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL)
 
 ### 👑 Para Facilitação do Mestre (DM QoL)
-* **⚡ Distribuidor de Dano/Cura em Massa (Mass Damage/Heal Broadcaster):**
-  * **Conceito:** Um controle central onde o mestre pode digitar um valor, selecionar múltiplos jogadores (ou monstros) e aplicar dano/cura ou condições a todos simultaneamente com um único clique (excelente para efeitos de área como bolas de fogo ou cura em massa!).
-* **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):**
-  * **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
-* **📌 Marcador Tático Espacial (DM Focus & Ping):**
-  * **Conceito:** O mestre segura `Shift` e clica em qualquer ponto do Battlemap para gerar um ping brilhante e mover a câmera de todos os jogadores ativos diretamente para aquele local de foco.
-* **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
-  * **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades.
+
+- **⚡ Distribuidor de Dano/Cura em Massa (Mass Damage/Heal Broadcaster):**
+  - **Conceito:** Um controle central onde o mestre pode digitar um valor, selecionar múltiplos jogadores (ou monstros) e aplicar dano/cura ou condições a todos simultaneamente com um único clique (excelente para efeitos de área como bolas de fogo ou cura em massa!).
+- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):**
+  - **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
+- **📌 Marcador Tático Espacial (DM Focus & Ping):**
+  - **Conceito:** O mestre segura `Shift` e clica em qualquer ponto do Battlemap para gerar um ping brilhante e mover a câmera de todos os jogadores ativos diretamente para aquele local de foco.
+- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
+  - **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades.
 
 ### ⚔️ Para Facilitação dos Jogadores (Player QoL)
-* **🗡️ HUD Flutuante de Ações Rápidas (Quick Action HUD):**
-  * **Conceito:** Uma pequena barra colapsável no canto da tela que abriga atalhos das 3 principais armas/magias do jogador, permitindo realizar ataques e rolar dano com 1 clique sem abrir a aba de combate ou rolar a ficha.
-* **🏥 Gestor Rápido de Descanso Curto (Short Rest Recovery):**
-  * **Conceito:** Uma interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando o bônus de Constituição e recuperando a vida do personagem de forma automatizada e segura.
-* **🧪 Calculadora e Automação de Condições (Auto-Modifiers):**
-  * **Conceito:** O sistema lê as condições ativas na ficha (ex: *Envenenado* ou *Caído*) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
-* **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):**
-  * **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
+
+- **🗡️ HUD Flutuante de Ações Rápidas (Quick Action HUD):**
+  - **Conceito:** Uma pequena barra colapsável no canto da tela que abriga atalhos das 3 principais armas/magias do jogador, permitindo realizar ataques e rolar dano com 1 clique sem abrir a aba de combate ou rolar a ficha.
+- **🏥 Gestor Rápido de Descanso Curto (Short Rest Recovery):**
+  - **Conceito:** Uma interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando o bônus de Constituição e recuperando a vida do personagem de forma automatizada e segura.
+- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):**
+  - **Conceito:** O sistema lê as condições ativas na ficha (ex: _Envenenado_ ou _Caído_) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
+- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):**
+  - **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
 
 ---
 
