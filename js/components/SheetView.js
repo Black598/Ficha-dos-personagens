@@ -1244,15 +1244,8 @@ export function SheetView({
                             }
                         },
                         onClick: () => {
-                            if (valueStr && valueStr !== '10' && valueStr !== '---') {
-                                // Se já tem um valor alocado, ao clicar devolvemos para o mentor
-                                window.dispatchEvent(new CustomEvent('return-stat', { detail: { val: valueStr } }));
-                                updateSheetField('atributos', key, '10');
-                                alert(`${key} resetado. O valor ${valueStr} voltou para o Mentor.`);
-                            } else {
-                                // Se está padrão, rola o dado
-                                triggerExternalRoll(20, false, modNum, 'normal', 1);
-                            }
+                            // Rola o dado de atributo
+                            triggerExternalRoll(20, false, modNum, 'normal', 1);
                         },
                         className: `bg-slate-900 border-2 rounded-3xl text-center shadow-xl hover:border-amber-500 hover:bg-slate-800/80 cursor-pointer transition-all overflow-hidden flex flex-col group/attr active:scale-95 ${valueStr !== '10' ? 'border-amber-500/50 shadow-amber-500/10' : 'border-slate-800'}` 
                     }, [
@@ -1263,7 +1256,7 @@ export function SheetView({
                         el('div', { className: "border-t border-slate-800 w-full" }),
                         el('div', { className: "p-4 bg-slate-950/40 flex-grow flex items-center justify-center relative" }, [
                             el('p', { className: `text-4xl font-black ${modNum >= 0 ? 'text-amber-500' : 'text-red-500'} group-hover/attr:scale-110 transition-transform` }, mod),
-                            el('span', { className: "absolute bottom-1 right-2 text-[8px] text-slate-700 opacity-0 group-hover/attr:opacity-100 uppercase font-black" }, valueStr !== '10' ? "Resetar 🔄" : "Rolar 🎲")
+                            el('span', { className: "absolute bottom-1 right-2 text-[8px] text-slate-700 opacity-0 group-hover/attr:opacity-100 uppercase font-black" }, "Rolar 🎲")
                         ])
                     ]);
                 })
