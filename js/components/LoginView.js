@@ -1,5 +1,5 @@
 // js/components/LoginView.js
-import { CharacterCreationModal } from './CharacterCreationModal.js';
+import { CharacterCreatorWizard } from './CharacterCreatorWizard.js';
 
 export function LoginView({
     allCharacters = [],
@@ -31,31 +31,31 @@ export function LoginView({
         // --- HEADER ---
         el('header', { className: "bg-slate-900/90 backdrop-blur-xl border-b border-slate-800 p-4 md:p-6" },
             el('div', { className: "max-w-7xl mx-auto flex justify-between items-center" },
-                el('div', { className: "flex items-center gap-4" }, [
+                el('div', { className: "flex items-center gap-4" },
                     el('button', {
                         onClick: onBackToLanding,
                         className: "p-3 bg-slate-950 border border-slate-800 rounded-2xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all",
                         title: "Voltar para Seleção de Salas"
                     }, "⬅️"),
-                    el('div', null, [
+                    el('div', null,
                         el('h1', { className: "text-2xl md:text-3xl font-black text-white mb-1 tracking-tighter uppercase italic" }, "Selecione seu Herói"),
                         el('p', { className: "text-[10px] text-amber-500 font-bold uppercase tracking-[0.2em]" }, currentAppId.replace('rpg-', '').toUpperCase())
-                    ])
-                ]),
+                    )
+                ),
                 el('button', {
                     onClick: () => onSelectCharacter('mestre'),
                     className: "bg-purple-950/40 border-2 border-purple-500/60 hover:border-purple-500 rounded-2xl p-3 md:p-4 transition-all group shadow-lg flex items-center gap-2"
-                }, [
+                },
                     el('span', { className: "hidden md:inline text-[10px] font-black uppercase text-purple-400" }, "Painel do Mestre"),
                     Crown
-                ]),
+                ),
                 el('button', {
                     onClick: onOpenMentor,
                     className: "bg-indigo-600/20 border-2 border-indigo-500/50 hover:border-indigo-500 rounded-2xl p-3 md:p-4 transition-all shadow-lg flex items-center gap-2 animate-pulse-soft"
-                }, [
+                },
                     el('span', { className: "hidden md:inline text-[10px] font-black uppercase text-indigo-400" }, "🧠 Mentor"),
                     el('span', { className: "text-xl" }, "🧠")
-                ])
+                )
             )
         ),
 
@@ -93,14 +93,14 @@ export function LoginView({
                         className: `relative bg-slate-900 border-2 rounded-[2rem] p-6 transition-all h-full min-h-[220px] flex flex-col group shadow-lg ${tree ? `${tree.border} hover:shadow-[0_0_40px_rgba(0,0,0,0.6)]` : 'border-slate-800 hover:border-slate-600'}`
                     },
                         el('div', { className: "text-left" },
-                            el('div', { className: "flex justify-between items-start mb-4" }, [
+                            el('div', { className: "flex justify-between items-start mb-4" },
                                 el('div', { className: `${tree?.color || 'bg-slate-800'} w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl border border-white/10 group-hover:scale-110 transition-transform overflow-hidden shadow-lg` },
                                     char.imageUrl ? 
                                         el('img', { src: char.imageUrl, className: "w-full h-full object-cover" }) : 
                                         char.name[0].toUpperCase()
                                 ),
                                 char.pin && el('span', { className: "text-amber-500 bg-amber-500/10 p-2 rounded-xl border border-amber-500/20 text-xs shadow-sm", title: "Personagem Protegido por PIN" }, "🔒")
-                            ]),
+                            ),
                             el('h3', { className: "text-lg font-black text-white uppercase tracking-tight mb-1 group-hover:text-amber-400 transition-colors" }, char.name),
                             el('p', { className: "text-xs font-bold text-amber-500 uppercase tracking-widest mb-4" },
                                 tree ? tree.title : '⚠️ Sem classe'
@@ -119,7 +119,7 @@ export function LoginView({
         ),
 
         // --- MODAL DE CRIAÇÃO DE PERSONAGEM ---
-        creatingCharacter && el(CharacterCreationModal, {
+        creatingCharacter && el(CharacterCreatorWizard, {
             onClose: () => onCreateCharacter(false), // Função para fechar (passando null/false para o estado no app.js)
             onCreate: (name) => onCreateCharacter(name), // Função para realmente criar
             isCreating: isCreating

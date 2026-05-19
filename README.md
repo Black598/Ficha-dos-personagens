@@ -14,6 +14,7 @@ Uma plataforma completa, imersiva e automatizada para mestrar e jogar RPG de mes
 - **Alquimia & Crafting:** Sistema de criação de itens e poções com receitas lógicas e guia por IA.
 - **Dice Roller 3D:** Rolagem de dados imersiva com skins customizáveis (Metal, Magma, Cristal) e cores personalizadas.
 - **Soundpad Pessoal:** Carregue e dispare efeitos sonoros sincronizados para todo o grupo.
+- **Assistente de Criação Inteligente & Tradutor IA (One D&D 2024):** Passo a passo interativo para criação de personagens, alimentado por um **Extrator Dinâmico** direto do 5eTools. Inclui **Tradução Neural em tempo real** das descrições de talentos e habilidades que vêm em inglês, e **Fallback de Imagens com IA** (gerando retratos automaticamente quando não há imagem oficial da raça/classe).
 
 ### 👑 Para o Mestre
 - **Painel de Controle Central:** Gerencie múltiplos heróis, controle a iniciativa e aplique ações em massa (Dano/Cura/XP).

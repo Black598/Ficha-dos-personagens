@@ -498,36 +498,59 @@ function App() {
     }
   };
 
-  const createNewCharacter = async (name) => {
-    if (name === null) {
+  const createNewCharacter = async (charOrName) => {
+    if (charOrName === null) {
       // Inicia um draft vazio para o mentor poder ajudar
       setCreationDraft({ allowEditing: true, info: { 'Nome do Personagem': '', Classe: '---', XP: '0', Nivel: '1' }, atributos: {FOR:'10',DES:'10',CON:'10',INT:'10',SAB:'10',CAR:'10'}, recursos: {CA:'10',Iniciativa:'0','PV Máximo':'10','PV Atual':'10','PV Temporário':'0','PV Perdido':'0'}, outros: {Talentos:[], PO:'0'} });
       return setCreatingCharacter(true);
     }
-    if (name === false) { setCreationDraft(null); return setCreatingCharacter(false); }
+    if (charOrName === false) { setCreationDraft(null); return setCreatingCharacter(false); }
     setIsCreating(true);
 
-    const hero = { 
-      name, 
-      isFirebaseOnly: true, 
-      deleted: false, 
-      sheetData: creationDraft || { 
+    let finalName = '';
+    let finalImageUrl = '';
+    let finalSheetData = null;
+
+    if (typeof charOrName === 'object' && charOrName.sheetData) {
+      // Criação rica via Wizard
+      finalName = charOrName.name;
+      finalImageUrl = charOrName.imageUrl || '';
+      finalSheetData = charOrName.sheetData;
+    } else {
+      // Criação clássica
+      finalName = charOrName;
+      finalSheetData = creationDraft || { 
         allowEditing: true, 
-        info: { 'Nome do Personagem': name, Classe: '---', XP: '0', Nivel: '1' }, 
+        info: { 'Nome do Personagem': finalName, Classe: '---', XP: '0', Nivel: '1' }, 
         atributos: {FOR:'10',DES:'10',CON:'10',INT:'10',SAB:'10',CAR:'10'}, 
         recursos: {CA:'10',Iniciativa:'0','PV Máximo':'10','PV Atual':'10','PV Temporário':'0','PV Perdido':'0'}, 
         outros: {Talentos:[], PO:'0'},
         pericias: defaultPericias
-      } 
+      };
+    }
+
+    const hero = { 
+      name: finalName, 
+      imageUrl: finalImageUrl,
+      isFirebaseOnly: true, 
+      deleted: false, 
+      sheetData: finalSheetData
     };
 
-    if (hero.sheetData.info) hero.sheetData.info['Nome do Personagem'] = name;
+    if (hero.sheetData.info) hero.sheetData.info['Nome do Personagem'] = finalName;
     if (!hero.sheetData.pericias) hero.sheetData.pericias = defaultPericias;
 
-    // Garante que o allowEditing esteja no final do objeto se vier do draft
     hero.sheetData.allowEditing = true;
-    await saveCharacter(name, hero);
-    setIsNewCharacter(true); setCharacterName(name); setCharacterData(hero); setCharacterSheetData(hero.sheetData); setCreationDraft(null); setView('sheet'); setIsCreating(false); setCreatingCharacter(false);
+    await saveCharacter(finalName, hero);
+    
+    setIsNewCharacter(true); 
+    setCharacterName(finalName); 
+    setCharacterData(hero); 
+    setCharacterSheetData(hero.sheetData); 
+    setCreationDraft(null); 
+    setView('sheet'); 
+    setIsCreating(false); 
+    setCreatingCharacter(false);
   };
 
   const saveCharacter = async (name, data) => {

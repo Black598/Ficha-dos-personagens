@@ -282,13 +282,26 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **Rola-Dados de Conjuração e Dano de Magias 🪄💥**: Cada slot de magia do Grimório Arcano agora conta com dois campos e botões interativos idênticos aos de ataques: **Casting** (adiciona bônus ao teste D20 3D) e **Dano/Efeito** (suporta fórmulas de dados como `8d6` ou `2d10`, rolando os dados físicos em 3D). A Hotbar também executa ambos sequencialmente com stagger cinematográfico de 1.2s!
   - ✅ **Atributos de Magia e Salvaguarda Automáticos por Classe 🔮**: Integramos as regras oficiais do D&D 5e de forma reativa. O sistema detecta a classe do personagem (ex: Inteligência para Mago/Artífice, Sabedoria para Clérigo/Druida/Ranger, Carisma para Bardo/Sorcerer/Paladino/Warlock) e calcula instantaneamente a **CD de Salvaguarda**, **Modificador de Conjuração** e **Bônus de Ataque Mágico** no cabeçalho do Grimório. Slots de magia usam esse bônus de classe calculado como padrão automático se o campo específico de Casting estiver vazio!
 
+### 🥷🏿 32. Charactermancer D&D 5e (Criação de Personagem Assistida & Automatizada)
+
+- **Status:** Concluído ✅
+- **Features:**
+  - ✅ **Escolha de Livro de Regras:** Motor unificado que carrega os datasets do SRD 2014 e One D&D 2024 de forma isolada, evitando conflitos de regras.
+  - ✅ **Navegação em Abas (Passo a Passo):** Guiado por barra de progresso cobrindo Raça, Classe, Atributos (Rolagem 3D 4d6 Drop Lowest / Distribuição Prática), Antecedentes, Perícias, Subclasse, Magias Iniciais e Identidade Visual.
+  - ✅ **Extrator Rico de Dados 5eTools:** Scripts automatizados para buscar dados, lore, traços e habilidades diretamente do repositório 5eTools.
+  - ✅ **Tradutor Neural IA em Tempo Real:** Sistema de detecção de descrições em inglês com tradução neural instantânea on-the-fly para o Português, preservando estruturas complexas como negritos, listas e tabelas e salvando em cache reativo por ficha.
+  - ✅ **Fallback Visual com Redes Neurais (Pollinations AI):** Sistema inteligente em cascata para carregar retratos oficiais. Caso não haja retratos oficiais no banco de dados, gera dinamicamente uma ilustração profissional com Inteligência Artificial baseada no nome e características da raça/classe do herói na hora!
+  - ✅ **Rota de Fuga Homebrew:** Permite customizações manuais de atributos e dados adicionados do zero a qualquer momento da criação.
+  - ✅ **Injeção de Ficha Automatizada:** Grava e injeta escolhas de atributos, perícias e magias (calculando CDs e bônus dinâmicos de classe) diretamente na ficha ativa do Firebase.
+
 ## 🚀 Próximas Implementações (Pendentes)
 
-### 2. 🥷🏿 Roubar ideia do roll20 para criar personagem do zero com as informações do wikidot e ficha 5e
+### 1. Fix - bug nas magia.
 
-- **Conceito:** Criar um passo a passo de criação de personagem do zero com as informações do wikidot e ficha 5e para todos os jogadores não tão experientes com o sistema. Com dados rolando em 3D, informações da ficha 5e do wikidot.
+- Magias não permite editar descrição e nem excluir.
+-
 
-### 3. 🎙️ Narrador Inteligente (Gemini)
+### 2. 🎙️ Narrador Inteligente (Gemini)
 
 - **Conceito:** A Inteligência Artificial reagindo em tempo real ao destino dos dados (Críticos e Falhas).
 

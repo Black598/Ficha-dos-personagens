@@ -2,7 +2,7 @@
 const { useState, useEffect } = React;
 const el = React.createElement;
 
-export const PLAYER_TUTORIAL_VERSION = '3.1';
+export const PLAYER_TUTORIAL_VERSION = '3.2';
 
 export function PlayerTutorialPopup({ onClose }) {
     const [activeTab, setActiveTab] = useState('novidades'); // Abre direto nas novidades quando há update
@@ -24,21 +24,21 @@ export function PlayerTutorialPopup({ onClose }) {
         switch (activeTab) {
             case 'novidades':
                 return el('div', { className: "space-y-6 text-slate-300 text-sm leading-relaxed" }, [
-                    el('p', { className: "text-amber-400 font-bold" }, "✨ Versão 3.1 - Rola-Magias do Grimório, Iniciativa 3D e Atributos de Classe Automáticos"),
+                    el('p', { className: "text-amber-400 font-bold" }, "✨ Versão 3.2 - Tradutor Neural de Talentos em Tempo Real & Dados Ricos do 5eTools"),
                     
-                    el('div', { className: "bg-blue-900/20 border border-blue-500/30 p-4 rounded-xl shadow-lg" }, [
-                        el('h4', { className: "text-blue-400 font-bold mb-2 flex items-center gap-2" }, "🪄 Grimório Arcano & Hotbar Automatizados"),
-                        el('p', { className: "text-xs" }, "Chega de rolar magias na mão! Suas magias ganharam campos para bônus de Casting e fórmula de Dano/Efeito (como 8d6 ou 2d10), com rolagens físicas 3D na mesa! Pressione o botão 📌 para fixar magias na Hotbar e assista ao sistema conjurar a magia e rolar o dano sequencialmente com stagger cinematográfico!")
-                    ]),
-
-                    el('div', { className: "bg-purple-900/20 border border-purple-500/30 p-4 rounded-xl shadow-lg" }, [
-                        el('h4', { className: "text-purple-400 font-bold mb-2 flex items-center gap-2" }, "🔮 Atributos Mágicos Automáticos por Classe"),
-                        el('p', { className: "text-xs" }, "Seus stats de magia (Salvaguarda, Modificador e Bônus de Ataque) agora são automáticos! O sistema identifica sua classe (INT para Magos/Artífices, SAB para Clérigos/Druidas/Rangers, CAR para Bruxos/Bardos/Feiticeiros) e aplica as regras oficiais do D&D 5e de forma dinâmica no cabeçalho.")
+                    el('div', { className: "bg-indigo-900/20 border border-indigo-500/30 p-4 rounded-xl shadow-lg" }, [
+                        el('h4', { className: "text-indigo-400 font-bold mb-2 flex items-center gap-2" }, "✨ Tradução Neural Automática de Talentos"),
+                        el('p', { className: "text-xs" }, "Chega de textos em inglês nas raças! O sistema agora detecta automaticamente se as habilidades ou características de raça recém-extraídas estão em inglês e realiza uma tradução neural instantânea de alta fidelidade para o Português, preservando toda a formatação original do jogo (negritos, listas e tabelas)!")
                     ]),
 
                     el('div', { className: "bg-amber-900/20 border border-amber-500/30 p-4 rounded-xl shadow-lg" }, [
-                        el('h4', { className: "text-amber-400 font-bold mb-2 flex items-center gap-2" }, "🎲 Rolagem de Iniciativa 3D Direta"),
-                        el('p', { className: "text-xs" }, "Seu card de iniciativa agora tem um botão neon 🎲. Ao clicar, o D20 3D é lançado, soma seus modificadores e envia seu resultado direto para a fila de turnos de combate em tempo real!")
+                        el('h4', { className: "text-amber-400 font-bold mb-2 flex items-center gap-2" }, "📦 Extração Rica de Dados no Extrator 2024"),
+                        el('p', { className: "text-xs" }, "Atualizamos nosso extrator para capturar as descrições ricas, completas e detalhadas diretamente do 5eTools, eliminando a dependência de descrições hardcoded. Tudo agora vem com lore completo e dados oficiais!")
+                    ]),
+
+                    el('div', { className: "bg-purple-900/20 border border-purple-500/30 p-4 rounded-xl shadow-lg" }, [
+                        el('h4', { className: "text-purple-400 font-bold mb-2 flex items-center gap-2" }, "🖼️ Fallback Visual com Inteligência Artificial"),
+                        el('p', { className: "text-xs" }, "Se o 5eTools não possuir uma imagem oficial para a raça ou classe que você escolheu, o sistema ativa uma rede neural de geração de imagens (Pollinations AI) para pintar um retrato personalizado e único para sua ficha na hora!")
                     ])
                 ]);
             case 'mentor':

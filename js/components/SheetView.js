@@ -74,7 +74,11 @@ export function SheetView({
     const [activeSpellPopup, setActiveSpellPopup] = useState(null);
     const [effectClass, setEffectClass] = useState(''); // Classe global (shake, sparkle, rest)
     const [bagEffect, setBagEffect] = useState(''); // Efeito local da mochila
-    const [showSetupModal, setShowSetupModal] = useState(!!isNewCharacter); // Abre auto para novos
+    const [showSetupModal, setShowSetupModal] = useState(() => {
+        if (!isNewCharacter) return false;
+        const initialClass = characterSheetData.info?.['Classe'];
+        return (!initialClass || initialClass === '---');
+    }); // Abre auto para novos SE estiver incompleto
     const [isChatOpen, setIsChatOpen] = useState(false);
     const [journalTab, setJournalTab] = useState('private'); // 'private' ou 'group'
     const [showJournal, setShowJournal] = useState(false);
@@ -302,12 +306,20 @@ export function SheetView({
         }, 500);
     };
 
+    // Função auxiliar para verificar com segurança se uma magia/truque é válido e não vazio
+    const isSpellNotEmpty = (m) => {
+        if (!m) return false;
+        if (typeof m === 'string') return m.trim() !== "";
+        if (typeof m === 'object' && m.name) return String(m.name).trim() !== "";
+        return false;
+    };
+
     // Rastreador de círculos de magia ativos
     const [activeCircles, setActiveCircles] = React.useState(() => {
         const circles = [];
         Object.keys(charData?.magias || {}).forEach(k => {
             if (k !== 'temMagia' && Array.isArray(charData.magias[k])) {
-                if (charData.magias[k].some(m => m && m.trim() !== "")) {
+                if (charData.magias[k].some(isSpellNotEmpty)) {
                     circles.push(k);
                 }
             }
@@ -323,7 +335,7 @@ export function SheetView({
         const circlesToAdd = [];
         Object.keys(charData?.magias || {}).forEach(k => {
             if (k !== 'temMagia' && Array.isArray(charData.magias[k])) {
-                if (charData.magias[k].some(m => m && m.trim() !== "")) {
+                if (charData.magias[k].some(isSpellNotEmpty)) {
                     circlesToAdd.push(k);
                 }
             }
@@ -1776,7 +1788,7 @@ export function SheetView({
                                             });
 
                                             newData.magias.temMagia = Object.keys(newData.magias).some(k => 
-                                                k !== 'temMagia' && Array.isArray(newData.magias[k]) && newData.magias[k].some(m => m && m.trim() !== "")
+                                                k !== 'temMagia' && Array.isArray(newData.magias[k]) && newData.magias[k].some(isSpellNotEmpty)
                                             );
                                             
                                             // 3. Salva e envia à planilha (as strings vazias limparão as células lá)
@@ -1840,8 +1852,8 @@ export function SheetView({
                                         const descMagia = characterSheetData.outros?.[`spell_desc_${nivel}_${idx}`] || "";
                                         // Esconde as magias vazias da tela para não poluir
                                         // Apenas deixamos o 1º slot vazio amostra pra poder adicionar uma magia nele
-                                        const isSlotEmpty = !nomeMagia.trim();
-                                        const firstEmptyIndex = lista.findIndex(m => !(m && m.trim() !== ""));
+                                        const isSlotEmpty = !isSpellNotEmpty(nomeMagiaOriginal);
+                                        const firstEmptyIndex = lista.findIndex(m => !isSpellNotEmpty(m));
 
                                         if (isSlotEmpty && idx !== firstEmptyIndex) return null;
 
@@ -1870,18 +1882,22 @@ export function SheetView({
                                             }
                                         }, [
 
-                                            // Botão para Limpar apenas uma Magia
+                                            // Botão para EXCLUIR a Magia do slot
                                             nomeMagia && el('button', {
-                                                className: "absolute top-2 right-4 text-[10px] text-slate-700 hover:text-red-400 opacity-0 group-hover/spell:opacity-100 transition-opacity z-10",
+                                                className: "absolute top-2 right-4 text-[10px] text-slate-700 hover:text-red-400 opacity-0 group-hover/spell:opacity-100 transition-opacity z-10 flex items-center gap-1",
                                                 onClick: () => {
-                                                    const novaLista = [...lista];
-                                                    novaLista[idx] = "";
+                                                    const novaLista = lista.filter((_, i) => i !== idx);
                                                     updateSheetField('magias', nivel, novaLista);
                                                     updateSheetField('outros', `spell_desc_${nivel}_${idx}`, "");
                                                     updateSheetField('outros', `spell_bonus_${nivel}_${idx}`, "");
                                                     updateSheetField('outros', `spell_damage_${nivel}_${idx}`, "");
+                                                    updateSheetField('outros', `spell_range_${nivel}_${idx}`, "");
+                                                    updateSheetField('outros', `spell_format_${nivel}_${idx}`, "");
                                                 }
-                                            }, "limpar"),
+                                            }, [
+                                                el('span', null, "🗑️"),
+                                                el('span', null, "excluir")
+                                            ]),
 
                                             el('div', { className: "flex flex-col gap-3" }, [
                                                 // Nome da Magia
@@ -2002,10 +2018,10 @@ export function SheetView({
                                                      ])
                                                 ]),
 
-                                                // Descrição (Exibida apenas no modo de edição)
-                                                characterSheetData.allowEditing && el('textarea', {
-                                                    className: "w-full bg-transparent text-sm text-slate-400 italic mt-2 outline-none resize-none leading-relaxed min-h-[60px]",
-                                                    placeholder: "Descrição...",
+                                                // Descrição (Sempre visível quando há nome de magia)
+                                                nomeMagia && el('textarea', {
+                                                    className: "w-full bg-slate-900/40 border border-slate-800 rounded-xl text-sm text-slate-400 italic mt-2 outline-none resize-none leading-relaxed min-h-[60px] p-2 focus:border-blue-500/50 focus:text-slate-300 transition-colors",
+                                                    placeholder: "Descrição da magia... (efeitos, notas, etc)",
                                                     defaultValue: descMagia,
                                                     onBlur: (e) => updateSheetField('outros', `spell_desc_${nivel}_${idx}`, e.target.value)
                                                 })

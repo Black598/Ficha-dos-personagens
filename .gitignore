@@ -14,3 +14,9 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 Thumbs.db
+
+# Extratores e scripts de processamento de dados (não sobem para prod)
+baixar_dados.html
+baixar_dados_2024.html
+enrich_races.js
+update_srd_data.js

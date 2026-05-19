@@ -531,4 +531,68 @@ input[type="text"], input[type="email"], input[type="password"], textarea {
 
 .animate-fade-in-fast {
     animation: fade-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- ESTILIZAÇÃO PREMIUM DE ANTECEDENTES E TABELAS D&D --- */
+.bg-desc-details {
+  line-height: 1.6;
+}
+.bg-desc-details h3, .bg-desc-details h4, .bg-desc-details h5 {
+  font-weight: 800;
+  color: #f59e0b; /* amber-500 */
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.bg-desc-details p {
+  margin-bottom: 0.75rem;
+  color: #cbd5e1; /* slate-300 */
+}
+.bg-desc-details table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  background-color: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(71, 85, 105, 0.4);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.bg-desc-details th {
+  background-color: rgba(15, 23, 42, 0.85);
+  color: #f59e0b; /* amber-500 */
+  font-weight: 900;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid rgba(71, 85, 105, 0.6);
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+}
+.bg-desc-details td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+  color: #e2e8f0; /* slate-200 */
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.bg-desc-details tr:last-child td {
+  border-bottom: none;
+}
+.bg-desc-details tr:hover {
+  background-color: rgba(245, 158, 11, 0.04);
+}
+.bg-desc-details ul {
+  list-style-type: disc !important;
+  padding-left: 1.5rem !important;
+  margin: 0.75rem 0 !important;
+}
+.bg-desc-details li {
+  margin-bottom: 0.4rem;
+  color: #cbd5e1;
+}
+.bg-desc-details strong {
+  color: #f8fafc; /* slate-50 */
+  font-weight: 700;
+}
+.bg-desc-details br {
+  margin-bottom: 0.5rem;
 }
