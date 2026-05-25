@@ -310,8 +310,10 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
 
 - caracteristicas ainda não vem traduzidas.
 -Audio - permitir cortar audios maiores que 20s e sincronizar o áudio individual do player para todos os outros players.
--Audio - Não limitar quantidade de audios que o jogador consegue por
-
+-Audio - Não limitar quantidade de audios que o jogador consegue por personagem.
+-Proeficiencia com armas + caixa para marcar proeficiencia e caso proeficiente adicionar o modificador nos ataques na ficha de armas.
+-Filtro no glossário por CA, características e tal...
+- 
 ### 2. 🎙️ Narrador Inteligente (Gemini) - NAO ADERI
 
 - **Conceito:** A Inteligência Artificial reagindo em tempo real ao destino dos dados (Críticos e Falhas).

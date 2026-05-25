@@ -6,6 +6,7 @@ import { PlayerTutorialPopup, PLAYER_TUTORIAL_VERSION } from './PlayerTutorialPo
 import { safeParseJSON, parseImageUrl } from '../utils.js';
 import { VisualInventory } from './VisualInventory.js';
 import { PlayerSoundboard } from './PlayerSoundboard.js';
+import DeathScreen from './DeathScreen.js';
 
 const { useState, useEffect } = React;
 const el = React.createElement;
@@ -71,6 +72,14 @@ export function SheetView({
     const charData = characterSheetData; // Alias para compatibilidade com código legado
 
     const [isEditingInventory, setIsEditingInventory] = useState(false);
+// Ensure allowEditing default for new sheets
+React.useEffect(() => {
+  if (characterSheetData && characterSheetData.allowEditing === undefined) {
+    const updated = { ...characterSheetData, allowEditing: true };
+    setCharacterSheetData(updated);
+    updateEditPermission(characterName, true);
+  }
+}, [characterSheetData]);
     const [activeSpellPopup, setActiveSpellPopup] = useState(null);
     const [effectClass, setEffectClass] = useState(''); // Classe global (shake, sparkle, rest)
     const [bagEffect, setBagEffect] = useState(''); // Efeito local da mochila
@@ -92,6 +101,8 @@ export function SheetView({
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const [isPinModalOpen, setIsPinModalOpen] = useState(false);
     const [showThemeModal, setShowThemeModal] = useState(false);
+const [isDeathScreenOpen, setDeathScreenOpen] = useState(false);
+const [deathRollModifier, setDeathRollModifier] = useState(0);
 
     // --- CÁLCULO DE BÔNUS GLOBAIS (Inventário + Características) ---
     const getGlobalBonuses = () => {
@@ -271,8 +282,14 @@ export function SheetView({
         if (currentHP === lastHP) return;
         if (currentHP < lastHP) {
             triggerEffect('shake');
+            // Abre tela de morte quando HP chega a 0
+            if (currentHP <= 0 && lastHP > 0) {
+                setTimeout(() => setDeathScreenOpen(true), 800);
+            }
         } else if (currentHP > lastHP) {
             triggerEffect('sparkle');
+            // Fecha tela de morte quando HP volta ao positivo
+            if (currentHP > 0) setDeathScreenOpen(false);
         }
         setLastHP(currentHP);
     }, [currentHP]);
@@ -631,6 +648,34 @@ export function SheetView({
                 backgroundAttachment: 'fixed',
                 opacity: 0.35,
                 mixBlendMode: 'luminosity'
+            }
+        }),
+
+        // --- TELA DE MORTE ---
+        isDeathScreenOpen && el(DeathScreen, {
+            key: 'death-screen',
+            modifier: deathRollModifier,
+            maxHP: parseInt(charData.recursos?.['PV Máximo']) || 10,
+            onClose: () => setDeathScreenOpen(false),
+            onBargain: () => { setDeathScreenOpen(false); if (setIsBargainOpen) setIsBargainOpen(true); },
+            onRoll: (result, mod) => {
+                rollDice && rollDice(20, result, `💀 Dado de Morte${mod !== 0 ? ` (${mod >= 0 ? '+' : ''}${mod})` : ''}`, false);
+            },
+            onRevive: (fraction) => {
+                const max = parseInt(charData.recursos?.['PV Máximo']) || 10;
+                const newHP = Math.max(1, Math.floor(max * fraction));
+                const newPerdido = max - newHP;
+                const newData = {
+                    ...charData,
+                    recursos: {
+                        ...charData.recursos,
+                        'PV Atual': String(newHP),
+                        'PV Perdido': String(newPerdido),
+                        'PV Temporário': '0'
+                    }
+                };
+                updateSheetData(newData);
+                setTimeout(() => { setDeathScreenOpen(false); triggerEffect('sparkle'); }, 1200);
             }
         }),
 
