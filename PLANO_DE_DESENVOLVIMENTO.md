@@ -6,49 +6,68 @@ Este documento organiza o progresso e as próximas funcionalidades do sistema.
 
 ## 🚀 Próximas Implementações (Pendentes)
 
-### 1. 🐺 Pets, Familiares e Montarias - PRIORIZAÇÃO APÓS CRIAÇÃO DO PERSONAGEM
+### 🐺 1. Pets, Familiares e Montarias
 - **Conceito:** Aba dedicada na ficha para Pets com tokens independentes no mapa.
 
-### 🃏 2. Deck de Cartas Sincronizado - AINDA EM DUVIDA
-- **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
-
-### ☣️ 3. Zonas de Perigo Automáticas (Hazards) - PRIORIZAÇÃO APÓS PETS
+### ☣️ 2. Zonas de Perigo Automáticas (Hazards)
 - **Conceito:** Áreas de dano contínuo (lava, gás) que aplicam efeitos automaticamente ao entrar.
 
-### 🛡️ 4. Automação Tática de Condições - PRIORIZAÇÃO APÓS HAZARDS
+### 🛡️ 3. Automação Tática de Condições
 - **Conceito:** Pulo automático de turnos para personagens paralisados e dano contínuo (sangramento/fogo) automatizado.
 
-### 🩸 5. Cicatrizes de Batalha (Efeitos Persistentes) - PRIORIZAÇÃO APÓS AUTOMAÇÃO TÁTICA
+### 🩸 4. Cicatrizes de Batalha (Efeitos Persistentes)
 - **Conceito:** Marcas de magias (crateras, queimaduras) que permanecem no mapa.
 
-### 💬 6. Tinta Mágica (Laser Pointer) - PRIORIZAÇÃO APÓS CICATRIZES DE BATALHA
+### 💬 5. Tinta Mágica (Laser Pointer)
 - **Conceito:** Desenhos temporários que desaparecem após 3 segundos para indicar táticas.
 
-### 👁️ 7. Mini-Ficha Rápida (Tooltip de Monstro) - PRIORIZAÇÃO APÓS TINTA MÁGICA
-- **Conceito:** Resumo de status ao passar o mouse sobre tokens para o Mestre.
+### 🃏 6. Deck de Cartas Sincronizado *(Em avaliação)*
+- **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
+
+### 🏥 7. Gestor Rápido de Descanso Curto (Short Rest Recovery)
+- **Conceito:** Interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando bônus de Constituição e recuperando a vida de forma automatizada.
+
+### 🗡️ 8. HUD Flutuante de Ações Rápidas (Quick Action HUD)
+- **Conceito:** Barra colapsável com atalhos das 3 principais armas/magias do jogador para atacar/rolar dano com 1 clique sem abrir a ficha.
 
 ---
 
-## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL) - Pendentes
+## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL)
 
-### 👑 Para Facilitação do Mestre (DM QoL) - PRIORIZAÇÃO APÓS MINI-FICHA RÁPIDA
-- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):**
-  - **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
+### 👑 Para Facilitação do Mestre (DM QoL)
 - **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
-  - **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades. (Não vai para o bestiário, é só para o Mestre usar na hora).
-
-### ⚔️ Para Facilitação dos Jogadores (Player QoL) - PRIORIZAÇÃO APÓS O DM QoL
-
-- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):**
-  - **Conceito:** O sistema lê as condições ativas na ficha (ex: _Envenenado_ ou _Caído_) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
-- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):**
-  - **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
+  - **Conceito:** Gerador rápido com IA Gemini que cria nome, traço de personalidade, segredo oculto e boato do NPC em 2 segundos para improvisação em tavernas ou cidades. *(Não vai para o bestiário, é só para uso imediato do Mestre)*
 
 ---
 
 ## ✅ Concluídos
 
 As funcionalidades abaixo já foram implementadas e estão operacionais.
+
+### 🎯 Retícula de Marcação de Alvo (Target Lock Reticle)
+- Jogador clica no token de um monstro/NPC para marcá-lo como "Alvo Ativo".
+- Retícula pontilhada vermelha giratória exibida sobre o alvo para todos.
+- Rolagens de ataque subsequentes comparam automaticamente contra a CA do alvo e informam no chat se **ACERTOU** ou **ERROU**.
+- HP do mapa sincronizado em tempo real com a ficha do personagem.
+- Nome do próprio jogador oculto abaixo do seu token no mapa.
+- HUD de PV/edição restrito ao Mestre e ao proprietário do token (monstros sem exposição para jogadores).
+
+### 🧪 Calculadora e Automação de Condições (Auto-Modifiers)
+- O sistema lê as condições ativas na ficha (Envenenado, Caído, Cego, Assustado, Invisível...) e aplica **Vantagem** ou **Desvantagem** automaticamente nos testes de d20 pertinentes.
+- Escolhas manuais do jogador sobrescrevem a automação.
+- Efeitos conflitantes (vantagem + desvantagem simultâneas) se anulam, resultando em rolagem normal — seguindo a regra oficial do D&D 5e.
+
+### 🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative)
+- Botão no painel de combate do Mestre para rolar iniciativa em massa para todos os NPCs/monstros ativos.
+
+### 📚 Importador de Criaturas da Biblioteca (NPC Library Importer)
+- Botão "Biblioteca" adicionado ao painel de Ameaças e NPCs.
+- Abre um modal de pesquisa com todas as criaturas pré-salvas no Bestiário pessoal da biblioteca.
+- Mapeia e preenche automaticamente o nome, CA, PV e Habilidades no combate ativo.
+
+### 👁️ Mini-Ficha Rápida (Tooltip de Monstro) no Battlemap
+- Card acrílico (glassmorphism) flutuante exibido para o Mestre ao passar o mouse sobre um token de monstro.
+- Exibe: Nome, CR, PV, CA e Descrição.
 
 ### 1. 🎒 Inventário Visual (Grid/Slots) & Equipamentos
 - **Features:** Grid 24 slots, ícones automáticos, sistema de equipar, bônus dinâmicos e **Adição Direta de Itens** (sem texto).
@@ -164,124 +183,37 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
 - **Features:** Spawn visual de criaturas (Bestiário/NPCs) com badges (CA/PV/ND) e pílulas de nome acrílicas brilhantes sob os tokens.
 
 ### 29. 📏 Praticidade Tática, Régua de Medição, Pings & HUD de Tokens
-  - ✅ **Filtro de Noite & Lua de Sangue Realistas:** Substituição dos antigos filtros de matiz (`hue-rotate(200deg)` e `hue-rotate(40deg)`) que distorciam as cores de avatares, moedas e componentes de UI. O novo filtro de noite preserva matizes originais, ajustando apenas brilho, contraste e saturação com um leve tom azulado extremamente cinematográfico!
-  - ✅ **Filtro de Veneno Não Distorcido:** O ambiente de veneno agora aplica um filtro sutil e doentio sem transformar os avatares em monstros verdes neon, mantendo o design do jogo intacto e limpo!
-  - ✅ **Partículas Globais Expandidas (VTT & Ficha):** A sobreposição climática global (`WeatherOverlay`) agora renderiza partículas animadas complexas para **todos** os 10 climas integrados:
-    - 🌧️ **Chuva**: Gotas fluidas caindo.
-    - 🌩️ **Tempestade**: Chuva torrencial pesada acoplada a efeitos de relâmpagos estroboscópicos e flashes de luz rápidos!
-    - ❄️ **Neve**: Flocos geométricos suaves girando em queda livre.
-    - 🌫️ **Névoa**: Nuvens de fumaça e névoa densa com opacidade flutuante.
-    - 🔥 **Fogo**: Fagulhas e cinzas incandescentes subindo com vento lateral.
-    - 🏜️ **Tempestade de Areia**: Grãos de poeira e areia fina cortando a tela horizontalmente em alta velocidade.
-    - 🌸 **Pétalas**: Pétalas de cerejeira cor-de-rosa caindo e girando suavemente.
-    - ☣️ **Veneno**: Esporos tóxicos verdes e bolhas radioativas flutuando de baixo para cima com desfoque de lente!
-  - ✅ **Lua de Sangue Celestial em Órbita Parabólica:** Quando o clima de _Lua de Sangue_ está ativo, a partir das **17:30** do relógio do jogo, um corpo celeste em formato de esfera carmesim e halo brilhante surge na extrema esquerda (horizonte leste), sobe até o topo do céu (meio-céu) às 23:45 e desce em um arco geométrico perfeito até se pôr na extrema direita (horizonte oeste) às **06:00** da manhã seguinte! A posição da lua atualiza-se de forma sincronizada com os minutos reais de jogo.
-  - ✅ **Lua Prateada Celestial e Camada por Trás da Ficha:** Adicionamos o mesmo trajeto orbital parabólico cinematográfico para a **Lua Normal** (uma belíssima esfera 3D prateada/brilhante) no clima de noite comum. Para garantir que nenhuma lua interfira na legibilidade ou bloqueie informações, o corpo celeste é renderizado com `z-index: 1` enquanto o container principal das fichas tem `z-index: 10`, fazendo com que os astros fiquem elegantemente posicionados **por trás** dos cards do personagem, visíveis apenas nos fundos e margens da interface.
-  - ✅ **Sistema Multiclimal Sincronizado (Multi-Environments):** O Rastreador de Ambiente agora suporta a **seleção de múltiplos climas simultâneos** através de arrays reativos no Firebase. O mestre pode combinar a Noite com Chuva, Tempestade com Névoa, ou até Lua de Sangue com Fuligem de Fogo! O processador de partículas e os filtros de tintura da tela sobrepõem e integram os efeitos de forma otimizada e automática para todos os jogadores em tempo real!
+  - ✅ **Filtro de Noite & Lua de Sangue Realistas**
+  - ✅ **Filtro de Veneno Não Distorcido**
+  - ✅ **Partículas Globais Expandidas (VTT & Ficha)**
+  - ✅ **Lua de Sangue Celestial em Órbita Parabólica**
+  - ✅ **Lua Prateada Celestial por trás da ficha**
+  - ✅ **Sistema Multiclimal Sincronizado (Multi-Environments)**
 
 ### 🔊 31. Configurações de Som Customizáveis e Praticidades de Áudio (QoL)
-
 - **Status:** Concluído ✅
 - **Features:**
-  - ✅ **Chave Geral de Silenciamento**: Controle mestre para ligar ou desligar completamente todos os efeitos sonoros de interface.
-  - ✅ **Sons por Ação Configuráveis**: Caixa de configurações premium que permite ativar/desativar ou definir qualquer link customizado (MP3/WAV/YouTube) para ações específicas como _Abrir Ficha_, _Dados_, _Moedas/Inventário_, _Cura_, _Dano_, _Descanso Longo_, _Subir de Nível_, _Impacto Crítico_ e _Magias_.
-  - ✅ **Filtro de Soundpad de Outros Jogadores**: Interruptor de privacidade para que o jogador decida se deseja escutar as faixas do Soundpad tocadas por terceiros.
-  - ✅ **Mute Total nos Lobbies**: Silenciamento total de músicas ambientes, dados 3D, efeitos climáticos ou sonoros durante as telas de lobby/seleção.
-  - ✅ **Persistência Local**: Configurações salvas de forma persistente e independente em `localStorage`, dando autonomia total a cada participante da mesa.
-  - ✅ **Rolagem Direta de Iniciativa com Dado 🎲**: O campo de iniciativa do jogador e o criador de criaturas do mestre ganharam um botão de dado `🎲`. Ao clicar, rola-se o D20 em 3D, soma-se o modificador e o valor final é enviado instantaneamente para a ordem de turnos de combate.
-  - ✅ **Rola-Dados de Conjuração e Dano de Magias 🪄💥**: Cada slot de magia do Grimório Arcano agora conta com dois campos e botões interativos idênticos aos de ataques: **Casting** (adiciona bônus ao teste D20 3D) e **Dano/Efeito** (suporta fórmulas de dados como `8d6` ou `2d10`, rolando os dados físicos em 3D). A Hotbar também executa ambos sequencialmente com stagger cinematográfico de 1.2s!
-  - ✅ **Atributos de Magia e Salvaguarda Automáticos por Classe 🔮**: Integramos as regras oficiais do D&D 5e de forma reativa. O sistema detecta a classe do personagem (ex: Inteligência para Mago/Artífice, Sabedoria para Clérigo/Druida/Ranger, Carisma para Bardo/Sorcerer/Paladino/Warlock) e calcula instantaneamente a **CD de Salvaguarda**, **Modificador de Conjuração** e **Bônus de Ataque Mágico** no cabeçalho do Grimório. Slots de magia usam esse bônus de classe calculado como padrão automático se o campo específico de Casting estiver vazio!
+  - ✅ Chave Geral de Silenciamento
+  - ✅ Sons por Ação Configuráveis
+  - ✅ Filtro de Soundpad de Outros Jogadores
+  - ✅ Mute Total nos Lobbies
+  - ✅ Persistência Local
+  - ✅ Rolagem Direta de Iniciativa com Dado 🎲
+  - ✅ Rola-Dados de Conjuração e Dano de Magias 🪄💥
+  - ✅ Atributos de Magia e Salvaguarda Automáticos por Classe 🔮
 
 ### 🥷🏿 32. Charactermancer D&D 5e (Criação de Personagem Assistida & Automatizada)
-
 - **Status:** Concluído ✅
 - **Features:**
-  - ✅ **Escolha de Livro de Regras:** Motor unificado que carrega os datasets do SRD 2014 e One D&D 2024 de forma isolada, evitando conflitos de regras.
-  - ✅ **Navegação em Abas (Passo a Passo):** Guiado por barra de progresso cobrindo Raça, Classe, Atributos (Rolagem 3D 4d6 Drop Lowest / Distribuição Prática), Antecedentes, Perícias, Subclasse, Magias Iniciais e Identidade Visual.
-  - ✅ **Extrator Rico de Dados 5eTools:** Scripts automatizados para buscar dados, lore, traços e habilidades diretamente do repositório 5eTools.
-  - ✅ **Tradutor Neural IA em Tempo Real:** Sistema de detecção de descrições em inglês com tradução neural instantânea on-the-fly para o Português, preservando estruturas complexas como negritos, listas e tabelas e salvando em cache reativo por ficha.
-  - ✅ **Fallback Visual com Redes Neurais (Pollinations AI):** Sistema inteligente em cascata para carregar retratos oficiais. Caso não haja retratos oficiais no banco de dados, gera dinamicamente uma ilustração profissional com Inteligência Artificial baseada no nome e características da raça/classe do herói na hora!
-  - ✅ **Rota de Fuga Homebrew:** Permite customizações manuais de atributos e dados adicionados do zero a qualquer momento da criação.
-  - ✅ **Injeção de Ficha Automatizada:** Grava e injeta escolhas de atributos, perícias e magias (calculando CDs e bônus dinâmicos de classe) diretamente na ficha ativa do Firebase.
-  - ✅ **Correções do Criador (Wizard Fixes):**
-    - Evolução completa com injeção automática de todas as habilidades da Subclasse.
-    - Janela informativa estendida detalhando a lore, proficiências, dados de vida e características completas da classe.
-    - Efeitos sonoros imersivos integrados (`AudioManager`) ao rolar ou distribuir atributos.
-    - Dinheiro inicial integrado na mochila contendo a contagem e PO correta na algibeira.
-    - Tradução integral em tempo real de todas as características para o Português.
-    - Correção da sincronização de valores de atributos no Firebase.
-    - Soma correta dos atributos com bônus de linhagem e origem (+2 e +1) incluídos no cálculo final.
-    - Eliminação completa de falhas críticas ou congelamento da UI ao selecionar opções personalizadas (Homebrew).
-    - Remoção do botão de "resetar" na ficha para atributos com valores alterados, mantendo apenas a rolagem natural de dados 3D.
-
-## 🚀 Próximas Implementações (Pendentes)
-
-### 1. Fix -
-
--Audio - permitir cortar audios maiores que 20s e sincronizar o áudio individual do player para todos os outros players.
--Audio - Não limitar quantidade de audios que o jogador consegue por personagem.
--Proeficiencia com armas + caixa para marcar proeficiencia e caso proeficiente adicionar o modificador nos ataques na ficha de armas.
--Filtro no glossário por CA, características e tal...
-- 
-### 2. 🎙️ Narrador Inteligente (Gemini) - NAO ADERI
-
-- **Conceito:** A Inteligência Artificial reagindo em tempo real ao destino dos dados (Críticos e Falhas).
-
-### 4. 🐺 Pets, Familiares e Montarias - PRIORIZAÇÃO APÓS CRIAÇÃO DO PERSONAGEM
-
-- **Conceito:** Aba dedicada na ficha para Pets com tokens independentes no mapa.
-
-### 🃏 5. Deck de Cartas Sincronizado - AINDA EM DUVIDA
-
-- **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
-
-### ☣️ 7. Zonas de Perigo Automáticas (Hazards) - PRIORIZAÇÃO APÓS PETS
-
-- **Conceito:** Áreas de dano contínuo (lava, gás) que aplicam efeitos automaticamente ao entrar.
-
-### 🛡️ 8. Automação Tática de Condições - PRIORIZAÇÃO APÓS HAZARDS
-
-- **Conceito:** Pulo automático de turnos para personagens paralisados e dano contínuo (sangramento/fogo) automatizado.
-
-### 🩸 9. Cicatrizes de Batalha (Efeitos Persistentes) - PRIORIZAÇÃO APÓS AUTOMAÇÃO TÁTICA
-
-- **Conceito:** Marcas de magias (crateras, queimaduras) que permanecem no mapa.
-
-### 💬 10. Tinta Mágica (Laser Pointer) - PRIORIZAÇÃO APÓS CICATRIZES DE BATALHA
-
-- **Conceito:** Desenhos temporários que desaparecem após 3 segundos para indicar táticas.
-
-### 👁️ 11. Mini-Ficha Rápida (Tooltip de Monstro) - PRIORIZAÇÃO APÓS TINTA MÁGICA
-
-- **Conceito:** Resumo de status ao passar o mouse sobre tokens para o Mestre.
+  - ✅ Escolha de Livro de Regras (SRD 2014 & One D&D 2024)
+  - ✅ Navegação em Abas passo a passo
+  - ✅ Extrator Rico de Dados 5eTools
+  - ✅ Tradutor Neural IA em Tempo Real
+  - ✅ Fallback Visual com Redes Neurais (Pollinations AI)
+  - ✅ Rota de Fuga Homebrew
+  - ✅ Injeção de Ficha Automatizada
 
 ---
 
-## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL)
-
-### 👑 Para Facilitação do Mestre (DM QoL) - PRIORIZAÇÃO APÓS MINI-FICHA RÁPIDA
-
-- **⚡ Distribuidor de Dano/Cura em Massa (Mass Damage/Heal Broadcaster):** - JÁ EXISTENTE NO PROGRAMA
-  - **Conceito:** Um controle central onde o mestre pode digitar um valor, selecionar múltiplos jogadores (ou monstros) e aplicar dano/cura ou condições a todos simultaneamente com um único clique (excelente para efeitos de área como bolas de fogo ou cura em massa!).
-- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):** - EXCELENTE IDEIA
-  - **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
-- **📌 Marcador Tático Espacial (DM Focus & Ping):** - JÁ EXISTENTE NO PROGRAMA
-  - **Conceito:** O mestre segura `Shift` e clica em qualquer ponto do Battlemap para gerar um ping brilhante e mover a câmera de todos os jogadores ativos diretamente para aquele local de foco.
-- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):** - ATUALIZAÇÃO DE FEATURE JÁ EXISTENTE
-  - **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades.
-
-### ⚔️ Para Facilitação dos Jogadores (Player QoL) - PRIORIZAÇÃO APÓS O DM QoL
-
-- **🗡️ HUD Flutuante de Ações Rápidas (Quick Action HUD):** - EXISTE APENAS A PARTE DO HP
-  - **Conceito:** Uma pequena barra colapsável no canto da tela que abriga atalhos das 3 principais armas/magias do jogador, permitindo realizar ataques e rolar dano com 1 clique sem abrir a aba de combate ou rolar a ficha.
-- **🏥 Gestor Rápido de Descanso Curto (Short Rest Recovery):**
-  - **Conceito:** Uma interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando o bônus de Constituição e recuperando a vida do personagem de forma automatizada e segura.
-- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):** - GOSTEI MUITO DESSA IDEIA
-  - **Conceito:** O sistema lê as condições ativas na ficha (ex: _Envenenado_ ou _Caído_) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
-- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):** - GOSTEI MUITO DESSA IDEIA
-  - **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
-
----
-
-**Última atualização:** 17/05/2026
-**Próximo passo:** Iniciar o Desenvolvimento do **🎙️ Narrador Inteligente (Gemini)**.
+**Última atualização:** 25/05/2026
+**Próximo passo:** Pets, Familiares e Montarias / Zonas de Perigo (Hazards).

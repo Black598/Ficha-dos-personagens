@@ -5,6 +5,8 @@ const { useState } = React;
 export function MonsterManager({ sessionState, updateSessionState, geminiApiKey }) {
     const el = React.createElement;
     const [isGenerating, setIsGenerating] = useState(false);
+    const [showLibraryPicker, setShowLibraryPicker] = useState(false);
+    const [librarySearch, setLibrarySearch] = useState('');
 
     const monsters = sessionState.monsters || [];
 
@@ -75,6 +77,38 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
         });
     };
 
+    const importFromLibrary = (bestiaryItem) => {
+        const monsterId = Date.now();
+        const bestiaryId = bestiaryItem.id || (Date.now() + 1);
+        const hpVal = parseInt(bestiaryItem.hp) || 20;
+        const caVal = parseInt(bestiaryItem.ca) || 10;
+        
+        let details = bestiaryItem.description || '';
+        if (details.includes('🛡️ CA:')) {
+            const lines = details.split('\n\n');
+            if (lines.length > 1) {
+                details = lines.slice(1).join('\n\n');
+            }
+        }
+
+        const newMonster = {
+            id: monsterId,
+            name: bestiaryItem.name || 'Criatura',
+            ca: caVal,
+            hpMax: hpVal,
+            hpAtual: hpVal,
+            details: details,
+            imageUrl: bestiaryItem.image || '',
+            bestiaryId: bestiaryId
+        };
+
+        updateSessionState({ 
+            monsters: [...monsters, newMonster]
+        });
+        setShowLibraryPicker(false);
+        setLibrarySearch('');
+    };
+
     return el('div', { key: 'monster-manager-root', className: "space-y-6" }, [
         el('div', { key: 'header', className: "flex items-center justify-between" }, [
             el('h2', { key: 'title', className: "text-sm font-black uppercase tracking-[0.3em] text-red-500 flex items-center gap-2" }, "⚔️ Ameaças e NPCs"),
@@ -104,7 +138,7 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
                                             parts: [{
                                                 text: `Você é um gerador de monstros de RPG de mesa. 
                                                 Com base na descrição do usuário: "${promptText}"
-                                                Crie um monstro único, criativo e balanceado. 
+                                                Crie um monstro unique, criativo e balanceado. 
                                                 Você DEVE retornar APENAS um objeto JSON com as seguintes chaves:
                                                 "name" (string, nome do monstro),
                                                 "ca" (number, classe de armadura),
@@ -181,6 +215,11 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
                     disabled: isGenerating,
                     className: `bg-amber-900/40 hover:bg-amber-600 text-amber-400 hover:text-white px-4 py-2 rounded-xl border border-amber-500/30 text-[10px] font-black uppercase tracking-widest transition-all ${isGenerating ? 'opacity-50 cursor-not-allowed animate-pulse' : ''}`
                 }, isGenerating ? "Gerando..." : "✨ IA"),
+                el('button', {
+                    key: 'library-btn',
+                    onClick: () => setShowLibraryPicker(true),
+                    className: "bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white px-4 py-2 rounded-xl border border-slate-700/50 text-[10px] font-black uppercase tracking-widest transition-all"
+                }, "📚 Biblioteca"),
                 el('button', {
                     key: 'add-btn',
                     onClick: addMonster,
@@ -297,6 +336,85 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
                     })
                 ])
             ]))
-        )
+        ),
+
+        showLibraryPicker ? el('div', {
+            key: 'library-modal-overlay',
+            className: "fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4"
+        }, [
+            el('div', {
+                key: 'library-modal-content',
+                className: "bg-slate-900 border border-slate-800 rounded-[2rem] w-full max-w-xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
+            }, [
+                // Modal Header
+                el('div', { key: 'modal-hdr', className: "p-6 border-b border-slate-800/60 flex justify-between items-center" }, [
+                    el('div', { key: 'modal-title-box' }, [
+                        el('h3', { key: 'modal-title', className: "text-sm font-black uppercase tracking-widest text-slate-100" }, "📚 Importar da Biblioteca"),
+                        el('p', { key: 'modal-subtitle', className: "text-[10px] text-slate-500 font-bold" }, "Selecione uma criatura do seu bestiário para adicionar ao combate")
+                    ]),
+                    el('button', {
+                        key: 'modal-close',
+                        onClick: () => { setShowLibraryPicker(false); setLibrarySearch(''); },
+                        className: "w-8 h-8 rounded-full bg-slate-800/50 hover:bg-red-950/50 text-slate-400 hover:text-red-400 flex items-center justify-center font-bold text-sm transition-all"
+                    }, "×")
+                ]),
+                // Search Input
+                el('div', { key: 'modal-search-box', className: "p-4 border-b border-slate-800/50 bg-slate-950/30" }, [
+                    el('input', {
+                        key: 'modal-search',
+                        type: 'text',
+                        placeholder: "🔍 Buscar criatura no bestiário...",
+                        value: librarySearch,
+                        onChange: (e) => setLibrarySearch(e.target.value),
+                        className: "w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2 text-xs text-slate-300 outline-none focus:border-red-500/50 focus:text-slate-100 transition-colors"
+                    })
+                ]),
+                // Creatures List
+                el('div', { key: 'modal-list', className: "flex-grow overflow-y-auto p-6 space-y-3 custom-scrollbar" }, [
+                    (() => {
+                        const bestiary = sessionState.library?.bestiary || [];
+                        const filtered = bestiary.filter(item => 
+                            (item.name || '').toLowerCase().includes(librarySearch.toLowerCase()) ||
+                            (item.type || '').toLowerCase().includes(librarySearch.toLowerCase()) ||
+                            (item.description || '').toLowerCase().includes(librarySearch.toLowerCase())
+                        );
+
+                        if (filtered.length === 0) {
+                            return el('div', { key: 'no-creatures', className: "text-center py-10 text-slate-500 text-xs font-bold" }, 
+                                bestiary.length === 0 ? "Nenhuma criatura salva no seu Bestiário ainda." : "Nenhuma criatura encontrada para essa busca."
+                            );
+                        }
+
+                        return filtered.map(item => el('div', {
+                            key: item.id || item.name,
+                            onClick: () => importFromLibrary(item),
+                            className: "flex items-center gap-4 p-3 bg-slate-950/40 hover:bg-slate-800/40 border border-slate-800/60 hover:border-red-500/30 rounded-2xl cursor-pointer transition-all group"
+                        }, [
+                            // Avatar
+                            el('div', {
+                                key: 'item-avatar-box',
+                                className: "w-10 h-10 bg-slate-800 rounded-xl border border-slate-700/50 overflow-hidden flex items-center justify-center shrink-0 group-hover:border-red-500/20"
+                            }, [
+                                item.image ? 
+                                    el('img', { key: 'item-avatar', src: item.image, className: "w-full h-full object-cover" }) :
+                                    el('span', { key: 'item-icon', className: "text-base" }, "👹")
+                            ]),
+                            // Info
+                            el('div', { key: 'item-info', className: "flex-grow min-w-0" }, [
+                                el('h4', { key: 'item-name', className: "text-xs font-black uppercase text-slate-200 group-hover:text-red-400 transition-colors truncate" }, item.name || 'Sem nome'),
+                                el('div', { key: 'item-meta', className: "flex flex-wrap items-center gap-x-2 text-[9px] font-bold text-slate-500 mt-0.5" }, [
+                                    item.type ? el('span', { key: 'item-type', className: "text-slate-400" }, item.type) : null,
+                                    item.cr ? el('span', { key: 'item-cr', className: "text-amber-500/80" }, `ND ${item.cr}`) : null,
+                                    el('span', { key: 'item-ca', className: "text-slate-500" }, `🛡️ CA: ${item.ca || 10}`),
+                                    el('span', { key: 'item-hp', className: "text-red-500/80" }, `❤️ PV: ${item.hp || 20}`)
+                                ])
+                            ]),
+                            // Action Arrow
+                            el('div', { key: 'item-arrow', className: "text-slate-600 group-hover:text-red-400 transition-colors font-bold text-lg pr-1" }, "→")
+                        ]));
+                    })()
+                ])
+            ])
+        ]) : null
     ]);
 }
