@@ -640,7 +640,7 @@ function App() {
   const updateInitiative = async (order) => { await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('turnState').set({ ...turnState, initiativeOrder: order }, { merge: true }); };
   const updateSouls = async (list) => { await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('souls').set({ list }, { merge: true }); };
   const updateEditPermission = async (name, allow) => { await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(name.toLowerCase()).set({ sheetData: { allowEditing: allow } }, { merge: true }); };
-  const triggerExternalRoll = (sides, secret=false, modifier=0, mode='normal', quantity=1) => setExternalRoll({ sides, secret, modifier, mode, quantity, timestamp: Date.now() });
+  const triggerExternalRoll = (sides, secret=false, modifier=0, mode='normal', quantity=1, label='') => setExternalRoll({ sides, secret, modifier, mode, quantity, label, timestamp: Date.now() });
   const sendChatMessage = (text, sender, recipient = null) => db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('messages').add({ text, sender, recipient, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
   const shareNote = async (text, sender) => { const n = { id: Date.now(), text, sender, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }; const notes = [...(sessionState.groupNotes || []), n]; await updateSessionState({ groupNotes: notes }); AudioManager.play('page'); };
   const deleteNote = async (id) => updateSessionState({ groupNotes: (sessionState.groupNotes || []).filter(n => n.id !== id) });

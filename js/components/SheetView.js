@@ -1229,6 +1229,13 @@ export function SheetView({
                     const modNum = Math.floor((value - 10) / 2);
                     const mod = fmtNum(modNum);
 
+                    const level = parseInt(characterSheetData.info?.['Nivel']) || 1;
+                    const currentProf = parseInt(characterSheetData.info?.['Proficiência']) || Math.floor((level - 1) / 4) + 2;
+                    const salvaguardas = characterSheetData.salvaguardas || {};
+                    const isSaveProf = salvaguardas[key] || false;
+                    const saveModNum = modNum + (isSaveProf ? currentProf : 0);
+                    const saveMod = fmtNum(saveModNum);
+
                     return el('div', { 
                         key: key, 
                         onDragOver: (e) => e.preventDefault(),
@@ -1245,7 +1252,7 @@ export function SheetView({
                         },
                         onClick: () => {
                             // Rola o dado de atributo
-                            triggerExternalRoll(20, false, modNum, 'normal', 1);
+                            triggerExternalRoll(20, false, modNum, 'normal', 1, `Teste de ${key}`);
                         },
                         className: `bg-slate-900 border-2 rounded-3xl text-center shadow-xl hover:border-amber-500 hover:bg-slate-800/80 cursor-pointer transition-all overflow-hidden flex flex-col group/attr active:scale-95 ${valueStr !== '10' ? 'border-amber-500/50 shadow-amber-500/10' : 'border-slate-800'}` 
                     }, [
@@ -1257,6 +1264,29 @@ export function SheetView({
                         el('div', { className: "p-4 bg-slate-950/40 flex-grow flex items-center justify-center relative" }, [
                             el('p', { className: `text-4xl font-black ${modNum >= 0 ? 'text-amber-500' : 'text-red-500'} group-hover/attr:scale-110 transition-transform` }, mod),
                             el('span', { className: "absolute bottom-1 right-2 text-[8px] text-slate-700 opacity-0 group-hover/attr:opacity-100 uppercase font-black" }, "Rolar 🎲")
+                        ]),
+                        el('div', {
+                            className: "bg-slate-950/60 p-2 flex items-center justify-between text-[10px] w-full cursor-pointer hover:bg-slate-900 transition-colors group/save border-t border-slate-800",
+                            onClick: (e) => {
+                                e.stopPropagation();
+                                triggerExternalRoll(20, false, saveModNum, 'normal', 1, `Resistência de ${key}`);
+                            }
+                        }, [
+                            el('div', { className: "flex items-center gap-1.5" }, [
+                                el('button', {
+                                    className: `w-2 h-2 rounded-full transition-all flex-shrink-0 ${characterSheetData.allowEditing ? 'cursor-pointer hover:scale-150 hover:bg-amber-400' : 'cursor-default'} ${isSaveProf ? 'bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.8)]' : 'border border-slate-700 bg-slate-900/50'}`,
+                                    title: characterSheetData.allowEditing ? "Clique para alternar proficiência em Salvaguarda" : "",
+                                    onClick: (e) => {
+                                        e.stopPropagation();
+                                        if (!characterSheetData.allowEditing) return;
+                                        const newSalvaguardas = { ...salvaguardas, [key]: !isSaveProf };
+                                        updateSheetField('salvaguardas', null, newSalvaguardas);
+                                        AudioManager.play('click');
+                                    }
+                                }),
+                                el('span', { className: "text-slate-500 group-hover/save:text-slate-300 font-bold uppercase tracking-wider text-[8px]" }, "Salvaguarda")
+                            ]),
+                            el('span', { className: "text-amber-500 font-black" }, saveMod)
                         ])
                     ]);
                 })
@@ -1324,7 +1354,7 @@ export function SheetView({
                                         }
                                     }),
                                     el('button', {
-                                        onClick: () => triggerExternalRoll(20, false, parseInt(atk.bonus) || 0, 'normal', 1),
+                                        onClick: () => triggerExternalRoll(20, false, parseInt(atk.bonus) || 0, 'normal', 1, atk.nome),
                                         className: "text-lg md:text-xs hover:scale-125 transition-transform",
                                         title: "Rolar Ataque (1d20)"
                                     }, "🎲")
@@ -1349,10 +1379,10 @@ export function SheetView({
                                                 const qty = parseInt(match[1]) || 1;
                                                 const sides = parseInt(match[2]) || 6;
                                                 const bonus = parseInt(match[3]) || 0;
-                                                triggerExternalRoll(sides, false, bonus, 'normal', qty);
+                                                triggerExternalRoll(sides, false, bonus, 'normal', qty, `Dano: ${atk.nome}`);
                                             } else {
                                                 // Fallback simples
-                                                triggerExternalRoll(6, false, 0, 'normal', 1);
+                                                triggerExternalRoll(6, false, 0, 'normal', 1, `Dano: ${atk.nome}`);
                                             }
                                         },
                                         className: "text-lg md:text-xs hover:scale-125 transition-transform text-blue-400",
@@ -1463,7 +1493,7 @@ export function SheetView({
                                     onClick: (e) => {
                                         // Don't roll if clicking the checkbox or input
                                         if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
-                                        triggerExternalRoll(20, false, finalVal, 'normal', 1);
+                                        triggerExternalRoll(20, false, finalVal, 'normal', 1, key);
                                     }
                                 },
                                     el('span', { className: "text-slate-400 font-bold uppercase group-hover:text-slate-200 flex items-center gap-2" }, 

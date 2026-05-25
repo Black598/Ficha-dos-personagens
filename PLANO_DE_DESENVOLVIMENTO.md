@@ -293,43 +293,54 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
   - ✅ **Fallback Visual com Redes Neurais (Pollinations AI):** Sistema inteligente em cascata para carregar retratos oficiais. Caso não haja retratos oficiais no banco de dados, gera dinamicamente uma ilustração profissional com Inteligência Artificial baseada no nome e características da raça/classe do herói na hora!
   - ✅ **Rota de Fuga Homebrew:** Permite customizações manuais de atributos e dados adicionados do zero a qualquer momento da criação.
   - ✅ **Injeção de Ficha Automatizada:** Grava e injeta escolhas de atributos, perícias e magias (calculando CDs e bônus dinâmicos de classe) diretamente na ficha ativa do Firebase.
+  - ✅ **Correções do Criador (Wizard Fixes):**
+    - Evolução completa com injeção automática de todas as habilidades da Subclasse.
+    - Janela informativa estendida detalhando a lore, proficiências, dados de vida e características completas da classe.
+    - Efeitos sonoros imersivos integrados (`AudioManager`) ao rolar ou distribuir atributos.
+    - Dinheiro inicial integrado na mochila contendo a contagem e PO correta na algibeira.
+    - Tradução integral em tempo real de todas as características para o Português.
+    - Correção da sincronização de valores de atributos no Firebase.
+    - Soma correta dos atributos com bônus de linhagem e origem (+2 e +1) incluídos no cálculo final.
+    - Eliminação completa de falhas críticas ou congelamento da UI ao selecionar opções personalizadas (Homebrew).
+    - Remoção do botão de "resetar" na ficha para atributos com valores alterados, mantendo apenas a rolagem natural de dados 3D.
 
 ## 🚀 Próximas Implementações (Pendentes)
 
-### 1. Fix - bug nas magia.
+### 1. Fix -
 
-- Magias não permite editar descrição e nem excluir.
--
+- caracteristicas ainda não vem traduzidas.
+-Audio - permitir cortar audios maiores que 20s e sincronizar o áudio individual do player para todos os outros players.
+-Audio - Não limitar quantidade de audios que o jogador consegue por
 
-### 2. 🎙️ Narrador Inteligente (Gemini)
+### 2. 🎙️ Narrador Inteligente (Gemini) - NAO ADERI
 
 - **Conceito:** A Inteligência Artificial reagindo em tempo real ao destino dos dados (Críticos e Falhas).
 
-### 4. 🐺 Pets, Familiares e Montarias
+### 4. 🐺 Pets, Familiares e Montarias - PRIORIZAÇÃO APÓS CRIAÇÃO DO PERSONAGEM
 
 - **Conceito:** Aba dedicada na ficha para Pets com tokens independentes no mapa.
 
-### 🃏 5. Deck de Cartas Sincronizado
+### 🃏 5. Deck de Cartas Sincronizado - AINDA EM DUVIDA
 
 - **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
 
-### ☣️ 7. Zonas de Perigo Automáticas (Hazards)
+### ☣️ 7. Zonas de Perigo Automáticas (Hazards) - PRIORIZAÇÃO APÓS PETS
 
 - **Conceito:** Áreas de dano contínuo (lava, gás) que aplicam efeitos automaticamente ao entrar.
 
-### 🛡️ 8. Automação Tática de Condições
+### 🛡️ 8. Automação Tática de Condições - PRIORIZAÇÃO APÓS HAZARDS
 
 - **Conceito:** Pulo automático de turnos para personagens paralisados e dano contínuo (sangramento/fogo) automatizado.
 
-### 🩸 9. Cicatrizes de Batalha (Efeitos Persistentes)
+### 🩸 9. Cicatrizes de Batalha (Efeitos Persistentes) - PRIORIZAÇÃO APÓS AUTOMAÇÃO TÁTICA
 
 - **Conceito:** Marcas de magias (crateras, queimaduras) que permanecem no mapa.
 
-### 💬 10. Tinta Mágica (Laser Pointer)
+### 💬 10. Tinta Mágica (Laser Pointer) - PRIORIZAÇÃO APÓS CICATRIZES DE BATALHA
 
 - **Conceito:** Desenhos temporários que desaparecem após 3 segundos para indicar táticas.
 
-### 👁️ 11. Mini-Ficha Rápida (Tooltip de Monstro)
+### 👁️ 11. Mini-Ficha Rápida (Tooltip de Monstro) - PRIORIZAÇÃO APÓS TINTA MÁGICA
 
 - **Conceito:** Resumo de status ao passar o mouse sobre tokens para o Mestre.
 
@@ -337,26 +348,26 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
 
 ## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL)
 
-### 👑 Para Facilitação do Mestre (DM QoL)
+### 👑 Para Facilitação do Mestre (DM QoL) - PRIORIZAÇÃO APÓS MINI-FICHA RÁPIDA
 
-- **⚡ Distribuidor de Dano/Cura em Massa (Mass Damage/Heal Broadcaster):**
+- **⚡ Distribuidor de Dano/Cura em Massa (Mass Damage/Heal Broadcaster):** - JÁ EXISTENTE NO PROGRAMA
   - **Conceito:** Um controle central onde o mestre pode digitar um valor, selecionar múltiplos jogadores (ou monstros) e aplicar dano/cura ou condições a todos simultaneamente com um único clique (excelente para efeitos de área como bolas de fogo ou cura em massa!).
-- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):**
+- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):** - EXCELENTE IDEIA
   - **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
-- **📌 Marcador Tático Espacial (DM Focus & Ping):**
+- **📌 Marcador Tático Espacial (DM Focus & Ping):** - JÁ EXISTENTE NO PROGRAMA
   - **Conceito:** O mestre segura `Shift` e clica em qualquer ponto do Battlemap para gerar um ping brilhante e mover a câmera de todos os jogadores ativos diretamente para aquele local de foco.
-- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
+- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):** - ATUALIZAÇÃO DE FEATURE JÁ EXISTENTE
   - **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades.
 
-### ⚔️ Para Facilitação dos Jogadores (Player QoL)
+### ⚔️ Para Facilitação dos Jogadores (Player QoL) - PRIORIZAÇÃO APÓS O DM QoL
 
-- **🗡️ HUD Flutuante de Ações Rápidas (Quick Action HUD):**
+- **🗡️ HUD Flutuante de Ações Rápidas (Quick Action HUD):** - EXISTE APENAS A PARTE DO HP
   - **Conceito:** Uma pequena barra colapsável no canto da tela que abriga atalhos das 3 principais armas/magias do jogador, permitindo realizar ataques e rolar dano com 1 clique sem abrir a aba de combate ou rolar a ficha.
 - **🏥 Gestor Rápido de Descanso Curto (Short Rest Recovery):**
   - **Conceito:** Uma interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando o bônus de Constituição e recuperando a vida do personagem de forma automatizada e segura.
-- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):**
+- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):** - GOSTEI MUITO DESSA IDEIA
   - **Conceito:** O sistema lê as condições ativas na ficha (ex: _Envenenado_ ou _Caído_) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
-- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):**
+- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):** - GOSTEI MUITO DESSA IDEIA
   - **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
 
 ---

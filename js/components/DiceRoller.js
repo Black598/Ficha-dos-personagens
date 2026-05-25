@@ -257,7 +257,7 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
         }
         animate(performance.now());
 
-        function rollActiveDice(sides, forcedSecret = null, forcedModifier = null, forcedMode = null, forcedQuantity = null) {
+        function rollActiveDice(sides, forcedSecret = null, forcedModifier = null, forcedMode = null, forcedQuantity = null, forcedLabel = null) {
             if (!sides || isRolling) return;
             isRolling = true;
             if (tabletopMode) setTabletopActive(true);
@@ -333,7 +333,7 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
                 material.metalness = 1.0;
             }
 
-            currentRollData = { sides, modifier, mode, rolls: [], isSecret };
+            currentRollData = { sides, modifier, mode, rolls: [], isSecret, label: forcedLabel };
             console.log(`🎲 Rolling ${numDice}d${sides} (quantity=${quantity}, mode=${mode})`);
 
 
@@ -434,7 +434,7 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
         }
 
         function onRollComplete() {
-            const { sides, modifier, mode, rolls, isSecret } = currentRollData;
+            const { sides, modifier, mode, rolls, isSecret, label: currentLabel } = currentRollData;
             let finalRaw; let rollTextExtra = '';
             if (mode === 'vantagem') {
                 finalRaw = Math.max(...rolls);
@@ -453,10 +453,16 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
             const finalResult = finalRaw + modifier;
             let modStr = modifier !== 0 ? (modifier > 0 ? `+${modifier}` : `${modifier}`) : '';
             const qLabel = rolls.length > 1 ? `${rolls.length}d` : `d`;
-            if(diceLabelRef.current) diceLabelRef.current.textContent = `${qLabel}${sides}${modStr} = ${finalResult}${rollTextExtra}`;
+            const formulaStr = `${qLabel}${sides}${modStr}${rollTextExtra}`;
+            const labelText = currentLabel ? `${currentLabel} (${formulaStr})` : formulaStr;
+
+            if(diceLabelRef.current) {
+                diceLabelRef.current.textContent = currentLabel 
+                    ? `${currentLabel}: ${formulaStr} = ${finalResult}` 
+                    : `${formulaStr} = ${finalResult}`;
+            }
             
-            const label = (`${qLabel}${sides}${modStr}${rollTextExtra}`).trim();
-            rollDice(sides, finalResult, label, isSecret);
+            rollDice(sides, finalResult, labelText.trim(), isSecret);
 
             if (tabletopMode) {
                 hiderTimeoutRef.current = setTimeout(() => {
@@ -487,7 +493,7 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
     React.useEffect(() => {
         if (externalRoll && window._dmRollTrigger) {
             console.log("🎲 [DiceRoller] Handling External Roll:", externalRoll);
-            window._dmRollTrigger(externalRoll.sides, externalRoll.secret, externalRoll.modifier, externalRoll.mode, externalRoll.quantity || 1);
+            window._dmRollTrigger(externalRoll.sides, externalRoll.secret, externalRoll.modifier, externalRoll.mode, externalRoll.quantity || 1, externalRoll.label || '');
         }
     }, [externalRoll]);
 
