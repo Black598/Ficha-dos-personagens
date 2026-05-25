@@ -469,18 +469,44 @@ export function MasterView({
                                 className: "bg-amber-600 hover:bg-amber-500 px-4 rounded-xl font-black text-white transition-all shadow-lg"
                             }, "+")
                         ]),
-                        el('button', {
-                            onClick: () => {
-                                const players = allCharacters
-                                    .filter(c => c.name.toLowerCase() !== 'mestre' && !c.pendingDeletion)
-                                    .map(c => ({ id: Date.now() + Math.random(), name: c.name, value: 0 }));
-                                
-                                const current = turnState?.initiativeOrder || [];
-                                const filteredPlayers = players.filter(p => !current.some(c => c.name === p.name));
-                                updateInitiative([...current, ...filteredPlayers]);
-                            },
-                            className: "w-full bg-slate-800 hover:bg-slate-700 text-[9px] font-black uppercase tracking-widest py-2 rounded-xl border border-slate-700 transition-all mb-2"
-                        }, "🧙 Adicionar Todos os Jogadores"),
+                        el('div', { key: 'ini-actions-grid', className: "grid grid-cols-2 gap-2 mb-2" }, [
+                            el('button', {
+                                onClick: () => {
+                                    const players = allCharacters
+                                        .filter(c => c.name.toLowerCase() !== 'mestre' && !c.pendingDeletion)
+                                        .map(c => ({ id: Date.now() + Math.random(), name: c.name, value: 0 }));
+                                    
+                                    const current = turnState?.initiativeOrder || [];
+                                    const filteredPlayers = players.filter(p => !current.some(c => c.name === p.name));
+                                    updateInitiative([...current, ...filteredPlayers]);
+                                },
+                                className: "bg-slate-800 hover:bg-slate-700 text-[8px] font-black uppercase tracking-widest py-2 rounded-xl border border-slate-700 transition-all text-slate-300"
+                            }, "🧙 Add Jogadores"),
+                            el('button', {
+                                onClick: () => {
+                                    const activeTokens = sessionState.battlemap?.tokens || [];
+                                    const npcTokens = activeTokens.filter(t => t.type === 'monster' || t.type === 'npc');
+                                    if (npcTokens.length === 0) {
+                                        alert("Nenhum Monstro ou NPC encontrado no mapa!");
+                                        return;
+                                    }
+                                    const current = turnState?.initiativeOrder || [];
+                                    const rolledNPCs = npcTokens.map(t => {
+                                        const d20 = Math.floor(Math.random() * 20) + 1;
+                                        return {
+                                            id: `npc_ini_${t.id}`,
+                                            name: t.name,
+                                            value: d20
+                                        };
+                                    });
+                                    // Remove duplicados de NPCs e mescla com a iniciativa atual
+                                    const cleanCurrent = current.filter(c => !npcTokens.some(n => n.name === c.name));
+                                    updateInitiative([...cleanCurrent, ...rolledNPCs].sort((a, b) => b.value - a.value));
+                                    AudioManager.play('dice');
+                                },
+                                className: "bg-amber-950/40 hover:bg-amber-900/60 text-amber-500 border border-amber-500/30 text-[8px] font-black uppercase tracking-widest py-2 rounded-xl transition-all"
+                            }, "👹 Rolar Inic. NPCs")
+                        ]),
 
                         el('div', { 
                             key: 'ini-list',

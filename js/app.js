@@ -619,7 +619,49 @@ function App() {
 
   const rollDice = async (sides, force = null, label = '', secret = false) => {
     const res = force !== null ? force : Math.floor(Math.random() * sides) + 1;
-    await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('rolls').add({ playerName: characterName || "Anônimo", sides, result: res, label, secret, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+    
+    let finalLabel = label;
+    // Automação de Alvo (Target Lock Reticle)
+    if (sides === 20 && characterName) {
+      const target = sessionState.targetLock?.[characterName];
+      if (target) {
+        // Encontra o token do alvo no mapa
+        const targetToken = sessionState.battlemap?.tokens?.find(tok => tok.id === target.tokenId);
+        let targetCA = 10;
+        if (targetToken && targetToken.ca !== undefined && !isNaN(parseInt(targetToken.ca))) {
+          targetCA = parseInt(targetToken.ca);
+        } else {
+          // Busca no bestiário da biblioteca
+          const library = sessionState.library || {};
+          const bestiary = library.bestiary || [];
+          const bestiaryItem = bestiary.find(b => b.name.toLowerCase() === target.tokenName.toLowerCase());
+          if (bestiaryItem && bestiaryItem.ca !== undefined && !isNaN(parseInt(bestiaryItem.ca))) {
+            targetCA = parseInt(bestiaryItem.ca);
+          }
+        }
+        
+        // Verifica se a label se refere a um teste de ataque ou conjuração
+        const isAttack = label.toLowerCase().includes('ataque') || 
+                         label.toLowerCase().includes('cast') || 
+                         label.toLowerCase().includes('conjuração') || 
+                         label.toLowerCase().includes('magia') ||
+                         label.toLowerCase().includes('casting');
+                         
+        if (isAttack) {
+          const hit = res >= targetCA;
+          finalLabel = `${label} [🎯 ${hit ? 'ACERTOU' : 'ERROU'} no alvo ${target.tokenName} (CA: ${targetCA})]`;
+        }
+      }
+    }
+
+    await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('rolls').add({ 
+      playerName: characterName || "Anônimo", 
+      sides, 
+      result: res, 
+      label: finalLabel, 
+      secret, 
+      timestamp: firebase.firestore.FieldValue.serverTimestamp() 
+    });
   };
 
   const upgradeTalent = (tid, lv) => {
@@ -849,7 +891,7 @@ function App() {
   }).filter(Boolean).join(' ') : '';
 
   const LibraryOverlay = isLibraryOpen && el(LibraryView, { key: 'lib', mode: view === 'master' ? 'master' : 'player', libraryData: sessionState.library || {}, updateSessionState, onBack: () => setIsLibraryOpen(false) });
-  const BattlemapOverlay = isBattlemapOpen && el(BattlemapView, { key: 'map', mode: view === 'master' ? 'master' : 'player', battlemapData: sessionState.battlemap || {}, monsters: sessionState.monsters || [], libraryData: sessionState.library || {}, allCharacters, characterName, turnState, advanceTurn, updateSessionState, onBack: () => setIsBattlemapOpen(false) });
+  const BattlemapOverlay = isBattlemapOpen && el(BattlemapView, { key: 'map', mode: view === 'master' ? 'master' : 'player', battlemapData: sessionState.battlemap || {}, sessionState, monsters: sessionState.monsters || [], libraryData: sessionState.library || {}, allCharacters, characterName, turnState, advanceTurn, updateSessionState, onBack: () => setIsBattlemapOpen(false) });
   const BargainOverlay = isBargainOpen && el(DevilsBargain, { key: 'barg', mode: view === 'master' ? 'master' : 'player', bargainData: sessionState.devilsBargain || { categories: BARGAIN_EFFECTS, activeBargains: [] }, updateSessionState, onBack: () => setIsBargainOpen(false), allPlayers: allCharacters.filter(c => c.name.toLowerCase() !== 'mestre').map(c => c.name), characterName });
   const LetterOverlay = showLetter && el('div', { key: 'let', onClick: () => setShowLetter(false), className: "fixed top-24 right-8 z-[500] cursor-pointer animate-bounce-in" }, el('div', { className: "bg-[#fdf6e3] p-5 rounded-2xl shadow-2xl border-4 border-[#d35400]" }, "✉️ Nova Carta"));
   const LootOverlay = (sessionState.activeLoot?.approved && (sessionState.activeLoot.target === 'all' || sessionState.activeLoot.target === characterName)) && el(LootChest, { key: 'loot', loot: sessionState.activeLoot, characterName, onClaimItem: claimLootItem, onClaimGold: claimLootGold, onClose: clearLoot });

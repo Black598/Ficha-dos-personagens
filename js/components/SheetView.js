@@ -50,7 +50,7 @@ export function SheetView({
     updateSessionState,
     handleDescansoLongo,
     setEditableSheetData,
-    triggerExternalRoll,
+    triggerExternalRoll: rawTriggerExternalRoll,
     recentRolls,
     setIsBargainOpen,
     sendChatMessage,
@@ -70,6 +70,54 @@ export function SheetView({
     onOpenAudioSettings
 }) {
     const charData = characterSheetData; // Alias para compatibilidade com código legado
+
+    // --- AUTOMACÃO DE CONDIÇÕES (QoL Auto-Modifiers) ---
+    const rawConds = characterSheetData?.info?.['Condicoes'] || '[]';
+    const activeConditions = safeParseJSON(rawConds);
+
+    const getAutoRollMode = (baseMode = 'normal') => {
+        if (baseMode !== 'normal') return baseMode; // Respeita a escolha manual
+        const hasDisadvantage = activeConditions.some(c => 
+            ['envenenado', 'caído', 'cego', 'assustado', 'frightened', 'poisoned', 'prone', 'blinded'].includes(c.name.toLowerCase())
+        );
+        const hasAdvantage = activeConditions.some(c => 
+            ['invisível', 'invisible'].includes(c.name.toLowerCase())
+        );
+        if (hasDisadvantage && hasAdvantage) return 'normal';
+        if (hasDisadvantage) return 'disadvantage';
+        if (hasAdvantage) return 'advantage';
+        return 'normal';
+    };
+
+    const getAutoRollLabel = (baseLabel = '', resolvedMode = 'normal') => {
+        if (resolvedMode === 'normal') return baseLabel;
+        const activeCondNames = activeConditions
+            .filter(c => {
+                const name = c.name.toLowerCase();
+                if (resolvedMode === 'disadvantage') {
+                    return ['envenenado', 'caído', 'cego', 'assustado', 'frightened', 'poisoned', 'prone', 'blinded'].includes(name);
+                } else {
+                    return ['invisível', 'invisible'].includes(name);
+                }
+            })
+            .map(c => c.name)
+            .join(', ');
+
+        if (activeCondNames) {
+            return `${baseLabel} [Auto: ${resolvedMode === 'disadvantage' ? 'Desvantagem' : 'Vantagem'} (${activeCondNames})]`;
+        }
+        return baseLabel;
+    };
+
+    const triggerExternalRoll = (sides, secret = false, modifier = 0, mode = 'normal', quantity = 1, label = '') => {
+        let finalMode = mode;
+        let finalLabel = label;
+        if (sides === 20 && mode === 'normal') {
+            finalMode = getAutoRollMode(mode);
+            finalLabel = getAutoRollLabel(label, finalMode);
+        }
+        rawTriggerExternalRoll(sides, secret, modifier, finalMode, quantity, finalLabel);
+    };
 
     const [isEditingInventory, setIsEditingInventory] = useState(false);
 
@@ -616,9 +664,6 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
     };
 
     // Renderiza a ficha
-    // Parse das Condições
-    const rawConds = characterSheetData.info?.['Condicoes'] || '[]';
-    const activeConditions = safeParseJSON(rawConds);
 
     const isMyTurn = turnState?.activeChar === characterName;
 

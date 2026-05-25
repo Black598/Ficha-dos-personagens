@@ -4,256 +4,166 @@ Este documento organiza o progresso e as próximas funcionalidades do sistema.
 
 ---
 
+## 🚀 Próximas Implementações (Pendentes)
+
+### 1. 🐺 Pets, Familiares e Montarias - PRIORIZAÇÃO APÓS CRIAÇÃO DO PERSONAGEM
+- **Conceito:** Aba dedicada na ficha para Pets com tokens independentes no mapa.
+
+### 🃏 2. Deck de Cartas Sincronizado - AINDA EM DUVIDA
+- **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
+
+### ☣️ 3. Zonas de Perigo Automáticas (Hazards) - PRIORIZAÇÃO APÓS PETS
+- **Conceito:** Áreas de dano contínuo (lava, gás) que aplicam efeitos automaticamente ao entrar.
+
+### 🛡️ 4. Automação Tática de Condições - PRIORIZAÇÃO APÓS HAZARDS
+- **Conceito:** Pulo automático de turnos para personagens paralisados e dano contínuo (sangramento/fogo) automatizado.
+
+### 🩸 5. Cicatrizes de Batalha (Efeitos Persistentes) - PRIORIZAÇÃO APÓS AUTOMAÇÃO TÁTICA
+- **Conceito:** Marcas de magias (crateras, queimaduras) que permanecem no mapa.
+
+### 💬 6. Tinta Mágica (Laser Pointer) - PRIORIZAÇÃO APÓS CICATRIZES DE BATALHA
+- **Conceito:** Desenhos temporários que desaparecem após 3 segundos para indicar táticas.
+
+### 👁️ 7. Mini-Ficha Rápida (Tooltip de Monstro) - PRIORIZAÇÃO APÓS TINTA MÁGICA
+- **Conceito:** Resumo de status ao passar o mouse sobre tokens para o Mestre.
+
+---
+
+## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL) - Pendentes
+
+### 👑 Para Facilitação do Mestre (DM QoL) - PRIORIZAÇÃO APÓS MINI-FICHA RÁPIDA
+- **🎲 Rolagem Expressa de Iniciativa (NPC Fast Initiative):**
+  - **Conceito:** Rolagem automática de iniciativa para todos os NPCs e monstros ativos no combate baseada em suas fichas do bestiário, organizando e iniciando a ordem de turnos instantaneamente.
+- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
+  - **Conceito:** Um gerador rápido alimentado pela IA Gemini que cria um nome, traço de personalidade marcante, segredo oculto e um boato que o NPC conhece em 2 segundos para auxiliar na improvisação em tavernas ou cidades. (Não vai para o bestiário, é só para o Mestre usar na hora).
+
+### ⚔️ Para Facilitação dos Jogadores (Player QoL) - PRIORIZAÇÃO APÓS O DM QoL
+
+- **🧪 Calculadora e Automação de Condições (Auto-Modifiers):**
+  - **Conceito:** O sistema lê as condições ativas na ficha (ex: _Envenenado_ ou _Caído_) e aplica desvantagem ou vantagem automaticamente nos testes de dados pertinentes, poupando cálculo manual.
+- **🎯 Retícula de Marcação de Alvo (Target Lock Reticle):**
+  - **Conceito:** O jogador clica no token de um monstro para marcá-lo como "Alvo Ativo". Suas rolagens subsequentes de ataque no chat exibirão automaticamente se atingiram ou falharam contra a CA secreta do alvo!
+
+---
+
 ## ✅ Concluídos
 
 As funcionalidades abaixo já foram implementadas e estão operacionais.
 
 ### 1. 🎒 Inventário Visual (Grid/Slots) & Equipamentos
-
-- **Status:** Concluído (Refinado)
 - **Features:** Grid 24 slots, ícones automáticos, sistema de equipar, bônus dinâmicos e **Adição Direta de Itens** (sem texto).
 
 ### 2. ⚔️ Combate Avançado & Iniciativa
-
-- **Status:** Concluído
 - **Features:**
   - **Iniciativa Drag & Drop:** Reordene combatentes arrastando.
   - **Edição Direta:** Altere valores na lista.
   - **Ações em Massa:** Selecione múltiplos heróis para aplicar Dano, Cura ou XP de uma vez.
   - **Adição Rápida:** Botão para carregar todos os jogadores na iniciativa.
-  - ✅ **Tutoriais Integrados:** Guias atualizados para Mestre e Jogadores cobrindo VTT, Som e Alquimia.
+  - **Tutoriais Integrados:** Guias atualizados para Mestre e Jogadores cobrindo VTT, Som e Alquimia.
 
 ### 3. ⛈️ Clima e Imersão Atmosférica
-
-- **Status:** Concluído (Expandido)
 - **Features:** 10 efeitos sincronizados — Chuva, Neve, Fogo, **Tempestade** ⚡ (relâmpagos), **Tempestade de Areia**, **Pétalas** 🌸, Névoa, Lua de Sangue, Veneno e Noite. Invisíveis para o Mestre.
 
 ### 4. 👤 Gerador de NPCs (IA)
-
-- **Status:** Concluído
 - **Features:** Integração com Gemini para gerar NPCs completos (Nome, Background, Segredos e Stats) com um clique.
 
 ### 5. 🏰 Gestão de Campanhas & Importação
-
-- **Status:** Concluído
 - **Features:** Criação de salas, exclusão atômica de dados e importação via ID para recuperação de salas.
 
 ### 6. 💰 Loot, Barganhas e Biblioteca
-
-- **Status:** Concluído
 - _Sistemas base de exploração e interação._
 
-### 7. 🐾 Glossário Animal & Bestiário
-
-- **Status:** Concluído
+### 7. 🐾 Bestiário & Glossário com Busca Inteligente
 - **Features:**
-  - **Monstros** 👹: Aba exclusiva do Mestre com CR, PV, CA, Tipo e Habilidades.
-  - **Glossário Animal** 🐾: Aberto para todos os jogadores registrarem animais descobertos na campanha.
-  - Modal de detalhe com stats completos; deleção exclusiva do Mestre.
+  - **Monstros** 👹: Aba do Mestre com CR, PV, CA, Tipo e Habilidades.
+  - **Glossário Animal** 🐾: Aberto para jogadores registrarem animais descobertos.
+  - **Filtros Avançados:** Filtro por CA, PV, Tipo e ND (CR), com ordenação dinâmica e busca textual rápida.
 
-### 8. 🔊 Soundboard Sincronizado
-
-- **Status:** Concluído
+### 8. 🔊 Soundboard Sincronizado & Global
 - **Features:**
-  - ✅ **Atmosferas:** Músicas de fundo em loop (Taverna, Floresta, Combate, etc.) com suporte a **YouTube**.
-  - ✅ **Sincronização:** Quando o mestre toca uma música, ela toca para todos em tempo real.
-  - ✅ **Sincronização Audiovisual:** Ao mudar o clima visual (Chuva, Neve), o áudio correspondente toca automaticamente.
-  - ✅ **Criação Dinâmica:** Botão (+) para o mestre adicionar suas próprias atmosferas personalizadas.
-  - ✅ **Menu Hambúrguer SFX:** Biblioteca expandida de efeitos sonoros categorizados (Combate, Criaturas, Ambiente).
-  - ✅ **Controle de Volume:** Slider para ajustar o volume da música ambiente globalmente.
-  - ✅ **Instant SFX:** Sons rápidos para feedback imediato.
+  - **Atmosferas:** Músicas de fundo em loop (Taverna, Floresta, Combate, etc.) com suporte a **YouTube**.
+  - **Sincronização:** Quando o mestre toca uma música, ela toca para todos em tempo real.
+  - **Sincronização Audiovisual:** Ao mudar o clima visual (Chuva, Neve), o áudio correspondente toca automaticamente.
+  - **Criação Dinâmica:** Botão (+) para o mestre adicionar atmosferas personalizadas.
+  - **Menu Hambúrguer SFX:** Biblioteca expandida de efeitos sonoros categorizados.
+  - **Controle de Volume:** Slider para ajustar o volume globalmente.
+  - **Instant SFX:** Sons rápidos para feedback imediato.
 
 ### 9. 🗺️ Mapa de Batalha (VTT) Integrado
-
-- **Status:** Concluído
 - **Features:**
-  - ✅ **Fase 1:** Pan, Zoom e renderização de Grid e Fundo em alta resolução.
-  - ✅ **Fase 2:** Sistema de Tokens Drag & Drop, sincronização em tempo real e Snap-to-grid.
-  - ✅ **Fase 3:** Sistema de Auras em tokens, efeitos de ataques no mapa e marcadores visuais.
-  - ✅ **Fase 4:** Gestão Multi-Mapas, Fog of War (Névoa de Guerra) e Sistema de Props.
-  - ✅ **Fase 5:** Visão Dinâmica (Tokens de jogadores revelam névoa ao redor).
-  - ✅ **Fase 6:** Sistema de Dados 3D persistente integrado na UI do mapa.
+  - **Fase 1:** Pan, Zoom e grid de alta resolução.
+  - **Fase 2:** Tokens Drag & Drop, sincronização em tempo real e Snap-to-grid.
+  - **Fase 3:** Auras em tokens, efeitos de ataques e marcadores visuais.
+  - **Fase 4:** Gestão Multi-Mapas, Fog of War (Névoa de Guerra) e Props.
+  - **Fase 5:** Visão Dinâmica (Tokens revelam névoa ao redor).
+  - **Fase 6:** Sistema de Dados 3D persistente integrado na UI do mapa.
 
 ### 10. 🗺️ Mapa do Mundo Interativo (Atlas)
-
-- **Status:** Concluído
 - **Features:**
-  - ✅ **Fase 1:** Renderização de Mapa Mundi com Pan/Zoom independente.
-  - ✅ **Fase 2:** Sistema de Pins de Localidade com descrição e notas de lore.
-  - ✅ **Fase 3:** Sistema de "Fast Travel" (clicar no pin abre o mapa de batalha daquela região).
-  - ✅ **Fase 4:** Integração com Google Drive para mapas de alta definição.
+  - **Fase 1:** Renderização de Mapa Mundi com Pan/Zoom independente.
+  - **Fase 2:** Pins de Localidade com lore.
+  - **Fase 3:** "Fast Travel" (abrir mapa de batalha da região).
+  - **Fase 4:** Integração com Google Drive para mapas HD.
 
 ### 11. 🧪 Alquimia e Crafting
-
-- **Status:** Concluído
-- **Features:**
-  - ✅ **Dois Modos:** Caldeirão (Alquimia) e Bigorna (Forja).
-  - ✅ **Sistema de Receitas:** Combinações lógicas de itens (ex: Erva + Água = Poção).
-  - ✅ **Guia IA (Gemini):** Botão para perguntar ao oráculo o que pode ser criado com os itens selecionados.
-  - ✅ **Integração de Inventário:** Itens são consumidos e o resultado é adicionado automaticamente.
-  - ✅ **Feedback Visual:** Animações e cores específicas para cada modo de criação.
+- **Features:** Caldeirão e Bigorna com receitas, IA (Gemini) integrada, consumo automático de ingredientes e feedback visual.
 
 ### 12. 🛒 Loja do Mestre (Trading System)
+- **Features:** Vitrine de venda, geração de itens por IA, especialização de vendedores, raridades de itens e sistema de compra automatizado.
 
-- **Status:** Concluído (Avançado)
+### 13. 🔊 Soundpad dos Jogadores com Corte Personalizado & Sem Limites
 - **Features:**
-  - ✅ **Vitrine do Mestre:** Interface para colocar itens à venda com nome, ícone e descrição.
-  - ✅ **Geração por IA (Gemini):** Botão ✨ para gerar itens únicos baseados no contexto da loja.
-  - ✅ **Especialização de Vendedores:** Categorias como Armeiro, Alquimista, Joalheiro, etc.
-  - ✅ **Economia Dinâmica:** Modificadores de preço e contexto narrativo (inflação, escassez, descontos).
-  - ✅ **Sistema de Raridades:** Cores e categorias (Comum a Lendário) integradas.
-  - ✅ **Atributos Secretos:** Status técnicos visíveis apenas para o mestre antes da compra.
-  - ✅ **Compra Automática:** Dedução de PO e adição ao inventário com revelação automática de status.
-  - ✅ **Controle Master:** Botão de cadeado 🔓/🔒 para abrir/fechar a loja para jogadores em tempo real.
-
-### 13. 🔊 Soundpad dos Jogadores (Player Soundboard)
-
-- **Status:** Concluído
-- **Features:**
-  - Interface customizável para os jogadores carregarem áudios de até 20 segundos.
-  - Suporte para upload de arquivo (MP3/WAV) ou links.
-  - Áudios disparados por um jogador são sincronizados e tocados para **todos** na sala em tempo real.
-  - O soundpad é salvo individualmente na ficha de cada personagem.
+  - Interface customizável para os jogadores carregarem áudios e links (Max 8MB por arquivo).
+  - **Sem limite de quantidade de áudios** por personagem.
+  - **Slicing de Áudio:** Pré-visualização do áudio com slider interativo para cortar e escolher uma janela de no máximo 20 segundos para tocar.
+  - **Sincronização Global:** Áudios disparados tocam automaticamente para todos os jogadores online.
 
 ### 🎲 14. Personalização de Dados (Dice Skins)
-
-- **Status:** Concluído
-- **Features:**
-  - ✅ **Skins:** Escolha de materiais (Metal, Cristal Magico, Magma) integrados com materiais avançados de ThreeJS.
-  - ✅ **Customização:** Color picker livre para customizar a cor dos dados rolando em tempo real.
-  - ✅ **Trilha Visual:** Efeitos de partículas e brilho (rastro) durante a rolagem para skins mágicas.
-  - ✅ **Persistência:** Dados salvos localmente (`localStorage`) para uso contínuo.
-  - ✅ **Interface In-Game:** Botão "Dados" na ficha que abre o Modal de customização diretamente do personagem.
+- **Features:** Skins avançadas em 3D (Metal, Cristal, Magma), color picker livre, trilha de partículas brilhante e persistência local.
 
 ### 🕒 15. Relógio de Sessão (In-Game Time)
-
-- **Status:** Concluído
-- **Features:**
-  - ✅ **Controle de Tempo:** Interface para o Mestre avançar blocos de 10 minutos, 1 hora ou 8 horas (Descanso).
-  - ✅ **Sincronia Global:** Um relógio persistente na tela de todos os jogadores (sobreposição visual global) sincronizado com o Firebase.
-  - ✅ **Iluminação Dinâmica:** O ambiente transita automaticamente de "Normal" para "Noite" (ou vice-versa) ao passar das 06:00 ou das 18:00.
+- **Features:** Avanço do tempo pelo Mestre, Relógio persistente para todos e iluminação diurna/noturna reativa automática.
 
 ### 🌫️ 16. Névoa de Guerra Dinâmica (Dynamic Fog of War)
-
-- **Status:** Concluído
-- **Features:**
-  - ✅ **Ferramenta de Parede:** O mestre pode traçar linhas estruturais no mapa que interagem com o sistema de visão global.
-  - ✅ **Linha de Visão (LoS):** Cálculo dinâmico que impede que as áreas reveladas pelos jogadores atravessem paredes/obstáculos.
-  - ✅ **Raio de Visão Pessoal:** A neblina é dinamicamente removida em tempo real nas posições dos tokens baseada no atributo 'Visão (sqr)' de cada um.
+- **Features:** Traçado de paredes (obstáculos), cálculo de Linha de Visão (LoS) em tempo real e remoção automática de névoa baseado no raio de visão do token.
 
 ### 📱 17. Otimização Mobile-First & UX
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Menus Responsivos (☰):** Implementação de menus hambúrguer em todas as visualizações (Ficha, Mapa e Atlas) para evitar overflow e scroll horizontal.
-  - ✅ **Layout de Relógio e Chat:** Reposicionamento dinâmico do relógio e do chat no celular, liberando espaço para a jogabilidade.
-  - ✅ **Configuração de Tokens Mobile:** Menu de contexto (long press) agora centralizado e rolável no mobile para fácil acesso a todas as opções.
-  - ✅ **Controles de Mapa Mobile:** Todas as ferramentas de desenho e mestre movidas para o menu hambúrguer no VTT.
-  - ✅ **Ajuste de Precisão:** Fim do desalinhamento de tokens e marcadores em telas de alta densidade de pixels.
-  - ✅ **Sincronização de Loja:** Toggle de habilitar/desabilitar loja integrado no menu hambúrguer do Mestre.
+- **Features:** Menus hambúrguer responsivos, reposicionamento de chat/relógio, HUD centralizado e ajuste de pixels.
 
 ### 🎬 18. Apresentação Cinematográfica (Modo "Cutscene")
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Revelação Dramática:** O mestre pode escurecer a tela de todos, exibir imagens centralizadas e tocar áudios de impacto simultaneamente.
-  - ✅ **Transição de Áudio:** Suporte a Fade Out e Playlist automática.
+- **Features:** Revelação dramática, fade-in de imagem de impacto centralizada e som sincronizado para todos.
 
 ### 🔒 19. Camada de Segurança e Multi-Campanha (Portão & PIN)
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Landing Page:** Nova porta de entrada para seleção de campanhas, evitando carregamento direto da última sala.
-  - ✅ **Senhas Dual-Layer:** Diferenciação entre **Senha da Sala** (acesso global) e **Senha de Mestre** (acesso administrativo).
-  - ✅ **Autenticação Persistente:** Mestre e Jogadores só precisam digitar suas senhas/PINs uma vez por sessão.
-  - ✅ **PIN de Personagem:** Trava individual de 4 dígitos para cada ficha.
-  - ✅ **Bypass de Mestre:** O Mestre pode entrar em qualquer ficha sem PIN após se autenticar.
-  - ✅ **Exclusão Segura:** Proteção contra exclusão acidental de salas exigindo senha ou confirmação textual.
+- **Features:** Landing page para salas, senhas de sala e de mestre, autenticação persistente e PIN de 4 dígitos individual de personagem.
 
 ### 🧙‍♂️ 20. Assistente de Criação (Creation Mentor)
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Sidebar Inteligente:** Um assistente lateral acessível diretamente da ficha.
-  - ✅ **Geração de Atributos Dinâmica:** O mestre define a regra (ex: 8d20 drop 2) e o mentor executa a rolagem 3D e o descarte automático.
-  - ✅ **Consulta de Regras (Wiki):** Busca rápida por classes, raças e habilidades usando o conhecimento do Wikidot via IA.
-  - ✅ **Mentor Chat:** Chat direto para tirar dúvidas de "como jogar" ou "como preencher" a ficha.
-  - ✅ **Distribuição Prática:** Interface visual para gerenciar os resultados das rolagens de atributos.
+- **Features:** Sidebar inteligente com rolagem de atributos 3D assistida, wiki do D&D via AI, chat consultivo de regras e distribuição visual.
 
 ### 🎒 21. Interface de Abas Estilo Minecraft & Painéis Separados
+- **Features:** Abas Minecraft organizadas, menu horizontal superior livre de sobreposições e localização segura do PIN nas Configurações.
 
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Abas Temáticas:** Menu hambúrguer substituído por um menu superior com abas inspiradas no inventário do Minecraft (Inventário, VTT, Customização, Devils Bargain, Grimório/FAQ, Biblioteca, Configurações).
-  - ✅ **Sem Sobreposição:** O menu de ações flutuantes e itens fixos foram reorganizados em paralelo/abaixo para garantir que nunca se sobreponham.
-  - ✅ **PIN Seguro:** O botão "Setar PIN" foi removido do menu de ações e realocado exclusivamente dentro do menu de Configurações, melhorando a UX.
+### 👑 22. Dashboard do Mestre Premium Unificada
+- **Features:** Interface do Mestre remodelada em abas horizontais transparentes alinhada ao visual do jogador.
 
-### 👑 22. Nova Dashboard do Mestre com Abas Minecraft
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Consistência Visual:** O antigo painel hambúrguer do mestre foi substituído pela mesma interface ultra-premium de abas horizontais do jogador, unificando a experiência.
-
-### 💀 23. Grimório de Almas Avançado com IA & Regras Customizadas
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Regras Flexíveis:** Permite que o mestre configure o preço das almas e altere as regras de contagem (se conta automaticamente quando o HP zera ou se segue outra regra).
-  - ✅ **Sugestões por IA (Gemini):** Botão para solicitar sugestões e efeitos temáticos para as almas, recebendo respostas ricas em contexto com base no lore.
+### 💀 23. Grimório de Almas Avançado com IA
+- **Features:** Customização de regras e sugestão de efeitos narrativos sombrios gerados por IA.
 
 ### ⏰ 24. Ajuste Manual do Relógio de Sessão
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Precisão de Tempo:** O mestre pode clicar ou dar duplo clique diretamente no relógio de sessão na tela para inserir manualmente o horário/minutos da campanha sem depender apenas de botões de avanço.
+- **Features:** Clique duplo no relógio para digitação livre e precisa de horas e minutos.
 
 ### 🎨 25. Editor de GUI Arraste-e-Solte Dinâmico (Mestre)
+- **Features:** Organização de blocos laterais em colunas, toggles de visibilidade e visual Glassmorphism avançado.
 
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Mural Editável:** Modo de edição de interface ativável via engrenagem nas Configurações.
-  - ✅ **Arrastar e Soltar:** O mestre pode reposicionar blocos (Mural do Oráculo, Gerador de Monstros, Loot, Histórico, Iniciativa, etc.) entre a coluna Esquerda, Direita ou uma nova linha de Rodapé, com persistência atômica no Firestore em tempo real.
-  - ✅ **Visibilidade Seletiva:** Painel de controle no menu de configurações para marcar/desmarcar quais blocos o mestre quer exibir ou ocultar na tela, com nomes 100% sincronizados.
-  - ✅ **Visual Premium (Glassmorphism):** Substituição de todos os fundos de modais (Configurações, Chat, Guia do Mestre, Guia do Aventureiro, Cofre, Condições) por overlays e cartões acrílicos translúcidos com desfoque de fundo em tempo real.
-  - ✅ **Segurança e Fim de Piscadas:** Bloqueio de auto-preenchimento intempestivo de senhas nos modais administrativos, garantindo transições 100% limpas.
-
-### 🎨 26. Melhoria Premium do Menu de Ações (Mestre e Jogadores) & VTT Scrollbar Fix
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Visual Premium (Unified Glass VTT):** Substituição de todos os botões e layouts de abas (Minecraft Style) por uma barra de comandos translúcida em acrílico com transparência HSL sutil.
-  - ✅ **Micro-Animações e Indicadores:** Ao passar o mouse sobre os itens do dropdown, é exibida uma barra lateral brilhante com a cor do tema da categoria (Verde para exploração, roxo para mecânicas, rosa para estética e âmbar para sabedoria/mercado) que desliza com efeito suave.
-  - ✅ **Resolução de Scrollbar no VTT:** Correção global do estilo `.hide-scrollbar` para ocultar com 100% de precisão o horizontal scrollbar da barra de ferramentas no VTT no desktop (eliminando a barra branca padrão do Windows).
+### 🎨 26. Melhoria Premium do Menu de Ações & VTT Scrollbar Fix
+- **Features:** Barra de comandos translúcida acrílica, micro-animações nas seleções e ocultação perfeita de scrollbars no Windows.
 
 ### 👑 27. Painel de Controle do Mestre em Abas/Menus (MasterControls)
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Abas Temáticas Acrílicas:** Reestruturação completa do bloco de controles administrativos do mestre (`MasterControls.js`) em abas compactas e fluidas: **Som & Áudio (🔊)**, **Tempo & Relógio (🕒)**, **Cenas & Clima (⛅)** e **Notas Privadas (📝)**, reduzindo drasticamente o uso de espaço vertical e alinhando com a usabilidade das fichas dos jogadores.
-  - ✅ **Visual Premium e Micro-Animações:** Efeitos acrílicos HSL glow de seleção ativos para cada aba temática, transições de fade-in ultra-responsivas (`animate-fade-in-fast`), e botões e layouts unificados.
-  - ✅ **Header do Mestre Premium Unificado:** Redesenho completo do cabeçalho da Sala do Mestre (`MasterView.js`) para ser sticky (fixado no topo), translúcido com backdrop desfoque e em largura total (`max-w-7xl`), alinhado exatamente ao layout das fichas dos jogadores.
+- **Features:** Reestruturação de controles do DM em sub-abas acrílicas compactas de Som, Tempo, Clima e Notas.
 
 ### 👹 28. Invocador Visual de Criaturas & Crachás de Tokens
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Invocador de Criaturas em Abas:** Nova interface visual para o mestre puxar monstros do Bestiário (`bestiary`), NPCs (`characters`) e animais (`animals`) em abas compactas e dinâmicas com filtragem rápida.
-  - ✅ **Informações Rápidas e Visual Premium:** Cards de criaturas com foto do perfil, tipo de criatura e badges de status cruciais como desafio (**CR**), vida (**PV**) e armadura (**CA**).
-  - ✅ **Spawn Inteligente na Câmera (Smart-Spawn):** Tokens spawnados são encaixados de forma inteligente e precisa no grid de células diretamente no centro do foco atual da câmera do mestre.
-  - ✅ **Crachás de Identificação nos Tokens:** Pílulas de nomes em acrílico translúcido com desfoque de fundo centralizadas abaixo de cada token no VTT, com efeitos de realce dourado neon ao passar o mouse.
+- **Features:** Spawn visual de criaturas (Bestiário/NPCs) com badges (CA/PV/ND) e pílulas de nome acrílicas brilhantes sob os tokens.
 
 ### 29. 📏 Praticidade Tática, Régua de Medição, Pings & HUD de Tokens
-
-- **Status:** Concluído ✅
-- **Features:**
-  - ✅ **Régua de Medição Dinâmica:** As ferramentas de linha/régua, cone e círculo agora exibem badges em acrílico translúcido calculando a distância exata em tempo real (número de Quadrados, Pés/ft e Metros/m). A pílula de texto de medição rotaciona de forma inteligente na direção oposta ao ângulo do desenho para permanecer 100% horizontal e legível!
-  - ✅ **Ping Sincronizado Expandido:** Disparo de sinalizações animadas no mapa usando o botão do meio do mouse (Middle-click) ou duplo clique no fundo do cenário, com propagação e auto-limpeza em tempo real para todos os jogadores.
-  - ✅ **HUD de HP Rápido e Seleção:** Clicar em um token agora o seleciona ativando um anel de brilho neon dourado e revelando um painel flutuante de HP (barra de progresso de vida, leitura de PV atual/máximo, botões de atalho rápidos `-5`, `-1`, `+1`, `+5` e controle de alteração livre). Visível apenas para o mestre e proprietário do personagem.
-
-### 30. 👓 Imersão Visual Premium, Filtros Atmosféricos & Climas Realistas (Clima v2)
-
-- **Status:** Concluído ✅
-- **Features:**
   - ✅ **Filtro de Noite & Lua de Sangue Realistas:** Substituição dos antigos filtros de matiz (`hue-rotate(200deg)` e `hue-rotate(40deg)`) que distorciam as cores de avatares, moedas e componentes de UI. O novo filtro de noite preserva matizes originais, ajustando apenas brilho, contraste e saturação com um leve tom azulado extremamente cinematográfico!
   - ✅ **Filtro de Veneno Não Distorcido:** O ambiente de veneno agora aplica um filtro sutil e doentio sem transformar os avatares em monstros verdes neon, mantendo o design do jogo intacto e limpo!
   - ✅ **Partículas Globais Expandidas (VTT & Ficha):** A sobreposição climática global (`WeatherOverlay`) agora renderiza partículas animadas complexas para **todos** os 10 climas integrados:

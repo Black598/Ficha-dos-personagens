@@ -3,7 +3,7 @@ import { parseImageUrl } from '../utils.js';
 const { useState, useRef, useEffect } = React;
 const el = React.createElement;
 
-export function BattlemapView({ mode, battlemapData, updateSessionState, onBack, allCharacters, characterName, monsters = [], libraryData = {}, turnState, advanceTurn }) {
+export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSessionState, onBack, allCharacters, characterName, monsters = [], libraryData = {}, turnState, advanceTurn }) {
     // Expandimos a lista de monstros para incluir o bestiário da biblioteca
     const bestiary = libraryData.bestiary || [];
     const allAvailableNPCs = [...monsters, ...bestiary];
@@ -31,6 +31,7 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
     const [drawColor, setDrawColor] = useState('#f59e0b');
     const [pings, setPings] = useState([]);
     const [selectedTokenId, setSelectedTokenId] = useState(null);
+    const [hoveredTokenId, setHoveredTokenId] = useState(null);
 
     const [isMapLibraryOpen, setIsMapLibraryOpen] = useState(false);
     const [creatureSelectorOpen, setCreatureSelectorOpen] = useState(null); // 'bestiary', 'characters', 'animals' or null
@@ -147,6 +148,24 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
         
         // Seleciona o token ao clicar nele
         setSelectedTokenId(token.id);
+
+        // Se for jogador e clicar em um token que não é seu/criado por você, gerencia o targetLock
+        if (mode !== 'master') {
+            const isMine = token.name === characterName || token.createdBy === characterName;
+            if (!isMine) {
+                const currentLock = sessionState.targetLock?.[characterName];
+                let nextTargetLock = { ...(sessionState.targetLock || {}) };
+                if (currentLock && currentLock.tokenId === token.id) {
+                    // Clicou de novo no mesmo alvo: remove lock
+                    delete nextTargetLock[characterName];
+                } else {
+                    // Lock no novo alvo
+                    nextTargetLock[characterName] = { tokenId: token.id, tokenName: token.name };
+                }
+                updateSessionState({ targetLock: nextTargetLock });
+                return; // Não arrasta tokens de terceiros
+            }
+        }
 
         if (mode !== 'master' && token.name !== characterName && token.createdBy !== characterName) return; // Só arrasta o próprio token ou o que criou
         
@@ -914,9 +933,33 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                             }
                         }),
 
+                        // Retícula de Marcação de Alvo (Target Lock Reticle)
+                        (() => {
+                            const isTargeted = Object.values(sessionState.targetLock || {}).some(lock => lock.tokenId === t.id);
+                            if (!isTargeted) return null;
+                            return el('div', {
+                                key: 'target-lock-reticle',
+                                className: "absolute rounded-full pointer-events-none border-4 border-dashed border-red-500 animate-spin z-30",
+                                style: {
+                                    width: `calc(100% + 16px)`,
+                                    height: `calc(100% + 16px)`,
+                                    top: '-8px',
+                                    left: '-8px',
+                                    animationDuration: '8s',
+                                    boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)'
+                                }
+                            });
+                        })(),
+
                         el('div', {
                             key: 'token-img-container',
                             onPointerDown: (e) => handleTokenPointerDown(e, t),
+                            onMouseEnter: () => {
+                                if (mode === 'master') setHoveredTokenId(t.id);
+                            },
+                            onMouseLeave: () => {
+                                if (mode === 'master') setHoveredTokenId(null);
+                            },
                             onContextMenu: (e) => {
                                 e.preventDefault();
                                 e.stopPropagation();
@@ -1061,12 +1104,31 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                 ]),
 
                 // UI LAYER SUPREMA (Para não cortar no Fog)
-                tokens.filter(t => mode === 'master' || t.name === characterName || t.createdBy === characterName).map(t => {
+                tokens.map(t => {
                     const isDraggingThis = draggingToken && draggingToken.id === t.id;
                     const renderToken = isDraggingThis ? draggingToken : t;
                     const gs = activeMap.gridSize || 50;
                     const isSelected = selectedTokenId === t.id;
                     const canEdit = mode === 'master' || t.name === characterName || t.createdBy === characterName;
+
+                    // Se o token for de um jogador, buscamos os dados em tempo real de allCharacters
+                    const associatedChar = allCharacters?.find(c => c.name.toLowerCase() === t.name.toLowerCase());
+                    const isPlayerToken = t.type === 'player' || associatedChar !== undefined;
+                    
+                    let tokenHp = t.hp;
+                    let tokenMaxHp = t.maxHp;
+                    
+                    if (isPlayerToken && associatedChar?.sheetData?.recursos) {
+                        const recs = associatedChar.sheetData.recursos;
+                        const pvMax = parseInt(recs['PV Máximo']) || 10;
+                        const pvPerdido = parseInt(recs['PV Perdido']) || 0;
+                        const pvTemp = parseInt(recs['PV Temporário']) || 0;
+                        tokenHp = (pvMax - pvPerdido) + pvTemp;
+                        tokenMaxHp = pvMax;
+                    } else {
+                        if (tokenHp === undefined) tokenHp = t.maxHp !== undefined ? t.maxHp : 100;
+                        if (tokenMaxHp === undefined) tokenMaxHp = 100;
+                    }
 
                     return el('div', {
                         key: `ui-sup-${t.id}`,
@@ -1078,8 +1140,37 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                             height: `${gs * (t.size || 1)}px`,
                         }
                     }, [
+                        // Tooltip de Mini-Ficha para o Mestre (QoL)
+                        (hoveredTokenId === t.id && mode === 'master') && (() => {
+                            const mData = allAvailableNPCs.find(c => (c.name || c.title || '').toLowerCase() === t.name.toLowerCase());
+                            if (!mData) return null;
+                            return el('div', {
+                                key: 'mini-fiche-tooltip',
+                                className: "absolute left-[105%] top-0 bg-slate-950/95 backdrop-blur-md border-2 border-indigo-500/40 p-4 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] pointer-events-none select-none min-w-[200px] max-w-[280px] z-[500] animate-scale-in flex flex-col gap-2"
+                            }, [
+                                el('div', { className: "flex justify-between items-start border-b border-slate-800 pb-2 gap-2" }, [
+                                    el('div', { className: "min-w-0 flex-1" }, [
+                                        el('h4', { className: "text-xs font-black uppercase text-amber-500 tracking-tighter truncate" }, mData.name || mData.title),
+                                        mData.type && el('span', { className: "text-[7px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 block truncate" }, mData.type)
+                                    ]),
+                                    mData.cr && el('span', { className: "bg-amber-600/10 border border-amber-500/20 text-amber-500 text-[8px] font-black uppercase px-1.5 py-0.5 rounded flex-shrink-0" }, `CR ${mData.cr}`)
+                                ]),
+                                el('div', { className: "flex gap-2" }, [
+                                    el('div', { className: "flex-1 bg-red-950/30 border border-red-900/30 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5" }, [
+                                        el('span', { className: "text-xs" }, "❤️"),
+                                        el('span', { className: "text-red-400 font-black text-xs" }, mData.hp || t.hp || '100')
+                                    ]),
+                                    el('div', { className: "flex-1 bg-blue-950/30 border border-blue-900/30 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5" }, [
+                                        el('span', { className: "text-xs" }, "🛡️"),
+                                        el('span', { className: "text-blue-400 font-black text-xs" }, mData.ca || t.ca || '10')
+                                    ])
+                                ]),
+                                mData.description && el('p', { className: "text-[9px] text-slate-400 italic leading-relaxed line-clamp-4 border-t border-slate-800/40 pt-2" }, mData.description)
+                            ]);
+                        })(),
+
                         // HUD Rápido do Mestre / Proprietário (Focado em HP)
-                        isSelected && el('div', {
+                        (isSelected && canEdit) && el('div', {
                             key: 'token-quick-hud',
                             className: "absolute bottom-[108%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 bg-slate-950/95 backdrop-blur-md border border-amber-500/40 p-2.5 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] pointer-events-auto select-none min-w-[150px] animate-scale-in",
                             onClick: (e) => e.stopPropagation(),
@@ -1089,18 +1180,18 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                             el('div', { className: "w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5" }, [
                                 el('div', { 
                                     className: "h-full bg-gradient-to-r from-red-600 to-red-500 transition-all duration-300",
-                                    style: { width: `${Math.max(0, Math.min(100, ((t.hp !== undefined ? t.hp : 100) / (t.maxHp !== undefined ? t.maxHp : 100)) * 100))}%` }
+                                    style: { width: `${Math.max(0, Math.min(100, (tokenHp / tokenMaxHp) * 100))}%` }
                                 })
                             ]),
                             
                             // Texto HP
                             el('div', { className: "flex justify-between items-center w-full px-1 mt-1 text-[9px] font-black text-slate-300 uppercase tracking-wider" }, [
                                 el('span', { className: "text-red-400 font-bold" }, "❤️ PV"),
-                                el('span', { className: "font-black" }, `${t.hp !== undefined ? t.hp : 100} / ${t.maxHp !== undefined ? t.maxHp : 100}`)
+                                el('span', { className: "font-black" }, `${tokenHp} / ${tokenMaxHp}`)
                             ]),
 
                             // Botões Rápidos
-                            canEdit && el('div', { className: "flex items-center gap-1 mt-1" }, [
+                            el('div', { className: "flex items-center gap-1 mt-1" }, [
                                 // Botão -5
                                 el('button', {
                                     onClick: (e) => {
@@ -1150,7 +1241,7 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                             ]),
 
                             // Botão Dano Personalizado
-                            canEdit && el('button', {
+                            el('button', {
                                 onClick: (e) => {
                                     e.stopPropagation();
                                     const amt = prompt("Insira a quantidade de Dano (-) ou Cura (+):");
@@ -1177,8 +1268,8 @@ export function BattlemapView({ mode, battlemapData, updateSessionState, onBack,
                             style: { animationDelay: `${Math.random()}s` }
                         }, STATUS_ICONS[s] || '❓'))),
 
-                        // Nome do Token
-                        el('div', {
+                        // Nome do Token (oculto para o próprio jogador)
+                        (mode === 'master' || t.name !== characterName) && el('div', {
                             key: 'token-name-label',
                             className: "absolute top-[104%] left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-sm border border-slate-800/80 px-2.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider text-slate-300 group-hover:text-amber-400 group-hover:border-amber-500/30 shadow-2xl pointer-events-none z-30 transition-all duration-200 select-none max-w-[130px] truncate text-center"
                         }, renderToken.name)
