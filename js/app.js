@@ -207,7 +207,34 @@ function App() {
             try {
               const audio = new Audio(sfx.url);
               audio.volume = 0.8;
-              audio.play().catch(e => console.error(e));
+              
+              // Define o tempo de início do corte personalizado
+              const startTime = parseFloat(sfx.start) || 0;
+              
+              // Ajusta o currentTime assim que metadados estiverem carregados
+              audio.addEventListener('loadedmetadata', () => {
+                if (startTime < audio.duration) {
+                  audio.currentTime = startTime;
+                }
+              });
+
+              audio.play().then(() => {
+                // Interrompe o áudio automaticamente após no máximo 20 segundos
+                setTimeout(() => {
+                  try {
+                    audio.pause();
+                  } catch(e) {}
+                }, 20000);
+              }).catch(e => console.error(e));
+
+              // Também interrompe se passar de 20s do início de forma natural (timeupdate)
+              audio.ontimeupdate = () => {
+                if (audio.currentTime >= startTime + 20) {
+                  try {
+                    audio.pause();
+                  } catch(e) {}
+                }
+              };
             } catch(e) {
               console.error(e);
             }

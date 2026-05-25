@@ -1,6 +1,6 @@
 import { parseImageUrl } from '../utils.js';
 
-const { useState } = React;
+const { useState, useEffect } = React;
 const el = React.createElement;
 
 // Tabs da biblioteca — animals é aberta para todos; outras são master-only
@@ -23,14 +23,86 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
     const [zoomImage,    setZoomImage]    = useState(null);
     const [detailItem,   setDetailItem]   = useState(null);
 
+    // Novos estados de Filtro e Ordenação
+    const [selectedType, setSelectedType] = useState('all');
+    const [selectedCR,   setSelectedCR]   = useState('all');
+    const [sortBy,       setSortBy]       = useState('name-asc');
+
     const activeCat  = CATEGORIES.find(c => c.id === activeTab);
     const canEdit    = mode === 'master' || !activeCat.masterOnly; // bestiary: todos podem
 
-    // Lista filtrada
-    const currentItems = (libraryData?.[activeTab] || []).filter(item => {
+    // Reseta filtros ao mudar de aba
+    useEffect(() => {
+        setSelectedType('all');
+        setSelectedCR('all');
+        setSortBy('name-asc');
+    }, [activeTab]);
+
+    const items = libraryData?.[activeTab] || [];
+
+    // Compilação dinâmica de opções de Filtros
+    const uniqueTypes = Array.from(new Set(items.map(i => i.type).filter(Boolean))).sort();
+    const uniqueCRs = Array.from(new Set(items.map(i => i.cr).filter(Boolean))).sort((a, b) => {
+        const parseCR = (v) => {
+            if (v.includes('/')) {
+                const [num, den] = v.split('/').map(Number);
+                return num / den;
+            }
+            return Number(v);
+        };
+        return parseCR(a) - parseCR(b);
+    });
+
+    // Filtra lista de acordo com busca, tipo e CR
+    let currentItems = items.filter(item => {
         const title = item.name || item.title || '';
-        return title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-               (item.description || '').toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesSearch = title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              (item.description || '').toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesType = selectedType === 'all' || item.type === selectedType;
+        const matchesCR = selectedCR === 'all' || item.cr === selectedCR;
+        return matchesSearch && matchesType && matchesCR;
+    });
+
+    // Ordenação dos itens
+    currentItems.sort((a, b) => {
+        if (sortBy === 'name-asc') {
+            return (a.name || a.title || '').localeCompare(b.name || b.title || '');
+        }
+        if (sortBy === 'ca-desc') {
+            return (parseInt(b.ca) || 0) - (parseInt(a.ca) || 0);
+        }
+        if (sortBy === 'ca-asc') {
+            return (parseInt(a.ca) || 0) - (parseInt(b.ca) || 0);
+        }
+        if (sortBy === 'hp-desc') {
+            return (parseInt(b.hp) || 0) - (parseInt(a.hp) || 0);
+        }
+        if (sortBy === 'hp-asc') {
+            return (parseInt(a.hp) || 0) - (parseInt(b.hp) || 0);
+        }
+        if (sortBy === 'cr-desc') {
+            const parseCR = (v) => {
+                if (!v) return 0;
+                if (v.includes('/')) {
+                    const [num, den] = v.split('/').map(Number);
+                    return num / den;
+                }
+                return Number(v);
+            };
+            return parseCR(b.cr) - parseCR(a.cr);
+        }
+        if (sortBy === 'cr-asc') {
+            const parseCR = (v) => {
+                if (!v) return 0;
+                if (v.includes('/')) {
+                    const [num, den] = v.split('/').map(Number);
+                    return num / den;
+                }
+                return Number(v);
+            };
+            return parseCR(a.cr) - parseCR(b.cr);
+        }
+        return 0;
     });
 
     // --- Salvar ---
@@ -356,6 +428,55 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
                 onClick: startAdding,
                 className: "bg-amber-600 hover:bg-amber-500 text-slate-900 px-8 rounded-[2rem] font-black uppercase text-[10px] tracking-widest transition-all shadow-lg whitespace-nowrap"
             }, activeTab === 'bestiary' ? '🐾 + Adicionar Monstro' : activeTab === 'animals' ? '🐾 + Adicionar Animal' : '+ Adicionar')
+        ]),
+
+        // BARRA DE FILTROS (Exibida apenas nas abas bestiary e animals se não estiver editando/adicionando)
+        !isAdding && (activeTab === 'bestiary' || activeTab === 'animals') && el('div', { key: 'lib-filter-bar', className: "max-w-6xl mx-auto w-full flex flex-wrap gap-4 mb-8 bg-slate-900/40 p-4 rounded-[2rem] border border-slate-900/60 items-end justify-between animate-fade-in" }, [
+            el('div', { className: "flex flex-wrap gap-4 items-center" }, [
+                // Dropdown de Tipo
+                el('div', { className: "flex flex-col gap-1.5" }, [
+                    el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-widest pl-2" }, "Filtrar por Tipo"),
+                    el('select', {
+                        value: selectedType,
+                        onChange: e => setSelectedType(e.target.value),
+                        className: "bg-slate-950 border border-slate-800 text-xs text-slate-300 px-4 py-2.5 rounded-xl outline-none focus:border-amber-500/50 cursor-pointer"
+                    }, [
+                        el('option', { key: 'all-types', value: 'all' }, "🐾 Todos os Tipos"),
+                        ...uniqueTypes.map(t => el('option', { key: `type-${t}`, value: t }, t))
+                    ])
+                ]),
+
+                // Dropdown de CR / Nível de Desafio
+                el('div', { className: "flex flex-col gap-1.5" }, [
+                    el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-widest pl-2" }, "Nível de Desafio (CR)"),
+                    el('select', {
+                        value: selectedCR,
+                        onChange: e => setSelectedCR(e.target.value),
+                        className: "bg-slate-950 border border-slate-800 text-xs text-slate-300 px-4 py-2.5 rounded-xl outline-none focus:border-amber-500/50 cursor-pointer"
+                    }, [
+                        el('option', { key: 'all-crs', value: 'all' }, "👹 Todos os Desafios"),
+                        ...uniqueCRs.map(cr => el('option', { key: `cr-${cr}`, value: cr }, `CR ${cr}`))
+                    ])
+                ])
+            ]),
+
+            // Dropdown de Ordenação
+            el('div', { className: "flex flex-col gap-1.5" }, [
+                el('span', { className: "text-[8px] font-black text-slate-500 uppercase tracking-widest pl-2" }, "Ordenar por"),
+                el('select', {
+                    value: sortBy,
+                    onChange: e => setSortBy(e.target.value),
+                    className: "bg-slate-950 border border-slate-800 text-xs text-slate-300 px-4 py-2.5 rounded-xl outline-none focus:border-amber-500/50 cursor-pointer"
+                }, [
+                    el('option', { value: 'name-asc' }, "🔤 Nome (A-Z)"),
+                    el('option', { value: 'ca-desc' }, "🛡️ CA (Maior)"),
+                    el('option', { value: 'ca-asc' }, "🛡️ CA (Menor)"),
+                    el('option', { value: 'hp-desc' }, "❤️ Vida (Maior)"),
+                    el('option', { value: 'hp-asc' }, "❤️ Vida (Menor)"),
+                    el('option', { value: 'cr-desc' }, "👹 CR (Maior)"),
+                    el('option', { value: 'cr-asc' }, "👹 CR (Menor)")
+                ])
+            ])
         ]),
 
         // CONTEÚDO

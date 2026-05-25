@@ -308,7 +308,6 @@ As funcionalidades abaixo já foram implementadas e estão operacionais.
 
 ### 1. Fix -
 
-- caracteristicas ainda não vem traduzidas.
 -Audio - permitir cortar audios maiores que 20s e sincronizar o áudio individual do player para todos os outros players.
 -Audio - Não limitar quantidade de audios que o jogador consegue por personagem.
 -Proeficiencia com armas + caixa para marcar proeficiencia e caso proeficiente adicionar o modificador nos ataques na ficha de armas.

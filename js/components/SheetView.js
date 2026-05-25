@@ -72,14 +72,7 @@ export function SheetView({
     const charData = characterSheetData; // Alias para compatibilidade com código legado
 
     const [isEditingInventory, setIsEditingInventory] = useState(false);
-// Ensure allowEditing default for new sheets
-React.useEffect(() => {
-  if (characterSheetData && characterSheetData.allowEditing === undefined) {
-    const updated = { ...characterSheetData, allowEditing: true };
-    setCharacterSheetData(updated);
-    updateEditPermission(characterName, true);
-  }
-}, [characterSheetData]);
+
     const [activeSpellPopup, setActiveSpellPopup] = useState(null);
     const [effectClass, setEffectClass] = useState(''); // Classe global (shake, sparkle, rest)
     const [bagEffect, setBagEffect] = useState(''); // Efeito local da mochila
@@ -236,10 +229,23 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
         }
 
         setEffectClass(`animate-${type}`);
-        if (type === 'shake') AudioManager.play('damage');
-        else if (type === 'sparkle') AudioManager.play('heal');
-        else if (type === 'shield') AudioManager.play('shield');
-        else if (type === 'rest') AudioManager.play('rest');
+        let soundName = '';
+        if (type === 'shake') soundName = 'damage';
+        else if (type === 'sparkle') soundName = 'heal';
+        else if (type === 'shield') soundName = 'shield';
+        else if (type === 'rest') soundName = 'rest';
+
+        if (soundName) {
+            AudioManager.play(soundName);
+            if (updateSessionState) {
+                updateSessionState({
+                    triggerSound: {
+                        type: soundName,
+                        timestamp: Date.now()
+                    }
+                });
+            }
+        }
 
         setTimeout(() => setEffectClass(''), 1000);
     };
@@ -270,36 +276,42 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
         hpRolledValue: 0
     });
 
-    // Monitor de HP para feedback (Reativo ao estado)
+    // Monitor de HP para feedback usando useRef para evitar inconsistências em re-renders
     const currentHP = parseInt(charData?.recursos?.['PV Atual']) || 0;
-    const [lastHP, setLastHP] = React.useState(currentHP);
+    const lastHPRef = React.useRef(currentHP);
 
     // Monitor de PV Temporário
     const currentTempHP = parseInt(charData?.recursos?.['PV Temporário']) || 0;
-    const [lastTempHP, setLastTempHP] = React.useState(currentTempHP);
+    const lastTempHPRef = React.useRef(currentTempHP);
 
     React.useEffect(() => {
+        const lastHP = lastHPRef.current;
+        
+        // Se ambos são iguais, ou se for a montagem inicial/transição com valores inválidos, ignora
         if (currentHP === lastHP) return;
-        if (currentHP < lastHP) {
+        
+        // Só executa o feedback se tivermos um histórico válido e diferente de zero
+        if (lastHP > 0 && currentHP < lastHP) {
             triggerEffect('shake');
-            // Abre tela de morte quando HP chega a 0
-            if (currentHP <= 0 && lastHP > 0) {
+            // Abre tela de morte quando HP cai efetivamente a zero ou menos
+            if (currentHP <= 0) {
                 setTimeout(() => setDeathScreenOpen(true), 800);
             }
         } else if (currentHP > lastHP) {
+            if (lastHP <= 0) {
+                // Se estava morto e curou, remove a tela de morte
+                setDeathScreenOpen(false);
+            }
             triggerEffect('sparkle');
-            // Fecha tela de morte quando HP volta ao positivo
-            if (currentHP > 0) setDeathScreenOpen(false);
         }
-        setLastHP(currentHP);
+        lastHPRef.current = currentHP;
     }, [currentHP]);
 
     React.useEffect(() => {
+        const lastTempHP = lastTempHPRef.current;
         if (currentTempHP === lastTempHP) return;
-        if (currentTempHP !== lastTempHP) {
-            triggerEffect('shield');
-        }
-        setLastTempHP(currentTempHP);
+        triggerEffect('shield');
+        lastTempHPRef.current = currentTempHP;
     }, [currentTempHP]);
 
     const [quickRollOpen, setQuickRollOpen] = useState(false);
@@ -1351,8 +1363,13 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                         el('div', { className: "col-span-3 text-right" }, "Tipo")
                     ),
                     // Linhas de Ataque
-                    (characterSheetData.ataques || []).map((atk, idx) =>
-                        el('div', { key: `atk-${idx}`, className: "flex flex-col md:grid md:grid-cols-12 items-center bg-slate-950/40 border border-slate-800 p-4 rounded-2xl group hover:border-amber-500/40 transition-all relative gap-3 md:gap-0" },
+                    (characterSheetData.ataques || []).map((atk, idx) => {
+                        const isAtkProf = !!atk.prof;
+                        const currentNivel = parseInt(characterSheetData.info?.['Nivel']) || 1;
+                        const fallbackProf = Math.floor((currentNivel - 1) / 4) + 2;
+                        const profBonus = parseInt(characterSheetData.info?.['Proficiência']) || fallbackProf;
+
+                        return el('div', { key: `atk-${idx}`, className: "flex flex-col md:grid md:grid-cols-12 items-center bg-slate-950/40 border border-slate-800 p-4 rounded-2xl group hover:border-amber-500/40 transition-all relative gap-3 md:gap-0" }, [
                             // Botão Deletar Ataque
                             el('button', {
                                 key: "btn-del",
@@ -1368,14 +1385,30 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                             el('button', {
                                 key: "btn-pin",
                                 className: `absolute -top-2 -left-2 w-6 h-6 border rounded-full flex items-center justify-center text-[8px] opacity-100 md:opacity-0 group-hover:opacity-100 transition-all z-10 ${hotbarItems.some(i => i.name === atk.nome && i.type === 'ataque') ? 'bg-amber-500 border-amber-300 text-white' : 'bg-slate-800 border-slate-600 text-slate-400 hover:bg-amber-600'}`,
-                                onClick: () => addToHotbar({ type: 'ataque', name: atk.nome, bonus: atk.bonus, dano: atk.dano, icon: '⚔️' }),
+                                onClick: () => addToHotbar({ type: 'ataque', name: atk.nome, bonus: atk.bonus, dano: atk.dano, icon: '⚔️', prof: isAtkProf }),
                                 title: "Fixar nos Atalhos"
                             }, "📌"),
                             
-                            // Nome
-                            el('div', { className: "w-full md:col-span-4 md:pr-2" }, 
+                            // Nome com Checkbox de Proficiência
+                            el('div', { className: "w-full md:col-span-4 md:pr-2 flex items-center gap-2" }, [
+                                el('button', {
+                                    key: "btn-prof",
+                                    onClick: () => {
+                                        if (!characterSheetData.allowEditing) return;
+                                        const novosAtaques = [...characterSheetData.ataques];
+                                        novosAtaques[idx].prof = !isAtkProf;
+                                        updateSheetField('ataques', null, novosAtaques);
+                                        AudioManager.play('click');
+                                    },
+                                    className: `w-3 h-3 rounded-full flex-shrink-0 border transition-all ${
+                                        isAtkProf 
+                                            ? 'bg-amber-500 border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.7)]' 
+                                            : 'bg-slate-950 border-slate-700 hover:border-slate-500'
+                                    }`,
+                                    title: characterSheetData.allowEditing ? "Alternar Proficiência com esta Arma" : "Proficiência com esta Arma"
+                                }),
                                 el('input', {
-                                    className: "bg-transparent text-slate-200 font-bold text-base md:text-sm truncate uppercase tracking-tight outline-none w-full focus:text-amber-500",
+                                    className: "bg-transparent text-slate-200 font-bold text-base md:text-sm truncate uppercase tracking-tight outline-none flex-grow focus:text-amber-500",
                                     defaultValue: atk.nome,
                                     onBlur: (e) => {
                                         const novosAtaques = [...characterSheetData.ataques];
@@ -1383,11 +1416,11 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                         updateSheetField('ataques', null, novosAtaques);
                                     }
                                 })
-                            ),
+                            ]),
                             // Container para Bônus e Dano no Mobile
                             el('div', { className: "flex w-full md:contents gap-2" }, [
                                 // Bônus
-                                el('div', { className: "flex-1 md:col-span-2 text-center flex items-center justify-center gap-1 bg-slate-900/50 md:bg-transparent p-2 md:p-0 rounded-xl md:rounded-none" }, [
+                                el('div', { className: "flex-1 md:col-span-2 text-center flex items-center justify-center gap-1.5 bg-slate-900/50 md:bg-transparent p-2 md:p-0 rounded-xl md:rounded-none" }, [
                                     el('span', { className: "md:hidden text-[8px] font-black text-slate-600 uppercase mr-1" }, "ATK:"),
                                     el('input', {
                                         className: "bg-slate-900 px-2 py-1 rounded-lg text-amber-500 font-black text-xs border border-slate-800 shadow-inner w-10 text-center outline-none focus:border-amber-500",
@@ -1398,10 +1431,18 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                             updateSheetField('ataques', null, novosAtaques);
                                         }
                                     }),
+                                    isAtkProf && el('span', {
+                                        className: "text-[8px] text-amber-500/80 font-black font-mono select-none",
+                                        title: `Proficiência aplicada (+${profBonus})`
+                                    }, `+${profBonus}`),
                                     el('button', {
-                                        onClick: () => triggerExternalRoll(20, false, parseInt(atk.bonus) || 0, 'normal', 1, atk.nome),
-                                        className: "text-lg md:text-xs hover:scale-125 transition-transform",
-                                        title: "Rolar Ataque (1d20)"
+                                        onClick: () => {
+                                            const baseBonus = parseInt(atk.bonus) || 0;
+                                            const finalBonus = baseBonus + (isAtkProf ? profBonus : 0);
+                                            triggerExternalRoll(20, false, finalBonus, 'normal', 1, atk.nome);
+                                        },
+                                        className: "text-lg md:text-xs hover:scale-125 transition-transform cursor-pointer",
+                                        title: `Rolar Ataque (1d20${isAtkProf ? ` + ${parseInt(atk.bonus)||0} + ${profBonus} Prof.` : ` + ${(parseInt(atk.bonus)||0)}`})`
                                     }, "🎲")
                                 ]),
                                 // Dano
@@ -1447,8 +1488,8 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                     }
                                 })
                             )
-                        )
-                    ),
+                        ]);
+                    }),
 
                     // BOTÃO ADICIONAR ATAQUE
                     el('button', {
