@@ -52,6 +52,16 @@ const defaultPericias = {
   'Sobrevivência': { val: '+0', prof: false }
 };
 
+const DEFAULT_SESSION_STATE = {
+  announcement: '', handout: '', environment: 'none', monsters: [],
+  masterNotes: '', day: 1, library: { characters: [], books: [], bestiary: [] },
+  devilsBargain: { categories: BARGAIN_EFFECTS, activeBargains: [] },
+  battlemap: { activeMapId: null, maps: [], tokens: [] },
+  announcementTarget: 'all', handoutTarget: 'all', groupNotes: [],
+  activeLoot: null,
+  attributeRule: 'Standard Array'
+};
+
 function App() {
   const el = React.createElement;
 
@@ -82,15 +92,7 @@ function App() {
   const [lastGlobalSFX, setLastGlobalSFX] = useState(null);
   const [currentAppId, setCurrentAppId] = useState(localStorage.getItem('selected_rpg') || DEFAULT_APP_ID);
   const [campaigns, setCampaigns] = useState([{ id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' }]);
-  const [sessionState, setSessionState] = useState({
-    announcement: '', handout: '', environment: 'none', monsters: [],
-    masterNotes: '', day: 1, library: { characters: [], books: [], bestiary: [] },
-    devilsBargain: { categories: BARGAIN_EFFECTS, activeBargains: [] },
-    battlemap: { activeMapId: null, maps: [], tokens: [] },
-    announcementTarget: 'all', handoutTarget: 'all', groupNotes: [],
-    activeLoot: null,
-    attributeRule: 'Standard Array'
-  });
+  const [sessionState, setSessionState] = useState(DEFAULT_SESSION_STATE);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [isBattlemapOpen, setIsBattlemapOpen] = useState(false);
   const [isWorldMapOpen, setIsWorldMapOpen] = useState(false);
@@ -150,7 +152,7 @@ function App() {
       .onSnapshot(doc => {
         if (doc.exists) {
           const data = doc.data();
-          setSessionState(prev => ({ ...prev, ...data }));
+          setSessionState({ ...DEFAULT_SESSION_STATE, ...data });
           if (data.triggerSound && (!lastTriggerSound || data.triggerSound.timestamp !== lastTriggerSound.timestamp)) {
             setLastTriggerSound(data.triggerSound);
             if (data.triggerSound.type && (view === 'sheet' || view === 'character' || view === 'master')) {

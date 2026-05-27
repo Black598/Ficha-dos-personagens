@@ -24,11 +24,6 @@ Este documento organiza o progresso e as próximas funcionalidades do sistema.
 ### 🃏 6. Deck de Cartas Sincronizado *(Em avaliação)*
 - **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
 
-### 🏥 7. Gestor Rápido de Descanso Curto (Short Rest Recovery)
-- **Conceito:** Interface limpa que permite rolar e gastar Dados de Vida (`Hit Dice`) nas pausas, somando bônus de Constituição e recuperando a vida de forma automatizada.
-
-### 🗡️ 8. HUD Flutuante de Ações Rápidas (Quick Action HUD)
-- **Conceito:** Barra colapsável com atalhos das 3 principais armas/magias do jogador para atacar/rolar dano com 1 clique sem abrir a ficha.
 
 ---
 

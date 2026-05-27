@@ -81,6 +81,7 @@ export function DeathScreen({ onClose, onBargain, onRoll, onRevive, modifier, ma
     const [rolling, setRolling] = useState(false);
     const [diceResult, setDiceResult] = useState(null);
     const [failures, setFailures] = useState(0);
+    const [successes, setSuccesses] = useState(0);
     const [phase, setPhase] = useState('idle'); // 'idle' | 'rolled' | 'failed3' | 'revived'
     const [screenPhase, setScreenPhase] = useState('cinematic'); // 'cinematic' | 'interactive'
 
@@ -117,29 +118,49 @@ export function DeathScreen({ onClose, onBargain, onRoll, onRevive, modifier, ma
         setTimeout(() => {
             const rawRoll = Math.floor(Math.random() * 20) + 1;
             const total = rawRoll + modInput;
-            setDiceResult({ raw: rawRoll, total, mod: modInput });
+            const lostPoints = rawRoll === 1 && successes > 0;
+            setDiceResult({ raw: rawRoll, total, mod: modInput, lostPoints });
             setRolling(false);
 
             // Registra no histórico
             if (onRoll) onRoll(total, modInput);
 
-            if (total < 10) {
-                // Falha
-                const newFail = failures + 1;
-                setFailures(newFail);
-                if (newFail >= 3) {
-                    setPhase('failed3');
-                } else {
-                    setPhase('rolled');
-                }
-            } else if (total >= 10 && total <= 18) {
-                // Sucesso parcial — 1/3 do HP
+            if (rawRoll === 20) {
+                // Crítico (20) — Revive automaticamente com 1/3 do HP
                 setPhase('revived');
                 if (onRevive) onRevive(1 / 3);
+            } else if (rawRoll === 1) {
+                // Se tirar 1
+                if (successes > 0) {
+                    // Tem pontos salvos: perde todos os pontos
+                    setSuccesses(0);
+                    setPhase('rolled');
+                } else {
+                    // Não tem pontos salvos: não consegue mais fazer rolamentos, apenas a barganha
+                    setFailures(3);
+                    setPhase('failed3');
+                }
             } else {
-                // Grande sucesso (19+) — 1/2 do HP
-                setPhase('revived');
-                if (onRevive) onRevive(1 / 2);
+                if (total >= 10) {
+                    // Sucesso
+                    const newSuccesses = successes + 1;
+                    setSuccesses(newSuccesses);
+                    if (newSuccesses >= 3) {
+                        setPhase('revived');
+                        if (onRevive) onRevive(1 / 3);
+                    } else {
+                        setPhase('rolled');
+                    }
+                } else {
+                    // Falha
+                    const newFail = failures + 1;
+                    setFailures(newFail);
+                    if (newFail >= 3) {
+                        setPhase('failed3');
+                    } else {
+                        setPhase('rolled');
+                    }
+                }
             }
         }, 900);
     };
@@ -148,14 +169,28 @@ export function DeathScreen({ onClose, onBargain, onRoll, onRevive, modifier, ma
     const getResultInfo = () => {
         if (!diceResult) return null;
         const t = diceResult.total;
-        if (t < 10)  return { color: '#ef4444', icon: '💀', label: 'Falha! O diabo sorri...', sub: `${3 - failures} falha(s) restante(s)` };
-        if (t <= 18) return { color: '#f59e0b', icon: '⚠️', label: 'Sucesso! Você resiste...', sub: `Revivendo com ${Math.floor((parseInt(maxHP)||10) / 3)} PV (1/3)` };
-        return { color: '#22c55e', icon: '✨', label: 'Milagre! Você sobrevive!', sub: `Revivendo com ${Math.floor((parseInt(maxHP)||10) / 2)} PV (1/2)` };
+        const r = diceResult.raw;
+        
+        if (r === 20) {
+            return { color: '#22c55e', icon: '✨', label: 'Crítico! Milagre!', sub: `Revivendo com ${Math.floor((parseInt(maxHP)||10) / 3)} PV (1/3)` };
+        }
+        if (r === 1) {
+            if (diceResult.lostPoints) {
+                return { color: '#ef4444', icon: '💀', label: 'Desastre (1)!', sub: 'Perdeu todos os pontos salvos!' };
+            } else {
+                return { color: '#dc2626', icon: '☠️', label: 'Condenação (1)!', sub: 'Sem pontos salvos. Apenas a barganha!' };
+            }
+        }
+        if (t < 10) {
+            return { color: '#ef4444', icon: '💀', label: 'Falha!', sub: `${3 - failures} falha(s) restante(s)` };
+        }
+        // Sucesso
+        return { color: '#22c55e', icon: '✨', label: 'Sucesso!', sub: `${3 - successes} sucesso(s) restante(s)` };
     };
 
     const resultInfo = getResultInfo();
 
-    // Skull counter dots
+    // Skull counter dots for failures
     const FailureDots = () => _el('div', {
         style: { display: 'flex', gap: '0.6rem', justifyContent: 'center', margin: '0.25rem 0' }
     },
@@ -173,6 +208,27 @@ export function DeathScreen({ onClose, onBargain, onRoll, onRevive, modifier, ma
                     transition: 'all 0.4s ease'
                 }
             }, i < failures ? '💀' : '')
+        )
+    );
+
+    // Heart/Star counter dots for successes
+    const SuccessDots = () => _el('div', {
+        style: { display: 'flex', gap: '0.6rem', justifyContent: 'center', margin: '0.25rem 0' }
+    },
+        ...Array.from({ length: 3 }, (_, i) =>
+            _el('div', {
+                key: i,
+                style: {
+                    width: '1.8rem', height: '1.8rem',
+                    borderRadius: '50%',
+                    border: `2px solid ${i < successes ? '#10b981' : 'rgba(16,185,129,0.25)'}`,
+                    background: i < successes ? 'radial-gradient(circle, #10b981, #065f46)' : 'rgba(16,185,129,0.05)',
+                    fontSize: '1rem',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: i < successes ? '0 0 12px rgba(16,185,129,0.7)' : 'none',
+                    transition: 'all 0.4s ease'
+                }
+            }, i < successes ? '❤️' : '')
         )
     );
 
@@ -300,10 +356,16 @@ export function DeathScreen({ onClose, onBargain, onRoll, onRevive, modifier, ma
             // Divisor
             _el('div', { key: 'sep', style: { width: '80%', height: '1px', background: 'linear-gradient(to right, transparent, #dc2626, transparent)' } }),
 
-            // Contadores de falha
-            _el('div', { key: 'counters' }, [
-                _el('p', { key: 'lbl', style: { color: '#64748b', fontSize: '0.7rem', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.4rem' } }, 'Falhas de Morte'),
-                _el(FailureDots, { key: 'dots' })
+            // Contadores de sucesso e falha
+            _el('div', { key: 'counters', style: { display: 'flex', gap: '2rem', justifyContent: 'center', width: '100%' } }, [
+                _el('div', { key: 'successes-col' }, [
+                    _el('p', { key: 'lbl-succ', style: { color: '#64748b', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.4rem' } }, 'Sucessos'),
+                    _el(SuccessDots, { key: 'dots-succ' })
+                ]),
+                _el('div', { key: 'failures-col' }, [
+                    _el('p', { key: 'lbl-fail', style: { color: '#64748b', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '0.4rem' } }, 'Falhas'),
+                    _el(FailureDots, { key: 'dots-fail' })
+                ])
             ]),
 
             // Resultado do dado
