@@ -1,37 +1,79 @@
 # 🗺️ Plano de Desenvolvimento - Ficha RPG
 
-Este documento organiza o progresso e as próximas funcionalidades do sistema.
+Este documento organiza o progresso, as próximas funcionalidades e o planejamento de reformulação do sistema.
 
 ---
 
-## 🚀 Próximas Implementações (Pendentes)
+## ✅ Concluídos Recentemente (Sprint 1)
 
-### 🐺 1. Pets, Familiares e Montarias
-- **Conceito:** Aba dedicada na ficha para Pets com tokens independentes no mapa.
+### 🌟 Página Inicial de Showcase com Carrossel (`HeroShowcase.js`)
+- **Carrossel Interativo:** 8 funcionalidades principais apresentadas em slides animados (Battlemap, Combate, Soundboard, Clima, IA Gemini, Ficha 5e, Atlas e Dados 3D) com suporte a touch/swipe e navegação rápida por ícones.
+- **Vitrine & Ações Rápidas:** Grade com 16 features detalhadas e botões de acesso direto ("Criar Conta" ou "Entrar como Visitante").
 
-### ☣️ 2. Zonas de Perigo Automáticas (Hazards)
-- **Conceito:** Áreas de dano contínuo (lava, gás) que aplicam efeitos automaticamente ao entrar.
-
-### 🛡️ 3. Automação Tática de Condições
-- **Conceito:** Pulo automático de turnos para personagens paralisados e dano contínuo (sangramento/fogo) automatizado.
-
-### 🩸 4. Cicatrizes de Batalha (Efeitos Persistentes)
-- **Conceito:** Marcas de magias (crateras, queimaduras) que permanecem no mapa.
-
-### 💬 5. Tinta Mágica (Laser Pointer)
-- **Conceito:** Desenhos temporários que desaparecem após 3 segundos para indicar táticas.
-
-### 🃏 6. Deck de Cartas Sincronizado *(Em avaliação)*
-- **Conceito:** Baralhos customizáveis (ex: Tarô, Encontros) com animação 3D de revelação global.
-
+### 🔐 Autenticação & Sistema Seguro de Vínculo de Personagens
+- **Login Completo:** E-mail/Senha e Google OAuth com `AuthModal.js` e perfil persistido no Firestore (`userProfile`).
+- **Vínculo com Aprovação do Mestre:** Jogadores solicitam vínculo de heróis disponíveis; o Mestre recebe na hora no topo do painel (`MasterView.js`) e pode Aprovar ou Recusar.
+- **Bloqueio Exclusivo:** Personagens pertencentes a outro jogador ficam com crachá `🔒 Ocupado` e bloqueados contra seleção de terceiros.
+- **Desvinculação Descomplicada:** O jogador proprietário pode desvincular seu herói pelo card, e o Mestre também possui botão rápido para desvincular qualquer ficha.
 
 ---
 
-## 🛠️ Recursos de Praticidade e Qualidade de Vida (QoL)
+## 🎨 EM ANDAMENTO: Opção C — Reformulação Visual, UX/Design & Navegação Global
+*Foco na modernização visual, fluidez, identidade dark fantasy premium e produtividade rápida.*
 
-### 👑 Para Facilitação do Mestre (DM QoL)
-- **🎭 Improvisador Instantâneo de NPCs (Insta-NPC Generator):**
-  - **Conceito:** Gerador rápido com IA Gemini que cria nome, traço de personalidade, segredo oculto e boato do NPC em 2 segundos para improvisação em tavernas ou cidades. *(Não vai para o bestiário, é só para uso imediato do Mestre)*
+- [ ] **1. Dock de Navegação Flutuante Superior (Modern Glassmorphism):**
+  - Barra de ferramentas translúcida, compacta e centralizada com blur elegante, micro-animações, ícones intuitivos e sem poluição visual ou sobreposições.
+- [ ] **2. Command Palette Global (`Ctrl + K` / `Cmd + K`):**
+  - Modal de busca instantânea com teclado: busca rápida de magias, monstros do SRD, itens, regras rápidas e comandos de sessão (`/rolar 1d20+5`, `/descanso`, `/clima`, `/mapa`).
+- [ ] **3. Modo Cinema / Foco Tático no Battlemap:**
+  - Botão de recolhimento de HUDs para visão 100% limpa em tela cheia, ideal para projeção em TV / mesa digital.
+- [ ] **4. Revitalização Visual da Landing Page & Cabeçalhos:**
+  - Layout mais moderno, badges de status, cards de campanha com melhor feedback de clique e responsividade refinada.
+
+---
+
+## 🗺️ FUTURO (Opção A): Gerador de Mapas Integrado (Dungeon & Battlemap Generator)
+*(Registrado para implementação após a consolidação da reformulação visual)*
+
+- **1. Gerador Procedural em Canvas (Instantâneo & 0 Latência):**
+  - **Masmorras (Dungeons):** Salas retangulares conectadas por corredores, com ladrilhos de pedra, portas, baús e tochas.
+  - **Cavernas Orgânicas (Cellular Automata):** Paredes rochosas orgânicas, lagos subterrâneos, lava ou ácido.
+  - **Florestas & Ermos:** Clareiras com árvores, pedras, trilhas de terra e fogueira de acampamento.
+  - **Ruínas & Templos:** Pilares, altares cerimoniais e pisos de mosaico rachado.
+  - ⚡ **Auto-Walls para Névoa de Guerra (Line of Sight):** O gerador já calcula automaticamente as coordenadas das paredes e as injeta no array `walls` do Fog of War, ativando a visão dinâmica sem trabalho manual.
+- **2. Gerador Visual por IA (Prompt Livre):**
+  - Integração com Gemini / Pollinations AI para gerar battlemaps ilustrados a partir de descrições textuais.
+- **3. Biblioteca de Presets Táticos Prontos:**
+  - Pack de mapas táticos em alta resolução prontos para carregar com 1 clique (Taverna, Navio Pirata, Esgotos, Arena, Cripta).
+
+---
+
+## ⚔️ FUTURO (Opção B): Ferramentas Avançadas para Mestre e Jogadores
+*(Registrado para implementação após a consolidação da reformulação visual)*
+
+### 👑 Para o Mestre (DM Tools)
+- **1. Improvisador Instantâneo de NPCs (1 Clique):**
+  - Pop-up ultrarrápido com IA/tabelas que gera Nome, Raça, Maneirismo, Segredo Oculto e Boato Regional.
+- **2. Balanceador & Calculadora de Encontros (D&D 5e CR):**
+  - Cálculo dinâmico do orçamento de XP da sessão (Fácil, Médio, Difícil, Mortal) baseado no nível do grupo e monstros ativos.
+- **3. Zonas de Perigo & Armadilhas (Hazards Interativos no Mapa):**
+  - Pintura de zonas ativas no grid (Lava, Gás Tóxico, Espinhos). Trigger automático ao entrar ou iniciar turno.
+- **4. Tinta Mágica / Laser Pointer Temporário:**
+  - Desenhos táticos que desaparecem sozinhos após 3 segundos.
+- **5. Gerador Express de Loot & Tesouros:**
+  - Tabelas de recompensas automáticas por ND (moedas, gemas com valores, poções e itens mágicos 5e).
+- **6. Exportador de campanha:**
+  - Exportar a campanha em vários formatos diferentes para que possa ser carregada em outros dispositivos ou plataformas, também exportar as fichas dos jogadores, anotações do mestre e todos os dados, seja em pdf, docs, tabelas, planilhas ou arquivos de configuração do próprio sistema.
+
+### 🛡️ Para os Jogadores (Player Tools)
+- **1. Pets, Familiares e Montarias:**
+  - Aba na ficha com estatísticas do animal/familiar e spawn de mini-token vinculado no mapa.
+- **2. Gerenciador de Descanso Automatizado (Curto & Longo):**
+  - Descanso Curto com gasto de Dados de Vida e recuperação de recursos rápidos; Descanso Longo com restauração integral de PV e magias.
+- **3. Grimório Rápido com Filtros & Quick-Cast:**
+  - Busca por nível/escola/concentração com botão de conjuração que desconta o slot e rola no chat.
+- **4. Rastreador de Recursos Customizáveis (Pips / Counters):**
+  - Contadores rápidos de Fúria, Ki, Inspiração e Munição.
 
 ---
 

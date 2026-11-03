@@ -266,6 +266,18 @@ export const AudioManager = {
         }
     },
 
+    stopAll: () => {
+        Object.keys(ambientTracks).forEach(id => {
+            if (ambientTracks[id]) {
+                try { ambientTracks[id].pause(); } catch(e){}
+                delete ambientTracks[id];
+            }
+        });
+        if (ytReady && ytPlayer && ytPlayer.stopVideo) {
+            try { ytPlayer.stopVideo(); } catch(e){}
+        }
+    },
+
     setAmbientVolume: (volume, id = 'global') => {
         if (ambientTracks[id]) ambientTracks[id].volume = volume;
         if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(volume * 100);

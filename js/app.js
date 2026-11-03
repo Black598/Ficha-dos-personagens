@@ -21,8 +21,12 @@ import { WorldMapView } from './components/WorldMapView.js'
 import { CraftingView } from './components/CraftingView.js'
 import { TradingSystem } from './components/TradingSystem.js'
 import { AudioSettingsModal } from './components/AudioSettingsModal.js'
+import { CommandPalette } from './components/CommandPalette.js'
+import { ModernNavDock } from './components/ModernNavDock.js'
+import { AuthModal } from './components/AuthModal.js'
 
 import { LandingView } from './components/LandingView.js'
+import { HeroShowcase } from './components/HeroShowcase.js'
 
 // 2. INICIALIZAÇÃO FIREBASE
 const app = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app()
@@ -68,8 +72,10 @@ function App() {
   // --- 1. ESTADOS ---
   const scriptWebhook = "https://script.google.com/macros/s/AKfycbyEW3GW4hV_BstFdzeuP-rMt4w67mgXza6XjYPezy1rGEnzB9u_yllzmmNHJLGVMuSTqA/exec";
   const [user, setUser] = useState(null);
+  const [userProfile, setUserProfile] = useState(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState('landing');
+  const [view, setView] = useState('showcase');
   const [allCharacters, setAllCharacters] = useState([]);
   const [characterName, setCharacterName] = useState('');
   const [characterData, setCharacterData] = useState(null);
@@ -107,11 +113,24 @@ function App() {
   const [authenticatedCharacters, setAuthenticatedCharacters] = useState([]);
   const [isMentorOpen, setIsMentorOpen] = useState(false);
   const [creationDraft, setCreationDraft] = useState(null); // Draft para quando o mentor ajuda na criação
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   
   const lastHPs = useRef({});
   const lastDayRef = useRef(1);
 
   // --- 2. EFEITOS (Hooks) ---
+
+  // Atalho Global para Command Palette (Ctrl + K / Cmd + K)
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const handleOpenMentor = () => setIsMentorOpen(true);
@@ -124,6 +143,16 @@ function App() {
     const unsub = auth.onAuthStateChanged(u => u ? setUser(u) : auth.signInAnonymously());
     return () => unsub();
   }, []);
+
+  // UserProfile (sincroniza dados do perfil do Firestore)
+  useEffect(() => {
+    if (!user || user.isAnonymous) { setUserProfile(null); return; }
+    const unsub = db.collection('users').doc(user.uid).onSnapshot(doc => {
+      if (doc.exists) setUserProfile({ uid: user.uid, ...doc.data() });
+      else setUserProfile({ uid: user.uid, email: user.email, displayName: user.displayName, isGlobalMaster: false, campaigns: ['rpg-default'], myCharacters: [] });
+    });
+    return () => unsub();
+  }, [user]);
 
   // Campanhas
   useEffect(() => {
@@ -143,6 +172,7 @@ function App() {
     localStorage.setItem('selected_rpg', currentAppId); 
     setIsMasterAuthenticated(false); 
     setAuthenticatedCharacters([]); // Reseta autenticações ao trocar de sala
+    setSessionState(DEFAULT_SESSION_STATE); // Limpa o estado da sessão imediatamente ao trocar de sala para evitar vazamento entre campanhas
   }, [currentAppId]);
 
   // Sincronização de Sessão (Real-time)
@@ -159,6 +189,9 @@ function App() {
               AudioManager.play(data.triggerSound.type);
             }
           }
+        } else {
+          // Se o documento não existe (ex: nova campanha), reseta para as configurações limpas padrão
+          setSessionState(DEFAULT_SESSION_STATE);
         }
       });
     return () => unsub();
@@ -188,7 +221,7 @@ function App() {
   // Música e SFX (Apenas silenciados em landing e login)
   useEffect(() => {
     if (view !== 'sheet' && view !== 'character' && view !== 'master') {
-      AudioManager.stopAmbient('global');
+      AudioManager.stopAll();
       return;
     }
     const amb = sessionState.ambientMusic;
@@ -490,6 +523,11 @@ function App() {
     const char = allCharacters.find(c => (c.name || c.Personagem || "").toLowerCase() === name.toLowerCase());
     if (!char) return;
 
+    // Se o herói já pertence a outro usuário, impede outros de entrarem (exceto se for o Mestre autenticado)
+    if (!isMasterAuthenticated && char.ownerUid && (!user || user.isAnonymous || char.ownerUid !== user.uid)) {
+      return alert(`Este herói pertence a ${char.ownerName || 'outro aventureiro'} e está bloqueado.`);
+    }
+
     // Se NÃO for o mestre autenticado e o personagem NÃO estiver autenticado nesta sessão, exige o PIN
     if (!isMasterAuthenticated && !authenticatedCharacters.includes(name) && char.pin) {
       if (prompt(`PIN de ${char.name}:`) === char.pin) {
@@ -776,7 +814,7 @@ function App() {
 
   // --- 4. RENDERIZAÇÃO ---
 
-  if (loading) return el(LoadingScreen);
+  if (loading && view !== 'showcase') return el(LoadingScreen);
 
   const activeEnvs = Array.isArray(sessionState.environment)
     ? sessionState.environment
@@ -785,7 +823,7 @@ function App() {
         : []);
 
   const WeatherOverlay = (() => {
-    if (view === 'master') return null;
+    if (view !== 'sheet' && view !== 'character') return null;
     const parts = [];
 
     activeEnvs.forEach(env => {
@@ -884,7 +922,7 @@ function App() {
     ]);
   })();
 
-  const envClass = (view !== 'master') ? activeEnvs.map(env => {
+  const envClass = (view === 'sheet' || view === 'character') ? activeEnvs.map(env => {
     if (env === 'night') return 'env-night';
     if (env === 'blood-moon') return 'env-blood-moon';
     if (env === 'poison') return 'env-poison';
@@ -939,14 +977,274 @@ function App() {
     onClose: () => setShowAudioSettings(false)
   });
 
-  const AllOverlays = el(React.Fragment, null, ClockOverlay, AnnouncementOverlay, HandoutOverlay, LibraryOverlay, BargainOverlay, LetterOverlay, LootOverlay, CelestialOverlay, WeatherOverlay, BattlemapOverlay, WorldMapOverlay, CraftingOverlay, ShopOverlay, CutsceneOverlay, DiceOverlay, MentorOverlay, AudioSettingsOverlay);
+  const CommandPaletteOverlay = el(CommandPalette, {
+    key: 'cmd-palette',
+    isOpen: isCommandPaletteOpen,
+    onClose: () => setIsCommandPaletteOpen(false),
+    sessionState,
+    updateSessionState,
+    characterName: view === 'master' ? 'Mestre' : characterName,
+    characterSheetData,
+    onUpdateSheet,
+    rollDice,
+    isMaster: view === 'master',
+    navigation: {
+      openBattlemap: () => setIsBattlemapOpen(true),
+      openWorldMap: () => setIsWorldMapOpen(true),
+      openLibrary: () => setIsLibraryOpen(true),
+      openCrafting: () => setIsCraftingOpen(true),
+      openShop: () => setIsShopOpen(true),
+      openDiceSettings: () => setRollingModalOpen(true),
+      openMentor: () => setIsMentorOpen(true),
+      openAudioSettings: () => setShowAudioSettings(true),
+      openBargains: () => setIsBargainOpen(true),
+      handleDescansoLongo: async () => {
+        if (confirm("Deseja realizar um Descanso Longo?")) {
+          const n = JSON.parse(JSON.stringify(characterSheetData));
+          n.recursos['PV Perdido'] = 0;
+          n.recursos['PV Temporário'] = 0;
+          if (n.magias?.slots) Object.keys(n.magias.slots).forEach(c => n.magias.slots[c].used = 0);
+          n.recursos['PV Atual'] = parseInt(n.recursos['PV Máximo']) || 0;
+          await onUpdateSheet(n);
+          AudioManager.play('rest');
+        }
+      },
+      openPinModal: () => {
+        const pin = prompt("Novo PIN de 4 dígitos:", characterData?.pin || '');
+        if (pin !== null && /^\d{4}$/.test(pin)) {
+          saveCharacter(characterName, { ...characterData, pin });
+          alert("PIN atualizado com sucesso!");
+        }
+      }
+    }
+  });
 
-  if (view === 'landing') return el('div', { key: 'lw-base', className: envClass }, el(LandingView, { campaigns, currentAppId, setCurrentAppId, createNewCampaign, importCampaign, onEnterRoom, onSync: () => window.location.reload() }), AllOverlays);
-  if (view === 'master') return el('div', { key: 'mw', className: envClass }, el(MasterView, { allCharacters, rollHistory, onBack: () => setView('login'), updateCharacterXP, updateCharacterConditions, updateCharacterHP, advanceTurn, turnState, geminiApiKey, setGeminiApiKey: (k) => { setGeminiApiKey(k); localStorage.setItem('gemini_api_key', k); }, askGemini, updateInitiative, souls, updateSouls, updateEditPermission, onViewSheet: (c) => { setCharacterSheetData(c.sheetData); setCharacterName(c.name); setView('sheet'); }, saveCharacter, rollDice, triggerExternalRoll, deleteCharacter, sessionState, updateSessionState, currentAppId, deleteCampaign, onOpenShop: () => setIsShopOpen(true), generateLoot, approveLoot, clearLoot, generateNPC, updateMasterPassword: (p) => db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('vault').set({ password: p }, { merge: true }), setIsLibraryOpen, setIsBattlemapOpen, setIsWorldMapOpen, setIsBargainOpen, allPlayers: allCharacters.filter(c => c.name.toLowerCase() !== 'mestre').map(c => c.name), chatMessages, sendChatMessage, clearRollHistory: async () => { if (confirm("Limpar?")) { const snap = await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('rolls').get(); const b = db.batch(); snap.forEach(d => b.delete(d.ref)); await b.commit(); } }, hasNewMessage, setHasNewMessage, onOpenAudioSettings: () => setShowAudioSettings(true) }), AllOverlays);
-  if (view === 'sheet' && characterSheetData) return el('div', { key: 'sw', className: envClass }, el(SheetView, { characterName, characterSheetData, characterImageUrl: characterData?.imageUrl, onUpdateImage: (u) => saveCharacter(characterName, { ...characterData, imageUrl: u }), onBack: () => { setIsNewCharacter(false); setView('login'); }, groupNotes: sessionState.groupNotes || [], shareNote, deleteNote, onOpenCrafting: () => setIsCraftingOpen(true), onRequestDelete: async () => { if(confirm('Excluir?')) { await saveCharacter(characterName, { ...characterData, pendingDeletion: true }); setView('login'); } }, onToggleTree: () => setView('character'), rollDice, iconMap, updateSheetField, onUpdateSheet, turnState, updateInitiative, sessionState, updateSessionState, handleDescansoLongo: async () => { if (confirm("Descanso?")) { const n = JSON.parse(JSON.stringify(characterSheetData)); n.recursos['PV Perdido'] = 0; n.recursos['PV Temporário'] = 0; if (n.magias?.slots) Object.keys(n.magias.slots).forEach(c => n.magias.slots[c].used = 0); n.recursos['PV Atual'] = parseInt(n.recursos['PV Máximo']) || 0; await onUpdateSheet(n); AudioManager.play('rest'); } }, isRollingModalOpen, setRollingModalOpen, setEditableSheetData, triggerExternalRoll, recentRolls, isNewCharacter, setIsLibraryOpen, setIsBattlemapOpen, setIsWorldMapOpen, setIsBargainOpen, onOpenShop: () => setIsShopOpen(true), sendChatMessage, chatMessages: chatMessages.filter(m => m.sender === characterName || (m.sender === 'Mestre' && (m.recipient === characterName || !m.recipient))), onUpdatePIN: (pin) => saveCharacter(characterName, { ...characterData, pin }), onOpenMentor: () => setIsMentorOpen(true), onOpenAudioSettings: () => setShowAudioSettings(true) }), editableSheetData && el(RawDataEditor, { key: 'editor', data: editableSheetData, onSave: onUpdateSheet, onClose: () => setEditableSheetData(null) }), AllOverlays);
+  const AllOverlays = el(React.Fragment, null, ClockOverlay, AnnouncementOverlay, HandoutOverlay, LibraryOverlay, BargainOverlay, LetterOverlay, LootOverlay, CelestialOverlay, WeatherOverlay, BattlemapOverlay, WorldMapOverlay, CraftingOverlay, ShopOverlay, CutsceneOverlay, DiceOverlay, MentorOverlay, AudioSettingsOverlay, CommandPaletteOverlay);
+
+  // ─── SHOWCASE (tela inicial antes de tudo) ───────────────────────────────────
+  if (view === 'showcase') return el('div', { key: 'showcase-base' }, [
+    el(HeroShowcase, {
+      key: 'hero-showcase',
+      user,
+      onEnter: () => setView('landing'),
+      onOpenAuth: () => setIsAuthModalOpen(true)
+    }),
+    el(AuthModal, {
+      key: 'auth-modal-showcase',
+      isOpen: isAuthModalOpen,
+      onClose: () => setIsAuthModalOpen(false),
+      onSuccess: () => { setIsAuthModalOpen(false); setView('landing'); },
+      auth,
+      db
+    })
+  ]);
+
+  // ─── LANDING (painel de campanhas) ──────────────────────────────────────────
+  if (view === 'landing') return el('div', { key: 'lw-base' }, [
+    el(LandingView, {
+      key: 'landing',
+      campaigns,
+      currentAppId,
+      setCurrentAppId,
+      createNewCampaign,
+      importCampaign,
+      onEnterRoom,
+      onSync: () => window.location.reload(),
+      user,
+      userProfile,
+      onOpenAuth: () => setIsAuthModalOpen(true),
+      onLogout: async () => {
+        await auth.signOut();
+        setUserProfile(null);
+        setView('showcase');
+      },
+      onClaimMaster: async () => {
+        const key = prompt('Chave Mestra Global:');
+        if (!key) return;
+        const snap = await db.collection('artifacts').doc('global_directory').collection('public').doc('master_config').get();
+        const globalKey = snap.data()?.masterKey;
+        if (!globalKey || key !== globalKey) return alert('Chave inválida.');
+        await db.collection('users').doc(user.uid).set({ isGlobalMaster: true }, { merge: true });
+        alert('Privilégios de Master Global ativados!');
+      },
+      onRequestAccess: async (campId) => {
+        const camp = campaigns.find(c => c.id === campId);
+        alert(`Solicitação enviada ao mestre da campanha "${camp?.name || campId}".`);
+      },
+      onSelectHeroDirectly: (campId, charName) => {
+        setCurrentAppId(campId);
+        selectCharacter(charName);
+      }
+    }),
+    el(AuthModal, {
+      key: 'auth-modal-landing',
+      isOpen: isAuthModalOpen,
+      onClose: () => setIsAuthModalOpen(false),
+      onSuccess: () => setIsAuthModalOpen(false),
+      auth,
+      db
+    })
+  ]);
+  if (view === 'master') return el('div', { key: 'mw' }, el(MasterView, { 
+    allCharacters, 
+    rollHistory, 
+    onBack: () => setView('login'), 
+    updateCharacterXP, 
+    updateCharacterConditions, 
+    updateCharacterHP, 
+    advanceTurn, 
+    turnState, 
+    geminiApiKey, 
+    setGeminiApiKey: (k) => { setGeminiApiKey(k); localStorage.setItem('gemini_api_key', k); }, 
+    askGemini, 
+    updateInitiative, 
+    souls, 
+    updateSouls, 
+    updateEditPermission, 
+    onViewSheet: (c) => { setCharacterSheetData(c.sheetData); setCharacterName(c.name); setView('sheet'); }, 
+    saveCharacter, 
+    rollDice, 
+    triggerExternalRoll, 
+    deleteCharacter, 
+    sessionState, 
+    updateSessionState, 
+    currentAppId, 
+    deleteCampaign, 
+    onOpenShop: () => setIsShopOpen(true), 
+    generateLoot, 
+    approveLoot, 
+    clearLoot, 
+    generateNPC, 
+    updateMasterPassword: (p) => db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('vault').set({ password: p }, { merge: true }), 
+    setIsLibraryOpen, 
+    setIsBattlemapOpen, 
+    setIsWorldMapOpen, 
+    setIsBargainOpen, 
+    allPlayers: allCharacters.filter(c => c.name.toLowerCase() !== 'mestre').map(c => c.name), 
+    chatMessages, 
+    sendChatMessage, 
+    clearRollHistory: async () => { if (confirm("Limpar?")) { const snap = await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('rolls').get(); const b = db.batch(); snap.forEach(d => b.delete(d.ref)); await b.commit(); } }, 
+    hasNewMessage, 
+    setHasNewMessage, 
+    onOpenAudioSettings: () => setShowAudioSettings(true), 
+    onOpenCommandPalette: () => setIsCommandPaletteOpen(true),
+    onApproveClaim: async (char) => {
+      if (!char.claimRequest) return;
+      const req = char.claimRequest;
+      // 1. Atualiza personagem com novo dono
+      await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(char.name.toLowerCase()).set({
+        ownerUid: req.uid,
+        ownerName: req.name,
+        ownerEmail: req.email,
+        claimRequest: null
+      }, { merge: true });
+
+      // 2. Adiciona o herói à lista do usuário no Firestore
+      const heroRef = {
+        characterName: char.name,
+        campaignId: currentAppId,
+        campaignName: campaigns.find(c => c.id === currentAppId)?.name || currentAppId,
+        className: char.sheetData?.info?.['Classe'] || 'Aventureiro',
+        level: char.sheetData?.info?.['Nivel'] || '1',
+        imageUrl: char.imageUrl || ''
+      };
+      await db.collection('users').doc(req.uid).set({
+        myCharacters: firebase.firestore.FieldValue.arrayUnion(heroRef)
+      }, { merge: true });
+
+      alert(`Vínculo de ${char.name} aprovado para ${req.name}!`);
+    },
+    onRejectClaim: async (char) => {
+      await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(char.name.toLowerCase()).set({
+        claimRequest: null
+      }, { merge: true });
+      alert(`Solicitação de vínculo de ${char.name} recusada.`);
+    },
+    onUnlinkCharacter: async (char) => {
+      if (!confirm(`Deseja desvincular o herói ${char.name} de seu atual proprietário (${char.ownerName || 'Jogador'})?`)) return;
+      const prevOwnerUid = char.ownerUid;
+      await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(char.name.toLowerCase()).set({
+        ownerUid: null,
+        ownerName: null,
+        ownerEmail: null,
+        claimRequest: null
+      }, { merge: true });
+
+      if (prevOwnerUid) {
+        try {
+          const userDoc = await db.collection('users').doc(prevOwnerUid).get();
+          if (userDoc.exists) {
+            const list = userDoc.data()?.myCharacters || [];
+            const filtered = list.filter(c => !(c.characterName?.toLowerCase() === char.name.toLowerCase() && c.campaignId === currentAppId));
+            await db.collection('users').doc(prevOwnerUid).set({ myCharacters: filtered }, { merge: true });
+          }
+        } catch(e) { console.error(e); }
+      }
+      alert(`Vínculo de ${char.name} removido com sucesso.`);
+    }
+  }), AllOverlays);
+  if (view === 'sheet' && characterSheetData) return el('div', { key: 'sw', className: envClass }, el(SheetView, { characterName, characterSheetData, characterImageUrl: characterData?.imageUrl, onUpdateImage: (u) => saveCharacter(characterName, { ...characterData, imageUrl: u }), onBack: () => { setIsNewCharacter(false); setView('login'); }, groupNotes: sessionState.groupNotes || [], shareNote, deleteNote, onOpenCrafting: () => setIsCraftingOpen(true), onRequestDelete: async () => { if(confirm('Excluir?')) { await saveCharacter(characterName, { ...characterData, pendingDeletion: true }); setView('login'); } }, onToggleTree: () => setView('character'), rollDice, iconMap, updateSheetField, onUpdateSheet, turnState, updateInitiative, sessionState, updateSessionState, handleDescansoLongo: async () => { if (confirm("Descanso?")) { const n = JSON.parse(JSON.stringify(characterSheetData)); n.recursos['PV Perdido'] = 0; n.recursos['PV Temporário'] = 0; if (n.magias?.slots) Object.keys(n.magias.slots).forEach(c => n.magias.slots[c].used = 0); n.recursos['PV Atual'] = parseInt(n.recursos['PV Máximo']) || 0; await onUpdateSheet(n); AudioManager.play('rest'); } }, isRollingModalOpen, setRollingModalOpen, setEditableSheetData, triggerExternalRoll, recentRolls, isNewCharacter, setIsLibraryOpen, setIsBattlemapOpen, setIsWorldMapOpen, setIsBargainOpen, onOpenShop: () => setIsShopOpen(true), sendChatMessage, chatMessages: chatMessages.filter(m => m.sender === characterName || (m.sender === 'Mestre' && (m.recipient === characterName || !m.recipient))), onUpdatePIN: (pin) => saveCharacter(characterName, { ...characterData, pin }), onOpenMentor: () => setIsMentorOpen(true), onOpenAudioSettings: () => setShowAudioSettings(true), onOpenCommandPalette: () => setIsCommandPaletteOpen(true) }), editableSheetData && el(RawDataEditor, { key: 'editor', data: editableSheetData, onSave: onUpdateSheet, onClose: () => setEditableSheetData(null) }), AllOverlays);
   if (view === 'character') return el('div', { key: 'cw', className: envClass }, el(TreeView, { TALENT_TREES, characterData, characterName, characterSheetData, onBack: () => setView('login'), onToggleSheet: () => setView('sheet'), iconMap, upgradeTalent, saveCharacter, showTooltip: (e, n, l) => e ? setTooltip({ show: true, content: { talentName: n, ...l }, x: e.clientX, y: e.clientY, above: (window.innerHeight - e.clientY) < 250 }) : setTooltip({ show: false }) }), el(TalentTooltip, { key: 'tt', tooltip: tooltip }), AllOverlays);
 
-  return el('div', { key: 'lw-wrap', className: envClass }, el(LoginView, { allCharacters, onSelectCharacter: selectCharacter, onCreateCharacter: createNewCharacter, creatingCharacter, isCreating, TALENT_TREES, iconMap, campaigns, currentAppId, setCurrentAppId, createNewCampaign, importCampaign, onBackToLanding: () => setView('landing'), onOpenMentor: () => setIsMentorOpen(true) }), AllOverlays);
+  return el('div', { key: 'lw-wrap' }, el(LoginView, {
+    allCharacters,
+    onSelectCharacter: selectCharacter,
+    onCreateCharacter: createNewCharacter,
+    creatingCharacter,
+    isCreating,
+    TALENT_TREES,
+    iconMap,
+    campaigns,
+    currentAppId,
+    setCurrentAppId,
+    createNewCampaign,
+    importCampaign,
+    onBackToLanding: () => setView('landing'),
+    onOpenMentor: () => setIsMentorOpen(true),
+    user,
+    userProfile,
+    onClaimCharacter: async (char) => {
+      if (!user || user.isAnonymous) return setIsAuthModalOpen(true);
+      if (char.ownerUid && char.ownerUid !== user.uid) {
+        return alert("Este personagem já possui um proprietário!");
+      }
+      if (char.claimRequest && char.claimRequest.uid === user.uid) {
+        return alert("Você já enviou uma solicitação de vínculo para este herói. Aguarde a aprovação do Mestre!");
+      }
+
+      // Envia solicitação de vínculo para o Mestre aprovar
+      await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(char.name.toLowerCase()).set({
+        claimRequest: {
+          uid: user.uid,
+          name: user.displayName || user.email?.split('@')[0] || 'Aventureiro',
+          email: user.email || '',
+          requestedAt: Date.now()
+        }
+      }, { merge: true });
+
+      alert(`Solicitação de vínculo de ${char.name} enviada ao Mestre da campanha! Assim que aprovada, ele será seu.`);
+    },
+    onUnclaimCharacter: async (char) => {
+      if (!user || user.isAnonymous) return;
+      if (!confirm(`Deseja realmente desvincular o herói "${char.name}" da sua conta?`)) return;
+
+      // 1. Remove do Firestore o ownerUid do personagem
+      await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(char.name.toLowerCase()).set({
+        ownerUid: null,
+        ownerName: null,
+        ownerEmail: null,
+        claimRequest: null
+      }, { merge: true });
+
+      // 2. Remove da lista de myCharacters do perfil do usuário
+      if (userProfile?.myCharacters) {
+        const updated = userProfile.myCharacters.filter(c => !(c.characterName?.toLowerCase() === char.name?.toLowerCase() && c.campaignId === currentAppId));
+        await db.collection('users').doc(user.uid).set({ myCharacters: updated }, { merge: true });
+      }
+
+      alert(`Herói ${char.name} desvinculado com sucesso!`);
+    }
+  }), MentorOverlay, AudioSettingsOverlay, el(AuthModal, { key: 'auth-modal-login', isOpen: isAuthModalOpen, onClose: () => setIsAuthModalOpen(false), onSuccess: () => setIsAuthModalOpen(false), auth, db }));
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root'));

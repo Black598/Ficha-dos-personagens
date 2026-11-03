@@ -6,89 +6,396 @@ export function LandingView({
     createNewCampaign,
     importCampaign,
     onEnterRoom,
-    onSync
+    onSync,
+    user = null,
+    userProfile = null,
+    onOpenAuth,
+    onLogout,
+    onClaimMaster,
+    onRequestAccess,
+    onSelectHeroDirectly,
+    onBackToShowcase,
 }) {
     const el = React.createElement;
     const { useState } = React;
+    const [activeTab, setActiveTab] = useState('campaigns'); // 'campaigns' ou 'my-heroes'
     const [isCreating, setIsCreating] = useState(false);
+    const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
+    const [joinCampId, setJoinCampId] = useState('');
+    const [joinPassword, setJoinPassword] = useState('');
+    const [copiedId, setCopiedId] = useState(null);
 
-    return el('div', { className: "min-h-screen bg-slate-950 flex items-center justify-center p-6 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-950/20 via-slate-950 to-slate-950" }, [
-        el('div', { key: 'content-grid', className: "max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center" }, [
-            // Esquerda: Intro
-            el('div', { key: 'intro-section', className: "space-y-6 text-center md:text-left" }, [
-                el('div', { key: 'version-badge', className: "inline-block p-3 bg-amber-500/10 rounded-2xl border border-amber-500/20 mb-4" }, 
-                    el('span', { className: "text-amber-500 text-sm font-black uppercase tracking-widest" }, "🛡️ VTT RPG SYSTEM v3.0")
-                ),
-                el('h1', { key: 'hero-title', className: "text-5xl md:text-7xl font-black text-white leading-tight tracking-tighter italic uppercase" }, [
-                    el(React.Fragment, { key: 'txt1' }, "Sua Próxima"), el('br', { key: 'br1' }), 
-                    el('span', { key: 'span1', className: "text-amber-500" }, "Aventura"), 
-                    el(React.Fragment, { key: 'txt2' }, " Começa Aqui")
-                ]),
-                el('p', { key: 'hero-desc', className: "text-slate-400 text-lg md:text-xl font-medium max-w-md mx-auto md:mx-0" }, 
-                    "Gerencie suas campanhas, mapas e fichas em um ambiente sincronizado e seguro."
-                )
+    const isAnonymous = !user || user.isAnonymous;
+    const isMaster = userProfile?.isGlobalMaster || false;
+    const myCharacters = userProfile?.myCharacters || [];
+
+    const handleCopyId = (e, id) => {
+        e.stopPropagation();
+        navigator.clipboard.writeText(id);
+        setCopiedId(id);
+        setTimeout(() => setCopiedId(null), 2000);
+    };
+
+    // Agrupa heróis por campanha
+    const heroesByCampaign = myCharacters.reduce((acc, hero) => {
+        const cId = hero.campaignId || 'rpg-default';
+        if (!acc[cId]) {
+            acc[cId] = {
+                campaignId: cId,
+                campaignName: hero.campaignName || 'Campanha Desconhecida',
+                heroes: []
+            };
+        }
+        acc[cId].heroes.push(hero);
+        return acc;
+    }, {});
+
+    // Filtra campanhas visíveis para o usuário:
+    // Se for Master Global, vê todas. Se for jogador, vê as dele ou todas públicas
+    const visibleCampaigns = isMaster
+        ? campaigns
+        : campaigns.filter(c => {
+            const userCamps = userProfile?.campaigns || ['rpg-default'];
+            return userCamps.includes(c.id) || !c.hasPassword || c.id === 'rpg-default';
+        });
+
+    return el('div', { 
+        className: "min-h-screen bg-slate-950 flex flex-col items-center justify-start p-4 md:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/15 via-slate-950 to-slate-950 relative overflow-x-hidden text-slate-100" 
+    }, [
+        // Brilho místico de fundo
+        el('div', {
+            key: 'ambient-glow-1',
+            className: "absolute -top-40 -left-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"
+        }),
+        el('div', {
+            key: 'ambient-glow-2',
+            className: "absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"
+        }),
+
+        // --- BARRA SUPERIOR DE CONTA & PERFIL DO USUÁRIO ---
+        el('header', {
+            key: 'user-bar',
+            className: "w-full max-w-5xl bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-3 md:px-6 md:py-3.5 mb-8 flex flex-wrap items-center justify-between gap-4 shadow-2xl relative z-20"
+        }, [
+            // Identificação do Usuário
+            el('div', { className: "flex items-center gap-3.5" }, [
+                el('div', {
+                    className: "w-11 h-11 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0"
+                }, user?.photoURL ? el('img', { src: user.photoURL, className: "w-full h-full object-cover" }) : (isMaster ? '👑' : '👤')),
+                
+                el('div', { className: "text-left" }, [
+                    el('div', { className: "flex items-center gap-2" }, [
+                        el('h3', { className: "text-sm md:text-base font-black text-white leading-tight uppercase tracking-tight" }, 
+                            isAnonymous ? 'Convidado (Visitante)' : (user.displayName || user.email?.split('@')[0] || 'Aventureiro')
+                        ),
+                        isMaster ? el('span', {
+                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1"
+                        }, ["👑", "Master Global"]) : (!isAnonymous && el('span', {
+                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300 border border-indigo-500/40"
+                        }, "Jogador"))
+                    ]),
+                    el('p', { className: "text-[10px] text-slate-400 font-medium truncate max-w-[200px] md:max-w-xs" }, 
+                        isAnonymous ? 'Faça login para salvar seus personagens permanentemente' : user.email
+                    )
+                ])
             ]),
 
-            // Direita: Seleção de Campanha
-            el('div', { key: 'campaign-section', className: "bg-slate-900/50 backdrop-blur-xl border border-slate-800 rounded-[2.5rem] p-8 shadow-2xl space-y-6" }, [
-                el('div', { key: 'card-header', className: "flex justify-between items-center" }, [
-                    el('h2', { key: 'title', className: "text-xl font-black text-white uppercase tracking-tight" }, "Minhas Campanhas"),
-                    el('div', { key: 'actions', className: "flex gap-4" }, [
-                        el('button', {
-                            key: 'btn-sync',
-                            onClick: onSync,
-                            className: "text-[10px] font-black text-indigo-400 hover:text-white uppercase tracking-widest transition-colors flex items-center gap-1"
-                        }, "🔄 Sincronizar"),
-                        el('button', {
-                            key: 'btn-import',
-                            onClick: () => {
-                                const id = prompt("ID da campanha:");
-                                if(id) importCampaign(id);
-                            },
-                            className: "text-[10px] font-black text-slate-500 hover:text-white uppercase tracking-widest transition-colors"
-                        }, "📥 Importar ID")
-                    ])
+            // Botões de Ação da Conta
+            el('div', { className: "flex items-center gap-2 flex-wrap" }, [
+                // Botão de Reivindicar Master Global (se não for ainda)
+                !isMaster && el('button', {
+                    onClick: onClaimMaster,
+                    className: "px-3 py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95",
+                    title: "Ativar privilégios de Master Global com a Chave Mestra"
+                }, [
+                    el('span', null, "🔑"),
+                    el('span', { className: "hidden sm:inline" }, "Chave"),
+                    "Master"
                 ]),
 
-                el('div', { key: 'campaign-list', className: "space-y-3 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar" }, [
-                    ...campaigns.map(camp => el('div', {
-                        key: camp.id,
-                        className: "group relative"
-                    }, [
-                        el('button', {
-                            key: 'btn-room',
-                            onClick: () => onEnterRoom(camp.id),
-                            className: `w-full text-left p-4 rounded-2xl border-2 transition-all flex items-center justify-between ${
-                                currentAppId === camp.id ? 'bg-indigo-600/10 border-indigo-500 shadow-[0_0_20px_rgba(79,70,229,0.2)]' : 'bg-slate-950/40 border-slate-800 hover:border-slate-700'
-                            }`
-                        }, [
-                            el('div', { key: 'info' }, [
-                                el('p', { key: 'label', className: "text-xs font-black text-indigo-500 uppercase tracking-widest mb-1" }, camp.id === 'rpg-default' ? 'Original' : 'Sessão Ativa'),
-                                el('h3', { key: 'name', className: "text-lg font-bold text-white group-hover:text-indigo-400 transition-colors" }, camp.name)
-                            ]),
-                            el('span', { key: 'status', className: "text-slate-700 group-hover:text-indigo-500 transition-colors text-xl" }, camp.hasPassword ? "🔒" : "▶")
-                        ])
-                    ])),
-                    
-                    el('button', {
-                        key: 'btn-new',
-                        onClick: () => setIsCreating(true),
-                        className: "w-full p-4 rounded-2xl border-2 border-dashed border-slate-800 hover:border-amber-500/50 hover:bg-amber-500/5 transition-all text-slate-500 hover:text-amber-500 font-black uppercase tracking-widest text-xs"
-                    }, "+ Criar Nova Sala")
-                ]),
-
-                // Footer
-                el('div', { key: 'card-footer', className: "pt-4 border-t border-slate-800 flex justify-between items-center" }, [
-                    el('p', { key: 'count', className: "text-[10px] text-slate-500 font-bold uppercase" }, `${campaigns.length} Salas Encontradas`),
-                    el('span', { key: 'tag', className: "text-slate-700 text-xs" }, "Acesso Seguro Ativado")
+                // Botão Login / Criar Conta (se for anônimo)
+                isAnonymous ? el('button', {
+                    onClick: onOpenAuth,
+                    className: "px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+                }, [
+                    el('span', null, "🔐"),
+                    "Entrar / Criar Conta"
+                ]) : el('button', {
+                    onClick: onLogout,
+                    className: "px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-red-600/20 text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5",
+                    title: "Sair da conta atual"
+                }, [
+                    el('span', null, "🚪"),
+                    "Sair"
                 ])
             ])
         ]),
 
-        // Modal Criar
-        isCreating && el('div', { key: 'modal-overlay', className: "fixed inset-0 z-[100] flex items-center justify-center p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in" }, [
-            el('div', { key: 'modal-container', className: "bg-slate-900 border border-slate-800 rounded-[2rem] p-8 max-w-sm w-full shadow-3xl animate-slide-up" }, [
-                el('h3', { className: "text-2xl font-black text-white uppercase italic tracking-tighter mb-4" }, "Nova Campanha"),
+        // --- CONTEÚDO PRINCIPAL ---
+        el('main', { 
+            key: 'main-hub', 
+            className: "max-w-5xl w-full flex flex-col gap-8 relative z-10" 
+        }, [
+            // Header e Seletor de Abas
+            el('div', { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4" }, [
+                el('div', null, [
+                    el('div', { className: "inline-flex items-center gap-2 px-3.5 py-1.5 bg-amber-500/10 rounded-full border border-amber-500/30 mb-2" }, [
+                        el('span', { className: "w-2 h-2 rounded-full bg-amber-400 animate-pulse" }),
+                        el('span', { className: "text-amber-400 text-xs font-black uppercase tracking-widest" }, "VTT RPG SYSTEM v3.5")
+                    ]),
+                    el('h1', { className: "text-3xl md:text-5xl font-black text-white italic uppercase tracking-tighter" }, [
+                        "Painel de ",
+                        el('span', { className: "bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent" }, "Aventuras")
+                    ])
+                ]),
+
+                // Abas Modernas (Campanhas vs Meus Personagens)
+                el('div', { className: "flex p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto" }, [
+                    el('button', {
+                        onClick: () => setActiveTab('campaigns'),
+                        className: `px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+                            activeTab === 'campaigns' ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
+                        }`
+                    }, [
+                        el('span', null, "🏰"),
+                        "Campanhas",
+                        el('span', { className: `text-[10px] px-1.5 py-0.2 rounded-md ${activeTab === 'campaigns' ? 'bg-slate-900/30 text-slate-950' : 'bg-slate-800 text-slate-400'}` }, visibleCampaigns.length)
+                    ]),
+                    el('button', {
+                        onClick: () => setActiveTab('my-heroes'),
+                        className: `px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+                            activeTab === 'my-heroes' ? 'bg-amber-500 text-slate-950 shadow-md font-black' : 'text-slate-400 hover:text-white'
+                        }`
+                    }, [
+                        el('span', null, "👤"),
+                        "Meus Heróis",
+                        el('span', { className: `text-[10px] px-1.5 py-0.2 rounded-md ${activeTab === 'my-heroes' ? 'bg-slate-900/30 text-slate-950' : 'bg-slate-800 text-slate-400'}` }, myCharacters.length)
+                    ])
+                ])
+            ]),
+
+            // ================= ABA 1: CAMPANHAS =================
+            activeTab === 'campaigns' && el('div', { key: 'tab-campaigns', className: "space-y-6 animate-fade-in" }, [
+                // Barra de Ações Rápidas de Campanha
+                el('div', { className: "flex flex-wrap items-center justify-between gap-3 bg-slate-900/50 p-4 rounded-2xl border border-slate-800/80" }, [
+                    el('p', { className: "text-xs font-bold text-slate-400" }, 
+                        isMaster 
+                            ? "👑 Visualização Master Global: Você possui acesso irrestrito a todas as salas do servidor."
+                            : "Selecione uma campanha para entrar ou insira o ID de uma nova sala."
+                    ),
+                    el('div', { className: "flex items-center gap-2" }, [
+                        el('button', {
+                            onClick: () => setIsJoinModalOpen(true),
+                            className: "p-2.5 px-4 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 hover:border-indigo-500/60 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm"
+                        }, ["📥", "Entrar por ID / Senha"]),
+                        el('button', {
+                            onClick: () => setIsCreating(true),
+                            className: "p-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20"
+                        }, ["✨", "+ Nova Campanha"])
+                    ])
+                ]),
+
+                // Grid de Campanhas
+                el('div', { className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" }, [
+                    ...visibleCampaigns.map(camp => {
+                        const isCurrent = currentAppId === camp.id;
+                        // Conta quantos heróis o usuário tem nessa sala
+                        const userHeroesInCamp = myCharacters.filter(h => h.campaignId === camp.id);
+
+                        return el('div', {
+                            key: camp.id,
+                            className: `bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group hover:border-amber-500/50 hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)] ${
+                                isCurrent ? 'border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/30' : 'border-white/10'
+                            }`
+                        }, [
+                            el('div', null, [
+                                el('div', { className: "flex justify-between items-start mb-3" }, [
+                                    el('div', {
+                                        className: `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border ${
+                                            isCurrent ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
+                                        }`
+                                    }, camp.id === 'rpg-default' ? '⚔️' : '🏰'),
+                                    
+                                    el('div', { className: "flex items-center gap-1.5" }, [
+                                        camp.hasPassword && el('span', { className: "text-amber-500 bg-amber-500/10 p-1.5 rounded-xl border border-amber-500/20 text-xs", title: "Campanha Protegida por Senha" }, "🔒"),
+                                        el('span', { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
+                                            camp.id === 'rpg-default' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                        }` }, camp.id === 'rpg-default' ? 'Oficial' : 'Campanha')
+                                    ])
+                                ]),
+
+                                el('h3', { className: "text-lg font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight line-clamp-1" }, camp.name),
+                                
+                                el('button', {
+                                    onClick: (e) => handleCopyId(e, camp.id),
+                                    className: "text-[10px] font-mono text-slate-500 hover:text-slate-300 transition-colors flex items-center gap-1 mt-1"
+                                }, [
+                                    el('span', null, `ID: ${camp.id}`),
+                                    el('span', { className: "text-[10px]" }, copiedId === camp.id ? "✅ Copiado" : "📋")
+                                ]),
+
+                                // Indicador de heróis do jogador nesta campanha
+                                userHeroesInCamp.length > 0 && el('div', { className: "mt-3 p-2 bg-emerald-950/30 border border-emerald-500/30 rounded-xl flex items-center gap-2" }, [
+                                    el('span', { className: "text-xs" }, "👤"),
+                                    el('span', { className: "text-[10px] font-bold text-emerald-300 uppercase tracking-wide" }, 
+                                        `${userHeroesInCamp.length} herói(s) seu(s) nesta sala`
+                                    )
+                                ])
+                            ]),
+
+                            // Botão Entrar
+                            el('div', { className: "mt-6 pt-4 border-t border-slate-800 flex items-center justify-between" }, [
+                                el('span', { className: "text-[10px] text-slate-500 font-bold uppercase" }, isCurrent ? "Sala Selecionada" : "Pronta para jogar"),
+                                el('button', {
+                                    onClick: () => onEnterRoom(camp.id),
+                                    className: "px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-md shadow-amber-500/20 hover:scale-105 active:scale-95"
+                                }, [
+                                    el('span', null, "Entrar"),
+                                    el('span', null, "▶")
+                                ])
+                            ])
+                        ]);
+                    })
+                ])
+            ]),
+
+            // ================= ABA 2: MEUS HERÓIS =================
+            activeTab === 'my-heroes' && el('div', { key: 'tab-heroes', className: "space-y-8 animate-fade-in" }, [
+                myCharacters.length === 0 ? el('div', { className: "py-16 text-center bg-slate-900/50 rounded-3xl border border-slate-800 space-y-4" }, [
+                    el('div', { className: "w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl" }, "🧙‍♂️"),
+                    el('div', null, [
+                        el('h3', { className: "text-xl font-black text-white uppercase italic tracking-tight" }, "Nenhum Herói Vinculado"),
+                        el('p', { className: "text-xs text-slate-400 max-w-md mx-auto mt-1" }, 
+                            "Quando você criar um herói em uma campanha ou vincular um personagem existente à sua conta, ele aparecerá aqui organizado por sala para acesso rápido!"
+                        )
+                    ]),
+                    el('button', {
+                        onClick: () => setActiveTab('campaigns'),
+                        className: "px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg"
+                    }, "Explorar Campanhas →")
+                ]) : (
+                    Object.values(heroesByCampaign).map(campGroup => el('div', {
+                        key: campGroup.campaignId,
+                        className: "space-y-4"
+                    }, [
+                        // Cabeçalho da Campanha
+                        el('div', { className: "flex items-center justify-between border-b border-slate-800 pb-2" }, [
+                            el('div', { className: "flex items-center gap-2.5" }, [
+                                el('span', { className: "text-xl" }, "🏰"),
+                                el('h3', { className: "text-base font-black text-white uppercase tracking-wider" }, campGroup.campaignName),
+                                el('span', { className: "text-[10px] font-mono text-slate-500" }, `(${campGroup.campaignId})`)
+                            ]),
+                            el('button', {
+                                onClick: () => onEnterRoom(campGroup.campaignId),
+                                className: "text-[10px] font-black text-amber-500 hover:text-white uppercase tracking-widest transition-colors"
+                            }, "Abrir Sala →")
+                        ]),
+
+                        // Lista de heróis daquela campanha
+                        el('div', { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" }, 
+                            campGroup.heroes.map(hero => el('div', {
+                                key: hero.characterName,
+                                className: "bg-slate-900 border border-white/10 hover:border-amber-500/60 rounded-3xl p-4 transition-all duration-200 shadow-lg flex items-center justify-between gap-3 group"
+                            }, [
+                                el('div', { className: "flex items-center gap-3 min-w-0" }, [
+                                    el('div', { className: "w-12 h-12 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0" }, 
+                                        hero.imageUrl ? el('img', { src: hero.imageUrl, className: "w-full h-full object-cover" }) : '👤'
+                                    ),
+                                    el('div', { className: "min-w-0" }, [
+                                        el('h4', { className: "text-sm font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight truncate" }, hero.characterName),
+                                        el('p', { className: "text-[10px] font-bold text-amber-500 uppercase tracking-widest truncate" }, 
+                                            `${hero.className || 'Aventureiro'} • Nível ${hero.level || '1'}`
+                                        )
+                                    ])
+                                ]),
+                                el('button', {
+                                    onClick: () => onSelectHeroDirectly(campGroup.campaignId, hero.characterName),
+                                    className: "px-3 py-1.5 rounded-xl bg-amber-500/20 group-hover:bg-amber-500 text-amber-300 group-hover:text-slate-950 font-black text-[10px] uppercase tracking-wider transition-all flex-shrink-0 shadow-sm"
+                                }, "Jogar ▶")
+                            ]))
+                        )
+                    ]))
+                )
+            ])
+        ]),
+
+        // ================= MODAL: ENTRAR POR ID OU SOLICITAR ACESSO =================
+        isJoinModalOpen && el('div', {
+            key: 'modal-join',
+            className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in",
+            onClick: (e) => { if (e.target === e.currentTarget) setIsJoinModalOpen(false); }
+        }, [
+            el('div', { className: "bg-slate-900 border border-indigo-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_20px_70px_rgba(0,0,0,0.9)] animate-slide-up" }, [
+                el('div', { className: "flex items-center gap-3 mb-6" }, [
+                    el('div', { className: "w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl" }, "📥"),
+                    el('div', null, [
+                        el('h3', { className: "text-xl font-black text-white uppercase italic tracking-tighter" }, "Entrar em Campanha"),
+                        el('p', { className: "text-[10px] text-slate-400 font-bold uppercase" }, "Por ID da Sala ou Senha")
+                    ])
+                ]),
+                el('div', { className: "space-y-4 mb-6" }, [
+                    el('div', null, [
+                        el('label', { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block" }, "ID da Campanha"),
+                        el('input', {
+                            type: 'text',
+                            value: joinCampId,
+                            onChange: (e) => setJoinCampId(e.target.value),
+                            placeholder: "ex: rpg-aventura-maldita",
+                            className: "w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white font-mono text-sm outline-none transition-colors"
+                        })
+                    ]),
+                    el('div', null, [
+                        el('label', { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block" }, "Senha da Sala (Se houver)"),
+                        el('input', {
+                            type: 'password',
+                            value: joinPassword,
+                            onChange: (e) => setJoinPassword(e.target.value),
+                            placeholder: "Vazio se a sala for pública",
+                            className: "w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white font-semibold text-sm outline-none transition-colors"
+                        })
+                    ])
+                ]),
+                el('div', { className: "space-y-2.5" }, [
+                    el('button', {
+                        onClick: () => {
+                            if (!joinCampId.trim()) return alert("Digite o ID da campanha.");
+                            importCampaign(joinCampId.trim(), joinPassword);
+                            setIsJoinModalOpen(false);
+                        },
+                        className: "w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-xs rounded-xl shadow-lg shadow-indigo-600/20 transition-all hover:scale-[1.02] active:scale-95"
+                    }, "Entrar na Campanha ▶"),
+
+                    el('button', {
+                        onClick: () => {
+                            if (!joinCampId.trim()) return alert("Digite o ID da campanha para solicitar acesso.");
+                            onRequestAccess(joinCampId.trim());
+                            setIsJoinModalOpen(false);
+                        },
+                        className: "w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 font-black uppercase text-[10px] rounded-xl transition-all"
+                    }, "✉️ Solicitar Acesso ao Mestre"),
+
+                    el('button', {
+                        onClick: () => setIsJoinModalOpen(false),
+                        className: "w-full py-2 text-slate-500 hover:text-slate-300 font-bold uppercase text-[10px] transition-colors"
+                    }, "Cancelar")
+                ])
+            ])
+        ]),
+
+        // ================= MODAL: CRIAR NOVA CAMPANHA =================
+        isCreating && el('div', { 
+            key: 'modal-create', 
+            className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in",
+            onClick: (e) => { if (e.target === e.currentTarget) setIsCreating(false); }
+        }, [
+            el('div', { className: "bg-slate-900 border border-amber-500/30 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_20px_70px_rgba(0,0,0,0.9)] animate-slide-up" }, [
+                el('div', { className: "flex items-center gap-3 mb-6" }, [
+                    el('div', { className: "w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl" }, "🏰"),
+                    el('div', null, [
+                        el('h3', { className: "text-xl font-black text-white uppercase italic tracking-tighter" }, "Nova Campanha"),
+                        el('p', { className: "text-[10px] text-slate-500 font-bold uppercase" }, "Crie um novo reino para sua mesa")
+                    ])
+                ]),
                 el('form', {
                     onSubmit: (e) => {
                         e.preventDefault();
@@ -100,19 +407,38 @@ export function LandingView({
                         }
                     }
                 }, [
-                    el('div', { className: "space-y-4 mb-8" }, [
+                    el('div', { className: "space-y-4 mb-6" }, [
                         el('div', null, [
-                            el('label', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block" }, "Nome da Sala"),
-                            el('input', { name: "campName", required: true, className: "w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white font-bold focus:border-amber-500 outline-none" })
+                            el('label', { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block" }, "Nome da Campanha"),
+                            el('input', { 
+                                name: "campName", 
+                                required: true, 
+                                placeholder: "ex: A Maldição de Strahd",
+                                className: "w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-3 text-white font-bold text-sm outline-none transition-colors" 
+                            })
                         ]),
                         el('div', null, [
-                            el('label', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 block" }, "Senha da Sala (Opcional)"),
-                            el('input', { name: "campPass", type: "password", placeholder: "Vazio para sala pública", className: "w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-white font-bold focus:border-amber-500 outline-none" })
+                            el('label', { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block" }, "Senha da Sala (Opcional)"),
+                            el('input', { 
+                                name: "campPass", 
+                                type: "password", 
+                                placeholder: "Vazio para sala aberta", 
+                                className: "w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-3 text-white font-bold text-sm outline-none transition-colors" 
+                            })
                         ])
                     ]),
                     el('div', { className: "flex gap-3" }, [
-                        el('button', { key: 'btn-cancel', type: "button", onClick: () => setIsCreating(false), className: "flex-1 p-4 bg-slate-800 text-slate-400 font-black uppercase text-[10px] rounded-xl" }, "Cancelar"),
-                        el('button', { key: 'btn-create', type: "submit", className: "flex-1 p-4 bg-amber-600 text-white font-black uppercase text-[10px] rounded-xl shadow-lg shadow-amber-900/20" }, "Criar")
+                        el('button', { 
+                            key: 'btn-cancel', 
+                            type: "button", 
+                            onClick: () => setIsCreating(false), 
+                            className: "flex-1 p-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black uppercase text-xs rounded-xl transition-colors" 
+                        }, "Cancelar"),
+                        el('button', { 
+                            key: 'btn-create', 
+                            type: "submit", 
+                            className: "flex-1 p-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase text-xs rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-95" 
+                        }, "Criar Sala")
                     ])
                 ])
             ])

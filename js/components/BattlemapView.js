@@ -39,8 +39,25 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
     const isFogMode = battlemapData?.fogEnabled || false;
     const [fogBrushType, setFogBrushType] = useState('reveal'); // 'hide' ou 'reveal'
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isFocusMode, setIsFocusMode] = useState(false);
     const [localFog, setLocalFog] = useState(null);
     const [isPaintingFog, setIsPaintingFog] = useState(false);
+
+    // Atalho de teclado para o Modo Foco (Tecla F / ESC)
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+            if (e.key === 'f' || e.key === 'F') {
+                e.preventDefault();
+                setIsFocusMode(prev => !prev);
+            } else if (e.key === 'Escape' && isFocusMode) {
+                e.preventDefault();
+                setIsFocusMode(false);
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isFocusMode]);
 
     const STATUS_ICONS = {
         'burning': '🔥',
@@ -570,7 +587,7 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
     }, [
         
         // --- HEADER ---
-        el('header', { key: 'map-header', className: "absolute top-0 left-0 w-full z-[100] p-4 md:p-6 flex justify-between items-center bg-gradient-to-b from-slate-950 to-transparent pointer-events-none" }, [
+        !isFocusMode && el('header', { key: 'map-header', className: "absolute top-0 left-0 w-full z-[100] p-4 md:p-6 flex justify-between items-center bg-gradient-to-b from-slate-950 to-transparent pointer-events-none" }, [
             el('div', { className: "flex items-center gap-4 md:gap-6 pointer-events-auto" }, [
                 el('button', {
                     onClick: onBack,
@@ -676,6 +693,16 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                     ].filter(Boolean))
                 ]),
 
+                // BOTÃO MODO FOCO / CINEMA
+                el('button', {
+                    onClick: () => setIsFocusMode(!isFocusMode),
+                    className: `bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-400 border border-indigo-500/30 px-3.5 py-2 rounded-xl transition-all duration-300 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(99,102,241,0.05)] ${isFocusMode ? 'border-amber-400 bg-amber-500/20 text-amber-300' : ''}`,
+                    title: "Modo Foco em Tela Cheia (Tecla F)"
+                }, [
+                    el('span', { className: "text-sm" }, "🎭"),
+                    "Modo Foco"
+                ]),
+
                 el('div', { className: "w-px bg-slate-800 h-6 mx-1" }),
 
                 // ZOOM & CAMERA RÁPIDOS
@@ -697,6 +724,20 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                     }, "🎯 Centro"),
                     el('span', { className: "text-[9px] font-black text-slate-500 w-12 text-center select-none" }, `${Math.round(camera.scale * 100)}%`)
                 ])
+            ])
+        ]),
+
+        // PÍLULA FLUTUANTE NO MODO FOCO
+        isFocusMode && el('div', {
+            key: 'focus-mode-exit',
+            className: "absolute top-4 right-4 z-[300] flex items-center gap-2 animate-fade-in pointer-events-auto"
+        }, [
+            el('button', {
+                onClick: () => setIsFocusMode(false),
+                className: "bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 backdrop-blur-xl px-4 py-2.5 rounded-2xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-2xl transition-all hover:scale-105"
+            }, [
+                el('span', null, "🎭"),
+                "Sair do Foco (F ou ESC)"
             ])
         ]),
 
@@ -1476,6 +1517,22 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                 className: "flex-grow overflow-y-auto space-y-8 custom-scrollbar",
                 onClick: (e) => e.stopPropagation()
             }, [
+                // Modo Foco / Cinema
+                el('div', { key: 'mm-focus', className: "space-y-3" }, [
+                    el('button', {
+                        onClick: () => { setIsFocusMode(true); setIsMobileMenuOpen(false); },
+                        className: "w-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/40 p-4 rounded-2xl flex items-center justify-between text-amber-400 font-bold transition-all shadow-lg"
+                    }, [
+                        el('div', { className: "flex items-center gap-3" }, [
+                            el('span', { className: "text-2xl" }, "🎭"),
+                            el('div', { className: "text-left" }, [
+                                el('p', { className: "text-xs font-black uppercase tracking-wider text-amber-300" }, "Modo Foco / Cinema"),
+                                el('p', { className: "text-[10px] text-slate-400" }, "Oculte menus e veja apenas o mapa")
+                            ])
+                        ]),
+                        el('span', { className: "text-xs bg-amber-500/20 px-2 py-1 rounded-lg text-amber-300 font-mono" }, "F")
+                    ])
+                ]),
                 // Combate (Master Only)
                 mode === 'master' && el('div', { key: 'mm-combat', className: "space-y-3" }, [
                     el('p', { className: "text-[10px] font-black text-emerald-500 uppercase tracking-[0.2em]" }, "🛡️ Combate"),

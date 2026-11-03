@@ -104,8 +104,8 @@ export function MasterTutorialPopup({ onClose }) {
         }
     };
 
-    return el('div', { className: "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-md animate-fade-in" },
-        el('div', { className: "bg-slate-900/80 backdrop-blur-md border border-purple-500/30 rounded-3xl w-full max-w-4xl shadow-[0_0_50px_rgba(168,85,247,0.15)] flex flex-col overflow-hidden max-h-[90vh] animate-slide-up" },
+    return el('div', { className: "vtt-modal-overlay bg-slate-950/60 backdrop-blur-md p-4 animate-fade-in" },
+        el('div', { className: "bg-slate-900/95 backdrop-blur-md border border-purple-500/30 rounded-3xl w-full max-w-4xl shadow-[0_0_50px_rgba(168,85,247,0.15)] flex flex-col overflow-hidden max-h-[90vh] animate-slide-up" },
             
             // Header
             el('div', { className: "bg-slate-900/80 p-6 border-b border-slate-800 flex justify-between items-center" },

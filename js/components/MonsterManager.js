@@ -340,7 +340,7 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
 
         showLibraryPicker ? el('div', {
             key: 'library-modal-overlay',
-            className: "fixed inset-0 bg-slate-950/80 backdrop-blur-md flex items-center justify-center z-50 p-4"
+            className: "vtt-modal-overlay bg-slate-950/80 backdrop-blur-md p-4 animate-fade-in"
         }, [
             el('div', {
                 key: 'library-modal-content',

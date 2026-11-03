@@ -67,7 +67,8 @@ export function SheetView({
     setRollingModalOpen,
     onUpdatePIN,
     onOpenMentor,
-    onOpenAudioSettings
+    onOpenAudioSettings,
+    onOpenCommandPalette
 }) {
     const charData = characterSheetData; // Alias para compatibilidade com código legado
 
@@ -966,6 +967,20 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                         el('h2', { className: "text-xl md:text-2xl font-black uppercase tracking-tighter text-white" }, characterName),
                         el('p', { className: "text-slate-500 text-[10px] font-bold uppercase tracking-widest italic" }, characterSheetData.info?.['Classe'] || 'Aventureiro')
                     )
+                ]),
+                // Botão de Busca Rápida (Command Palette Ctrl+K)
+                el('button', {
+                    key: 'sheet-cmd-btn',
+                    onClick: onOpenCommandPalette,
+                    className: "hidden md:flex items-center gap-3 bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 hover:border-amber-500/50 px-4 py-2 rounded-2xl text-left transition-all shadow-inner group cursor-pointer"
+                }, [
+                    el('span', { className: "text-amber-500 text-sm group-hover:scale-110 transition-transform" }, "🔍"),
+                    el('span', { className: "text-slate-400 group-hover:text-slate-200 text-xs font-semibold" }, "Buscar magia, monstro ou rolar dados..."),
+                    el('div', { className: "flex items-center gap-1 text-[9px] font-black text-slate-400 bg-slate-900 border border-slate-700/80 px-2 py-0.5 rounded-lg ml-2" }, [
+                        el('span', null, "Ctrl"),
+                        el('span', null, "+"),
+                        el('span', null, "K")
+                    ])
                 ]),
                 // Menu Desktop (Premium VTT Glass Command Bar)
                 el('div', { className: "hidden lg:flex gap-3 items-center z-[100]" }, [

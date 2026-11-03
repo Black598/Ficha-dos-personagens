@@ -12,6 +12,7 @@ const { useState, useEffect } = React;
 const el = React.createElement;
 
 const ALL_BLOCKS = [
+    { id: 'pending-claims-section', label: '🔗 Solicitações de Vínculo' },
     { id: 'oracle-mural', label: '📢 Mural e Handouts' },
     { id: 'monster-manager', label: '👹 Gerenciador de Monstros' },
     { id: 'loot-manager', label: '💰 Distribuidor de Tesouros' },
@@ -24,10 +25,11 @@ const ALL_BLOCKS = [
 ];
 
 const DEFAULT_LAYOUT = {
-    left: ['oracle-mural', 'monster-manager', 'loot-manager', 'pending-deletions-section', 'players-section'],
+    left: ['pending-claims-section', 'oracle-mural', 'monster-manager', 'loot-manager', 'pending-deletions-section', 'players-section'],
     right: ['master-controls', 'initiative-section', 'history-section'],
     bottom: ['master-grimoire'],
     visible: {
+        'pending-claims-section': true,
         'oracle-mural': true,
         'monster-manager': true,
         'loot-manager': true,
@@ -81,7 +83,11 @@ export function MasterView({
     currentAppId,
     deleteCampaign,
     onOpenShop,
-    onOpenAudioSettings
+    onOpenAudioSettings,
+    onOpenCommandPalette,
+    onApproveClaim,
+    onRejectClaim,
+    onUnlinkCharacter
 }) {
     const [showSettings, setShowSettings] = useState(false);
     const [showTutorial, setShowTutorial] = useState(() => localStorage.getItem('has_seen_master_tutorial') !== MASTER_TUTORIAL_VERSION);
@@ -168,6 +174,49 @@ export function MasterView({
                     allPlayers,
                     updateSessionState
                 });
+            case 'pending-claims-section':
+                const pendingClaims = allCharacters.filter(c => c.claimRequest);
+                if (pendingClaims.length === 0) return null;
+                return el('div', { key: 'pending-claims-section', className: "space-y-6" }, [
+                    el('div', { key: 'claims-header', className: "flex justify-between items-end border-b border-indigo-900/50 pb-4" }, [
+                        el('h2', { key: 'title', className: "text-xs font-black uppercase tracking-[0.4em] text-indigo-400 flex items-center gap-2" }, [
+                            el('span', null, "🔗"),
+                            "Solicitações de Vínculo de Heróis",
+                            el('span', { className: "px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] border border-indigo-500/40" }, pendingClaims.length)
+                        ]),
+                    ]),
+                    el('div', { key: 'claims-grid', className: "grid grid-cols-1 md:grid-cols-2 gap-6" }, 
+                        pendingClaims.map(char => el('div', { key: char.name, className: "bg-indigo-950/20 border border-indigo-500/30 p-6 rounded-[2.5rem] shadow-xl flex items-center justify-between" }, [
+                            el('div', { key: 'char-box', className: "flex items-center gap-4 min-w-0" }, [
+                                el('div', { key: 'avatar-box', className: "w-12 h-12 rounded-xl bg-slate-950 border border-indigo-500/40 flex items-center justify-center overflow-hidden shrink-0 shadow-lg" }, [
+                                    char.imageUrl ? el('img', { key: 'img', src: char.imageUrl, className: "w-full h-full object-cover" }) : el('span', { key: 'icon', className: "text-xl" }, "👤")
+                                ]),
+                                el('div', { key: 'info-box', className: "min-w-0" }, [
+                                    el('h3', { key: 'name', className: "text-lg font-black uppercase text-white tracking-tighter truncate" }, char.name),
+                                    el('p', { key: 'status', className: "text-[11px] text-indigo-300 font-bold truncate" }, [
+                                        "Quer vincular a: ",
+                                        el('span', { className: "text-amber-400 font-black" }, char.claimRequest?.name || char.claimRequest?.email)
+                                    ]),
+                                    char.claimRequest?.email && el('p', { key: 'email', className: "text-[9px] text-slate-500 font-mono truncate" }, char.claimRequest.email)
+                                ])
+                            ]),
+                            el('div', { key: 'actions-box', className: "flex gap-2 shrink-0 ml-3" }, [
+                                el('button', {
+                                    key: 'btn-approve',
+                                    onClick: () => onApproveClaim && onApproveClaim(char),
+                                    className: "px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg shadow-emerald-600/30 font-black uppercase text-xs flex items-center gap-1.5 transition-all hover:scale-105 active:scale-95",
+                                    title: "Aprovar Vínculo"
+                                }, ["✓", "Aprovar"]),
+                                el('button', {
+                                    key: 'btn-reject',
+                                    onClick: () => onRejectClaim && onRejectClaim(char),
+                                    className: "px-3 py-2 bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-300 rounded-xl border border-slate-700 hover:border-red-500/40 font-black uppercase text-xs transition-all",
+                                    title: "Recusar Vínculo"
+                                }, "Recusar")
+                            ])
+                        ]))
+                    )
+                ]);
             case 'pending-deletions-section':
                 const pendingDeletions = allCharacters.filter(c => c.pendingDeletion === true);
                 if (pendingDeletions.length === 0) return null;
@@ -284,7 +333,20 @@ export function MasterView({
                                                 el('span', { key: 'passive-perc', className: "text-[10px] font-bold text-slate-400 bg-slate-950 px-2 py-1 rounded-lg flex items-center gap-1.5 border border-slate-800 whitespace-nowrap shadow-inner", title: "Percepção Passiva" }, [
                                                     el('span', { key: 'eye' }, "👁️"), 
                                                     10 + parseInt(char.sheetData?.pericias?.['Percepção']?.val || Math.floor(((parseInt(char.sheetData?.atributos?.['SAB']) || 10) - 10) / 2))
-                                                ])
+                                                ]),
+                                                // Informação do dono do personagem
+                                                char.ownerUid ? el('div', { key: 'owner-badge', className: "flex items-center gap-1.5 bg-emerald-950/40 border border-emerald-500/30 px-2 py-0.5 rounded-lg" }, [
+                                                    el('span', { className: "text-[9px] text-emerald-300 font-bold" }, `👤 ${char.ownerName || 'Vinculado'}`),
+                                                    el('button', {
+                                                        key: 'btn-unlink-char',
+                                                        onClick: (e) => {
+                                                            e.stopPropagation();
+                                                            onUnlinkCharacter && onUnlinkCharacter(char);
+                                                        },
+                                                        className: "text-[9px] text-red-400 hover:text-red-200 hover:underline font-bold ml-1",
+                                                        title: "Desvincular deste jogador"
+                                                    }, "✕ Desvincular")
+                                                ]) : el('span', { key: 'unclaimed-badge', className: "text-[9px] text-slate-500 font-bold uppercase tracking-wider bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800" }, "Sem Dono")
                                             ])
                                         ])
                                     ]),
@@ -626,6 +688,21 @@ export function MasterView({
                     el('span', { key: 'title-text' }, " Sala do Mestre")
                 ]),
 
+                // Botão de Busca Rápida (Command Palette Ctrl+K)
+                el('button', {
+                    key: 'master-cmd-btn',
+                    onClick: onOpenCommandPalette,
+                    className: "hidden md:flex items-center gap-3 bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 hover:border-amber-500/50 px-4 py-2 rounded-2xl text-left transition-all shadow-inner group cursor-pointer"
+                }, [
+                    el('span', { className: "text-amber-500 text-sm group-hover:scale-110 transition-transform" }, "🔍"),
+                    el('span', { className: "text-slate-400 group-hover:text-slate-200 text-xs font-semibold" }, "Buscar monstro, magia, rolar dados..."),
+                    el('div', { className: "flex items-center gap-1 text-[9px] font-black text-slate-400 bg-slate-900 border border-slate-700/80 px-2 py-0.5 rounded-lg ml-2" }, [
+                        el('span', null, "Ctrl"),
+                        el('span', null, "+"),
+                        el('span', null, "K")
+                    ])
+                ]),
+
                 // Controles do header — Menu Desktop (Premium VTT Glass Command Bar)
                 el('div', { className: "hidden lg:flex gap-3 items-center z-[100]" }, [
                     // Group: Exploração
@@ -703,7 +780,7 @@ export function MasterView({
         ),
 
         // Overlay Menu Mobile
-        menuOpen && el('div', { className: "fixed inset-0 z-[1000] bg-slate-950/95 backdrop-blur-xl p-6 md:p-8 flex flex-col gap-6 animate-fade-in overflow-y-auto custom-scrollbar pb-10" }, [
+        menuOpen && el('div', { className: "fixed inset-0 z-[5000] bg-slate-950/95 backdrop-blur-xl p-6 md:p-8 flex flex-col gap-6 animate-fade-in overflow-y-auto custom-scrollbar pb-10" }, [
             el('div', { className: "flex justify-between items-center mb-2 sticky top-0 bg-slate-950/95 pt-2 pb-4 z-10 border-b border-slate-800" }, [
                 el('h3', { className: "text-purple-500 font-black uppercase tracking-[0.2em] text-sm" }, "Ferramentas do Mestre"),
                 el('button', { className: "text-slate-500 hover:text-white text-3xl", onClick: () => setMenuOpen(false) }, "×")
@@ -907,8 +984,8 @@ export function MasterView({
 
 
 
-        showChat && el('div', { key: 'chat-modal', className: "fixed inset-0 z-[500] bg-slate-950/50 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" }, [
-            el('div', { className: "w-full max-w-4xl h-[38rem] bg-slate-900/80 backdrop-blur-md border-2 border-purple-500/30 rounded-[3rem] shadow-3xl flex overflow-hidden" }, [
+        showChat && el('div', { key: 'chat-modal', className: "vtt-modal-overlay bg-slate-950/60 backdrop-blur-md p-4 animate-fade-in" }, [
+            el('div', { className: "w-full max-w-4xl h-[38rem] bg-slate-900/95 backdrop-blur-md border-2 border-purple-500/30 rounded-[3rem] shadow-3xl flex overflow-hidden" }, [
                 // Sidebar de Jogadores
                 el('div', { className: "w-64 bg-slate-950/50 border-r border-slate-800 flex flex-col" }, [
                     el('div', { className: "p-6 border-b border-slate-800" }, [
@@ -1018,9 +1095,9 @@ export function MasterView({
         // --- 7. CONFIGURAÇÕES DA CAMPANHA ---
         showSettings && el('div', {
             key: 'settings-modal',
-            className: "fixed inset-0 z-[300] bg-slate-950/50 backdrop-blur-md flex items-center justify-center p-6 animate-fade-in"
+            className: "vtt-modal-overlay bg-slate-950/60 backdrop-blur-md p-6 animate-fade-in"
         }, [
-            el('div', { className: "bg-slate-900/80 backdrop-blur-md border-2 border-slate-800 rounded-[3rem] p-10 max-w-lg w-full shadow-3xl max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col" }, [
+            el('div', { className: "bg-slate-900/95 backdrop-blur-md border-2 border-slate-800 rounded-[3rem] p-10 max-w-lg w-full shadow-3xl max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col" }, [
                 el('div', { className: "flex justify-between items-center mb-10 shrink-0" }, [
                     el('h2', { className: "text-2xl font-black uppercase italic tracking-tighter text-white" }, "⚙️ Configurações"),
                     el('button', { onClick: () => setShowSettings(false), className: "text-slate-500 hover:text-white text-3xl" }, "×")

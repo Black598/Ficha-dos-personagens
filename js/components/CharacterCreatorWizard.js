@@ -5,6 +5,190 @@ import { AudioManager } from '../AudioManager.js';
 
 const { useState, useEffect } = React;
 
+if (typeof document !== 'undefined') {
+  const styleId = 'character-creator-wizard-styles';
+  if (!document.getElementById(styleId)) {
+    const styleTag = document.createElement('style');
+    styleTag.id = styleId;
+    styleTag.textContent = `
+      /* =====================================================
+         CharacterCreatorWizard — Estilos Globais e Responsivos
+         ===================================================== */
+
+      /* --- Layout geral do wizard em todas as resoluções (desktop e mobile) --- */
+      #ccw-root {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100vh !important;
+        height: 100dvh !important;  /* dynamic viewport height */
+        overflow: hidden !important;
+        position: relative !important;
+      }
+
+      /* O contêiner principal ocupa o centro sem margens, restaurando a visualização desktop antiga */
+      #ccw-main {
+        flex: 1 1 0% !important;
+        overflow: hidden !important;
+        margin-bottom: 0 !important;
+      }
+
+      /* Painel de formulário interno com rolagem interna no desktop e margem de segurança inferior */
+      #ccw-section {
+        overflow-y: auto !important;
+        padding-bottom: 6rem !important; /* Espaçamento de segurança até o fim da página para rolar acima dos botões flutuantes */
+      }
+
+      /* Rodapé transparente e invisível, mantendo APENAS os botões visíveis e flutuando no fundo físico */
+      #ccw-footer {
+        position: absolute !important;
+        bottom: 1.5rem !important; /* Espaçamento confortável até o fim da página */
+        left: 0 !important;
+        right: 0 !important;
+        z-index: 100 !important;
+        background: transparent !important; /* Sem a barra escura de rodapé */
+        border: none !important; /* Sem linhas de divisão */
+        height: auto !important;
+        padding: 0 2rem !important;
+        pointer-events: none !important; /* Permite cliques em elementos que estejam por trás */
+        display: flex !important;
+        align-items: center !important;
+      }
+
+      /* Div limitador de largura interno do footer */
+      #ccw-footer > div {
+        width: 100% !important;
+        pointer-events: none !important;
+      }
+
+      /* Habilita cliques e adiciona sombra premium e borda nos botões flutuantes acrílicos */
+      #ccw-footer button {
+        pointer-events: auto !important;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.7), 0 8px 15px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255,255,255,0.06) !important;
+        backdrop-filter: blur(10px) !important;
+        -webkit-backdrop-filter: blur(10px) !important;
+      }
+
+      /* --- Estilos específicos para Mobile (Telas menores) --- */
+      @media (max-width: 768px) {
+
+        /* Main rola verticalmente no mobile para empilhar conteúdo e sumário */
+        #ccw-main {
+          overflow-y: auto !important;
+          -webkit-overflow-scrolling: touch !important;
+          padding: 0.75rem !important;
+          gap: 0.75rem !important;
+          flex-direction: column !important;
+          padding-bottom: 6rem !important; /* Margem de segurança para o conteúdo rolar acima dos botões */
+        }
+
+        /* Section se expande no mobile para rolar com o main e tem padding resetado */
+        #ccw-section {
+          flex: 0 0 auto !important;
+          overflow: visible !important;
+          padding: 1rem !important;
+          border-radius: 1.5rem !important;
+          height: auto !important;
+          padding-bottom: 1rem !important;
+        }
+
+        #ccw-footer {
+          position: fixed !important;
+          bottom: 1rem !important;
+          padding: 0 1.25rem !important;
+        }
+
+        #ccw-footer button {
+          padding: 0.75rem 1.25rem !important;
+          font-size: 0.75rem !important;
+        }
+
+        /* --- Stepper --- */
+        .ccw-stepper-circle {
+          width: 2rem !important;
+          height: 2rem !important;
+          border-width: 1.5px !important;
+        }
+        .ccw-stepper-circle .ccw-step-icon {
+          font-size: 0.8rem !important;
+        }
+        .ccw-stepper-label {
+          display: none !important;
+        }
+
+        /* --- Layouts internos de cada step --- */
+
+        /* Empilha containers horizontais (flex com gap) */
+        .ccw-step-cols {
+          flex-direction: column !important;
+          height: auto !important;
+          overflow: visible !important;
+          gap: 1rem !important;
+        }
+
+        /* Larguras de coluna → 100% no mobile */
+        .ccw-col-half, .ccw-col-third, .ccw-col-twothirds {
+          width: 100% !important;
+          height: auto !important;
+          border-right: none !important;
+          border-bottom: 1px solid rgba(51,65,85,0.3) !important;
+          padding-right: 0 !important;
+          padding-bottom: 1rem !important;
+          overflow: visible !important;
+          max-height: none !important;
+        }
+
+        /* Alturas fixas → automáticas */
+        .ccw-fixed-height {
+          height: auto !important;
+          max-height: none !important;
+          overflow: visible !important;
+        }
+
+        /* Grid de atributos: 2 colunas para melhor leitura (ou 1 coluna em telas mini) */
+        .ccw-attrs-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 0.75rem !important;
+        }
+        @media (max-width: 480px) {
+          .ccw-attrs-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+
+        /* Grids de seleção (raças, classes, etc.) → 1 coluna de fato para evitar truncar texto */
+        .ccw-select-grid {
+          grid-template-columns: 1fr !important;
+        }
+
+        /* Títulos dos steps */
+        .ccw-step-title {
+          font-size: 1.1rem !important;
+          margin-bottom: 0.75rem !important;
+        }
+
+        /* Painéis auxiliares laterais (pointbuy info, etc.) */
+        .ccw-side-panel {
+          width: 100% !important;
+          height: auto !important;
+        }
+
+        /* Botões de método de atributos empilhados */
+        .ccw-method-btns {
+          flex-wrap: wrap !important;
+          gap: 0.5rem !important;
+        }
+        .ccw-method-btns button {
+          flex: 1 1 45% !important;
+          min-width: 100px !important;
+          padding: 0.6rem 0.5rem !important;
+          font-size: 0.75rem !important;
+        }
+      }
+    `;
+    document.head.appendChild(styleTag);
+  }
+}
+
 export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   const el = React.createElement;
 
@@ -1117,9 +1301,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       case 1:
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "1. Escolha sua Raça"),
-          el('div', { className: "flex gap-6 h-[500px]" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[500px]" },
             // Left Column
-            el('div', { className: "w-1/2 flex flex-col" },
+            el('div', { className: "ccw-col-half w-1/2 flex flex-col" },
               el('input', {
                 type: "text",
                 placeholder: "Buscar raça...",
@@ -1127,7 +1311,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                 onChange: e => setSearchQuery(e.target.value),
                 className: "mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500"
               }),
-              el('div', { className: "overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
+              el('div', { className: "ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
                 Object.values(SRD.races)
                   .filter(r => r.name.toLowerCase().includes(searchQuery.toLowerCase()))
                   .map(race =>
@@ -1144,7 +1328,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               )
             ),
             // Right Column
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar" },
               charData.race === 'custom' ? el('div', { className: "animate-fade-in" },
                 el('label', { className: "block text-sm text-slate-400 mb-2" }, "Nome da Raça Personalizada:"),
                 el('input', {
@@ -1225,9 +1409,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "2. Classe e Nível"),
-          el('div', { className: "flex gap-6 h-[500px]" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[500px]" },
             // Left Column
-            el('div', { className: "w-1/2 flex flex-col" },
+            el('div', { className: "ccw-col-half w-1/2 flex flex-col" },
               el('input', {
                 type: "text",
                 placeholder: "Buscar classe...",
@@ -1235,7 +1419,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                 onChange: e => setSearchQuery(e.target.value),
                 className: "mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500"
               }),
-              el('div', { className: "overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
+              el('div', { className: "ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
                 Object.values(SRD.classes)
                   .filter(c => c.name.toLowerCase().includes(searchQuery.toLowerCase()))
                   .map(cls =>
@@ -1272,7 +1456,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               )
             ),
             // Right Column
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between" },
               charData.className === 'custom' ? el('div', { className: "animate-fade-in" },
                 el('label', { className: "block text-sm text-slate-400 mb-2" }, "Nome da Classe Personalizada:"),
                 el('input', {
@@ -1440,9 +1624,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
         const ATTR_NAMES = { FOR: "Força", DES: "Destreza", CON: "Constituição", INT: "Inteligência", SAB: "Sabedoria", CAR: "Carisma" };
 
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "3. Valores de Habilidade"),
-          el('div', { className: "flex gap-4 mb-6" },
+        return el('div', { className: "text-slate-300 animate-fade-in flex flex-col" },
+          el('h3', { className: "ccw-step-title text-xl font-black text-amber-500 mb-4" }, "3. Valores de Habilidade"),
+          el('div', { className: "ccw-method-btns flex gap-4 mb-6" },
             el('button', {
               onClick: () => {
                 setCharData({ ...charData, abilityMethod: 'pointbuy', abilityScores: { FOR: 8, DES: 8, CON: 8, INT: 8, SAB: 8, CAR: 8 } });
@@ -1466,9 +1650,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             }, "Rolar Dados")
           ),
           
-          el('div', { className: "flex gap-8" },
+          el('div', { className: "ccw-step-cols flex gap-8" },
             // Controles de Atributos
-            el('div', { className: "flex-1 grid grid-cols-2 gap-4" },
+            el('div', { className: "ccw-attrs-grid flex-1 grid grid-cols-2 gap-4" },
               Object.keys(charData.abilityScores).map(attr => {
                 const assignedItem = dndItems.find(i => i.location === attr);
                 const isDndMode = charData.abilityMethod === 'roll' || charData.abilityMethod === 'standard';
@@ -1577,7 +1761,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
             
             // Painel Auxiliar
-            el('div', { className: "w-1/3 flex flex-col gap-4" },
+            el('div', { className: "ccw-side-panel w-1/3 flex flex-col gap-4" },
               charData.abilityMethod === 'pointbuy' && el('div', { className: "bg-slate-800/80 border border-slate-700 rounded-xl p-6 text-center" },
                 el('h4', { className: "text-slate-400 font-bold mb-2 uppercase text-sm tracking-wider" }, "Pontos Restantes"),
                 el('div', { className: `text-5xl font-black ${pointsRemaining === 0 ? 'text-emerald-500' : pointsRemaining < 0 ? 'text-red-500' : 'text-amber-500'}` }, pointsRemaining),
@@ -1781,9 +1965,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "4. Antecedente, Perícias & Personalidade"),
-          el('div', { className: "flex gap-6 h-[520px]" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[520px]" },
             // Coluna 1: Lista de Antecedentes (28%)
-            el('div', { className: "w-[28%] flex flex-col border-r border-slate-700 pr-4" },
+            el('div', { className: "ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4" },
               el('input', {
                 type: "text",
                 placeholder: "Buscar antecedente...",
@@ -1809,7 +1993,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
             
             // Coluna 2: Perícias (32%)
-            el('div', { className: "w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full" },
+            el('div', { className: "ccw-col-third w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full" },
               // Card superior: Resumo do Antecedente
               el('div', { className: "bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex-none" },
                 charData.background === 'custom' ? el('div', { className: "animate-fade-in" },
@@ -1880,7 +2064,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
             
             // Coluna 3: Traços, Ideais, Vínculos, Defeitos (Abas Premium 40%)
-            el('div', { className: "w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden" },
+            el('div', { className: "ccw-col-third w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden" },
               el('div', { className: "flex justify-between items-center mb-3 flex-shrink-0" },
                 el('h4', { className: "font-black text-amber-500 uppercase tracking-wider text-sm flex items-center gap-1.5" }, 
                   "📜 Personalidade",
@@ -2016,10 +2200,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "5. HP & Subclasse"),
-          el('div', { className: "flex gap-6 h-[400px] overflow-hidden" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
             
             // Coluna Esquerda: HP (50%)
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
               el('div', {},
                 el('h4', { className: "text-base font-bold text-amber-400 mb-1" }, "Cálculo de Pontos de Vida (HP)"),
                 el('p', { className: "text-xs text-slate-400" }, `Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`)
@@ -2089,7 +2273,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
             
             // Coluna Direita: Subclasse (50%)
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
               el('div', {},
                 el('h4', { className: "text-base font-bold text-amber-400 mb-1" }, "Especialização de Subclasse"),
                 el('p', { className: "text-xs text-slate-400" }, charData.ruleset === '2024' ? "No D&D 2024, todas as classes escolhem sua subclasse no nível 3 para manter o equilíbrio." : "Sua subclasse define suas habilidades de arquétipo especializado.")
@@ -2204,10 +2388,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "6. Equipamento & Mochila"),
-          el('div', { className: "flex gap-6 h-[400px] overflow-hidden" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
             
             // Coluna Esquerda: Escolha de Método (50%)
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4" },
               el('div', { className: "flex flex-col gap-2" },
                 el('h4', { className: "text-base font-bold text-amber-400" }, "Como deseja obter seu equipamento inicial?"),
                 el('p', { className: "text-xs text-slate-400 leading-relaxed" }, 
@@ -2253,7 +2437,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
             
             // Coluna Direita: Detalhes e Visualização (50%)
-            el('div', { className: "w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden" },
               charData.equipmentChoice === 'pack' ? el('div', { className: "flex flex-col h-full overflow-hidden animate-fade-in gap-3" },
                 el('div', {},
                   el('h4', { className: "text-sm font-bold text-amber-400 mb-0.5" }, "🎒 Conteúdo da Sua Mochila"),
@@ -2798,10 +2982,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "7. Grimório de Magias"),
           
-          el('div', { className: "flex gap-6 h-[460px] overflow-hidden" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[460px] overflow-hidden" },
             
             // Coluna Esquerda: Listagem e Filtros (50%)
-            el('div', { className: "w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between" },
               
               // Tabs de Nível
               el('div', { className: "flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar" },
@@ -2888,7 +3072,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
 
             // Coluna Direita: Grimório de Magias Selecionadas & Calculadora de Stats (50%)
-            el('div', { className: "w-1/2 flex flex-col h-full gap-4 overflow-hidden" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full gap-4 overflow-hidden" },
               
               // Painel de Estatísticas de Conjuração
               casterInfo ? el('div', { className: "grid grid-cols-3 gap-2 flex-shrink-0" },
@@ -3095,10 +3279,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
           el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "8. Identidade e Conclusão"),
           
-          el('div', { className: "flex gap-6 h-[400px] overflow-hidden" },
+          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
             
             // Coluna Esquerda: Nome, Tendência, Avatar (50%)
-            el('div', { className: "w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4" },
               
               // Nome
               el('div', { className: "flex flex-col gap-3 flex-shrink-0" },
@@ -3180,7 +3364,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ),
 
             // Coluna Direita: Character Dossier Summary Card (50%)
-            el('div', { className: "w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative" },
+            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative" },
               
               // Parchment seal aesthetic in the top corner
               el('div', { className: "absolute top-2 right-2 text-2xl select-none opacity-20" }, "📜"),
@@ -3281,9 +3465,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     { id: 8, title: "Identidade", icon: "🎭" }
   ];
 
-  return el('div', { className: "fixed inset-0 bg-slate-950/95 backdrop-blur-xl flex flex-col z-50 animate-fade-in overflow-hidden" },
+  return el('div', { id: "ccw-root", className: "fixed inset-0 bg-slate-950/95 backdrop-blur-xl flex flex-col z-50 animate-fade-in overflow-hidden" },
     // Header
-    el('header', { className: "bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0" },
+    el('header', { id: "ccw-header", className: "bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0" },
       el('div', { className: "max-w-6xl mx-auto flex flex-col gap-4" },
         el('div', { className: "flex justify-between items-center" },
           el('h2', { className: "text-2xl font-black text-white uppercase italic tracking-tighter" }, "Charactermancer ", el('span', { className: "text-amber-500" }, "5e")),
@@ -3301,23 +3485,23 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             activeSteps.map(step =>
               el('div', {
                 key: step.id,
-                className: `relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
+                className: `ccw-stepper-circle relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
                   currentStep === step.id ? 'bg-amber-500 border-amber-300 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]' :
                   currentStep > step.id ? 'bg-slate-700 border-amber-500 text-amber-500' :
                   'bg-slate-900 border-slate-700 text-slate-500'
                 }`
               }, [
-                el('span', { key: 'icon', className: "text-lg" }, step.icon),
-                el('span', { key: 'title', className: `absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}` }, step.title)
+                el('span', { key: 'icon', className: "ccw-step-icon text-lg" }, step.icon),
+                el('span', { key: 'title', className: `ccw-stepper-label absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}` }, step.title)
               ])
             )
           ]);
         })()
     ),
     // Main area
-    el('main', { className: "flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden" },
+    el('main', { id: "ccw-main", className: "flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden" },
       // Left column - form
-      el('section', { className: "flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto" },
+      el('section', { id: "ccw-section", className: "flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto" },
         renderStepContent()
       ),
       // Right column - summary
@@ -3343,9 +3527,9 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       )
     ),
     // Footer navigation
-    el('footer', { className: "bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0" },
+    el('footer', { id: "ccw-footer", className: "bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0" },
       el('div', { className: "max-w-6xl mx-auto flex justify-between items-center" },
-        el('button', { onClick: handlePrev, disabled: currentStep === 1, className: "px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all" }, "Voltar"),
+        el('button', { onClick: handlePrev, disabled: currentStep === 0, className: "px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all" }, "← Voltar"),
         currentStep < STEPS.length ?
           el('button', {
             onClick: () => { if (canAdvance(currentStep)) handleNext(); },
