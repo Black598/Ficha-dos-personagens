@@ -162,7 +162,7 @@ export function MasterView({
             case 'oracle-mural':
                 return el(OracleMural, { key: 'oracle-mural', sessionState, updateSessionState, allPlayers });
             case 'monster-manager':
-                return el(MonsterManager, { key: 'monster-manager', sessionState, updateSessionState, geminiApiKey });
+                return el(MonsterManager, { key: 'monster-manager', sessionState, updateSessionState, geminiApiKey, updateInitiative, turnState });
             case 'loot-manager':
                 return el(LootManager, { 
                     key: 'loot-manager', 
@@ -593,6 +593,14 @@ export function MasterView({
                                 }, [
                                     el('div', { key: 'name-box', className: "flex items-center gap-3" }, [
                                         el('span', { key: 'drag-icon', className: "text-slate-700 group-hover:text-amber-500 transition-colors" }, "☰"),
+                                        el('button', {
+                                            key: 'btn-pass-turn',
+                                            onClick: (e) => {
+                                                e.stopPropagation();
+                                                advanceTurn(item.name);
+                                            },
+                                            className: `text-[10px] px-2 py-0.5 rounded-lg border font-black uppercase transition-all ${turnState?.activeChar === item.name ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'}`
+                                        }, turnState?.activeChar === item.name ? "Vez" : "Dar Vez"),
                                         el('span', { key: 'name-label', className: `text-xs font-bold uppercase ${turnState?.activeChar === item.name ? 'text-amber-500' : 'text-slate-300'}` }, item.name),
                                     ]),
                                     el('div', { key: 'val-box', className: "flex items-center gap-2" }, [
@@ -1214,6 +1222,35 @@ export function MasterView({
                                     }
                                 },
                                 className: "bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all"
+                            }, "Salvar")
+                        ])
+                    ]),
+
+                    // SENHA DA SALA (CAMPANHA)
+                    el('div', { className: "bg-slate-950/50 p-6 rounded-2xl border border-slate-800" }, [
+                        el('p', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2" }, "Senha da Sala / Campanha"),
+                        el('p', { className: "text-[8px] text-slate-400 mb-3" }, "Exigida para jogadores entrarem nesta campanha (deixe vazio para pública)."),
+                        el('div', { className: "flex gap-2" }, [
+                            el('input', {
+                                id: 'room-pass-input',
+                                type: 'password',
+                                placeholder: 'Definir nova senha da sala...',
+                                defaultValue: sessionState.roomPassword || '',
+                                className: "flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-amber-500/50"
+                            }),
+                            el('button', {
+                                onClick: async () => {
+                                    const pass = document.getElementById('room-pass-input').value;
+                                    await updateSessionState({ roomPassword: pass });
+                                    // Atualiza a flag hasPassword na lista global de campanhas
+                                    const snap = await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
+                                    if (snap.exists) {
+                                        const list = (snap.data().list || []).map(c => c.id === currentAppId ? { ...c, hasPassword: !!pass } : c);
+                                        await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list }, { merge: true });
+                                    }
+                                    alert("Senha da campanha atualizada com sucesso!");
+                                },
+                                className: "bg-amber-600 hover:bg-amber-500 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase transition-all"
                             }, "Salvar")
                         ])
                     ]),

@@ -2,7 +2,7 @@ import { parseImageUrl } from '../utils.js';
 
 const { useState } = React;
 
-export function MonsterManager({ sessionState, updateSessionState, geminiApiKey }) {
+export function MonsterManager({ sessionState, updateSessionState, geminiApiKey, updateInitiative, turnState }) {
     const el = React.createElement;
     const [isGenerating, setIsGenerating] = useState(false);
     const [showLibraryPicker, setShowLibraryPicker] = useState(false);
@@ -221,6 +221,22 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
                     className: "bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white px-4 py-2 rounded-xl border border-slate-700/50 text-[10px] font-black uppercase tracking-widest transition-all"
                 }, "📚 Biblioteca"),
                 el('button', {
+                    key: 'roll-monsters-ini-btn',
+                    onClick: () => {
+                        if (!monsters.length) return alert("Nenhuma ameaça cadastrada.");
+                        const currentOrder = [...(turnState?.initiativeOrder || [])];
+                        monsters.forEach(m => {
+                            const roll = Math.floor(Math.random() * 20) + 1;
+                            const idx = currentOrder.findIndex(item => item.name === m.name);
+                            if (idx >= 0) currentOrder[idx].value = roll;
+                            else currentOrder.push({ id: `mob-${m.id || Date.now()}-${Math.random()}`, name: m.name, value: roll });
+                        });
+                        currentOrder.sort((a, b) => b.value - a.value);
+                        if (updateInitiative) updateInitiative(currentOrder);
+                    },
+                    className: "bg-amber-950/40 hover:bg-amber-600 text-amber-400 hover:text-white px-4 py-2 rounded-xl border border-amber-500/30 text-[10px] font-black uppercase tracking-widest transition-all"
+                }, "🎲 Inic. Todos"),
+                el('button', {
                     key: 'add-btn',
                     onClick: addMonster,
                     className: "bg-red-900/40 hover:bg-red-600 text-red-400 hover:text-white px-4 py-2 rounded-xl border border-red-500/30 text-[10px] font-black uppercase tracking-widest transition-all"
@@ -278,7 +294,22 @@ export function MonsterManager({ sessionState, updateSessionState, geminiApiKey 
                                 className: "bg-slate-950 border border-slate-800 rounded px-1.5 w-10 text-center text-red-400",
                                 value: m.ca,
                                 onChange: (e) => updateMonster(m.id, 'ca', parseInt(e.target.value))
-                            })
+                            }),
+                            el('button', {
+                                key: 'single-ini-btn',
+                                onClick: () => {
+                                    const roll = Math.floor(Math.random() * 20) + 1;
+                                    const currentOrder = [...(turnState?.initiativeOrder || [])];
+                                    const idx = currentOrder.findIndex(item => item.name === m.name);
+                                    if (idx >= 0) currentOrder[idx].value = roll;
+                                    else currentOrder.push({ id: `mob-${m.id || Date.now()}`, name: m.name, value: roll });
+                                    currentOrder.sort((a, b) => b.value - a.value);
+                                    if (updateInitiative) updateInitiative(currentOrder);
+                                    alert(`Iniciativa de ${m.name}: ${roll}!`);
+                                },
+                                className: "ml-auto px-2 py-0.5 rounded bg-amber-500/10 hover:bg-amber-500 text-amber-400 hover:text-slate-950 border border-amber-500/30 text-[9px] font-black uppercase transition-all",
+                                title: "Rolar iniciativa individual deste monstro"
+                            }, "🎲 Inic")
                         ])
                     ])
                 ]),

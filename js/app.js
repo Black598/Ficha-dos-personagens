@@ -140,7 +140,14 @@ function App() {
 
   // Auth
   useEffect(() => {
-    const unsub = auth.onAuthStateChanged(u => u ? setUser(u) : auth.signInAnonymously());
+    const unsub = auth.onAuthStateChanged(u => {
+      if (u) {
+        setUser(u);
+        if (!u.isAnonymous) setView('landing');
+      } else {
+        auth.signInAnonymously();
+      }
+    });
     return () => unsub();
   }, []);
 
@@ -447,16 +454,30 @@ function App() {
     setCurrentAppId(id); setView('login');
   };
 
-  const importCampaign = async (campaignId) => {
+  const importCampaign = async (campaignId, password = '') => {
     if (!campaignId.startsWith('rpg-')) return alert("ID inválido. Deve começar com 'rpg-'");
     const doc = await db.collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
     let list = doc.exists ? (doc.data().list || []) : [];
-    if (list.some(c => c.id === campaignId)) { alert("Já está na lista."); return setCurrentAppId(campaignId); }
-    const charSnap = await db.collection('artifacts').doc(campaignId).collection('public').doc('data').collection('characters').limit(1).get();
-    if (charSnap.empty && !confirm("Nenhum personagem encontrado. Importar mesmo assim?")) return;
-    const newList = [...list, { id: campaignId, name: campaignId.replace('rpg-', '').toUpperCase() }];
-    await db.collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list: newList }, { merge: true });
-    setCurrentAppId(campaignId); setView('login'); alert("Importada!");
+    
+    // Checa senha se a sala tiver senha
+    const sessionSnap = await db.collection(campaignId).doc('session').get().catch(() => null);
+    const altSessionSnap = await db.collection('artifacts').doc(campaignId).collection('public').doc('data').collection('global').doc('session').get().catch(() => null);
+    const correctPassword = altSessionSnap?.data()?.roomPassword || sessionSnap?.data()?.roomPassword;
+
+    if (correctPassword && correctPassword !== password) {
+      return alert("Senha da Sala Incorreta!");
+    }
+
+    if (!list.some(c => c.id === campaignId)) {
+      const charSnap = await db.collection('artifacts').doc(campaignId).collection('public').doc('data').collection('characters').limit(1).get();
+      if (charSnap.empty && !confirm("Nenhum personagem encontrado. Entrar mesmo assim?")) return;
+      list.push({ id: campaignId, name: campaignId.replace('rpg-', '').toUpperCase(), hasPassword: !!correctPassword });
+      await db.collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list }, { merge: true });
+      setCampaigns(list);
+    }
+
+    setCurrentAppId(campaignId);
+    setView('login');
   };
 
   const deleteCampaign = async (id) => {
@@ -931,7 +952,7 @@ function App() {
   }).filter(Boolean).join(' ') : '';
 
   const LibraryOverlay = isLibraryOpen && el(LibraryView, { key: 'lib', mode: view === 'master' ? 'master' : 'player', libraryData: sessionState.library || {}, updateSessionState, onBack: () => setIsLibraryOpen(false) });
-  const BattlemapOverlay = isBattlemapOpen && el(BattlemapView, { key: 'map', mode: view === 'master' ? 'master' : 'player', battlemapData: sessionState.battlemap || {}, sessionState, monsters: sessionState.monsters || [], libraryData: sessionState.library || {}, allCharacters, characterName, turnState, advanceTurn, updateSessionState, onBack: () => setIsBattlemapOpen(false) });
+  const BattlemapOverlay = isBattlemapOpen && el(BattlemapView, { key: 'map', mode: view === 'master' ? 'master' : 'player', battlemapData: sessionState.battlemap || {}, sessionState, monsters: sessionState.monsters || [], libraryData: sessionState.library || {}, allCharacters, characterName, turnState, advanceTurn, updateSessionState, onBack: () => setIsBattlemapOpen(false), updateCharacterHP });
   const BargainOverlay = isBargainOpen && el(DevilsBargain, { key: 'barg', mode: view === 'master' ? 'master' : 'player', bargainData: sessionState.devilsBargain || { categories: BARGAIN_EFFECTS, activeBargains: [] }, updateSessionState, onBack: () => setIsBargainOpen(false), allPlayers: allCharacters.filter(c => c.name.toLowerCase() !== 'mestre').map(c => c.name), characterName });
   const LetterOverlay = showLetter && el('div', { key: 'let', onClick: () => setShowLetter(false), className: "fixed top-24 right-8 z-[500] cursor-pointer animate-bounce-in" }, el('div', { className: "bg-[#fdf6e3] p-5 rounded-2xl shadow-2xl border-4 border-[#d35400]" }, "✉️ Nova Carta"));
   const LootOverlay = (sessionState.activeLoot?.approved && (sessionState.activeLoot.target === 'all' || sessionState.activeLoot.target === characterName)) && el(LootChest, { key: 'loot', loot: sessionState.activeLoot, characterName, onClaimItem: claimLootItem, onClaimGold: claimLootGold, onClose: clearLoot });

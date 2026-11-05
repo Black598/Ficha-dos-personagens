@@ -215,23 +215,33 @@ export function MasterControls({ sessionState, updateSessionState }) {
                     el('h3', { key: 'soundboard-title', className: "text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2" }, [
                         el('span', { key: 'soundboard-icon' }, "🎼"), "Atmosferas"
                     ]),
-                    el('div', { className: "flex items-center gap-3" }, [
+                    el('div', { className: "flex items-center gap-2 flex-wrap" }, [
+                        // Shuffle / Aleatório
+                        el('button', {
+                            onClick: () => {
+                                if (!atmospheres.length) return;
+                                const randomTrack = atmospheres[Math.floor(Math.random() * atmospheres.length)];
+                                toggleAtmosphere(randomTrack);
+                            },
+                            className: "px-2 py-1 bg-purple-900/30 text-purple-300 border border-purple-500/40 rounded-lg text-[9px] font-black uppercase hover:bg-purple-600 hover:text-white transition-all",
+                            title: "Tocar atmosfera aleatória"
+                        }, "🔀 Shuffle"),
+                        // Parar / Stop Total
+                        sessionState.ambientMusic && el('button', {
+                            onClick: () => {
+                                updateSessionState({ ambientMusic: null });
+                                AudioManager.stopAmbient('global');
+                            },
+                            className: "px-2 py-1 bg-red-950/40 text-red-400 border border-red-500/30 rounded-lg text-[9px] font-black uppercase hover:bg-red-600 hover:text-white transition-all",
+                            title: "Parar música imediatamente"
+                        }, "⏹ Parar"),
                         // Botão Adicionar Atmosfera
                         el('button', {
                             onClick: addCustomAtmosphere,
-                            className: "w-8 h-8 bg-emerald-900/30 text-emerald-500 rounded-full flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all text-xl"
+                            className: "w-7 h-7 bg-emerald-900/30 text-emerald-500 rounded-lg flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all text-lg",
+                            title: "Adicionar faixa/música personalizada"
                         }, "+"),
-                        sessionState.ambientMusic && el('div', { key: 'playing-indicator', className: "flex items-center gap-3" }, [
-                            el('button', {
-                                onClick: () => {
-                                    // Envia comando de fade via session state para todos
-                                    updateSessionState({ ambientMusic: { ...sessionState.ambientMusic, fadeOut: true } });
-                                    // Localmente para o mestre também
-                                    AudioManager.stopAmbient('global', true);
-                                },
-                                className: "text-[8px] bg-red-900/20 text-red-400 px-2 py-1 rounded border border-red-500/30 hover:bg-red-600 hover:text-white transition-all uppercase font-black",
-                                title: "Para a música suavemente para todos"
-                            }, "Parar (Fade)"),
+                        sessionState.ambientMusic && el('div', { key: 'playing-indicator', className: "flex items-center gap-1.5 ml-1" }, [
                             el('span', { key: 'pulse', className: "w-2 h-2 bg-emerald-500 rounded-full animate-pulse" }),
                             el('span', { key: 'label', className: "text-[8px] font-black text-emerald-500 uppercase" }, "Tocando")
                         ])
@@ -282,13 +292,32 @@ export function MasterControls({ sessionState, updateSessionState }) {
                 el('div', { key: 'sfx-section', className: "relative pt-4 border-t border-slate-800/80" }, [
                     el('div', { className: "flex items-center justify-between mb-4" }, [
                         el('h3', { className: "text-[10px] font-black uppercase tracking-[0.4em] text-slate-500" }, "Efeitos Sonoros"),
-                        el('button', {
-                            onClick: () => setIsSfxMenuOpen(!isSfxMenuOpen),
-                            className: `w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1 transition-all ${isSfxMenuOpen ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`
-                        }, [
-                            el('div', { className: "w-5 h-0.5 bg-current rounded-full" }),
-                            el('div', { className: "w-5 h-0.5 bg-current rounded-full" }),
-                            el('div', { className: "w-5 h-0.5 bg-current rounded-full" })
+                        el('div', { className: "flex items-center gap-2" }, [
+                            el('button', {
+                                onClick: () => {
+                                    const url = prompt("Cole a URL do arquivo de som (MP3/WAV/etc):");
+                                    if (url && url.trim()) {
+                                        updateSessionState({
+                                            globalSFX: {
+                                                url: url.trim(),
+                                                sender: 'Mestre',
+                                                timestamp: Date.now()
+                                            }
+                                        });
+                                        AudioManager.playAudioUrl(url.trim());
+                                    }
+                                },
+                                className: "px-2 py-1 bg-amber-950/40 border border-amber-500/40 hover:bg-amber-600 hover:text-slate-950 text-amber-400 rounded-lg text-[9px] font-black uppercase transition-all",
+                                title: "Disparar efeito sonoro customizado para todos"
+                            }, "+ Som"),
+                            el('button', {
+                                onClick: () => setIsSfxMenuOpen(!isSfxMenuOpen),
+                                className: `w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1 transition-all ${isSfxMenuOpen ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`
+                            }, [
+                                el('div', { className: "w-5 h-0.5 bg-current rounded-full" }),
+                                el('div', { className: "w-5 h-0.5 bg-current rounded-full" }),
+                                el('div', { className: "w-5 h-0.5 bg-current rounded-full" })
+                            ])
                         ])
                     ]),
 
@@ -410,10 +439,24 @@ export function MasterControls({ sessionState, updateSessionState }) {
                             onClick: () => {
                                 let currentDay = sessionState?.day || 1;
                                 let oldTime = sessionState?.timeMinutes !== undefined ? sessionState.timeMinutes : 480;
+                                let time = oldTime + 240; // 4 hours
+                                if (time >= 1440) { time -= 1440; currentDay++; }
+                                const updates = { day: currentDay, timeMinutes: time, triggerRest: { type: 'short', timestamp: Date.now() } };
+                                if (oldTime < 360 && time >= 360) updates.environment = 'none';
+                                else if (oldTime < 1080 && time >= 1080) updates.environment = 'night';
+                                updateSessionState(updates);
+                                AudioManager.play('rest');
+                            },
+                            className: "bg-emerald-950/40 border border-emerald-700/50 hover:bg-emerald-600 hover:text-white text-emerald-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1"
+                        }, [el('span', { key: 'icon' }, "☕"), "+ 4h (D. Curto)"]),
+                        el('button', {
+                            onClick: () => {
+                                let currentDay = sessionState?.day || 1;
+                                let oldTime = sessionState?.timeMinutes !== undefined ? sessionState.timeMinutes : 480;
                                 let time = oldTime + 480; // 8 hours
                                 if (time >= 1440) { time -= 1440; currentDay++; }
                                 
-                                const updates = { day: currentDay, timeMinutes: time };
+                                const updates = { day: currentDay, timeMinutes: time, triggerRest: { type: 'long', timestamp: Date.now() } };
                                 // Check if crossed 6am or 6pm
                                 if (oldTime < 360 && time >= 360) updates.environment = 'none';
                                 else if (oldTime < 1080 && time >= 1080) updates.environment = 'night';
@@ -424,8 +467,8 @@ export function MasterControls({ sessionState, updateSessionState }) {
                                 updateSessionState(updates);
                                 AudioManager.play('rest');
                             },
-                            className: "col-span-2 bg-indigo-900/30 border border-indigo-700/50 hover:bg-indigo-600 hover:text-white text-indigo-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-2"
-                        }, [el('span', { key: 'icon' }, "🏕️"), "+ 8h (Descanso)"])
+                            className: "bg-indigo-900/40 border border-indigo-700/50 hover:bg-indigo-600 hover:text-white text-indigo-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1"
+                        }, [el('span', { key: 'icon' }, "🏕️"), "+ 8h (D. Longo)"])
                     ])
                 ])
             ]),

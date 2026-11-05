@@ -3,7 +3,7 @@ import { parseImageUrl } from '../utils.js';
 const { useState, useRef, useEffect } = React;
 const el = React.createElement;
 
-export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSessionState, onBack, allCharacters, characterName, monsters = [], libraryData = {}, turnState, advanceTurn }) {
+export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSessionState, onBack, allCharacters, characterName, monsters = [], libraryData = {}, turnState, advanceTurn, updateCharacterHP }) {
     // Expandimos a lista de monstros para incluir o bestiário da biblioteca
     const bestiary = libraryData.bestiary || [];
     const allAvailableNPCs = [...monsters, ...bestiary];
@@ -140,7 +140,32 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
             const rect = cameraRef.current.getBoundingClientRect();
             const worldX = (e.clientX - rect.left) / camera.scale;
             const worldY = (e.clientY - rect.top) / camera.scale;
-            setCurrentDraw({ shape: drawMode, startX: worldX, startY: worldY, endX: worldX, endY: worldY, color: drawColor });
+            if (drawMode === 'eraser') {
+                // Borracha apaga tanto desenhos quanto paredes próximas
+                const walls = battlemapData?.walls || [];
+                const radius = (activeMap.gridSize || 50);
+                const filteredWalls = walls.filter(w => {
+                    const midX = (w.startX + w.endX) / 2;
+                    const midY = (w.startY + w.endY) / 2;
+                    const distMid = Math.hypot(worldX - midX, worldY - midY);
+                    const distStart = Math.hypot(worldX - w.startX, worldY - w.startY);
+                    const distEnd = Math.hypot(worldX - w.endX, worldY - w.endY);
+                    return distMid > radius && distStart > radius && distEnd > radius;
+                });
+                const filteredDrawings = drawings.filter(d => {
+                    const dist = Math.hypot(worldX - d.startX, worldY - d.startY);
+                    return dist > radius;
+                });
+                updateSessionState({
+                    battlemap: {
+                        ...battlemapData,
+                        walls: filteredWalls,
+                        drawings: filteredDrawings
+                    }
+                });
+            } else {
+                setCurrentDraw({ shape: drawMode, startX: worldX, startY: worldY, endX: worldX, endY: worldY, color: drawColor });
+            }
         } else if (e.button === 0 && isFogMode && mode === 'master') {
             setIsPaintingFog(true);
             const rect = cameraRef.current.getBoundingClientRect();
@@ -656,6 +681,17 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                         el('button', { onClick: () => setDrawMode(drawMode === 'circle' ? null : 'circle'), className: `w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all duration-150 hover:bg-amber-500/10 border-l-2 ${drawMode === 'circle' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}` }, ["⭕ Molde de Círculo"]),
                         el('button', { onClick: () => setDrawMode(drawMode === 'eraser' ? null : 'eraser'), className: `w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all duration-150 hover:bg-red-500/10 border-l-2 ${drawMode === 'eraser' ? 'border-l-red-500 bg-red-500/5 text-red-400' : 'border-l-transparent text-slate-300'}` }, ["🧽 Borracha"]),
                         mode === 'master' && el('button', { onClick: () => setDrawMode(drawMode === 'wall' ? null : 'wall'), className: `w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all duration-150 hover:bg-amber-500/10 border-l-2 ${drawMode === 'wall' ? 'border-l-blue-500 bg-blue-500/5 text-blue-300' : 'border-l-transparent text-slate-300'}` }, ["🧱 Parede de Bloqueio"]),
+                        mode === 'master' && el('button', {
+                            onClick: () => {
+                                const walls = battlemapData?.walls || [];
+                                if (walls.length > 0) {
+                                    const newWalls = [...walls];
+                                    newWalls.pop();
+                                    updateSessionState({ battlemap: { ...battlemapData, walls: newWalls } });
+                                }
+                            },
+                            className: "w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest transition-all duration-150 hover:bg-red-500/10 border-l-2 border-l-transparent text-rose-300"
+                        }, ["🧽 Desfazer Última Parede"]),
                         el('button', {
                             onClick: () => {
                                 if (drawings.length > 0) {
@@ -1237,10 +1273,14 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                                 el('button', {
                                     onClick: (e) => {
                                         e.stopPropagation();
-                                        const cur = t.hp !== undefined ? t.hp : 100;
-                                        const newVal = Math.max(0, cur - 5);
-                                        const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
-                                        updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        if (isPlayerToken && updateCharacterHP) {
+                                            updateCharacterHP(t.name, -5);
+                                        } else {
+                                            const cur = t.hp !== undefined ? t.hp : 100;
+                                            const newVal = Math.max(0, cur - 5);
+                                            const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
+                                            updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        }
                                     },
                                     className: "w-7 h-7 bg-red-950/40 hover:bg-red-600/20 border border-red-500/30 hover:border-red-500 text-red-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center"
                                 }, "-5"),
@@ -1248,10 +1288,14 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                                 el('button', {
                                     onClick: (e) => {
                                         e.stopPropagation();
-                                        const cur = t.hp !== undefined ? t.hp : 100;
-                                        const newVal = Math.max(0, cur - 1);
-                                        const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
-                                        updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        if (isPlayerToken && updateCharacterHP) {
+                                            updateCharacterHP(t.name, -1);
+                                        } else {
+                                            const cur = t.hp !== undefined ? t.hp : 100;
+                                            const newVal = Math.max(0, cur - 1);
+                                            const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
+                                            updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        }
                                     },
                                     className: "w-7 h-7 bg-red-950/40 hover:bg-red-600/20 border border-red-500/30 hover:border-red-500 text-red-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center"
                                 }, "-1"),
@@ -1259,11 +1303,15 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                                 el('button', {
                                     onClick: (e) => {
                                         e.stopPropagation();
-                                        const cur = t.hp !== undefined ? t.hp : 100;
-                                        const max = t.maxHp !== undefined ? t.maxHp : 100;
-                                        const newVal = Math.min(max, cur + 1);
-                                        const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
-                                        updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        if (isPlayerToken && updateCharacterHP) {
+                                            updateCharacterHP(t.name, 1);
+                                        } else {
+                                            const cur = t.hp !== undefined ? t.hp : 100;
+                                            const max = t.maxHp !== undefined ? t.maxHp : 100;
+                                            const newVal = Math.min(max, cur + 1);
+                                            const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
+                                            updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        }
                                     },
                                     className: "w-7 h-7 bg-emerald-950/40 hover:bg-emerald-600/20 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center"
                                 }, "+1"),
@@ -1271,11 +1319,15 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                                 el('button', {
                                     onClick: (e) => {
                                         e.stopPropagation();
-                                        const cur = t.hp !== undefined ? t.hp : 100;
-                                        const max = t.maxHp !== undefined ? t.maxHp : 100;
-                                        const newVal = Math.min(max, cur + 5);
-                                        const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
-                                        updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        if (isPlayerToken && updateCharacterHP) {
+                                            updateCharacterHP(t.name, 5);
+                                        } else {
+                                            const cur = t.hp !== undefined ? t.hp : 100;
+                                            const max = t.maxHp !== undefined ? t.maxHp : 100;
+                                            const newVal = Math.min(max, cur + 5);
+                                            const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
+                                            updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        }
                                     },
                                     className: "w-7 h-7 bg-emerald-950/40 hover:bg-emerald-600/20 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center"
                                 }, "+5")
@@ -1288,11 +1340,15 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                                     const amt = prompt("Insira a quantidade de Dano (-) ou Cura (+):");
                                     if (amt !== null && !isNaN(parseInt(amt))) {
                                         const val = parseInt(amt);
-                                        const cur = t.hp !== undefined ? t.hp : 100;
-                                        const max = t.maxHp !== undefined ? t.maxHp : 100;
-                                        const newVal = Math.max(0, Math.min(max, cur + val));
-                                        const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
-                                        updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        if (isPlayerToken && updateCharacterHP) {
+                                            updateCharacterHP(t.name, val);
+                                        } else {
+                                            const cur = t.hp !== undefined ? t.hp : 100;
+                                            const max = t.maxHp !== undefined ? t.maxHp : 100;
+                                            const newVal = Math.max(0, Math.min(max, cur + val));
+                                            const newTokens = tokens.map(tok => tok.id === t.id ? { ...tok, hp: newVal } : tok);
+                                            updateSessionState({ battlemap: { ...battlemapData, tokens: newTokens } });
+                                        }
                                     }
                                 },
                                 className: "w-full bg-slate-900/60 hover:bg-amber-600 hover:text-slate-950 border border-slate-800 text-slate-300 text-[8px] font-black uppercase py-1.5 rounded-lg transition-all text-center tracking-wider mt-1 flex items-center justify-center gap-1"
