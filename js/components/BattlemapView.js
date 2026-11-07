@@ -75,7 +75,7 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
     const activeMapId = battlemapData?.activeMapId || null;
     const tokens = battlemapData?.tokens || [];
     const drawings = battlemapData?.drawings || [];
-    const activeMap = maps.find(m => m.id === activeMapId) || {
+    const activeMap = maps.find(mapItem => mapItem.id === activeMapId) || {
         imageUrl: '',
         gridSize: 50,
         offsetX: 0,
@@ -127,7 +127,7 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
             const worldX = (e.clientX - rect.left) / camera.scale;
             const worldY = (e.clientY - rect.top) / camera.scale;
             const newPing = { id: Date.now(), x: worldX, y: worldY, sender: characterName };
-            const activePings = (battlemapData?.pings || []).filter(p => Date.now() - p.id < 3000);
+            const activePings = (battlemapData?.pings || []).filter(pingItem => Date.now() - pingItem.id < 3000);
             updateSessionState({ battlemap: { ...battlemapData, pings: [...activePings, newPing] } });
             return;
         }
@@ -144,16 +144,16 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
                 // Borracha apaga tanto desenhos quanto paredes próximas
                 const walls = battlemapData?.walls || [];
                 const radius = (activeMap.gridSize || 50);
-                const filteredWalls = walls.filter(w => {
-                    const midX = (w.startX + w.endX) / 2;
-                    const midY = (w.startY + w.endY) / 2;
+                const filteredWalls = walls.filter(wallItem => {
+                    const midX = (wallItem.startX + wallItem.endX) / 2;
+                    const midY = (wallItem.startY + wallItem.endY) / 2;
                     const distMid = Math.hypot(worldX - midX, worldY - midY);
-                    const distStart = Math.hypot(worldX - w.startX, worldY - w.startY);
-                    const distEnd = Math.hypot(worldX - w.endX, worldY - w.endY);
+                    const distStart = Math.hypot(worldX - wallItem.startX, worldY - wallItem.startY);
+                    const distEnd = Math.hypot(worldX - wallItem.endX, worldY - wallItem.endY);
                     return distMid > radius && distStart > radius && distEnd > radius;
                 });
-                const filteredDrawings = drawings.filter(d => {
-                    const dist = Math.hypot(worldX - d.startX, worldY - d.startY);
+                const filteredDrawings = drawings.filter(drawingItem => {
+                    const dist = Math.hypot(worldX - drawingItem.startX, worldY - drawingItem.startY);
                     return dist > radius;
                 });
                 updateSessionState({
@@ -350,7 +350,7 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
             alert("A iniciativa está vazia. Adicione jogadores na tela do Mestre primeiro.");
             return;
         }
-        const activeIndex = currentOrder.findIndex(c => c.name === turnState.activeChar);
+        const activeIndex = currentOrder.findIndex(combatantItem => combatantItem.name === turnState.activeChar);
         let nextIndex = activeIndex + 1;
         if (nextIndex >= currentOrder.length || activeIndex === -1) {
             nextIndex = 0;
@@ -365,7 +365,7 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
         if (url !== null) {
             const parsedUrl = parseImageUrl(url);
             const newMap = { ...activeMap, id: activeMap.id || 'map_1', imageUrl: parsedUrl, name: 'Mapa Atual' };
-            const newMaps = maps.filter(m => m.id !== newMap.id);
+            const newMaps = maps.filter(mapItem => mapItem.id !== newMap.id);
             newMaps.push(newMap);
             updateSessionState({ battlemap: { ...battlemapData, activeMapId: newMap.id, maps: newMaps } });
         }
@@ -375,21 +375,21 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
         const size = prompt("Tamanho do Grid:", activeMap.gridSize || 50);
         if (size !== null && !isNaN(parseInt(size))) {
             const newMap = { ...activeMap, gridSize: parseInt(size) };
-            const newMaps = maps.map(m => m.id === newMap.id ? newMap : m);
+            const newMaps = maps.map(mapItem => mapItem.id === newMap.id ? newMap : mapItem);
             updateSessionState({ battlemap: { ...battlemapData, maps: newMaps } });
         }
     };
 
     const handleAddAllPlayers = () => {
-        const existingNames = tokens.map(t => t.name);
-        const playersToAdd = (allCharacters || []).filter(c => c.name.toLowerCase() !== 'mestre' && !existingNames.includes(c.name));
+        const existingNames = tokens.map(tokenItem => tokenItem.name);
+        const playersToAdd = (allCharacters || []).filter(charItem => charItem.name.toLowerCase() !== 'mestre' && !existingNames.includes(charItem.name));
         if (playersToAdd.length === 0) return alert("Todos os jogadores já estão no mapa!");
         const gs = activeMap.gridSize || 50;
-        const newTokens = playersToAdd.map((p, idx) => ({
-            id: `token_player_${p.name}`,
+        const newTokens = playersToAdd.map((playerChar, idx) => ({
+            id: `token_player_${playerChar.name}`,
             type: 'player',
-            name: p.name,
-            imageUrl: p.imageUrl || p.sheetData?.info?.['Avatar'] || '',
+            name: playerChar.name,
+            imageUrl: playerChar.imageUrl || playerChar.sheetData?.info?.['Avatar'] || '',
             x: (idx * gs), y: 0, size: 1
         }));
         updateSessionState({ battlemap: { ...battlemapData, tokens: [...tokens, ...newTokens] } });

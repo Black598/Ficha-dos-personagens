@@ -27,6 +27,7 @@ import { AuthModal } from './components/AuthModal.js'
 
 import { LandingView } from './components/LandingView.js'
 import { HeroShowcase } from './components/HeroShowcase.js'
+import { PatchNotesModal } from './components/PatchNotesModal.js'
 
 // 2. INICIALIZAÇÃO FIREBASE
 const app = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app()
@@ -114,6 +115,7 @@ function App() {
   const [isMentorOpen, setIsMentorOpen] = useState(false);
   const [creationDraft, setCreationDraft] = useState(null); // Draft para quando o mentor ajuda na criação
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
   
   const lastHPs = useRef({});
   const lastDayRef = useRef(1);
@@ -313,9 +315,9 @@ function App() {
         .onSnapshot(snap => {
           if (!active) return;
           const fbData = {};
-          snap.forEach(d => {
-            const charId = d.id.toLowerCase();
-            const charData = d.data();
+          snap.forEach(docSnapshot => {
+            const charId = docSnapshot.id.toLowerCase();
+            const charData = docSnapshot.data();
             fbData[charId] = charData;
 
             // Migração/inicialização automática de perícias para personagens existentes no banco
@@ -327,11 +329,11 @@ function App() {
               }
             }
           });
-          const merged = gPlayers.map(p => {
-            const id = (p.Personagem || p.name || "").toLowerCase().trim();
-            return { ...p, ...(fbData[id] || {}), name: p.Personagem || p.name };
-          }).filter(p => !p.deleted);
-          const gIds = gPlayers.map(p => (p.Personagem || p.name || "").toLowerCase().trim());
+          const merged = gPlayers.map(player => {
+            const id = (player.Personagem || player.name || "").toLowerCase().trim();
+            return { ...player, ...(fbData[id] || {}), name: player.Personagem || player.name };
+          }).filter(player => !player.deleted);
+          const gIds = gPlayers.map(player => (player.Personagem || player.name || "").toLowerCase().trim());
           Object.keys(fbData).forEach(id => {
             if (!gIds.includes(id) && !['mestre','sessao','globais'].includes(id) && !fbData[id].deleted) {
               merged.push({ ...fbData[id], name: fbData[id].name || id });
@@ -432,15 +434,23 @@ function App() {
     catch (e) { console.error(e); }
   };
 
-  const onEnterRoom = async (roomId) => {
+  const onEnterRoom = async (roomId, passwordProvided = null) => {
     const campaign = campaigns.find(c => c.id === roomId);
-    if (!campaign) return;
+    if (!campaign) return false;
     if (campaign.hasPassword) {
         const snap = await db.collection('artifacts').doc(roomId).collection('public').doc('data').collection('global').doc('session').get();
         const correct = snap.data()?.roomPassword;
-        if (correct && prompt("Senha da Sala:") !== correct) return alert("Senha Incorreta!");
+        if (correct) {
+            const passToCheck = passwordProvided !== null ? passwordProvided : prompt("Senha da Sala:");
+            if (passToCheck !== correct) {
+                if (passwordProvided === null) alert("Senha Incorreta!");
+                return false;
+            }
+        }
     }
-    setCurrentAppId(roomId); setView('login');
+    setCurrentAppId(roomId); 
+    setView('login');
+    return true;
   };
 
   const createNewCampaign = async (name, password = '') => {
@@ -502,13 +512,13 @@ function App() {
 
     const batch = db.batch();
     const chars = await db.collection('artifacts').doc(id).collection('public').doc('data').collection('characters').get();
-    chars.forEach(d => batch.delete(d.ref));
+    chars.forEach(charDoc => batch.delete(charDoc.ref));
     batch.delete(db.collection('artifacts').doc(id).collection('public').doc('data').collection('global').doc('session'));
     // Também apaga o vault se existir
     batch.delete(db.collection('artifacts').doc(id).collection('public').doc('data').collection('global').doc('vault'));
     
     await batch.commit();
-    const newList = campaigns.filter(c => c.id !== id);
+    const newList = campaigns.filter(campaignItem => campaignItem.id !== id);
     await db.collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list: newList }, { merge: true });
     if (currentAppId === id) { setCurrentAppId(DEFAULT_APP_ID); setView('landing'); }
     alert("Sala excluída com sucesso.");
@@ -741,30 +751,32 @@ function App() {
     await ref.set({ activeChar: target, lastUpdate: Date.now() }, { merge: true });
     const snap = await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(target.toLowerCase()).get();
     if (snap.exists) {
-      const d = snap.data(); let conds = JSON.parse(d.sheetData?.info?.['Condicoes'] || '[]');
-      if (conds.length > 0) {
-        const nextC = conds.map(c => ({ ...c, turns: parseInt(c.turns) - 1 })).filter(c => c.turns > 0);
-        if (JSON.stringify(conds) !== JSON.stringify(nextC)) updateCharacterConditions(target, nextC);
+      const charDocData = snap.data(); 
+      let activeConditions = JSON.parse(charDocData.sheetData?.info?.['Condicoes'] || '[]');
+      if (activeConditions.length > 0) {
+        const nextConditions = activeConditions.map(condition => ({ ...condition, turns: parseInt(condition.turns) - 1 })).filter(condition => condition.turns > 0);
+        if (JSON.stringify(activeConditions) !== JSON.stringify(nextConditions)) updateCharacterConditions(target, nextConditions);
       }
     }
-    const bargains = sessionState.devilsBargain?.activeBargains || [];
-    const nextB = bargains.map(b => b.player === target && b.unit === 'rounds' ? { ...b, duration: b.duration - 1 } : b).filter(b => b.unit === 'permanent' || b.duration > 0);
-    if (JSON.stringify(bargains) !== JSON.stringify(nextB)) updateSessionState({ devilsBargain: { ...sessionState.devilsBargain, activeBargains: nextB } });
+    const activeBargainsList = sessionState.devilsBargain?.activeBargains || [];
+    const nextBargains = activeBargainsList.map(bargainItem => bargainItem.player === target && bargainItem.unit === 'rounds' ? { ...bargainItem, duration: bargainItem.duration - 1 } : bargainItem).filter(bargainItem => bargainItem.unit === 'permanent' || bargainItem.duration > 0);
+    if (JSON.stringify(activeBargainsList) !== JSON.stringify(nextBargains)) updateSessionState({ devilsBargain: { ...sessionState.devilsBargain, activeBargains: nextBargains } });
   };
 
   const updateCharacterHP = async (name, delta) => {
-    const c = allCharacters.find(x => x.name.toLowerCase() === name.toLowerCase());
-    if (!c) return;
-    const next = JSON.parse(JSON.stringify(c));
-    if (!next.sheetData) next.sheetData = { recursos: {} };
-    let perd = parseInt(next.sheetData.recursos['PV Perdido']) || 0;
-    let tmp = parseInt(next.sheetData.recursos['PV Temporário']) || 0;
-    const max = parseInt(next.sheetData.recursos['PV Máximo']) || 10;
-    if (delta > 0) perd = Math.max(0, perd - delta);
-    else { const d = Math.abs(delta); if (tmp >= d) tmp -= d; else { perd += (d - tmp); tmp = 0; } }
-    next.sheetData.recursos['PV Perdido'] = perd; next.sheetData.recursos['PV Temporário'] = tmp;
-    next.sheetData.recursos['PV Atual'] = (max - perd) + tmp;
-    await saveCharacter(name, next);
+    const targetChar = allCharacters.find(charItem => charItem.name.toLowerCase() === name.toLowerCase());
+    if (!targetChar) return;
+    const nextCharData = JSON.parse(JSON.stringify(targetChar));
+    if (!nextCharData.sheetData) nextCharData.sheetData = { recursos: {} };
+    let pvPerdido = parseInt(nextCharData.sheetData.recursos['PV Perdido']) || 0;
+    let pvTemporario = parseInt(nextCharData.sheetData.recursos['PV Temporário']) || 0;
+    const pvMaximo = parseInt(nextCharData.sheetData.recursos['PV Máximo']) || 10;
+    if (delta > 0) pvPerdido = Math.max(0, pvPerdido - delta);
+    else { const damageMagnitude = Math.abs(delta); if (pvTemporario >= damageMagnitude) pvTemporario -= damageMagnitude; else { pvPerdido += (damageMagnitude - pvTemporario); pvTemporario = 0; } }
+    nextCharData.sheetData.recursos['PV Perdido'] = pvPerdido; 
+    nextCharData.sheetData.recursos['PV Temporário'] = pvTemporario;
+    nextCharData.sheetData.recursos['PV Atual'] = (pvMaximo - pvPerdido) + pvTemporario;
+    await saveCharacter(name, nextCharData);
   };
 
   const updateInitiative = async (order) => { await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('turnState').set({ ...turnState, initiativeOrder: order }, { merge: true }); };
@@ -772,9 +784,14 @@ function App() {
   const updateEditPermission = async (name, allow) => { await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('characters').doc(name.toLowerCase()).set({ sheetData: { allowEditing: allow } }, { merge: true }); };
   const triggerExternalRoll = (sides, secret=false, modifier=0, mode='normal', quantity=1, label='') => setExternalRoll({ sides, secret, modifier, mode, quantity, label, timestamp: Date.now() });
   const sendChatMessage = (text, sender, recipient = null) => db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('messages').add({ text, sender, recipient, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
-  const shareNote = async (text, sender) => { const n = { id: Date.now(), text, sender, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }; const notes = [...(sessionState.groupNotes || []), n]; await updateSessionState({ groupNotes: notes }); AudioManager.play('page'); };
-  const deleteNote = async (id) => updateSessionState({ groupNotes: (sessionState.groupNotes || []).filter(n => n.id !== id) });
-  const generateLoot = (lv) => updateSessionState({ activeLoot: { ...getRandomLoot(lv), approved: false } });
+  const shareNote = async (text, sender) => { 
+    const newNote = { id: Date.now(), text, sender, timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }; 
+    const notes = [...(sessionState.groupNotes || []), newNote]; 
+    await updateSessionState({ groupNotes: notes }); 
+    AudioManager.play('page'); 
+  };
+  const deleteNote = async (id) => updateSessionState({ groupNotes: (sessionState.groupNotes || []).filter(noteItem => noteItem.id !== id) });
+  const generateLoot = (level) => updateSessionState({ activeLoot: { ...getRandomLoot(level), approved: false } });
   const approveLoot = () => { if (sessionState.activeLoot) { updateSessionState({ activeLoot: { ...sessionState.activeLoot, approved: true } }); AudioManager.play('chest_open'); } };
   const clearLoot = () => updateSessionState({ activeLoot: null });
   const claimLootItem = async (item) => {
@@ -826,11 +843,11 @@ function App() {
   };
 
   const updateCharacterXP = async (name, xp) => {
-    const c = allCharacters.find(x => x.name.toLowerCase() === name.toLowerCase());
-    if (!c) return;
-    const next = JSON.parse(JSON.stringify(c));
-    next.sheetData.info['XP'] = xp;
-    await saveCharacter(name, next);
+    const targetChar = allCharacters.find(charItem => charItem.name.toLowerCase() === name.toLowerCase());
+    if (!targetChar) return;
+    const nextCharData = JSON.parse(JSON.stringify(targetChar));
+    nextCharData.sheetData.info['XP'] = xp;
+    await saveCharacter(name, nextCharData);
   };
 
   // --- 4. RENDERIZAÇÃO ---
@@ -1021,12 +1038,12 @@ function App() {
       openBargains: () => setIsBargainOpen(true),
       handleDescansoLongo: async () => {
         if (confirm("Deseja realizar um Descanso Longo?")) {
-          const n = JSON.parse(JSON.stringify(characterSheetData));
-          n.recursos['PV Perdido'] = 0;
-          n.recursos['PV Temporário'] = 0;
-          if (n.magias?.slots) Object.keys(n.magias.slots).forEach(c => n.magias.slots[c].used = 0);
-          n.recursos['PV Atual'] = parseInt(n.recursos['PV Máximo']) || 0;
-          await onUpdateSheet(n);
+          const updatedSheet = JSON.parse(JSON.stringify(characterSheetData));
+          updatedSheet.recursos['PV Perdido'] = 0;
+          updatedSheet.recursos['PV Temporário'] = 0;
+          if (updatedSheet.magias?.slots) Object.keys(updatedSheet.magias.slots).forEach(circleKey => updatedSheet.magias.slots[circleKey].used = 0);
+          updatedSheet.recursos['PV Atual'] = parseInt(updatedSheet.recursos['PV Máximo']) || 0;
+          await onUpdateSheet(updatedSheet);
           AudioManager.play('rest');
         }
       },
@@ -1048,7 +1065,8 @@ function App() {
       key: 'hero-showcase',
       user,
       onEnter: () => setView('landing'),
-      onOpenAuth: () => setIsAuthModalOpen(true)
+      onOpenAuth: () => setIsAuthModalOpen(true),
+      onOpenPatchNotes: () => setIsPatchNotesOpen(true)
     }),
     el(AuthModal, {
       key: 'auth-modal-showcase',
@@ -1057,6 +1075,11 @@ function App() {
       onSuccess: () => { setIsAuthModalOpen(false); setView('landing'); },
       auth,
       db
+    }),
+    el(PatchNotesModal, {
+      key: 'patch-notes-modal-showcase',
+      isOpen: isPatchNotesOpen,
+      onClose: () => setIsPatchNotesOpen(false)
     })
   ]);
 
@@ -1074,6 +1097,7 @@ function App() {
       user,
       userProfile,
       onOpenAuth: () => setIsAuthModalOpen(true),
+      onOpenPatchNotes: () => setIsPatchNotesOpen(true),
       onLogout: async () => {
         await auth.signOut();
         setUserProfile(null);
@@ -1104,6 +1128,11 @@ function App() {
       onSuccess: () => setIsAuthModalOpen(false),
       auth,
       db
+    }),
+    el(PatchNotesModal, {
+      key: 'patch-notes-modal-landing',
+      isOpen: isPatchNotesOpen,
+      onClose: () => setIsPatchNotesOpen(false)
     })
   ]);
   if (view === 'master') return el('div', { key: 'mw' }, el(MasterView, { 
@@ -1204,7 +1233,60 @@ function App() {
       alert(`Vínculo de ${char.name} removido com sucesso.`);
     }
   }), AllOverlays);
-  if (view === 'sheet' && characterSheetData) return el('div', { key: 'sw', className: envClass }, el(SheetView, { characterName, characterSheetData, characterImageUrl: characterData?.imageUrl, onUpdateImage: (u) => saveCharacter(characterName, { ...characterData, imageUrl: u }), onBack: () => { setIsNewCharacter(false); setView('login'); }, groupNotes: sessionState.groupNotes || [], shareNote, deleteNote, onOpenCrafting: () => setIsCraftingOpen(true), onRequestDelete: async () => { if(confirm('Excluir?')) { await saveCharacter(characterName, { ...characterData, pendingDeletion: true }); setView('login'); } }, onToggleTree: () => setView('character'), rollDice, iconMap, updateSheetField, onUpdateSheet, turnState, updateInitiative, sessionState, updateSessionState, handleDescansoLongo: async () => { if (confirm("Descanso?")) { const n = JSON.parse(JSON.stringify(characterSheetData)); n.recursos['PV Perdido'] = 0; n.recursos['PV Temporário'] = 0; if (n.magias?.slots) Object.keys(n.magias.slots).forEach(c => n.magias.slots[c].used = 0); n.recursos['PV Atual'] = parseInt(n.recursos['PV Máximo']) || 0; await onUpdateSheet(n); AudioManager.play('rest'); } }, isRollingModalOpen, setRollingModalOpen, setEditableSheetData, triggerExternalRoll, recentRolls, isNewCharacter, setIsLibraryOpen, setIsBattlemapOpen, setIsWorldMapOpen, setIsBargainOpen, onOpenShop: () => setIsShopOpen(true), sendChatMessage, chatMessages: chatMessages.filter(m => m.sender === characterName || (m.sender === 'Mestre' && (m.recipient === characterName || !m.recipient))), onUpdatePIN: (pin) => saveCharacter(characterName, { ...characterData, pin }), onOpenMentor: () => setIsMentorOpen(true), onOpenAudioSettings: () => setShowAudioSettings(true), onOpenCommandPalette: () => setIsCommandPaletteOpen(true) }), editableSheetData && el(RawDataEditor, { key: 'editor', data: editableSheetData, onSave: onUpdateSheet, onClose: () => setEditableSheetData(null) }), AllOverlays);
+  if (view === 'sheet' && characterSheetData) return el('div', { key: 'sw', className: envClass }, el(SheetView, { 
+    characterName, 
+    characterSheetData, 
+    characterImageUrl: characterData?.imageUrl, 
+    onUpdateImage: (newUrl) => saveCharacter(characterName, { ...characterData, imageUrl: newUrl }), 
+    onBack: () => { setIsNewCharacter(false); setView('login'); }, 
+    groupNotes: sessionState.groupNotes || [], 
+    shareNote, 
+    deleteNote, 
+    onOpenCrafting: () => setIsCraftingOpen(true), 
+    onRequestDelete: async () => { 
+      if (confirm('Excluir?')) { 
+        await saveCharacter(characterName, { ...characterData, pendingDeletion: true }); 
+        setView('login'); 
+      } 
+    }, 
+    onToggleTree: () => setView('character'), 
+    rollDice, 
+    iconMap, 
+    updateSheetField, 
+    onUpdateSheet, 
+    turnState, 
+    updateInitiative, 
+    sessionState, 
+    updateSessionState, 
+    handleDescansoLongo: async () => { 
+      if (confirm("Descanso?")) { 
+        const nextSheetData = JSON.parse(JSON.stringify(characterSheetData)); 
+        nextSheetData.recursos['PV Perdido'] = 0; 
+        nextSheetData.recursos['PV Temporário'] = 0; 
+        if (nextSheetData.magias?.slots) Object.keys(nextSheetData.magias.slots).forEach(circleKey => nextSheetData.magias.slots[circleKey].used = 0); 
+        nextSheetData.recursos['PV Atual'] = parseInt(nextSheetData.recursos['PV Máximo']) || 0; 
+        await onUpdateSheet(nextSheetData); 
+        AudioManager.play('rest'); 
+      } 
+    }, 
+    isRollingModalOpen, 
+    setRollingModalOpen, 
+    setEditableSheetData, 
+    triggerExternalRoll, 
+    recentRolls, 
+    isNewCharacter, 
+    setIsLibraryOpen, 
+    setIsBattlemapOpen, 
+    setIsWorldMapOpen, 
+    setIsBargainOpen, 
+    onOpenShop: () => setIsShopOpen(true), 
+    sendChatMessage, 
+    chatMessages: chatMessages.filter(msg => msg.sender === characterName || (msg.sender === 'Mestre' && (msg.recipient === characterName || !msg.recipient))), 
+    onUpdatePIN: (pin) => saveCharacter(characterName, { ...characterData, pin }), 
+    onOpenMentor: () => setIsMentorOpen(true), 
+    onOpenAudioSettings: () => setShowAudioSettings(true), 
+    onOpenCommandPalette: () => setIsCommandPaletteOpen(true) 
+  }), editableSheetData && el(RawDataEditor, { key: 'editor', data: editableSheetData, onSave: onUpdateSheet, onClose: () => setEditableSheetData(null) }), AllOverlays);
   if (view === 'character') return el('div', { key: 'cw', className: envClass }, el(TreeView, { TALENT_TREES, characterData, characterName, characterSheetData, onBack: () => setView('login'), onToggleSheet: () => setView('sheet'), iconMap, upgradeTalent, saveCharacter, showTooltip: (e, n, l) => e ? setTooltip({ show: true, content: { talentName: n, ...l }, x: e.clientX, y: e.clientY, above: (window.innerHeight - e.clientY) < 250 }) : setTooltip({ show: false }) }), el(TalentTooltip, { key: 'tt', tooltip: tooltip }), AllOverlays);
 
   return el('div', { key: 'lw-wrap' }, el(LoginView, {

@@ -1335,9 +1335,9 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                     )
                 )
             ),
-            // --- BLOCO 3: ATRIBUTOS (6) ---
-            el('div', { className: "grid grid-cols-3 md:grid-cols-6 gap-4" },
-                ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].map(key => {
+            // --- BLOCO 3: ATRIBUTOS (Dinâmicos conforme o Sistema da Ficha) ---
+            el('div', { className: `grid grid-cols-3 ${Object.keys(characterSheetData.atributos || {}).length > 6 ? 'sm:grid-cols-4 md:grid-cols-8' : 'md:grid-cols-6'} gap-4` },
+                (Object.keys(characterSheetData.atributos || {}).length > 0 ? Object.keys(characterSheetData.atributos) : ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR']).map(key => {
                     const valueStr = characterSheetData.atributos?.[key] || '10';
                     const bonus = invBonuses[key] || 0;
                     const value = (parseInt(valueStr) || 10) + bonus;

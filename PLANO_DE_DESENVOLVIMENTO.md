@@ -15,9 +15,24 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 ---
 
 ## 🎨 EM ANDAMENTO
-*Nenhum item pendente no momento. Todos os itens recentes foram homologados com sucesso.*
+
+- [ ] Uma forma de melhorar a segurança do site, não mostrar os scripts, não dá pra ver o que tem dentro dos arquivos, os componentes, o site não pode ser transparente assim. e também não deixar ver o que tem dentro dos arquivos de texto que estão na pasta public.
+- [ ] Biblioteca de magias que mostre as magias que podem ser usadas pelo sistema (nao pela ficha em si, mas sim pelo sistema) e que também mostre o nivel da magia e os detalhes da magia.
+
+- [ ] Na batalha, quando o mestre decide avançar o tempo de descanso curto ou longo, precisa aparecer uma notificação no centro da tela de todos os jogadores.
+
+
+- [ ] **1. Dock de Navegação Flutuante Superior (Glassmorphism):**
+  - Barra de ferramentas compacta, centralizada, translúcida, com micro-animações e sem sobreposições.
+- [ ] **2. Command Palette Global (`Ctrl + K` / `Cmd + K`):**
+  - Busca instantânea de magias, monstros, itens, regras rápidas e comandos de sessão (`/rolar`, `/descanso`, `/clima`, `/mapa`).
+- [ ] **3. Modo Cinema / Foco Tático no Battlemap:**
+  - Ocultação de HUDs com um clique para projeção em TV ou mesa digital em tela limpa.
+- [ ] **4. Modernização Visual da Landing:**
+  - Badges de status aprimorados e feedback tátil nos cards de campanhas.
 
 ---
+
 
 ## ✅ Entregas Recentes (Sprint 1)
 
@@ -43,20 +58,13 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [x] **Avanço Rápido de Tempo:** Atalhos de descanso curto (+4h) e descanso longo (+8h) com efeito sonoro e avanço no relógio.
 - [x] **Correção de Modais:** Popups do mestre agora usam `.vtt-modal-overlay` com posição fixa absoluta na tela.
 
+- [x] Mudar a forma de visualização das campanhas para uma visualização de todas as campanhas para nao ser preciso entrar por ID, e sim clicar na campanha para entrar e inserir a senha para entrar (resolvido: todas as campanhas visíveis em grid interativo com modal estilizado para digitar a senha).
+- [x] Na tela inicial, add um botão para ver as path notes, que vai te levar para uma pagina que mostra as path notes de todas as atualizações (resolvido: modal de Patch Notes acessível tanto no Showcase quanto no painel de Campanhas).
+- [x] Adicionar uma forma de ligar ou desligar a senha pela tela do mestre e definir senha também por la (resolvido: adicionado toggle com status visual "🔒 Com Senha" / "🌐 Pública", salvar senha e botão "Desligar Senha" sem duplicidades).
+- [x] Adicionar uma ficha de personagem completa para outros sistemas que não seja o de d&d (resolvido: criador modular universal com presets de Ordem Paranormal, Tormenta20, Chamado de Cthulhu, 3D&T Victory e Genérico Livre com atributos dinâmicos na ficha).
+- [x] Algumas variáveis estavam com nomes ilegíveis, tipo "a", "b", "c", "d" etc, elas precisam ser descritivas de acordo com o que ela representa (resolvido: refatoradas variáveis de escopo em app.js e componentes para nomes semânticos como charDoc, targetChar, playerChar, activeConditions, pvPerdido, pvMaximo, etc., mantendo `el` como convenção universal do React).
 ---
 
-## 🎯 PRÓXIMA ETAPA (Sprint 2: Interface & Usabilidade)
-
-- [ ] **1. Dock de Navegação Flutuante Superior (Glassmorphism):**
-  - Barra de ferramentas compacta, centralizada, translúcida, com micro-animações e sem sobreposições.
-- [ ] **2. Command Palette Global (`Ctrl + K` / `Cmd + K`):**
-  - Busca instantânea de magias, monstros, itens, regras rápidas e comandos de sessão (`/rolar`, `/descanso`, `/clima`, `/mapa`).
-- [ ] **3. Modo Cinema / Foco Tático no Battlemap:**
-  - Ocultação de HUDs com um clique para projeção em TV ou mesa digital em tela limpa.
-- [ ] **4. Modernização Visual da Landing:**
-  - Badges de status aprimorados e feedback tátil nos cards de campanhas.
-
----
 
 ## 🗺️ BACKLOG FUTURO
 

@@ -1,12 +1,16 @@
 # Rascunhos e backups temporários
 scratch/
 
-# Configurações de ambiente (Firebase keys etc)
+# Variáveis de ambiente (Firebase keys etc) — NUNCA versionar!
 .env
 .env.local
+.env.*.local
 
-# Dependências (se houver no futuro)
+# Dependências Node
 node_modules/
+
+# Build gerado pelo Vite (GitHub Pages serve pelo Actions)
+dist/
 
 # Logs e arquivos de sistema
 npm-debug.log*

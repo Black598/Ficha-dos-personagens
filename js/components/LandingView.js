@@ -15,6 +15,7 @@ export function LandingView({
     onRequestAccess,
     onSelectHeroDirectly,
     onBackToShowcase,
+    onOpenPatchNotes,
 }) {
     const el = React.createElement;
     const { useState } = React;
@@ -23,6 +24,9 @@ export function LandingView({
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
     const [joinCampId, setJoinCampId] = useState('');
     const [joinPassword, setJoinPassword] = useState('');
+    const [passwordModalCamp, setPasswordModalCamp] = useState(null); // Campanha aguardando senha ao clicar
+    const [enteredPassword, setEnteredPassword] = useState('');
+    const [passwordError, setPasswordError] = useState('');
     const [copiedId, setCopiedId] = useState(null);
 
     const isAnonymous = !user || user.isAnonymous;
@@ -50,14 +54,8 @@ export function LandingView({
         return acc;
     }, {});
 
-    // Filtra campanhas visíveis para o usuário:
-    // Se for Master Global, vê todas. Se for jogador, vê as dele ou todas públicas
-    const visibleCampaigns = isMaster
-        ? campaigns
-        : campaigns.filter(c => {
-            const userCamps = userProfile?.campaigns || ['rpg-default'];
-            return userCamps.includes(c.id) || !c.hasPassword || c.id === 'rpg-default';
-        });
+    // Mostra todas as campanhas cadastradas para qualquer usuário navegar e entrar
+    const visibleCampaigns = campaigns;
 
     return el('div', { 
         className: "min-h-screen bg-slate-950 flex flex-col items-center justify-start p-4 md:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/15 via-slate-950 to-slate-950 relative overflow-x-hidden text-slate-100" 
@@ -102,6 +100,17 @@ export function LandingView({
 
             // Botões de Ação da Conta
             el('div', { className: "flex items-center gap-2 flex-wrap" }, [
+                // Botão de Patch Notes
+                onOpenPatchNotes && el('button', {
+                    onClick: onOpenPatchNotes,
+                    className: "px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95",
+                    title: "Ver notas de atualização e novidades"
+                }, [
+                    el('span', null, "📜"),
+                    el('span', { className: "hidden sm:inline" }, "Patch"),
+                    "Notes"
+                ]),
+
                 // Botão de Reivindicar Master Global (se não for ainda)
                 !isMaster && el('button', {
                     onClick: onClaimMaster,
@@ -202,9 +211,20 @@ export function LandingView({
                         // Conta quantos heróis o usuário tem nessa sala
                         const userHeroesInCamp = myCharacters.filter(h => h.campaignId === camp.id);
 
+                        const handleCardClick = () => {
+                            if (camp.hasPassword) {
+                                setPasswordModalCamp(camp);
+                                setEnteredPassword('');
+                                setPasswordError('');
+                            } else {
+                                onEnterRoom(camp.id);
+                            }
+                        };
+
                         return el('div', {
                             key: camp.id,
-                            className: `bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group hover:border-amber-500/50 hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)] ${
+                            onClick: handleCardClick,
+                            className: `bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-amber-500/60 hover:scale-[1.01] hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)] ${
                                 isCurrent ? 'border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/30' : 'border-white/10'
                             }`
                         }, [
@@ -245,9 +265,12 @@ export function LandingView({
 
                             // Botão Entrar
                             el('div', { className: "mt-6 pt-4 border-t border-slate-800 flex items-center justify-between" }, [
-                                el('span', { className: "text-[10px] text-slate-500 font-bold uppercase" }, isCurrent ? "Sala Selecionada" : "Pronta para jogar"),
+                                el('span', { className: "text-[10px] text-slate-500 font-bold uppercase" }, isCurrent ? "Sala Selecionada" : (camp.hasPassword ? "🔒 Requer Senha" : "Pronta para jogar")),
                                 el('button', {
-                                    onClick: () => onEnterRoom(camp.id),
+                                    onClick: (e) => {
+                                        e.stopPropagation();
+                                        handleCardClick();
+                                    },
                                     className: "px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-md shadow-amber-500/20 hover:scale-105 active:scale-95"
                                 }, [
                                     el('span', null, "Entrar"),
@@ -439,6 +462,66 @@ export function LandingView({
                             type: "submit", 
                             className: "flex-1 p-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase text-xs rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-95" 
                         }, "Criar Sala")
+                    ])
+                ])
+            ])
+        ]),
+
+        // ================= MODAL: SENHA DA CAMPANHA SELECIONADA =================
+        passwordModalCamp && el('div', {
+            key: 'modal-room-password',
+            className: "fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in",
+            onClick: (e) => { if (e.target === e.currentTarget) setPasswordModalCamp(null); }
+        }, [
+            el('div', { className: "bg-slate-900 border border-amber-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_25px_80px_rgba(0,0,0,0.95)] animate-slide-up" }, [
+                el('div', { className: "flex items-center gap-3.5 mb-6" }, [
+                    el('div', { className: "w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl text-amber-400" }, "🔒"),
+                    el('div', null, [
+                        el('h3', { className: "text-lg font-black text-white uppercase italic tracking-tight line-clamp-1" }, passwordModalCamp.name),
+                        el('p', { className: "text-[10px] text-amber-400 font-bold uppercase tracking-wider" }, "Sala Protegida por Senha")
+                    ])
+                ]),
+
+                el('form', {
+                    onSubmit: async (e) => {
+                        e.preventDefault();
+                        setPasswordError('');
+                        const pass = enteredPassword;
+                        const res = await onEnterRoom(passwordModalCamp.id, pass);
+                        if (res === false) {
+                            setPasswordError("Senha incorreta. Tente novamente.");
+                        } else {
+                            setPasswordModalCamp(null);
+                        }
+                    }
+                }, [
+                    el('div', { className: "space-y-2 mb-6" }, [
+                        el('label', { className: "text-[10px] font-black text-slate-400 uppercase tracking-widest block" }, "Digite a Senha da Sala"),
+                        el('input', {
+                            type: 'password',
+                            autoFocus: true,
+                            required: true,
+                            value: enteredPassword,
+                            onChange: (ev) => {
+                                setEnteredPassword(ev.target.value);
+                                setPasswordError('');
+                            },
+                            placeholder: "••••••••",
+                            className: "w-full bg-slate-950 border border-slate-800 focus:border-amber-500 rounded-xl p-3.5 text-white font-semibold text-sm outline-none transition-colors text-center tracking-widest"
+                        }),
+                        passwordError && el('p', { className: "text-xs text-red-400 font-bold text-center mt-2 animate-fade-in" }, passwordError)
+                    ]),
+
+                    el('div', { className: "flex gap-2.5" }, [
+                        el('button', {
+                            type: 'button',
+                            onClick: () => setPasswordModalCamp(null),
+                            className: "flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black uppercase text-xs rounded-xl transition-colors"
+                        }, "Cancelar"),
+                        el('button', {
+                            type: 'submit',
+                            className: "flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase text-xs rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-95"
+                        }, "Entrar ▶")
                     ])
                 ])
             ])

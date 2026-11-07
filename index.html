@@ -6,21 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DD - Seleção de Heróis</title>
 
-  <!-- Bibliotecas de UI e Gráficos -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
+  <!-- Estilos customizados -->
   <link rel="stylesheet" href="css/styles.css">
 
+  <!-- Three.js via CDN (global window.THREE) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js via CDN (global window.Chart) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <!-- React + ReactDOM UMD (expõe globais window.React e window.ReactDOM) -->
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
 
-  <!-- Babel para transpilar JSX no cliente -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-
-  <!-- Firebase v9 compat UMD builds -->
+  <!-- Firebase v9 compat UMD builds (expõe global window.firebase) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -38,7 +40,7 @@
     </div>
   </div>
 
-<!-- Nosso código React principal -->
+  <!-- Entry point processado pelo Vite -->
   <script type="module" src="./js/app.js"></script>
 </body>
 

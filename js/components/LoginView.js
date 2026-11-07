@@ -1,5 +1,6 @@
 // js/components/LoginView.js
 import { CharacterCreatorWizard } from './CharacterCreatorWizard.js';
+import { GenericCharacterCreatorModal } from './GenericCharacterCreatorModal.js';
 
 export function LoginView({
     allCharacters = [],
@@ -25,6 +26,8 @@ export function LoginView({
     const { useState } = React;
 
     const [isCreatingCampaign, setIsCreatingCampaign] = useState(false);
+    const [isSystemChoiceModalOpen, setIsSystemChoiceModalOpen] = useState(false);
+    const [isGenericCreatorOpen, setIsGenericCreatorOpen] = useState(false);
 
     const isMaster = userProfile?.isGlobalMaster || false;
 
@@ -85,7 +88,7 @@ export function LoginView({
             el('div', { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6" },
                 // Botão Criar Novo
                 el('button', {
-                    onClick: () => onCreateCharacter(null), // Sinaliza que quer abrir o modal
+                    onClick: () => setIsSystemChoiceModalOpen(true),
                     className: "bg-gradient-to-br from-amber-900/40 to-slate-900 border-2 border-dashed border-amber-500/60 rounded-[2rem] p-6 hover:border-amber-500 transition-all h-full min-h-[240px] flex flex-col items-center justify-center gap-4 group shadow-lg cursor-pointer hover:scale-[1.02] active:scale-95"
                 },
                     el('div', { className: "text-4xl group-hover:scale-110 transition-transform" }, "✨"),
@@ -181,7 +184,71 @@ export function LoginView({
             )
         ),
 
-        // --- MODAL DE CRIAÇÃO DE PERSONAGEM ---
+        // --- MODAL DE ESCOLHA DE SISTEMA DE REGRAS ---
+        isSystemChoiceModalOpen && el('div', {
+            key: 'modal-system-choice',
+            className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in",
+            onClick: (e) => { if (e.target === e.currentTarget) setIsSystemChoiceModalOpen(false); }
+        }, [
+            el('div', {
+                className: "bg-slate-900 border-2 border-amber-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-lg w-full shadow-[0_25px_80px_rgba(0,0,0,0.9)] animate-slide-up"
+            }, [
+                el('div', { className: "text-center mb-6" }, [
+                    el('div', { className: "w-14 h-14 rounded-3xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl mx-auto mb-3" }, "✨"),
+                    el('h3', { className: "text-2xl font-black text-white uppercase italic tracking-tight" }, "Criar Novo Personagem"),
+                    el('p', { className: "text-xs text-slate-400 font-medium mt-1" }, "Qual sistema de RPG você irá jogar nesta ficha?")
+                ]),
+
+                el('div', { className: "space-y-3 mb-6" }, [
+                    // Opção 1: D&D 5e (Wizard Completo)
+                    el('button', {
+                        onClick: () => {
+                            setIsSystemChoiceModalOpen(false);
+                            onCreateCharacter(null); // Abre o Charactermancer 5e
+                        },
+                        className: "w-full p-4 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 border-2 border-amber-500/40 hover:border-amber-500 text-left transition-all flex items-center gap-4 group hover:scale-[1.01]"
+                    }, [
+                        el('div', { className: "w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform" }, "🐉"),
+                        el('div', null, [
+                            el('h4', { className: "text-sm font-black text-white group-hover:text-amber-400 uppercase tracking-tight" }, "D&D 5ª Edição (2014 & 2024)"),
+                            el('p', { className: "text-[11px] text-slate-400 leading-tight mt-0.5" }, "Charactermancer completo com classes, raças, magias, cálculos de bônus e antecedentes oficiais.")
+                        ])
+                    ]),
+
+                    // Opção 2: Outros Sistemas & Genérico
+                    el('button', {
+                        onClick: () => {
+                            setIsSystemChoiceModalOpen(false);
+                            setIsGenericCreatorOpen(true);
+                        },
+                        className: "w-full p-4 rounded-2xl bg-indigo-950/30 hover:bg-indigo-900/40 border-2 border-indigo-500/40 hover:border-indigo-400 text-left transition-all flex items-center gap-4 group hover:scale-[1.01]"
+                    }, [
+                        el('div', { className: "w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform" }, "📜"),
+                        el('div', null, [
+                            el('h4', { className: "text-sm font-black text-white group-hover:text-indigo-300 uppercase tracking-tight" }, "Outros Sistemas / Ficha Livre"),
+                            el('p', { className: "text-[11px] text-slate-400 leading-tight mt-0.5" }, "Ordem Paranormal, Tormenta20, Chamado de Cthulhu, 3D&T ou Sistema Universal Genérico.")
+                        ])
+                    ])
+                ]),
+
+                el('button', {
+                    onClick: () => setIsSystemChoiceModalOpen(false),
+                    className: "w-full py-2.5 text-slate-500 hover:text-slate-300 font-bold uppercase text-[10px] tracking-wider transition-colors"
+                }, "Cancelar")
+            ])
+        ]),
+
+        // --- MODAL DE FICHA PARA OUTROS SISTEMAS (GENÉRICO) ---
+        isGenericCreatorOpen && el(GenericCharacterCreatorModal, {
+            onClose: () => setIsGenericCreatorOpen(false),
+            onCreate: async (charData) => {
+                await onCreateCharacter(charData);
+                setIsGenericCreatorOpen(false);
+            },
+            isCreating
+        }),
+
+        // --- MODAL DE CRIAÇÃO DE PERSONAGEM (CHARACTERMANCER 5E) ---
         creatingCharacter && el(CharacterCreatorWizard, {
             onClose: () => onCreateCharacter(false), // Função para fechar (passando null/false para o estado no app.js)
             onCreate: (name) => onCreateCharacter(name), // Função para realmente criar

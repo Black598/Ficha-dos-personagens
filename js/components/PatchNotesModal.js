@@ -1,0 +1,238 @@
+// js/components/PatchNotesModal.js
+const { useState } = React;
+const el = React.createElement;
+
+export const PATCH_NOTES_DATA = [
+    {
+        version: "v2.5.0",
+        date: "05/11/2026",
+        title: "Atualizações de Sistema, Campanha e Qualidade de Vida",
+        badge: "Mais Recente",
+        highlights: [
+            "Visualização Direta de Campanhas & Proteção por Senha Simplificada",
+            "Mural de Patch Notes Integrado",
+            "Sincronização de Vida (PV) nos Tokens do Battlemap em Tempo Real",
+            "Ferramenta de Borracha Aprimorada (Apaga Paredes e Linhas)",
+            "Iniciativa Expressa e Individual de Monstros",
+            "Entrada Instantânea por ID de Sala com Validação de Senha"
+        ],
+        details: [
+            {
+                category: "Campanhas & Navegação",
+                items: [
+                    "Acesso a campanhas com 1 clique direto no card, solicitando senha em modal elegante.",
+                    "Entrada instantânea na sessão sem necessidade de etapas intermediárias.",
+                    "Opção no painel do Mestre para definir ou alterar senha da sala a qualquer momento."
+                ]
+            },
+            {
+                category: "Battlemap & Tokens",
+                items: [
+                    "Botões rápidos (-5, -1, +1, +5) e Dano/Cura no HUD dos tokens sincronizam o PV diretamente na ficha do herói ou no monstro.",
+                    "Ferramenta de Borracha agora detecta e apaga paredes desenhadas e traços livres próximos ao clique.",
+                    "Atalho de Modo Foco / Tela Cheia (Tecla F ou ESC) para focar apenas no mapa tático."
+                ]
+            },
+            {
+                category: "Combate & Sons",
+                items: [
+                    "Botão 🎲 Inic individual em cada criatura no Gerenciador de Monstros.",
+                    "Botão 'Dar Vez' para avançar instantaneamente para o turno do combatente selecionado.",
+                    "Controles de áudio com Shuffle, Parar e injeção de efeitos sonoros rápidos (+ Som)."
+                ]
+            }
+        ]
+    },
+    {
+        version: "v2.4.0",
+        date: "03/11/2026",
+        title: "Autenticação Firebase & Sistema de Vínculo de Personagens",
+        highlights: [
+            "Showcase Inicial Interativo com Carrossel de Recursos",
+            "Login Seguro com E-mail/Senha e Google OAuth",
+            "Solicitação e Aprovação de Vínculo de Fichas pelo Mestre",
+            "Bloqueio de Personagens Ocupados por Outros Jogadores"
+        ],
+        details: [
+            {
+                category: "Segurança & Contas",
+                items: [
+                    "Perfis de jogadores persistidos com segurança no Cloud Firestore.",
+                    "Aprovação do mestre para atribuir heróis aos jogadores com notificações em tempo real.",
+                    "Opção de desvincular ficha pelo próprio jogador ou pelo Mestre."
+                ]
+            }
+        ]
+    },
+    {
+        version: "v2.3.0",
+        date: "28/10/2026",
+        title: "Névoa Dinâmica, Iluminação & Relógio de Sessão",
+        highlights: [
+            "Névoa de Guerra Dinâmica (Linha de Visão e Paredes Bloqueadoras)",
+            "Avanço de Tempo com Descanso Curto (+4h) e Longo (+8h)",
+            "Filtro Climático com Dia/Noite, Lua de Sangue e Tempestades"
+        ],
+        details: [
+            {
+                category: "Imersão",
+                items: [
+                    "Iluminação ambiente reativa ao horário da sessão.",
+                    "Cálculo em tempo real de linha de visão com colisão em paredes.",
+                    "Soundboard de atmosferas e efeitos climáticos sincronizados."
+                ]
+            }
+        ]
+    },
+    {
+        version: "v2.0.0",
+        date: "15/10/2026",
+        title: "Charactermancer D&D 5e & Dados 3D",
+        highlights: [
+            "Criador de Personagens Passo a Passo (SRD 2014 & One D&D 2024)",
+            "Simulação Física de Rolagem de Dados 3D",
+            "Grimório de Magias com Busca e Filtros Rápidos"
+        ],
+        details: [
+            {
+                category: "Ficha & Regras",
+                items: [
+                    "Cálculo automático de bônus de proficiência, CA e atributos.",
+                    "Fórmulas dinâmicas de dano e conjuração.",
+                    "Personalização visual de skins de dados."
+                ]
+            }
+        ]
+    }
+];
+
+export function PatchNotesModal({ isOpen, onClose }) {
+    const [selectedVersion, setSelectedVersion] = useState(PATCH_NOTES_DATA[0].version);
+
+    if (!isOpen) return null;
+
+    const currentPatch = PATCH_NOTES_DATA.find(p => p.version === selectedVersion) || PATCH_NOTES_DATA[0];
+
+    return el('div', {
+        className: "fixed inset-0 z-[120] flex items-center justify-center p-3 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in",
+        onClick: (e) => { if (e.target === e.currentTarget) onClose(); }
+    }, [
+        el('div', {
+            className: "bg-slate-900/95 border border-amber-500/30 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden"
+        }, [
+            // Header do Modal
+            el('div', {
+                className: "px-6 py-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60 flex-shrink-0"
+            }, [
+                el('div', { className: "flex items-center gap-3" }, [
+                    el('div', {
+                        className: "w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl text-amber-400"
+                    }, "📜"),
+                    el('div', null, [
+                        el('h2', { className: "text-lg md:text-xl font-black text-white uppercase italic tracking-tight flex items-center gap-2" }, [
+                            "Notas de Atualização",
+                            el('span', { className: "text-[10px] font-sans font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-md not-italic" }, "Patch Notes")
+                        ]),
+                        el('p', { className: "text-xs text-slate-400 font-medium" }, "Histórico de novidades, correções e melhorias do sistema")
+                    ])
+                ]),
+                el('button', {
+                    onClick: onClose,
+                    className: "w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all text-sm font-bold"
+                }, "✕")
+            ]),
+
+            // Corpo: Sidebar com versões + Conteúdo da versão
+            el('div', { className: "flex-1 flex flex-col md:flex-row overflow-hidden" }, [
+                // Lista de Versões (Tabs)
+                el('div', {
+                    className: "w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-slate-950/40 p-3 md:p-4 overflow-y-auto space-y-2 flex-shrink-0"
+                }, [
+                    el('p', { className: "text-[10px] font-black uppercase text-slate-500 tracking-wider px-2 mb-2" }, "Versões"),
+                    PATCH_NOTES_DATA.map(patch => {
+                        const isSelected = patch.version === currentPatch.version;
+                        return el('button', {
+                            key: patch.version,
+                            onClick: () => setSelectedVersion(patch.version),
+                            className: `w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2 border ${
+                                isSelected
+                                    ? 'bg-amber-500/20 border-amber-500/60 text-white shadow-md'
+                                    : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                            }`
+                        }, [
+                            el('div', null, [
+                                el('p', { className: "font-black text-xs uppercase tracking-tight flex items-center gap-1.5" }, [
+                                    patch.version,
+                                    patch.badge && el('span', { className: "text-[8px] font-bold bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded" }, patch.badge)
+                                ]),
+                                el('p', { className: "text-[10px] text-slate-500 mt-0.5" }, patch.date)
+                            ]),
+                            el('span', { className: `text-xs ${isSelected ? 'text-amber-400' : 'text-slate-600'}` }, "▶")
+                        ]);
+                    })
+                ]),
+
+                // Detalhes da Versão Selecionada
+                el('div', {
+                    className: "flex-1 p-5 md:p-7 overflow-y-auto space-y-6 bg-slate-900/50"
+                }, [
+                    // Cabeçalho da Versão
+                    el('div', { className: "space-y-1.5 pb-4 border-b border-white/10" }, [
+                        el('div', { className: "flex items-center gap-2" }, [
+                            el('span', { className: "text-xs font-black uppercase px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40" }, currentPatch.version),
+                            el('span', { className: "text-xs text-slate-400 font-medium" }, `Lançamento em ${currentPatch.date}`)
+                        ]),
+                        el('h3', { className: "text-xl font-black text-white uppercase tracking-tight pt-1" }, currentPatch.title)
+                    ]),
+
+                    // Destaques
+                    el('div', { className: "space-y-2.5" }, [
+                        el('h4', { className: "text-xs font-black uppercase text-amber-400 tracking-wider flex items-center gap-2" }, [
+                            "✨", "Principais Destaques"
+                        ]),
+                        el('div', { className: "grid grid-cols-1 gap-2" },
+                            currentPatch.highlights.map((h, i) => el('div', {
+                                key: i,
+                                className: "bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-200 font-medium"
+                            }, [
+                                el('span', { className: "text-amber-400 flex-shrink-0" }, "◆"),
+                                el('span', null, h)
+                            ]))
+                        )
+                    ]),
+
+                    // Categorias Detalhadas
+                    currentPatch.details && currentPatch.details.map((cat, idx) => el('div', {
+                        key: idx,
+                        className: "space-y-2 pt-2"
+                    }, [
+                        el('h5', { className: "text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5" }, [
+                            "⚙️", cat.category
+                        ]),
+                        el('ul', { className: "space-y-1.5 pl-2" },
+                            cat.items.map((it, itIdx) => el('li', {
+                                key: itIdx,
+                                className: "text-xs text-slate-300 flex items-start gap-2"
+                            }, [
+                                el('span', { className: "text-slate-500" }, "•"),
+                                el('span', null, it)
+                            ]))
+                        )
+                    ]))
+                ])
+            ]),
+
+            // Footer
+            el('div', {
+                className: "px-6 py-3.5 border-t border-white/10 bg-slate-950/80 flex items-center justify-between flex-shrink-0"
+            }, [
+                el('span', { className: "text-[10px] text-slate-500 font-mono uppercase" }, "Ficha RPG VTT System"),
+                el('button', {
+                    onClick: onClose,
+                    className: "px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all hover:scale-105 active:scale-95"
+                }, "Entendido")
+            ])
+        ])
+    ]);
+}
+

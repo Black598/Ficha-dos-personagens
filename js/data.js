@@ -1,18 +1,21 @@
 // js/data.js
 
 // --- CONFIGURAÇÃO FIREBASE ---
+// Em produção (Vite build), os valores vêm de variáveis de ambiente (VITE_*)
+// configuradas como GitHub Actions Secrets.
+// Em desenvolvimento local, crie um arquivo .env na raiz com os valores.
 export const firebaseConfig = {
-    apiKey: "AIzaSyCzR5bU-ou_Cz_yxugkA2eXd_3zf86ojgw",
-    authDomain: "rpg-talenttree.firebaseapp.com",
-    projectId: "rpg-talenttree",
-    storageBucket: "rpg-talenttree.firebasestorage.app",
-    messagingSenderId: "981095423243",
-    appId: "1:981095423243:web:77d651b1715e08b3d4960e",
-    measurementId: "G-EEE5ZB2K8Q"
+    apiKey:            import.meta.env?.VITE_FIREBASE_API_KEY            ?? "AIzaSyCzR5bU-ou_Cz_yxugkA2eXd_3zf86ojgw",
+    authDomain:        import.meta.env?.VITE_FIREBASE_AUTH_DOMAIN        ?? "rpg-talenttree.firebaseapp.com",
+    projectId:         import.meta.env?.VITE_FIREBASE_PROJECT_ID         ?? "rpg-talenttree",
+    storageBucket:     import.meta.env?.VITE_FIREBASE_STORAGE_BUCKET     ?? "rpg-talenttree.firebasestorage.app",
+    messagingSenderId: import.meta.env?.VITE_FIREBASE_MESSAGING_SENDER_ID ?? "981095423243",
+    appId:             import.meta.env?.VITE_FIREBASE_APP_ID             ?? "1:981095423243:web:77d651b1715e08b3d4960e",
+    measurementId:     import.meta.env?.VITE_FIREBASE_MEASUREMENT_ID     ?? "G-EEE5ZB2K8Q"
 }
 
 // --- ID DO APP PARA O FIRESTORE ---
-export const DEFAULT_APP_ID = 'rpg-mega-trees-v7';
+export const DEFAULT_APP_ID = import.meta.env?.VITE_DEFAULT_APP_ID ?? 'rpg-mega-trees-v7';
 
 // --- SISTEMA DE ÍCONES ---
 const makeIcon = label => props => React.createElement('span', props, label);

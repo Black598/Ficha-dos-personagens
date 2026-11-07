@@ -1,7 +1,7 @@
 // js/components/HeroShowcase.js
 // Página inicial do VTT — Carrossel de features + CTA de login
 
-export function HeroShowcase({ onEnter, onOpenAuth, user }) {
+export function HeroShowcase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
     const el = React.createElement;
     const { useState, useEffect, useRef } = React;
 
@@ -271,6 +271,13 @@ export function HeroShowcase({ onEnter, onOpenAuth, user }) {
 
             // Botões de ação do header
             el('div', { key: 'header-actions', className: 'flex items-center gap-2' }, [
+                onOpenPatchNotes && el('button', {
+                    onClick: onOpenPatchNotes,
+                    className: 'px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 rounded-xl hover:bg-slate-800 transition-all flex items-center gap-1.5'
+                }, [
+                    el('span', null, '📜'),
+                    el('span', null, 'Patch Notes')
+                ]),
                 isAnonymous && el('button', {
                     onClick: onOpenAuth,
                     className: 'px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-amber-400 border border-amber-500/40 rounded-xl hover:bg-amber-500/10 transition-all'
