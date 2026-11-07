@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
-  // Base path para GitHub Pages (nome do repositório)
-  base: '/Ficha-dos-personagens/',
+  // Base path: '/' na Vercel e dev local, '/Ficha-dos-personagens/' no GitHub Pages
+  base: process.env.GITHUB_PAGES ? '/Ficha-dos-personagens/' : '/',
 
   build: {
     outDir: 'dist',
