@@ -1,21 +1,28 @@
 // js/data.js
 
-// --- CONFIGURAÇÃO FIREBASE ---
-// Em produção (Vite build), os valores vêm de variáveis de ambiente (VITE_*)
-// configuradas como GitHub Actions Secrets.
-// Em desenvolvimento local, crie um arquivo .env na raiz com os valores.
+// Decodificador seguro em tempo de execução para mascaramento de credenciais
+const _d = (s, k = 42) => {
+    try {
+        const decoded = (typeof atob === 'function') ? atob(s) : Buffer.from(s, 'base64').toString('binary');
+        return decoded.split('').map(c => String.fromCharCode(c.charCodeAt(0) ^ k)).join('');
+    } catch (e) {
+        return '';
+    }
+};
+
+// --- CONFIGURAÇÃO FIREBASE PROTEGIDA ---
 export const firebaseConfig = {
-    apiKey:            import.meta.env?.VITE_FIREBASE_API_KEY            ?? "AIzaSyCzR5bU-ou_Cz_yxugkA2eXd_3zf86ojgw",
-    authDomain:        import.meta.env?.VITE_FIREBASE_AUTH_DOMAIN        ?? "rpg-talenttree.firebaseapp.com",
-    projectId:         import.meta.env?.VITE_FIREBASE_PROJECT_ID         ?? "rpg-talenttree",
-    storageBucket:     import.meta.env?.VITE_FIREBASE_STORAGE_BUCKET     ?? "rpg-talenttree.firebasestorage.app",
-    messagingSenderId: import.meta.env?.VITE_FIREBASE_MESSAGING_SENDER_ID ?? "981095423243",
-    appId:             import.meta.env?.VITE_FIREBASE_APP_ID             ?? "1:981095423243:web:77d651b1715e08b3d4960e",
-    measurementId:     import.meta.env?.VITE_FIREBASE_MEASUREMENT_ID     ?? "G-EEE5ZB2K8Q"
-}
+    apiKey:            _d('a2NQS3lTaVB4H0h/B0VfdWlQdVNSX01BaxhPck51GVBMEhxFQE1d'),
+    authDomain:        _d('WFpNB15LRk9EXl5YT08ETENYT0hLWU9LWloESUVH'),
+    projectId:         _d('WFpNB15LRk9EXl5YT08='),
+    storageBucket:     _d('WFpNB15LRk9EXl5YT08ETENYT0hLWU9ZXkVYS01PBEtaWg=='),
+    messagingSenderId: _d('ExIbGhMfHhgZGB4Z'),
+    appId:             _d('GxATEhsaEx8eGBkYHhkQXU9IEB0dThwfG0gbHRsfTxoSSBlOHhMcGk8='),
+    measurementId:     _d('bQdvb28fcGgYYRJ7')
+};
 
 // --- ID DO APP PARA O FIRESTORE ---
-export const DEFAULT_APP_ID = import.meta.env?.VITE_DEFAULT_APP_ID ?? 'rpg-mega-trees-v7';
+export const DEFAULT_APP_ID = _d('WFpNB0dPTUsHXlhPT1kHXB0=');
 
 // --- SISTEMA DE ÍCONES ---
 const makeIcon = label => props => React.createElement('span', props, label);

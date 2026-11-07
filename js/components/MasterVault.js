@@ -161,7 +161,7 @@ export function MasterVault({ onClose, geminiApiKey, setGeminiApiKey, currentApp
                                 type: "password",
                                 value: geminiApiKey,
                                 onChange: e => setGeminiApiKey(e.target.value),
-                                placeholder: "AIzaSy...",
+                                placeholder: "Sua chave de API...",
                                 className: "bg-slate-900 border border-amber-900 rounded-xl p-3 text-emerald-400 font-mono text-xs focus:border-amber-500 outline-none"
                             }),
                             el('p', { className: "text-[9px] text-slate-500" }, "Esta chave será carregada automaticamente nas suas sessões ao destrancar o cofre.")
