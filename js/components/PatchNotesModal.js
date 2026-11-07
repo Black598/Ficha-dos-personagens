@@ -4,10 +4,58 @@ const el = React.createElement;
 
 export const PATCH_NOTES_DATA = [
     {
+        version: "v2.6.0",
+        date: "07/11/2026",
+        title: "Grimório Global de Magias, Notificações Épicas de Descanso & Dock Glassmorphism",
+        badge: "Mais Recente",
+        highlights: [
+            "Grimório Oficial do Sistema com 319 Magias D&D 5e e Busca Instantânea",
+            "Notificação Centralizada de Descanso Curto e Longo para Todos os Jogadores",
+            "Dock de Navegação Superior Flutuante (Glassmorphism com Micro-Animações)",
+            "Command Palette Global (Ctrl + K) com Comandos Rápidos e Busca de Regras",
+            "Modo Cinema / Foco Tático no Battlemap com Suporte a Tela Cheia (Tecla F)",
+            "Modernização Visual e Feedback Tátil nos Cards de Campanhas",
+            "Blindagem de Código com Vite e Deploy Contínuo via Vercel"
+        ],
+        details: [
+            {
+                category: "Magias & Regras Oficiais",
+                items: [
+                    "Novo Grimório do Sistema acessível com 1 clique na barra superior, reunindo mais de 300 magias do SRD 5e.",
+                    "Filtros dinâmicos por Círculo de Magia (Truques até o 9º Nível), Escola de Magia e Classe Conjuradora.",
+                    "Ficha de detalhes completa com tempo de conjuração, alcance, duração, componentes verbais/somáticos/materiais e efeito detalhado.",
+                    "Busca rápida de magias e regras de condições (Caído, Cego, Envenenado, etc.) direto no Command Palette (Ctrl + K)."
+                ]
+            },
+            {
+                category: "Sessão & Imersão da Mesa",
+                items: [
+                    "Quando o Mestre avança descanso (+4h curto ou +8h longo), um banner cinematográfico translúcido surge no centro da tela de todos os jogadores conectados.",
+                    "Efeito sonoro dedicado acionado simultaneamente para a mesa com timer de fechamento automático.",
+                    "Comandos rápidos no Command Palette: /descanso curto, /descanso longo, /clima <sol|chuva|tempestade|neve|noite>, /mapa e /magias."
+                ]
+            },
+            {
+                category: "Interface & Battlemap",
+                items: [
+                    "Dock de Navegação Superior centralizada com efeito translúcido (Glassmorphism) e atalhos rápidos sem sobreposições.",
+                    "Modo Cinema / TV com tela cheia nativa: oculte todos os menus e barras do Battlemap com 1 clique ou pressionando F para projeção em mesa digital.",
+                    "Cards de campanha na Landing modernizados com badges de status (Pública/Privada), iluminação dinâmica e feedback tátil de clique."
+                ]
+            },
+            {
+                category: "Segurança & Infraestrutura",
+                items: [
+                    "Pipeline de compilação e ofuscação com Vite + Terser, removendo console.logs e mascarando credenciais do Firebase em tempo de execução.",
+                    "Compatibilidade nativa com Vercel, permitindo manter o código-fonte 100% privado no GitHub com deploy automatizado a cada alteração."
+                ]
+            }
+        ]
+    },
+    {
         version: "v2.5.0",
         date: "05/11/2026",
         title: "Atualizações de Sistema, Campanha e Qualidade de Vida",
-        badge: "Mais Recente",
         highlights: [
             "Visualização Direta de Campanhas & Proteção por Senha Simplificada",
             "Mural de Patch Notes Integrado",
