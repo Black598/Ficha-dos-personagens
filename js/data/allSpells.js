@@ -53,3 +53,4 @@ export const ALL_SYSTEM_SPELLS = Array.from(spellsMap.values()).sort((a, b) => {
     if (a.level !== b.level) return a.level - b.level;
     return a.name.localeCompare(b.name);
 });
+
