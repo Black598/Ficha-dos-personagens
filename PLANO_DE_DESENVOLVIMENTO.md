@@ -16,20 +16,20 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ## 🎨 EM ANDAMENTO
 
-- [ ] Uma forma de melhorar a segurança do site, não mostrar os scripts, não dá pra ver o que tem dentro dos arquivos, os componentes, o site não pode ser transparente assim. e também não deixar ver o que tem dentro dos arquivos de texto que estão na pasta public.
-- [ ] Biblioteca de magias que mostre as magias que podem ser usadas pelo sistema (nao pela ficha em si, mas sim pelo sistema) e que também mostre o nivel da magia e os detalhes da magia.
-
-- [ ] Na batalha, quando o mestre decide avançar o tempo de descanso curto ou longo, precisa aparecer uma notificação no centro da tela de todos os jogadores.
-
-
-- [ ] **1. Dock de Navegação Flutuante Superior (Glassmorphism):**
-  - Barra de ferramentas compacta, centralizada, translúcida, com micro-animações e sem sobreposições.
-- [ ] **2. Command Palette Global (`Ctrl + K` / `Cmd + K`):**
-  - Busca instantânea de magias, monstros, itens, regras rápidas e comandos de sessão (`/rolar`, `/descanso`, `/clima`, `/mapa`).
-- [ ] **3. Modo Cinema / Foco Tático no Battlemap:**
-  - Ocultação de HUDs com um clique para projeção em TV ou mesa digital em tela limpa.
-- [ ] **4. Modernização Visual da Landing:**
-  - Badges de status aprimorados e feedback tátil nos cards de campanhas.
+- [x] **Biblioteca de Magias Global do Sistema (`SystemSpellsModal.js` & `allSpells.js`):**
+  - Catálogo de 319 magias D&D 5e oficiais indexadas por círculos (Truques a 9º Nível), escolas de magia e classes conjuradoras.
+  - Exibição de tempo de conjuração, alcance, componentes, duração e descrição de efeitos completa com busca instantânea.
+- [x] **Notificação Central de Descanso Curto e Longo (`RestNotificationOverlay.js`):**
+  - Banner cinematográfico centralizado e translúcido na tela de todos os jogadores quando o mestre avança o tempo (+4h / +8h).
+  - Som épico, partículas/brilho imersivo e timer automático com botão de confirmação.
+- [x] **1. Dock de Navegação Flutuante Superior (Glassmorphism) (`ModernNavDock.js`):**
+  - Barra de ferramentas compacta, centralizada, translúcida, com micro-animações, sem sobreposições e atalhos rápidos para Magias, Battlemap, Atlas, Grimório, Alquimia, Loja e Dados 3D.
+- [x] **2. Command Palette Global (`Ctrl + K` / `Cmd + K`) (`CommandPalette.js`):**
+  - Busca instantânea de magias do sistema, bestiário, itens, regras rápidas de condições e comandos de sessão (`/rolar`, `/descanso`, `/clima`, `/mapa`, `/magias`).
+- [x] **3. Modo Cinema / Foco Tático no Battlemap (`BattlemapView.js`):**
+  - Ocultação de HUDs com um clique e suporte a tela cheia para projeção em TV ou mesa digital em tela limpa com atalho `F` / `ESC`.
+- [x] **4. Modernização Visual da Landing (`LandingView.js`):**
+  - Badges de status aprimorados ("🟢 Pública", "🔒 Privada", "Oficial"), efeito de brilho e feedback tátil (`active:scale-[0.98]`) nos cards de campanhas.
 
 ---
 
@@ -63,6 +63,7 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [x] Adicionar uma forma de ligar ou desligar a senha pela tela do mestre e definir senha também por la (resolvido: adicionado toggle com status visual "🔒 Com Senha" / "🌐 Pública", salvar senha e botão "Desligar Senha" sem duplicidades).
 - [x] Adicionar uma ficha de personagem completa para outros sistemas que não seja o de d&d (resolvido: criador modular universal com presets de Ordem Paranormal, Tormenta20, Chamado de Cthulhu, 3D&T Victory e Genérico Livre com atributos dinâmicos na ficha).
 - [x] Algumas variáveis estavam com nomes ilegíveis, tipo "a", "b", "c", "d" etc, elas precisam ser descritivas de acordo com o que ela representa (resolvido: refatoradas variáveis de escopo em app.js e componentes para nomes semânticos como charDoc, targetChar, playerChar, activeConditions, pvPerdido, pvMaximo, etc., mantendo `el` como convenção universal do React).
+- [X] Uma forma de melhorar a segurança do site, não mostrar os scripts, não dá pra ver o que tem dentro dos arquivos, os componentes, o site não pode ser transparente assim. e também não deixar ver o que tem dentro dos arquivos de texto que estão na pasta public.(resolvido:)
 ---
 
 

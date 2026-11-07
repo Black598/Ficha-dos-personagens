@@ -28,6 +28,8 @@ import { AuthModal } from './components/AuthModal.js'
 import { LandingView } from './components/LandingView.js'
 import { HeroShowcase } from './components/HeroShowcase.js'
 import { PatchNotesModal } from './components/PatchNotesModal.js'
+import { SystemSpellsModal } from './components/SystemSpellsModal.js'
+import { RestNotificationOverlay } from './components/RestNotificationOverlay.js'
 
 // 2. INICIALIZAÇÃO FIREBASE
 const app = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app()
@@ -116,6 +118,7 @@ function App() {
   const [creationDraft, setCreationDraft] = useState(null); // Draft para quando o mentor ajuda na criação
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
+  const [isSpellsModalOpen, setIsSpellsModalOpen] = useState(false);
   
   const lastHPs = useRef({});
   const lastDayRef = useRef(1);
@@ -1027,6 +1030,7 @@ function App() {
     rollDice,
     isMaster: view === 'master',
     navigation: {
+      openSpells: () => setIsSpellsModalOpen(true),
       openBattlemap: () => setIsBattlemapOpen(true),
       openWorldMap: () => setIsWorldMapOpen(true),
       openLibrary: () => setIsLibraryOpen(true),
@@ -1057,7 +1061,60 @@ function App() {
     }
   });
 
-  const AllOverlays = el(React.Fragment, null, ClockOverlay, AnnouncementOverlay, HandoutOverlay, LibraryOverlay, BargainOverlay, LetterOverlay, LootOverlay, CelestialOverlay, WeatherOverlay, BattlemapOverlay, WorldMapOverlay, CraftingOverlay, ShopOverlay, CutsceneOverlay, DiceOverlay, MentorOverlay, AudioSettingsOverlay, CommandPaletteOverlay);
+  const SpellsModalOverlay = isSpellsModalOpen && el(SystemSpellsModal, {
+    key: 'sys-spells',
+    isOpen: isSpellsModalOpen,
+    onClose: () => setIsSpellsModalOpen(false)
+  });
+
+  const RestNotification = el(RestNotificationOverlay, {
+    key: 'rest-notif',
+    triggerRest: sessionState?.triggerRest
+  });
+
+  const NavDockOverlay = (view === 'sheet' || view === 'character' || view === 'master') && !isBattlemapOpen && el(ModernNavDock, {
+    key: 'modern-nav-dock',
+    isMaster: view === 'master',
+    characterName: view === 'master' ? 'Mestre' : characterName,
+    characterImageUrl: characterData?.imageUrl || '',
+    characterClass: characterSheetData?.info?.Classe || '',
+    onOpenSearch: () => setIsCommandPaletteOpen(true),
+    onOpenSpells: () => setIsSpellsModalOpen(true),
+    onOpenBattlemap: () => setIsBattlemapOpen(true),
+    onOpenWorldMap: () => setIsWorldMapOpen(true),
+    onOpenLibrary: () => setIsLibraryOpen(true),
+    onOpenCrafting: () => setIsCraftingOpen(true),
+    onOpenShop: () => setIsShopOpen(true),
+    onOpenDiceSettings: () => setRollingModalOpen(true),
+    onOpenMentor: () => setIsMentorOpen(true),
+    onOpenAudioSettings: () => setShowAudioSettings(true),
+    onBack: () => setView('login'),
+    isShopEnabled: sessionState?.isShopEnabled || false
+  });
+
+  const AllOverlays = el(React.Fragment, null, 
+    NavDockOverlay, 
+    ClockOverlay, 
+    AnnouncementOverlay, 
+    HandoutOverlay, 
+    LibraryOverlay, 
+    BargainOverlay, 
+    LetterOverlay, 
+    LootOverlay, 
+    CelestialOverlay, 
+    WeatherOverlay, 
+    BattlemapOverlay, 
+    WorldMapOverlay, 
+    CraftingOverlay, 
+    ShopOverlay, 
+    CutsceneOverlay, 
+    DiceOverlay, 
+    MentorOverlay, 
+    AudioSettingsOverlay, 
+    CommandPaletteOverlay,
+    SpellsModalOverlay,
+    RestNotification
+  );
 
   // ─── SHOWCASE (tela inicial antes de tudo) ───────────────────────────────────
   if (view === 'showcase') return el('div', { key: 'showcase-base' }, [

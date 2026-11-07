@@ -731,12 +731,20 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
 
                 // BOTÃO MODO FOCO / CINEMA
                 el('button', {
-                    onClick: () => setIsFocusMode(!isFocusMode),
+                    onClick: () => {
+                        const nextState = !isFocusMode;
+                        setIsFocusMode(nextState);
+                        if (nextState && !document.fullscreenElement) {
+                            try { document.documentElement.requestFullscreen(); } catch (e) {}
+                        } else if (!nextState && document.fullscreenElement) {
+                            try { document.exitFullscreen(); } catch (e) {}
+                        }
+                    },
                     className: `bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-400 border border-indigo-500/30 px-3.5 py-2 rounded-xl transition-all duration-300 flex items-center gap-2 text-[10px] font-black uppercase tracking-wider hover:scale-105 active:scale-95 shadow-[0_0_10px_rgba(99,102,241,0.05)] ${isFocusMode ? 'border-amber-400 bg-amber-500/20 text-amber-300' : ''}`,
-                    title: "Modo Foco em Tela Cheia (Tecla F)"
+                    title: "Modo Cinema / Projeção em TV (Tecla F)"
                 }, [
-                    el('span', { className: "text-sm" }, "🎭"),
-                    "Modo Foco"
+                    el('span', { className: "text-sm" }, "🎬"),
+                    "Modo Cinema / TV"
                 ]),
 
                 el('div', { className: "w-px bg-slate-800 h-6 mx-1" }),
@@ -763,17 +771,26 @@ export function BattlemapView({ mode, battlemapData, sessionState = {}, updateSe
             ])
         ]),
 
-        // PÍLULA FLUTUANTE NO MODO FOCO
+        // PÍLULA FLUTUANTE NO MODO FOCO / CINEMA
         isFocusMode && el('div', {
             key: 'focus-mode-exit',
-            className: "absolute top-4 right-4 z-[300] flex items-center gap-2 animate-fade-in pointer-events-auto"
+            className: "absolute top-4 right-4 z-[300] flex items-center gap-2 animate-fade-in pointer-events-auto opacity-40 hover:opacity-100 transition-opacity"
         }, [
+            el('div', { className: "hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-amber-500/30 text-[9px] font-black uppercase text-amber-400/90 tracking-widest backdrop-blur-md" }, [
+                el('span', { className: "w-2 h-2 rounded-full bg-red-500 animate-pulse" }),
+                "Modo Cinema / Projeção"
+            ]),
             el('button', {
-                onClick: () => setIsFocusMode(false),
-                className: "bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 backdrop-blur-xl px-4 py-2.5 rounded-2xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-2xl transition-all hover:scale-105"
+                onClick: () => {
+                    setIsFocusMode(false);
+                    if (document.fullscreenElement) {
+                        try { document.exitFullscreen(); } catch (e) {}
+                    }
+                },
+                className: "bg-slate-900/95 hover:bg-slate-800 text-amber-400 border border-amber-500/40 backdrop-blur-xl px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-2xl transition-all hover:scale-105 active:scale-95"
             }, [
-                el('span', null, "🎭"),
-                "Sair do Foco (F ou ESC)"
+                el('span', null, "🎬"),
+                "Sair do Cinema (F ou ESC)"
             ])
         ]),
 

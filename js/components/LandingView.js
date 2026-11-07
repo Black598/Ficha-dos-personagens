@@ -224,48 +224,71 @@ export function LandingView({
                         return el('div', {
                             key: camp.id,
                             onClick: handleCardClick,
-                            className: `bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-amber-500/60 hover:scale-[1.01] hover:shadow-[0_15px_40px_rgba(0,0,0,0.8)] ${
-                                isCurrent ? 'border-amber-500/60 shadow-[0_0_30px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/30' : 'border-white/10'
+                            className: `relative overflow-hidden bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-amber-500/70 hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_20px_50px_rgba(245,158,11,0.15)] ${
+                                isCurrent ? 'border-amber-500/80 shadow-[0_0_35px_rgba(245,158,11,0.2)] ring-1 ring-amber-500/50 bg-gradient-to-b from-amber-950/20 to-slate-900' : 'border-white/10 hover:border-slate-700'
                             }`
                         }, [
+                            // Efeito de brilho de gradiente no topo do card ao passar o mouse
+                            el('div', {
+                                className: "absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                            }),
+
                             el('div', null, [
                                 el('div', { className: "flex justify-between items-start mb-3" }, [
                                     el('div', {
-                                        className: `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border ${
-                                            isCurrent ? 'bg-amber-500/20 text-amber-400 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
+                                        className: `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border transition-all duration-300 group-hover:scale-110 ${
+                                            isCurrent ? 'bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-inner' : 'bg-slate-800/80 text-slate-400 border-slate-700 group-hover:border-amber-500/30'
                                         }`
                                     }, camp.id === 'rpg-default' ? '⚔️' : '🏰'),
                                     
-                                    el('div', { className: "flex items-center gap-1.5" }, [
-                                        camp.hasPassword && el('span', { className: "text-amber-500 bg-amber-500/10 p-1.5 rounded-xl border border-amber-500/20 text-xs", title: "Campanha Protegida por Senha" }, "🔒"),
-                                        el('span', { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${
-                                            camp.id === 'rpg-default' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                    el('div', { className: "flex flex-wrap items-center gap-1.5 justify-end" }, [
+                                        camp.hasPassword ? el('span', { 
+                                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center gap-1 shadow-sm",
+                                            title: "Campanha Protegida por Senha" 
+                                        }, ["🔒", "Privada"]) : el('span', {
+                                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 shadow-sm"
+                                        }, ["🌐", "Pública"]),
+
+                                        el('span', { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-lg border ${
+                                            camp.id === 'rpg-default' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
                                         }` }, camp.id === 'rpg-default' ? 'Oficial' : 'Campanha')
                                     ])
                                 ]),
 
-                                el('h3', { className: "text-lg font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight line-clamp-1" }, camp.name),
+                                el('h3', { className: "text-lg font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight line-clamp-1 mt-1" }, camp.name),
                                 
-                                el('button', {
-                                    onClick: (e) => handleCopyId(e, camp.id),
-                                    className: "text-[10px] font-mono text-slate-500 hover:text-slate-300 transition-colors flex items-center gap-1 mt-1"
-                                }, [
-                                    el('span', null, `ID: ${camp.id}`),
-                                    el('span', { className: "text-[10px]" }, copiedId === camp.id ? "✅ Copiado" : "📋")
+                                el('div', { className: "flex items-center gap-2 mt-1.5" }, [
+                                    el('button', {
+                                        onClick: (e) => handleCopyId(e, camp.id),
+                                        className: "text-[10px] font-mono text-slate-400 hover:text-white bg-slate-950/60 px-2 py-0.5 rounded-md border border-slate-800 transition-all flex items-center gap-1 active:scale-95",
+                                        title: "Clique para copiar o ID da sala"
+                                    }, [
+                                        el('span', { className: "text-slate-500" }, "ID:"),
+                                        el('span', { className: "font-bold" }, camp.id),
+                                        el('span', { className: "text-[10px] ml-0.5" }, copiedId === camp.id ? "✅" : "📋")
+                                    ])
                                 ]),
 
                                 // Indicador de heróis do jogador nesta campanha
-                                userHeroesInCamp.length > 0 && el('div', { className: "mt-3 p-2 bg-emerald-950/30 border border-emerald-500/30 rounded-xl flex items-center gap-2" }, [
-                                    el('span', { className: "text-xs" }, "👤"),
-                                    el('span', { className: "text-[10px] font-bold text-emerald-300 uppercase tracking-wide" }, 
-                                        `${userHeroesInCamp.length} herói(s) seu(s) nesta sala`
-                                    )
+                                userHeroesInCamp.length > 0 && el('div', { className: "mt-3.5 p-2.5 bg-emerald-950/40 border border-emerald-500/40 rounded-2xl flex items-center gap-2.5 shadow-sm" }, [
+                                    el('span', { className: "text-base" }, "👤"),
+                                    el('div', { className: "flex flex-col text-left" }, [
+                                        el('span', { className: "text-[10px] font-black text-emerald-300 uppercase tracking-wide leading-tight" }, 
+                                            `${userHeroesInCamp.length} herói(s) seu(s)`
+                                        ),
+                                        el('span', { className: "text-[9px] text-emerald-400/80 font-medium truncate max-w-[180px]" }, 
+                                            userHeroesInCamp.map(h => h.characterName).join(', ')
+                                        )
+                                    ])
                                 ])
                             ]),
 
                             // Botão Entrar
-                            el('div', { className: "mt-6 pt-4 border-t border-slate-800 flex items-center justify-between" }, [
-                                el('span', { className: "text-[10px] text-slate-500 font-bold uppercase" }, isCurrent ? "Sala Selecionada" : (camp.hasPassword ? "🔒 Requer Senha" : "Pronta para jogar")),
+                            el('div', { className: "mt-5 pt-3.5 border-t border-slate-800/80 flex items-center justify-between" }, [
+                                el('span', { className: "text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5" }, [
+                                    el('span', { className: `w-2 h-2 rounded-full ${isCurrent ? 'bg-amber-400 animate-ping' : (camp.hasPassword ? 'bg-amber-500' : 'bg-emerald-400')}` }),
+                                    isCurrent ? "Sala Selecionada" : (camp.hasPassword ? "Requer Senha" : "Pronta para Jogar")
+                                ]),
                                 el('button', {
                                     onClick: (e) => {
                                         e.stopPropagation();

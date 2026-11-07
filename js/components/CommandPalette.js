@@ -1,6 +1,21 @@
 // js/components/CommandPalette.js
+import { ALL_SYSTEM_SPELLS, SPELL_SCHOOLS } from '../data/allSpells.js';
+
 const { useState, useEffect, useRef } = React;
 const el = React.createElement;
+
+const DND_CONDITIONS = [
+    { name: 'Caído (Prone)', desc: 'Movimento custa o dobro para levantar. Desvantagem em ataques do caído. Ataques contra o caído têm vantagem a até 1.5m.' },
+    { name: 'Cego (Blinded)', desc: 'Falha automática em testes de visão. Ataques contra o alvo têm vantagem; ataques do alvo têm desvantagem.' },
+    { name: 'Envenenado (Poisoned)', desc: 'Desvantagem em jogadas de ataque e testes de atributo.' },
+    { name: 'Paralisado (Paralyzed)', desc: 'Incapacitado, não pode se mover nem falar. Falha automática em testes de FOR e DES. Golpes a 1.5m são críticos.' },
+    { name: 'Amedrontado (Frightened)', desc: 'Desvantagem em testes e ataques enquanto a fonte do medo estiver na linha de visão. Não pode se aproximar.' },
+    { name: 'Invisível (Invisible)', desc: 'Impossível de ver sem sentidos especiais. Ataques contra o alvo têm desvantagem; ataques do alvo têm vantagem.' },
+    { name: 'Contido (Restrained)', desc: 'Deslocamento se torna 0. Ataques do alvo têm desvantagem; ataques contra o alvo têm vantagem. Desvantagem em salvaguardas de DES.' },
+    { name: 'Incapacitado (Incapacitated)', desc: 'Não pode realizar ações nem reações.' },
+    { name: 'Atordoado (Stunned)', desc: 'Incapacitado, falha automática em FOR e DES, ataques contra o alvo têm vantagem.' },
+    { name: 'Inconsciente (Unconscious)', desc: 'Incapacitado, cai no chão, falha automática em FOR e DES, ataques a 1.5m são críticos automáticos.' }
+];
 
 export function CommandPalette({
     isOpen,
@@ -68,8 +83,102 @@ export function CommandPalette({
             });
         }
 
+        // 1.1 Comandos de Barra Rápidos (/descanso, /clima, /mapa, /magias)
+        if (q.startsWith('/descanso') || q === '/d') {
+            items.push({
+                id: 'cmd-short-rest',
+                category: '⚡ Comandos Rápidos',
+                title: '/descanso curto (+4h)',
+                subtitle: 'Dispara descanso curto para o grupo recuperar fôlego',
+                icon: '☕',
+                badge: 'Comando',
+                action: () => {
+                    if (isMaster) {
+                        let currentDay = sessionState?.day || 1;
+                        let time = (sessionState?.timeMinutes !== undefined ? sessionState.timeMinutes : 480) + 240;
+                        if (time >= 1440) { time -= 1440; currentDay++; }
+                        updateSessionState?.({ day: currentDay, timeMinutes: time, triggerRest: { type: 'short', timestamp: Date.now() } });
+                    } else {
+                        navigation.handleDescansoCurto?.() || alert("Descanso Curto acionado! Role seus Dados de Vida.");
+                    }
+                    onClose();
+                }
+            });
+            items.push({
+                id: 'cmd-long-rest',
+                category: '⚡ Comandos Rápidos',
+                title: '/descanso longo (+8h)',
+                subtitle: 'Restaura todos os PVs, slots de magia e zera penalidades',
+                icon: '🏕️',
+                badge: 'Comando',
+                action: () => {
+                    if (isMaster) {
+                        let currentDay = sessionState?.day || 1;
+                        let time = (sessionState?.timeMinutes !== undefined ? sessionState.timeMinutes : 480) + 480;
+                        if (time >= 1440) { time -= 1440; currentDay++; }
+                        updateSessionState?.({ day: currentDay, timeMinutes: time, triggerRest: { type: 'long', timestamp: Date.now() } });
+                    }
+                    navigation.handleDescansoLongo?.();
+                    onClose();
+                }
+            });
+        }
+
+        if (q.startsWith('/mapa') || q === '/battlemap') {
+            items.push({
+                id: 'cmd-open-map',
+                category: '⚡ Comandos Rápidos',
+                title: '/mapa • Abrir Battlemap',
+                subtitle: 'Abre a visualização do mapa tático e combate',
+                icon: '🗺️',
+                badge: 'Comando',
+                action: () => { navigation.openBattlemap?.(); onClose(); }
+            });
+        }
+
+        if (q.startsWith('/magias') || q.startsWith('/grimorio') || q === '/spells') {
+            items.push({
+                id: 'cmd-open-spells',
+                category: '⚡ Comandos Rápidos',
+                title: '/magias • Abrir Grimório do Sistema',
+                subtitle: 'Abre a biblioteca completa com todas as magias D&D 5e',
+                icon: '📖',
+                badge: 'Comando',
+                action: () => { navigation.openSpells?.(); onClose(); }
+            });
+        }
+
+        if (q.startsWith('/clima') && isMaster) {
+            const climas = [
+                { id: 'chuva', env: 'rain', label: 'Chuva', icon: '🌧️' },
+                { id: 'tempestade', env: 'storm', label: 'Tempestade', icon: '⚡' },
+                { id: 'sol', env: 'none', label: 'Céu Limpo', icon: '☀️' },
+                { id: 'neve', env: 'snow', label: 'Neve', icon: '❄️' },
+                { id: 'noite', env: 'night', label: 'Noite', icon: '🌙' }
+            ];
+            climas.forEach(c => {
+                items.push({
+                    id: `cmd-weather-${c.id}`,
+                    category: '⚡ Comandos Rápidos',
+                    title: `/clima ${c.id}`,
+                    subtitle: `Mudar ambiente da sessão para ${c.label}`,
+                    icon: c.icon,
+                    badge: 'Clima',
+                    action: () => { updateSessionState?.({ environment: c.env }); onClose(); }
+                });
+            });
+        }
+
         // 2. Ações de Navegação Principais
         const navActions = [
+            {
+                id: 'nav-spells-modal',
+                category: '🗺️ Navegação & Telas',
+                title: 'Grimório do Sistema (Todas as Magias)',
+                subtitle: 'Consulte todos os truques e círculos de magia do sistema D&D 5e',
+                icon: '📖',
+                action: () => { navigation.openSpells?.(); onClose(); }
+            },
             {
                 id: 'nav-battlemap',
                 category: '🗺️ Navegação & Telas',
@@ -262,6 +371,52 @@ export function CommandPalette({
                                     onClose();
                                 }
                             });
+                        }
+                    });
+                }
+            });
+        }
+
+        // 6. Busca nas Magias Oficiais do Sistema (ALL_SYSTEM_SPELLS)
+        if (q.length >= 2) {
+            let spellCount = 0;
+            for (const sp of ALL_SYSTEM_SPELLS) {
+                if (spellCount >= 12) break; // Limite para manter a lista ágil
+                const matchName = sp.name.toLowerCase().includes(q);
+                const matchSchool = sp.school?.toLowerCase().includes(q);
+                if (matchName || matchSchool) {
+                    spellCount++;
+                    const schoolInfo = SPELL_SCHOOLS[sp.school] || { name: sp.school, icon: '✨' };
+                    items.push({
+                        id: `sys-spell-${sp.id || sp.name}`,
+                        category: '📖 Magias do Sistema (D&D 5e)',
+                        title: sp.name,
+                        subtitle: `${sp.level === 0 ? 'Truque' : `${sp.level}º Círculo`} • ${schoolInfo.name} • ${sp.castTime} • ${sp.range}`,
+                        icon: schoolInfo.icon || '✨',
+                        badge: sp.level === 0 ? 'Truque' : `Nv. ${sp.level}`,
+                        action: () => {
+                            navigation.openSpells?.();
+                            onClose();
+                        }
+                    });
+                }
+            }
+        }
+
+        // 7. Busca em Regras Rápidas e Condições D&D 5e
+        if (q.length >= 2) {
+            DND_CONDITIONS.forEach(cond => {
+                if (cond.name.toLowerCase().includes(q) || cond.desc.toLowerCase().includes(q)) {
+                    items.push({
+                        id: `rule-cond-${cond.name}`,
+                        category: '📜 Regras Rápidas (Condições)',
+                        title: cond.name,
+                        subtitle: cond.desc,
+                        icon: '⚠️',
+                        badge: 'Regra',
+                        action: () => {
+                            alert(`[Condição D&D 5e]\n${cond.name}\n\n${cond.desc}`);
+                            onClose();
                         }
                     });
                 }

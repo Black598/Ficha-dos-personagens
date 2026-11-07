@@ -265,6 +265,8 @@ export function MasterView({
                                         allCharacters.filter(c => c.name.toLowerCase() !== 'mestre').forEach(c => {
                                             updateCharacterHP(c.name, amount);
                                         });
+                                        updateSessionState({ triggerRest: { type: 'short', timestamp: Date.now() } });
+                                        AudioManager.play('rest');
                                     }
                                 },
                                 className: "bg-slate-900 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border border-emerald-900 hover:bg-emerald-600 transition-all text-emerald-500 hover:text-white"
@@ -277,6 +279,8 @@ export function MasterView({
                                             updateCharacterHP(c.name, 9999);
                                             updateCharacterConditions(c.name, []);
                                         });
+                                        updateSessionState({ triggerRest: { type: 'long', timestamp: Date.now() } });
+                                        AudioManager.play('rest');
                                     }
                                 },
                                 className: "bg-slate-900 px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest border border-emerald-900 hover:bg-emerald-600 transition-all text-emerald-500 hover:text-white"

@@ -8,6 +8,7 @@ export function ModernNavDock({
     characterImageUrl = '',
     characterClass = '',
     onOpenSearch,
+    onOpenSpells,
     onOpenBattlemap,
     onOpenWorldMap,
     onOpenLibrary,
@@ -123,6 +124,16 @@ export function ModernNavDock({
                 }, [
                     el('span', { className: "text-sm md:text-base" }, "🌍"),
                     el('span', { className: "hidden lg:inline text-[10px] font-black uppercase tracking-wider" }, "Atlas")
+                ]),
+
+                // Grimório de Magias Oficial
+                el('button', {
+                    onClick: onOpenSpells,
+                    className: "p-2 md:px-3 md:py-1.5 rounded-xl bg-purple-950/30 hover:bg-purple-900/50 text-purple-300 border border-purple-500/30 hover:border-purple-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm",
+                    title: "Grimório de Magias do Sistema"
+                }, [
+                    el('span', { className: "text-sm md:text-base" }, "📖"),
+                    el('span', { className: "hidden lg:inline text-[10px] font-black uppercase tracking-wider" }, "Magias")
                 ]),
 
                 // Biblioteca / Bestiário
