@@ -42,14 +42,19 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
     }, [localRollMode, localSecret]);
 
     // --- HANDLE HISTORY BALLOONS ---
+    const initialRollIdRef = React.useRef(recentRolls?.[0]?.id || null);
     React.useEffect(() => {
         const latestRoll = recentRolls?.[0];
         if (!latestRoll) return;
 
+        // Se for a rolagem que já existia na montagem, ignora
         if (isFirstLoad) {
             setIsFirstLoad(false);
+            initialRollIdRef.current = latestRoll.id;
             return;
         }
+
+        if (latestRoll.id === initialRollIdRef.current) return;
         
         // Reforço de segurança: se for secreta e não for mestre E não for quem rolou, ignora
         if (latestRoll.secret && characterName.toLowerCase() !== 'mestre' && latestRoll.playerName !== characterName) return;
@@ -490,12 +495,18 @@ export function DiceRoller({ rollDice, recentRolls, characterName, view, isRolli
     }, [localQuantity]);
 
     // Handle external triggers
+    const mountTimeRef = React.useRef(Date.now());
+    const handledExternalRollRef = React.useRef(externalRoll?.timestamp || null);
     React.useEffect(() => {
-        if (externalRoll && window._dmRollTrigger) {
-            console.log("🎲 [DiceRoller] Handling External Roll:", externalRoll);
-            window._dmRollTrigger(externalRoll.sides, externalRoll.secret, externalRoll.modifier, externalRoll.mode, externalRoll.quantity || 1, externalRoll.label || '');
+        if (externalRoll && window._dmRollTrigger && handledExternalRollRef.current !== externalRoll.timestamp) {
+            handledExternalRollRef.current = externalRoll.timestamp;
+            // Só executa se a rolagem foi disparada DEPOIS da montagem deste componente e for recente (< 3 segundos)
+            const isFresh = externalRoll.timestamp && (externalRoll.timestamp >= mountTimeRef.current - 500) && (Date.now() - externalRoll.timestamp < 3500);
+            if (isFresh) {
+                window._dmRollTrigger(externalRoll.sides, externalRoll.secret, externalRoll.modifier, externalRoll.mode, externalRoll.quantity || 1, externalRoll.label || '');
+            }
         }
-    }, [externalRoll]);
+    }, [externalRoll, isRollingModalOpen, tabletopMode]);
 
     return el(React.Fragment, null, [
         // 1. MODAL VERSION

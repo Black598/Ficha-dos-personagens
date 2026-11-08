@@ -2,10 +2,10 @@ import { AudioManager } from '../AudioManager.js';
 
 const { useState, useEffect } = React;
 
-export function TradingSystem({ sheetData, sessionState, updateSessionState, onUpdateSheet, onBack, isMaster, characterName, askGemini }) {
+export function TradingSystem({ sheetData, sessionState, updateSessionState, onUpdateSheet, onBack, isMaster, characterName, askGemini, currentAppId, allCharacters = [] }) {
     const el = React.createElement;
     const [selectedTab, setSelectedTab] = useState('buy'); // 'buy' or 'sell' (for players)
-    const [newItem, setNewItem] = useState({ name: '', price: 0, icon: '📦', description: '', rarity: 'Comum', stats: '' });
+    const [newItem, setNewItem] = useState({ name: '', price: 0, icon: '📦', imageUrl: '', description: '', rarity: 'Comum', stats: '' });
     const [isProcessing, setIsProcessing] = useState(false);
     const [isGeneratingAI, setIsGeneratingAI] = useState(false);
 
@@ -66,7 +66,7 @@ export function TradingSystem({ sheetData, sessionState, updateSessionState, onU
         }
         const updatedShop = [...shopItems, { ...newItem, id: Date.now() }];
         await updateSessionState({ shopInventory: updatedShop });
-        setNewItem({ name: '', price: 0, icon: '📦', description: '', rarity: 'Comum', stats: '' });
+        setNewItem({ name: '', price: 0, icon: '📦', imageUrl: '', description: '', rarity: 'Comum', stats: '' });
         AudioManager.play('click');
     };
 

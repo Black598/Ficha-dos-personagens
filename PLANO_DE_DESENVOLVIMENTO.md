@@ -14,13 +14,46 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ---
 
-## 🎨 EM ANDAMENTO
-- [ ] Criar e trazer o manual do jogador completo com as regras da minha versão de d&d 5e, com as coisas que possui no jogo, essa tela precisa ficar dentro da campanha e cada campanha pode usar o manual existente já no rpg que vai utilizar ou, caso o mestre queira, criar um manual ele mesmo 
-- [ ] Tem a função de alquimia mas não tem como configurar itens para serem criados na campanha, é fixo. precisa permitir que seja configurado tanto por campanha ou criar um manual ele mesmo para que o mestre configure a criação de magias, itens e feitiços específicos para aquela campanha.
-- [ ] Forma de modificar a imagem dos itens e criar um "armazem" de itens para que o mestre possa modificar imagens existentes e criar novos itens e utilizar quando quiser na campanha, e também uma forma do mestre enviar esse item para o inventário de um jogador específico (tipo mandar uma potion para o inventário do jogador escolhido) ou para todos os jogadores. 
-- [ ] Alterar a imagem da campanha e o nome da campanha pela guia do mestre 
+## 🎨 EM ANDAMENTO / BACKLOG FUTURO
+
 - [ ] Estudo: Separação de sessões por campanha de forma simplificada sem sobrecarregar o mestre.
 - [ ] Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT (com opção sugerida de áudio posicional por aproximação no battlemap).
+
+---
+
+## ✅ Entregas Recentes (Sprint 3 - Versão v2.8.0)
+
+### 1. 📖 Compêndio & Manual Completo da Campanha (D&D 5e Oficial + Customizável) (`CampaignManual.js`)
+- [x] **Conteúdo Oficial em PT-BR:** Fundamentos de d20 e CDs, Raças completas (Humano, Elfo, Anão, Halfling, Draconato, Gnomo, Meio-Elfo, Meio-Orc, Tiefling), 12 Classes Heroicas com dados de vida e características, Regras completas de combate e ações, Magia e Condições.
+- [x] **Customizável pelo Mestre por Campanha:** Mestre pode adicionar novos capítulos, editar regras existentes e salvar no Firestore da campanha (`artifacts/{campaignId}/public/data/global/manual`).
+- [x] **Busca Rápida & Restauração:** Campo de busca em tempo real e botão para restaurar as regras padrões a qualquer momento.
+- [x] **Acesso Unificado no Dock:** Botão de acesso ao manual disponível no menu rápido flutuante tanto para Jogadores quanto para o Mestre.
+
+### 2. ⚗️ Alquimia & Forja Configuráveis por Campanha (`CraftingView.js`)
+- [x] **Receitas Dinâmicas no Firestore:** Fim das receitas fixas; cada campanha armazena e lê seu próprio catálogo de Alquimia e Forja em `craftingRecipes`.
+- [x] **Gerenciador de Receitas do Mestre:** Modal exclusivo para o Mestre adicionar novos itens com modo (Alquimia/Forja), ingredientes, ícone/emoji, resultado e descrição de efeito.
+- [x] **Restauração de Fábrica:** Botão para o mestre restaurar as receitas padrões a qualquer momento.
+
+### 3. 📦 Armazém & Arsenal de Itens do Mestre (`ItemWarehouse.js`)
+- [x] **Catálogo Completo de Itens:** Gerenciamento de armas, armaduras, poções, pergaminhos, acessórios e tesouros.
+- [x] **Modificação de Imagem e Arte:** Mestre pode trocar a URL da imagem de qualquer item com pré-visualização ao vivo.
+- [x] **Envio Direto ao Inventário:** Botão para enviar qualquer item para a mochila de um herói específico ou para todos os heróis da mesa de uma vez, com efeito sonoro de loot.
+
+### 4. 🛡️ Restauração da Aprovação de Fichas e Vínculos (`MasterView.js`)
+- [x] **Banner de Vínculo no Card do Herói:** O card de cada herói na Sala do Mestre exibe destaque imediato com botões "✓ Aprovar" e "Recusar" quando um jogador solicita vínculo.
+- [x] **Botão Direto de Aprovação de Ficha:** Botão evidente "Aprovar Ficha (Travar Edição)" vs "Ficha Aprovada (Liberar Edição)" direto no card do herói.
+- [x] **Garantia de Visibilidade:** Bloco de solicitações de vínculo renderizado com segurança mesmo se o mestre possuir um layout personalizado salvo.
+
+### 5. 🎨 Identidade da Campanha (Nome e Banner) (`MasterView.js` & `LandingView.js`)
+- [x] **Edição pelo Mestre:** Campos no painel de configurações para definir o nome e a URL da imagem de capa (banner) da campanha.
+- [x] **Exibição na Landing:** Cards de campanhas renderizam a imagem como banner dinâmico e miniatura de avatar.
+
+### 6. 🎲 Correção do Dado Fantasma (`DiceRoller.js` & `app.js`)
+- [x] **Eliminação de Rotação Automática:** Guarda temporal e limpeza do estado `externalRoll` garantem que o dado 3D nunca gire sozinho ao abrir a ficha.
+
+### 7. 🔊 Efeitos Sonoros, Animações e Reformulação da Criação de Ficha
+- [x] **Sons na Ficha:** Efeitos sonoros para Dano (`damage` / `impact`), Cura (`heal`), Escudo (`armor`) e Rolagens de Atributos/Resistências (`dice`).
+- [x] **Assistente de Criação (`CharacterSetupModal.js`):** Assistente em 2 etapas, com cards visuais de raça e classe, cálculo automático de PV e CA e prévia visual do herói em tempo real.
 
 ---
 

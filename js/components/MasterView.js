@@ -88,6 +88,8 @@ export function MasterView({
     onDisconnectMaster,
     onOpenAudioSettings,
     onOpenCommandPalette,
+    onOpenManual,
+    onOpenWarehouse,
     onApproveClaim,
     onRejectClaim,
     onUnlinkCharacter
@@ -357,6 +359,42 @@ export function MasterView({
                                             ])
                                         ])
                                     ]),
+
+                                    // Banner de Solicitação de Vínculo do Herói (quando o jogador pede para assumir a ficha)
+                                    char.claimRequest && el('div', {
+                                        key: 'claim-req-banner',
+                                        className: "w-full bg-gradient-to-r from-indigo-950 via-purple-950/60 to-indigo-950 border-2 border-indigo-500/60 rounded-2xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl animate-pulse"
+                                    }, [
+                                        el('div', { className: "min-w-0" }, [
+                                            el('p', { className: "text-[9px] font-black uppercase text-amber-400 tracking-wider flex items-center gap-1.5" }, [
+                                                el('span', null, "⚡"),
+                                                "Solicitação de Vínculo Pendente"
+                                            ]),
+                                            el('p', { className: "text-xs font-black text-white truncate mt-0.5" }, 
+                                                char.claimRequest.name || char.claimRequest.email || "Jogador Solicitante"
+                                            ),
+                                            char.claimRequest.email && el('p', { className: "text-[9px] text-indigo-300 font-mono truncate" }, char.claimRequest.email)
+                                        ]),
+                                        el('div', { className: "flex items-center gap-2 shrink-0 self-end sm:self-auto" }, [
+                                            el('button', {
+                                                onClick: (e) => {
+                                                    e.stopPropagation();
+                                                    onApproveClaim && onApproveClaim(char);
+                                                },
+                                                className: "px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-1",
+                                                title: "Aprovar vínculo deste jogador a este herói"
+                                            }, ["✓", "Aprovar"]),
+                                            el('button', {
+                                                onClick: (e) => {
+                                                    e.stopPropagation();
+                                                    onRejectClaim && onRejectClaim(char);
+                                                },
+                                                className: "px-3 py-1.5 bg-slate-800 hover:bg-red-900/60 text-slate-300 hover:text-red-300 rounded-xl text-[10px] font-black uppercase border border-slate-700 hover:border-red-500/40 transition-all",
+                                                title: "Recusar vínculo"
+                                            }, "Recusar")
+                                        ])
+                                    ]),
+
                                     el('div', { key: 'char-actions-row', className: "flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/50" }, [
                                         el('button', {
                                             key: 'btn-turn',
@@ -364,11 +402,22 @@ export function MasterView({
                                             className: `px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all border shadow-md ${(turnState?.activeChar || "").toLowerCase() === char.name.toLowerCase() ? 'bg-amber-500 text-slate-950 border-amber-400 scale-105' : 'bg-slate-800/50 text-slate-400 border-slate-700 hover:bg-slate-700'}`
                                         }, "Dar Vez"),
                                         el('button', { key: 'btn-sheet', onClick: () => onViewSheet(char), className: "p-2 bg-slate-800/50 rounded-xl hover:bg-purple-600 text-base border border-slate-700 transition-all shadow-md", title: "Abrir Ficha" }, "📜"),
+                                        
+                                        // Botão Explícito de Aprovação / Bloqueio de Ficha
                                         el('button', { 
-                                            key: 'btn-lock',
+                                            key: 'btn-lock-toggle',
                                             onClick: () => updateEditPermission(char.name, !(char.sheetData?.allowEditing)), 
-                                            className: `p-2 rounded-xl text-base border transition-all shadow-md ${char.sheetData?.allowEditing ? 'bg-emerald-900/40 border-emerald-500 text-emerald-400' : 'bg-amber-900/40 border-amber-500 text-amber-500'}`
-                                        }, "🔒"),
+                                            className: `px-3 py-2 rounded-xl text-[10px] font-black uppercase border transition-all shadow-md flex items-center gap-1.5 ${
+                                                char.sheetData?.allowEditing 
+                                                    ? 'bg-amber-500/20 border-amber-500/60 text-amber-300 hover:bg-amber-500 hover:text-slate-950' 
+                                                    : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400 hover:bg-emerald-600 hover:text-white'
+                                            }`,
+                                            title: char.sheetData?.allowEditing ? "Ficha em modo de edição livre pelo jogador. Clique para APROVAR e bloquear edição." : "Ficha aprovada e bloqueada para o jogador. Clique para liberar edição."
+                                        }, [
+                                            el('span', null, char.sheetData?.allowEditing ? "🔓" : "✓"),
+                                            char.sheetData?.allowEditing ? "Aprovar Ficha" : "Ficha Aprovada"
+                                        ]),
+
                                         el('button', {
                                             key: 'btn-secret-roll',
                                             onClick: () => {
@@ -704,6 +753,8 @@ export function MasterView({
             characterClass: 'Painel DM',
             onBack: onBack,
             onOpenSearch: onOpenCommandPalette,
+            onOpenManual,
+            onOpenWarehouse,
             onOpenBattlemap: () => setIsBattlemapOpen(true),
             onOpenWorldMap: () => setIsWorldMapOpen(true),
             onOpenLibrary: () => setIsLibraryOpen(true),
@@ -736,8 +787,12 @@ export function MasterView({
                 className: "lg:col-span-8 space-y-12 min-h-[150px]",
                 onDragOver: (e) => e.preventDefault(),
                 onDrop: (e) => handleDropBlock(e, 'left')
-            }, 
-                (sessionState.masterLayout || DEFAULT_LAYOUT).left.map((blockId, index) => {
+            }, [
+                // Garantia de emergência: se houver solicitações de vínculo pendentes e o bloco não estiver na coluna, renderiza no topo
+                (!((sessionState.masterLayout || DEFAULT_LAYOUT).left || []).includes('pending-claims-section') && 
+                 allCharacters.some(c => c.claimRequest)) ? renderBlock('pending-claims-section') : null,
+
+                ...((sessionState.masterLayout || DEFAULT_LAYOUT).left || []).map((blockId, index) => {
                     const content = renderBlock(blockId);
                     if (!content) return null;
                     return el('div', {
@@ -758,7 +813,7 @@ export function MasterView({
                         el('div', { className: guiEditMode ? "pointer-events-none opacity-60 mt-4" : "" }, content)
                     ]);
                 })
-            ),
+            ]),
             el('div', { 
                 key: 'master-right-col', 
                 className: "lg:col-span-4 space-y-12 min-h-[150px]",
@@ -1065,7 +1120,76 @@ export function MasterView({
                         }, ["📋", "Copiar ID"])
                     ]),
 
-                    // 1. CONTROLE DE VISIBILIDADE NO HUB PRINCIPAL (PÚBLICA vs PRIVADA / OCULTA)
+                    // 1. IDENTIDADE VISUAL DA CAMPANHA (NOME E BANNER / IMAGEM)
+                    (() => {
+                        const currentCamp = (campaigns || []).find(c => c.id === currentAppId) || {};
+                        const initialCampName = currentCamp.name || sessionState.campaignName || 'Minha Campanha';
+                        const initialCampImage = currentCamp.imageUrl || sessionState.campaignImageUrl || '';
+
+                        return el('div', { className: "bg-slate-950/60 p-6 rounded-2xl border border-amber-500/30 space-y-4" }, [
+                            el('div', null, [
+                                el('p', { className: "text-[10px] font-black text-amber-400 uppercase tracking-widest flex items-center gap-1.5" }, [
+                                    el('span', null, "🎨"),
+                                    "Identidade Visual da Campanha"
+                                ]),
+                                el('p', { className: "text-[9px] text-slate-400 mt-0.5" }, 
+                                    "Personalize o nome de exibição e a imagem de capa (banner) da sua mesa."
+                                )
+                            ]),
+                            el('div', { className: "space-y-3" }, [
+                                el('div', { className: "space-y-1" }, [
+                                    el('label', { className: "text-[9px] font-black text-slate-400 uppercase tracking-wider" }, "Nome da Campanha"),
+                                    el('input', {
+                                        id: 'campaign-name-input-field',
+                                        type: 'text',
+                                        defaultValue: initialCampName,
+                                        placeholder: 'Ex: A Maldição de Strahd, As Minas de Phandelver...',
+                                        className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50"
+                                    })
+                                ]),
+                                el('div', { className: "space-y-1" }, [
+                                    el('label', { className: "text-[9px] font-black text-slate-400 uppercase tracking-wider" }, "URL da Imagem / Banner da Campanha"),
+                                    el('div', { className: "flex gap-2" }, [
+                                        el('input', {
+                                            id: 'campaign-image-input-field',
+                                            type: 'text',
+                                            defaultValue: initialCampImage,
+                                            placeholder: 'https://exemplo.com/imagem-da-campanha.jpg ou Discord/Imgur...',
+                                            className: "flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50"
+                                        }),
+                                        el('button', {
+                                            onClick: async () => {
+                                                const nameInput = document.getElementById('campaign-name-input-field');
+                                                const imgInput = document.getElementById('campaign-image-input-field');
+                                                const newName = (nameInput?.value || '').trim() || initialCampName;
+                                                const rawUrl = (imgInput?.value || '').trim();
+                                                const newImgUrl = rawUrl ? parseImageUrl(rawUrl) : '';
+
+                                                await updateSessionState({ campaignName: newName, campaignImageUrl: newImgUrl });
+                                                try {
+                                                    const snap = await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
+                                                    if (snap.exists) {
+                                                        const list = (snap.data().list || []).map(c => c.id === currentAppId ? { ...c, name: newName, imageUrl: newImgUrl } : c);
+                                                        await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list }, { merge: true });
+                                                    }
+                                                } catch (err) {
+                                                    console.error("Erro ao sincronizar nome e imagem da campanha:", err);
+                                                }
+                                                alert("Nome e imagem da campanha salvos com sucesso!");
+                                            },
+                                            className: "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2.5 rounded-xl text-[10px] uppercase transition-all shadow-md shrink-0 flex items-center gap-1.5"
+                                        }, ["💾", "Salvar"])
+                                    ])
+                                ]),
+                                initialCampImage && el('div', { className: "relative w-full h-24 rounded-xl overflow-hidden border border-slate-800 bg-slate-900 mt-2" }, [
+                                    el('img', { src: parseImageUrl(initialCampImage), className: "w-full h-full object-cover opacity-80" }),
+                                    el('span', { className: "absolute bottom-1.5 left-2 text-[8px] font-black uppercase bg-slate-950/80 px-2 py-0.5 rounded text-amber-400 border border-amber-500/30" }, "Prévia da Imagem Atual")
+                                ])
+                            ])
+                        ]);
+                    })(),
+
+                    // 2. CONTROLE DE VISIBILIDADE NO HUB PRINCIPAL (PÚBLICA vs PRIVADA / OCULTA)
                     (() => {
                         const currentCamp = (campaigns || []).find(c => c.id === currentAppId);
                         const isPublic = currentCamp?.isPublic !== false;
@@ -1179,7 +1303,7 @@ export function MasterView({
                                     }
                                     alert(pass ? "Senha da sala definida e ativada!" : "Senha removida! A sala agora é de entrada livre.");
                                 },
-                                className: "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase transition-all shadow-md"
+                                className: "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase transition-all"
                             }, "Salvar"),
                             sessionState.roomPassword && el('button', {
                                 onClick: async () => {

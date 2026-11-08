@@ -1,5 +1,6 @@
 // js/components/LandingView.js
 import { OnboardingModal } from './OnboardingModal.js';
+import { parseImageUrl } from '../utils.js';
 
 export function LandingView({
     campaigns = [],
@@ -265,17 +266,35 @@ export function LandingView({
                         return el('div', {
                             key: camp.id,
                             onClick: handleCardClick,
-                            className: `relative overflow-hidden bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-200 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-amber-500/70 hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_20px_50px_rgba(245,158,11,0.15)] ${
-                                isCurrent ? 'border-amber-500/80 shadow-[0_0_35px_rgba(245,158,11,0.2)] ring-1 ring-amber-500/50 bg-gradient-to-b from-amber-950/20 to-slate-900' : 'border-white/10 hover:border-slate-700'
+                            className: `relative overflow-hidden bg-slate-900/80 hover:bg-slate-900 border rounded-3xl p-5 md:p-6 transition-all duration-300 shadow-xl flex flex-col justify-between group cursor-pointer hover:border-amber-500/70 hover:scale-[1.02] active:scale-[0.98] hover:shadow-[0_20px_50px_rgba(245,158,11,0.2)] ${
+                                isCurrent ? 'border-amber-500/80 shadow-[0_0_35px_rgba(245,158,11,0.25)] ring-1 ring-amber-500/50 bg-gradient-to-b from-amber-950/20 to-slate-900' : 'border-white/10 hover:border-slate-700'
                             }`
                         }, [
+                            // Imagem de Fundo / Banner da Campanha
+                            camp.imageUrl && el('div', {
+                                className: "absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-3xl"
+                            }, [
+                                el('img', {
+                                    src: parseImageUrl(camp.imageUrl),
+                                    className: "w-full h-full object-cover opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-500 filter brightness-90"
+                                }),
+                                el('div', {
+                                    className: "absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/40"
+                                })
+                            ]),
+
                             // Efeito de brilho de gradiente no topo do card ao passar o mouse
                             el('div', {
-                                className: "absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                                className: "absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10"
                             }),
 
-                            el('div', null, [
+                            el('div', { className: "relative z-10" }, [
                                 el('div', { className: "flex justify-between items-start mb-3" }, [
+                                    camp.imageUrl ? el('div', {
+                                        className: `w-12 h-12 rounded-2xl overflow-hidden border transition-all duration-300 group-hover:scale-110 shrink-0 shadow-lg ${
+                                            isCurrent ? 'border-amber-400 shadow-amber-500/20' : 'border-slate-700 group-hover:border-amber-500/40'
+                                        }`
+                                    }, el('img', { src: parseImageUrl(camp.imageUrl), className: "w-full h-full object-cover" })) :
                                     el('div', {
                                         className: `w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border transition-all duration-300 group-hover:scale-110 ${
                                             isCurrent ? 'bg-amber-500/20 text-amber-400 border-amber-500/50 shadow-inner' : 'bg-slate-800/80 text-slate-400 border-slate-700 group-hover:border-amber-500/30'

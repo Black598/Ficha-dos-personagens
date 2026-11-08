@@ -30,6 +30,8 @@ import { HeroShowcase } from './components/HeroShowcase.js'
 import { PatchNotesModal } from './components/PatchNotesModal.js'
 import { SystemSpellsModal } from './components/SystemSpellsModal.js'
 import { RestNotificationOverlay } from './components/RestNotificationOverlay.js'
+import { CampaignManual } from './components/CampaignManual.js'
+import { ItemWarehouse } from './components/ItemWarehouse.js'
 
 // 2. INICIALIZAÇÃO FIREBASE
 const app = !firebase.apps.length ? firebase.initializeApp(firebaseConfig) : firebase.app()
@@ -119,6 +121,8 @@ function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
   const [isSpellsModalOpen, setIsSpellsModalOpen] = useState(false);
+  const [isManualOpen, setIsManualOpen] = useState(false);
+  const [isWarehouseOpen, setIsWarehouseOpen] = useState(false);
   
   const lastHPs = useRef({});
   const lastDayRef = useRef(1);
@@ -231,6 +235,8 @@ function App() {
       scope = characterName;
     }
     AudioManager.setScope(scope);
+    // Limpa rolagem externa pendente para evitar dados rolando ao trocar de tela
+    setExternalRoll(null);
   }, [view, characterName]);
 
   // Música e SFX (Apenas silenciados em landing e login)
@@ -997,7 +1003,9 @@ function App() {
   const LetterOverlay = showLetter && el('div', { key: 'let', onClick: () => setShowLetter(false), className: "fixed top-24 right-8 z-[500] cursor-pointer animate-bounce-in" }, el('div', { className: "bg-[#fdf6e3] p-5 rounded-2xl shadow-2xl border-4 border-[#d35400]" }, "✉️ Nova Carta"));
   const LootOverlay = (sessionState.activeLoot?.approved && (sessionState.activeLoot.target === 'all' || sessionState.activeLoot.target === characterName)) && el(LootChest, { key: 'loot', loot: sessionState.activeLoot, characterName, onClaimItem: claimLootItem, onClaimGold: claimLootGold, onClose: clearLoot });
   const WorldMapOverlay = isWorldMapOpen && el(WorldMapView, { key: 'wmap', mode: view === 'master' ? 'master' : 'player', worldMapData: sessionState.worldMap || {}, updateSessionState, onBack: () => setIsWorldMapOpen(false), battlemaps: sessionState.battlemap?.maps || [], onOpenBattlemap: (mid) => { updateSessionState({ battlemap: { ...sessionState.battlemap, activeMapId: mid } }); setIsWorldMapOpen(false); setIsBattlemapOpen(true); } });
-  const CraftingOverlay = isCraftingOpen && el(CraftingView, { key: 'craft', sheetData: characterSheetData, onUpdateSheet: (d) => Object.keys(d).forEach(k => updateSheetField(k, null, d[k])), onBack: () => setIsCraftingOpen(false), askGemini, isMaster: view === 'master' });
+  const CraftingOverlay = isCraftingOpen && el(CraftingView, { key: 'craft', sheetData: characterSheetData, sessionState, updateSessionState, campaignId: currentAppId, onUpdateSheet: (d) => Object.keys(d).forEach(k => updateSheetField(k, null, d[k])), onBack: () => setIsCraftingOpen(false), askGemini, isMaster: view === 'master' });
+  const ManualOverlay = isManualOpen && el(CampaignManual, { key: 'camp-manual-ov', campaignId: currentAppId, isMaster: view === 'master', onBack: () => setIsManualOpen(false) });
+  const WarehouseOverlay = isWarehouseOpen && el(ItemWarehouse, { key: 'camp-warehouse-ov', campaignId: currentAppId, allCharacters, onBack: () => setIsWarehouseOpen(false), saveCharacter });
   const ShopOverlay = isShopOpen && (view === 'master' || sessionState.isShopEnabled) && el(TradingSystem, { key: 'shop', sheetData: characterSheetData, sessionState, updateSessionState, onUpdateSheet: (d) => Object.keys(d).forEach(k => updateSheetField(k, null, d[k])), onBack: () => setIsShopOpen(false), isMaster: view === 'master', characterName, askGemini });
   const DiceOverlay = (view === 'sheet' || view === 'character' || view === 'master') && el(DiceRoller, { key: 'dice', rollDice, recentRolls, characterName: view === 'master' ? 'Mestre' : characterName, view, isRollingModalOpen, setRollingModalOpen, tabletopMode: true, externalRoll, isBattlemapOpen });
   
@@ -1122,6 +1130,8 @@ function App() {
     onOpenDiceSettings: () => setRollingModalOpen(true),
     onOpenMentor: () => setIsMentorOpen(true),
     onOpenAudioSettings: () => setShowAudioSettings(true),
+    onOpenManual: () => setIsManualOpen(true),
+    onOpenWarehouse: () => setIsWarehouseOpen(true),
     onBack: () => setView('sheet'),
     isShopEnabled: sessionState?.isShopEnabled || false
   });
@@ -1147,6 +1157,8 @@ function App() {
     AudioSettingsOverlay, 
     CommandPaletteOverlay,
     SpellsModalOverlay,
+    ManualOverlay,
+    WarehouseOverlay,
     RestNotification
   );
 
@@ -1281,6 +1293,8 @@ function App() {
     setHasNewMessage, 
     onOpenAudioSettings: () => setShowAudioSettings(true), 
     onOpenCommandPalette: () => setIsCommandPaletteOpen(true),
+    onOpenManual: () => setIsManualOpen(true),
+    onOpenWarehouse: () => setIsWarehouseOpen(true),
     onApproveClaim: async (char) => {
       if (!char.claimRequest) return;
       const req = char.claimRequest;
@@ -1388,7 +1402,8 @@ function App() {
     onUpdatePIN: (pin) => saveCharacter(characterName, { ...characterData, pin }), 
     onOpenMentor: () => setIsMentorOpen(true), 
     onOpenAudioSettings: () => setShowAudioSettings(true), 
-    onOpenCommandPalette: () => setIsCommandPaletteOpen(true) 
+    onOpenCommandPalette: () => setIsCommandPaletteOpen(true),
+    onOpenManual: () => setIsManualOpen(true)
   }), editableSheetData && el(RawDataEditor, { key: 'editor', data: editableSheetData, onSave: onUpdateSheet, onClose: () => setEditableSheetData(null) }), AllOverlays);
   if (view === 'character') return el('div', { key: 'cw', className: envClass }, el(TreeView, { TALENT_TREES, characterData, characterName, characterSheetData, onBack: () => setView('login'), onToggleSheet: () => setView('sheet'), iconMap, upgradeTalent, saveCharacter, showTooltip: (e, n, l) => e ? setTooltip({ show: true, content: { talentName: n, ...l }, x: e.clientX, y: e.clientY, above: (window.innerHeight - e.clientY) < 250 }) : setTooltip({ show: false }) }), el(TalentTooltip, { key: 'tt', tooltip: tooltip }), AllOverlays);
 

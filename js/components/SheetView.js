@@ -69,7 +69,8 @@ export function SheetView({
     onUpdatePIN,
     onOpenMentor,
     onOpenAudioSettings,
-    onOpenCommandPalette
+    onOpenCommandPalette,
+    onOpenManual
 }) {
     const charData = characterSheetData; // Alias para compatibilidade com código legado
 
@@ -954,6 +955,7 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
             onUpdateImage: onUpdateImage ? (url) => onUpdateImage(parseImageUrl(url)) : null,
             onBack: onBack,
             onOpenSearch: onOpenCommandPalette,
+            onOpenManual: onOpenManual,
             onOpenBattlemap: () => setIsBattlemapOpen(true),
             onOpenWorldMap: () => setIsWorldMapOpen(true),
             onOpenSpells: () => {
@@ -1055,6 +1057,8 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                     const val = parseInt(document.getElementById('hpModifierInput').value) || 0;
                                     if (val <= 0) return;
 
+                                    AudioManager.play('damage');
+                                    triggerEffect('damage');
                                     const newData = JSON.parse(JSON.stringify(characterSheetData));
                                     let temp = parseInt(newData.recursos['PV Temporário']) || 0;
                                     let danoRestante = val;
@@ -1083,6 +1087,8 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                     const val = parseInt(document.getElementById('hpModifierInput').value) || 0;
                                     if (val <= 0) return;
 
+                                    AudioManager.play('damage');
+                                    triggerEffect('damage');
                                     const newData = JSON.parse(JSON.stringify(characterSheetData));
                                     const perdido = parseInt(newData.recursos['PV Perdido']) || 0;
                                     const max = parseInt(newData.recursos['PV Máximo']) || 0;
@@ -1103,6 +1109,8 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                     const val = parseInt(document.getElementById('hpModifierInput').value) || 0;
                                     if (val <= 0) return;
 
+                                    AudioManager.play('damage');
+                                    triggerEffect('damage');
                                     const newData = JSON.parse(JSON.stringify(characterSheetData));
                                     const tempAtual = parseInt(newData.recursos['PV Temporário']) || 0;
                                     newData.recursos['PV Temporário'] = tempAtual + val;
@@ -1824,7 +1832,9 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
                                             setActiveCircles(prev => prev.filter(c => c !== nivel));
                                             
                                             // 2. Prepara dados vazios para sobescrever células na planilha
-                                            const newData = JSON.parse(JSON.stringify(characterSheetData));
+                                            AudioManager.play('damage');
+                                    triggerEffect('damage');
+                                    const newData = JSON.parse(JSON.stringify(characterSheetData));
                                             if (!newData.magias) newData.magias = {};
                                             newData.magias[nivel] = ["", "", "", ""];
                                             

@@ -4,10 +4,60 @@ const el = React.createElement;
 
 export const PATCH_NOTES_DATA = [
     {
+        version: "v2.8.0",
+        date: "08/11/2026",
+        title: "Manual Oficial da Campanha (D&D 5e), Alquimia Configurável, Armazém & Arsenal do Mestre e Correção de Rolagens",
+        badge: "Mais Recente",
+        highlights: [
+            "Compêndio & Manual Completo do Jogador (D&D 5e): Raças, Classes, Combate, Magias e Condições dentro da campanha",
+            "Manual Totalmente Customizável pelo Mestre: Adicione seções e regras específicas da sua mesa ou restaure o padrão oficial",
+            "Alquimia & Forja Configuráveis por Campanha: Mestre pode criar e gerenciar receitas personalizadas salvas no Firestore",
+            "Armazém & Arsenal do Mestre: Crie e edite itens com imagens personalizadas e envie diretamente para o inventário de um herói ou de todos",
+            "Aprovação de Ficha & Vínculo Restaurada: Banner claro de solicitação no card do herói e botão direto 'Aprovar Ficha (Travar)'",
+            "Identidade da Campanha: Edição de Nome e Imagem/Banner da mesa pelo painel do Mestre com exibição moderna na Landing",
+            "Correção do Dado Fantasma: O dado 3D não rola mais sozinho ao abrir ou trocar para a ficha do personagem",
+            "Efeitos Sonoros e Visuais: Sons e animações dedicados para Dano, Cura, Escudo e Testes de Atributos/Salvaguardas",
+            "Criação de Ficha Reformulada: Assistente épico em 2 etapas com seletores visuais de raça e classe com cálculo automático de PV e CA"
+        ],
+        details: [
+            {
+                category: "Compêndio & Manual de Regras da Campanha",
+                items: [
+                    "Novo componente CampaignManual integrado ao menu rápido flutuante tanto para Jogadores quanto para o Mestre.",
+                    "Conteúdo rico em PT-BR: Fundamentos de d20, Raças completas (Humano, Elfo, Anão, Halfling, Draconato, Gnomo, Meio-Elfo, Meio-Orc, Tiefling), 12 Classes de Personagem com PV e habilidades, Regras de Combate (Iniciativa, Ações, Descansos, Morte), Magia e Condições.",
+                    "Painel exclusivo do Mestre para editar capítulos, criar novas seções de regras da campanha ou restaurar as diretrizes oficiais."
+                ]
+            },
+            {
+                category: "Alquimia & Forja Customizável",
+                items: [
+                    "Fim das receitas fixas: agora cada campanha possui seu próprio catálogo de Alquimia e Forja salvo no Firestore.",
+                    "Modal 'Configurar Receitas' para o Mestre adicionar novos itens com modo, ingredientes necessários, ícone, resultado e descrição de efeito.",
+                    "Possibilidade de restaurar as receitas padrões a qualquer momento."
+                ]
+            },
+            {
+                category: "Armazém & Arsenal do Mestre",
+                items: [
+                    "Painel exclusivo ItemWarehouse para o Mestre cadastrar e organizar o arsenal de itens mágicos, armas, poções e tesouros da mesa.",
+                    "Modificação de imagem e arte de qualquer item via URL externa ou ícone/emoji.",
+                    "Botão direto 'Enviar para Jogador' (seleciona um herói específico ou 'Todos os Heróis'), injetando o item instantaneamente na mochila com efeito sonoro de loot."
+                ]
+            },
+            {
+                category: "Aprovação de Fichas e Correção do Rolador de Dados",
+                items: [
+                    "Restaurada e aprimorada a aprovação de fichas e vínculos: card do herói na Sala do Mestre exibe banner urgente de vínculo e botão evidente 'Aprovar Ficha (Travar Edição)'.",
+                    "Eliminado o bug de dado rodando automaticamente ao entrar na ficha do personagem através de guardas temporais e limpeza de estado."
+                ]
+            }
+        ]
+    },
+    {
         version: "v2.7.0",
         date: "08/11/2026",
         title: "Dock Flutuante Unificado, Tutorial Interativo para Visitantes & Sessão Persistente de Mestre",
-        badge: "Mais Recente",
+        badge: "v2.7.0",
         highlights: [
             "Dock Flutuante Superior Unificado: Substituição completa dos menus antigos do jogador e mestre",
             "Eliminação definitiva de menus sobrepostos com submenu suspenso 'Mais Ações' contextual",

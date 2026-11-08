@@ -13,6 +13,7 @@ export function ModernNavDock({
     onOpenBattlemap,
     onOpenWorldMap,
     onOpenSpells,
+    onOpenManual,
     onOpenLibrary,
     onOpenCrafting,
     onOpenShop,
@@ -20,6 +21,7 @@ export function ModernNavDock({
     onOpenMentor,
     onOpenAudioSettings,
     // Master specific:
+    onOpenWarehouse,
     onOpenVault,
     onOpenSettings,
     onOpenChat,
@@ -239,6 +241,26 @@ export function ModernNavDock({
 
                         // --- ITENS DE MESTRE ---
                         isMaster && [
+                            // Armazém e Arsenal do Mestre
+                            onOpenWarehouse && el('button', {
+                                key: 'opt-warehouse',
+                                onClick: () => { setIsMenuOpen(false); onOpenWarehouse(); },
+                                className: "w-full text-left px-3 py-2 rounded-xl hover:bg-amber-500/10 hover:text-amber-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all"
+                            }, [
+                                el('span', { className: "text-base" }, "📦"),
+                                "Armazém de Itens & Imagens"
+                            ]),
+
+                            // Manual de Regras da Campanha
+                            onOpenManual && el('button', {
+                                key: 'opt-manual-master',
+                                onClick: () => { setIsMenuOpen(false); onOpenManual(); },
+                                className: "w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 hover:text-indigo-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all"
+                            }, [
+                                el('span', { className: "text-base" }, "📖"),
+                                "Manual de Regras (D&D 5e)"
+                            ]),
+
                             // Chat / Mensagens
                             onOpenChat && el('button', {
                                 key: 'opt-chat',
@@ -318,6 +340,16 @@ export function ModernNavDock({
 
                         // --- ITENS DE JOGADOR / FICHA ---
                         !isMaster && [
+                            // Manual de Regras da Campanha
+                            onOpenManual && el('button', {
+                                key: 'opt-manual-player',
+                                onClick: () => { setIsMenuOpen(false); onOpenManual(); },
+                                className: "w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 hover:text-indigo-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all"
+                            }, [
+                                el('span', { className: "text-base" }, "📖"),
+                                "Manual de Regras (D&D 5e)"
+                            ]),
+
                             // O Mentor
                             onOpenMentor && el('button', {
                                 key: 'opt-mentor',
