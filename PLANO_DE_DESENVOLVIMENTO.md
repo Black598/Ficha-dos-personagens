@@ -15,11 +15,35 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 ---
 
 ## 🎨 EM ANDAMENTO
-- ao entrar pela primeira vez ou como visitante, mostrar todas as campanhas existentes na base de dados, mastrar as com senha pedir senha para entrar, dentro das publicas, na sala do mestre é possivel alterar a visibilidade da campanha para publica ou privada, como também definir se tem senha ou não e alterar a senha da campanha, definir também se você é o mestre dessa campanha e precisar logar apenas uma vez com a senha do mestre. 
-- Verificar se tem como deixar o login via google do firebase sem ser popup
-- ao entrar pela primeira vez ou como visitante, mostrar um passo a passo de como usar o site. 
-- a ideia de criar mais sessões é uma boa ideia, mas pode ser muita coisa para a pessoa gerenciar, o ideal seria ter uma forma de separar por campanha e dentro da campanha ter as sessões, ou só uma sessão por campanha. (ainda não realizar, estudando a possibilidade)
-- voice chat e video chat, compartilhar tela e mais opções (ainda não realizar, estudando a possibilidade)
+- [ ] Criar e trazer o manual do jogador completo com as regras da minha versão de d&d 5e, com as coisas que possui no jogo, essa tela precisa ficar dentro da campanha e cada campanha pode usar o manual existente já no rpg que vai utilizar ou, caso o mestre queira, criar um manual ele mesmo 
+- [ ] Tem a função de alquimia mas não tem como configurar itens para serem criados na campanha, é fixo. precisa permitir que seja configurado tanto por campanha ou criar um manual ele mesmo para que o mestre configure a criação de magias, itens e feitiços específicos para aquela campanha.
+- [ ] Forma de modificar a imagem dos itens e criar um "armazem" de itens para que o mestre possa modificar imagens existentes e criar novos itens e utilizar quando quiser na campanha, e também uma forma do mestre enviar esse item para o inventário de um jogador específico (tipo mandar uma potion para o inventário do jogador escolhido) ou para todos os jogadores. 
+- [ ] Alterar a imagem da campanha e o nome da campanha pela guia do mestre 
+- [ ] Estudo: Separação de sessões por campanha de forma simplificada sem sobrecarregar o mestre.
+- [ ] Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT (com opção sugerida de áudio posicional por aproximação no battlemap).
+
+---
+
+## ✅ Entregas Recentes (Sprint 2 - Versão v2.7.0)
+
+### 1. 🧭 Dock Flutuante Unificado & Fim das Sobreposições (`ModernNavDock.js`)
+- [x] **Substituição dos Cabeçalhos Antigos:** Removidos todos os menus fixos estáticos e menus mobile duplicados de `SheetView.js` e `MasterView.js`.
+- [x] **Todas as Opções Migradas:**
+  - **Barra Principal:** Voltar (`⬅️`), Avatar Clicável com troca de imagem por URL/Drive, Nome e Classe, Command Palette (`Ctrl + K`), Mapa de Batalha VTT (`🗺️`), Atlas Mundial (`🌍`), Grimório Oficial de Magias (`📖`), Biblioteca & Bestiário (`📚`), Loja (`🛒`), Sons (`🔊`) e botão de recolher (`▲`).
+  - **Menu Suspenso "⚙️ Mais" (Popover Glassmorphic):**
+    - **No Painel do Mestre:** Chat com notificação de mensagem nova, Cofre Secreto, Configurações da Campanha, Barganha do Diabo, Gerador de NPCs por IA, Ativação/Desativação de Loja para jogadores e Tutorial do Mestre.
+    - **Na Ficha do Jogador:** O Mentor de Regras, Árvore de Talentos, Alquimia & Forja, Barganhas, Skins de Dados 3D, Tema da Ficha, Descanso Longo, PIN de Bloqueio, Ajuda e Exclusão de Ficha.
+- [x] **Espaçamento Dinâmico:** Inclusão de `pt-20 md:pt-24` nos contêineres principais para que os blocos nunca fiquem cobertos pelo dock.
+
+### 2. 🏰 Passo a Passo Interativo para Visitantes (`OnboardingModal.js`)
+- [x] **Tour Guiado em 5 Etapas:** Apresenta visão geral da mesa, sistema de salas/campanhas, criação/vínculo de heróis, ferramentas do dock flutuante e atalhos de alta produtividade (`Ctrl + K` e tecla `F` para Modo Cinema).
+- [x] **Disparo Automático & Manual:** Abre na primeira entrada ou para visitantes na Landing, com opção "Não mostrar novamente" e botão **`🧭 Como Usar`** no topo da Landing para consulta a qualquer momento.
+
+### 3. 🔐 Segurança de Salas & Sessão Persistente de Mestre
+- [x] **Autenticação Persistente de Mestre:** O mestre autentica uma única vez na máquina e o acesso é salvo no `localStorage`, permitindo entrar diretamente na Sala do Mestre sem redigitar senha.
+- [x] **Visibilidade de Salas na Landing:** Controle no painel do mestre para alternar a campanha entre **Pública** (visível para qualquer visitante) e **Privada/Oculta** (visível apenas por ID direto).
+- [x] **Chave Mestra Oculta:** Protegida e discreta, ativável via atalho secreto `Ctrl + Shift + M`, triplo clique no título da Landing ou comando `/master` no Command Palette.
+- [x] **Login com Google via Popup:** Mantido o fluxo estável em Popup com tratamento anti-bloqueio e sincronização direta no Firestore.
 
 ---
 
@@ -71,6 +95,7 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [x] **4. Modernização Visual da Landing (`LandingView.js`):**
   - Badges de status aprimorados ("🟢 Pública", "🔒 Privada", "Oficial"), efeito de brilho e feedback tátil (`active:scale-[0.98]`) nos cards de campanhas.
 
+  - [x]ao entrar pela primeira vez ou como visitante, mostrar todas as campanhas existentes na base de dados, mastrar as com senha pedir senha para entrar, dentro das publicas, na sala do mestre é possivel alterar a visibilidade da campanha para publica ou privada, como também definir se tem senha ou não e alterar a senha da campanha, definir também se você é o mestre dessa campanha e precisar logar apenas uma vez com a senha do mestre. 
 ---
 
 ## 🗺️ BACKLOG FUTURO

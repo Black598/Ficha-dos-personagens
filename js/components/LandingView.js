@@ -1,4 +1,6 @@
 // js/components/LandingView.js
+import { OnboardingModal } from './OnboardingModal.js';
+
 export function LandingView({
     campaigns = [],
     currentAppId,
@@ -28,6 +30,9 @@ export function LandingView({
     const [enteredPassword, setEnteredPassword] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [copiedId, setCopiedId] = useState(null);
+    const [showOnboarding, setShowOnboarding] = useState(() => {
+        return localStorage.getItem('has_seen_onboarding_tour_v1') !== 'true';
+    });
     const titleClickCountRef = useRef(0);
     const titleClickTimerRef = useRef(null);
 
@@ -136,6 +141,17 @@ export function LandingView({
 
             // Botões de Ação da Conta
             el('div', { className: "flex items-center gap-2 flex-wrap" }, [
+                // Botão de Como Usar (Tutorial Interativo)
+                el('button', {
+                    onClick: () => setShowOnboarding(true),
+                    className: "px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95",
+                    title: "Ver passo a passo de como usar o VTT"
+                }, [
+                    el('span', null, "🧭"),
+                    el('span', { className: "hidden sm:inline" }, "Como"),
+                    "Usar"
+                ]),
+
                 // Botão de Patch Notes
                 onOpenPatchNotes && el('button', {
                     onClick: onOpenPatchNotes,
@@ -592,6 +608,13 @@ export function LandingView({
                     ])
                 ])
             ])
-        ])
+        ]),
+
+        // ================= MODAL: PASSO A PASSO / ONBOARDING =================
+        el(OnboardingModal, {
+            key: 'onboarding-modal',
+            isOpen: showOnboarding,
+            onClose: () => setShowOnboarding(false)
+        })
     ]);
 }

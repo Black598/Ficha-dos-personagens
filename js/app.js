@@ -1106,10 +1106,10 @@ function App() {
     triggerRest: sessionState?.triggerRest
   });
 
-  const NavDockOverlay = (view === 'sheet' || view === 'character' || view === 'master') && !isBattlemapOpen && el(ModernNavDock, {
+  const NavDockOverlay = view === 'character' && !isBattlemapOpen && el(ModernNavDock, {
     key: 'modern-nav-dock',
-    isMaster: view === 'master',
-    characterName: view === 'master' ? 'Mestre' : characterName,
+    isMaster: false,
+    characterName: characterName,
     characterImageUrl: characterData?.imageUrl || '',
     characterClass: characterSheetData?.info?.Classe || '',
     onOpenSearch: () => setIsCommandPaletteOpen(true),
@@ -1122,7 +1122,7 @@ function App() {
     onOpenDiceSettings: () => setRollingModalOpen(true),
     onOpenMentor: () => setIsMentorOpen(true),
     onOpenAudioSettings: () => setShowAudioSettings(true),
-    onBack: () => setView('login'),
+    onBack: () => setView('sheet'),
     isShopEnabled: sessionState?.isShopEnabled || false
   });
 

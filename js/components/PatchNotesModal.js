@@ -4,10 +4,51 @@ const el = React.createElement;
 
 export const PATCH_NOTES_DATA = [
     {
+        version: "v2.7.0",
+        date: "08/11/2026",
+        title: "Dock Flutuante Unificado, Tutorial Interativo para Visitantes & Sessão Persistente de Mestre",
+        badge: "Mais Recente",
+        highlights: [
+            "Dock Flutuante Superior Unificado: Substituição completa dos menus antigos do jogador e mestre",
+            "Eliminação definitiva de menus sobrepostos com submenu suspenso 'Mais Ações' contextual",
+            "Passo a Passo Interativo de Boas-Vindas para Novos Jogadores e Visitantes (OnboardingModal)",
+            "Botão 'Como Usar' na Landing para reabrir o guia de uso a qualquer momento",
+            "Sessão Persistente de Mestre: Faça login uma única vez e acesse direto sem redigitar senhas",
+            "Visibilidade de Campanhas: Controle de salas públicas vs privadas/ocultas pelo Mestre",
+            "Acesso Mestre Discreto: Chave mestra protegida com ativação por atalho secreto (Ctrl + Shift + M)"
+        ],
+        details: [
+            {
+                category: "Navegação & Interface Unificada",
+                items: [
+                    "Substituição de todos os cabeçalhos fixos antigos da Ficha do Jogador e da Sala do Mestre pelo ModernNavDock flutuante.",
+                    "Fim das sobreposições de menu e espaçamento superior dinâmico (pt-20/pt-24) que não cobre nenhum bloco da tela.",
+                    "Novo menu suspenso '⚙️ Mais' com todas as ferramentas integradas: Chat com badge de nova mensagem, Cofre, NPCs IA, Barganhas, Talentos, Skins de Dados, PIN, Descanso Longo e Ajuda.",
+                    "Avatar interativo com clique direto para troca rápida da imagem do herói via link da web ou Google Drive."
+                ]
+            },
+            {
+                category: "Onboarding & Experiência de Visitantes",
+                items: [
+                    "Guia interativo em 5 etapas apresentado automaticamente na primeira entrada ou para visitantes na Landing.",
+                    "Exposição clara de atalhos indispensáveis: Ctrl + K (Command Palette) e tecla F (Modo Cinema para TVs/monitores limpos).",
+                    "Botão dedicado '🧭 Como Usar' no topo da Landing para consulta rápida sempre que necessário."
+                ]
+            },
+            {
+                category: "Gestão do Mestre & Segurança de Salas",
+                items: [
+                    "Mestres autenticados são lembrados no navegador, permitindo alternar de tela e entrar na Sala do Mestre com 1 clique.",
+                    "Controle no painel do mestre para definir campanha como Pública (visível para todos na Landing) ou Privada/Oculta (acessível apenas por ID).",
+                    "Escondida a Chave Mestra global do topo da Landing: agora acessível com discrição via atalho Ctrl + Shift + M, triplo clique no título ou comando /master."
+                ]
+            }
+        ]
+    },
+    {
         version: "v2.6.0",
         date: "07/11/2026",
         title: "Grimório Global de Magias, Notificações Épicas de Descanso & Dock Glassmorphism",
-        badge: "Mais Recente",
         highlights: [
             "Grimório Oficial do Sistema com 319 Magias D&D 5e e Busca Instantânea",
             "Notificação Centralizada de Descanso Curto e Longo para Todos os Jogadores",

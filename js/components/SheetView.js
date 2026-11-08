@@ -7,6 +7,7 @@ import { safeParseJSON, parseImageUrl } from '../utils.js';
 import { VisualInventory } from './VisualInventory.js';
 import { PlayerSoundboard } from './PlayerSoundboard.js';
 import DeathScreen from './DeathScreen.js';
+import { ModernNavDock } from './ModernNavDock.js';
 
 const { useState, useEffect } = React;
 const el = React.createElement;
@@ -943,165 +944,41 @@ const [deathRollModifier, setDeathRollModifier] = useState(0);
             ])
         )),
 
-        // --- HEADER FICHADO ---
-        el('header', { key: 'sheet-header', className: "bg-slate-900/90 backdrop-blur-xl border-b border-slate-800 p-4 md:p-6 sticky top-0 z-40" },
-            el('div', { className: "max-w-7xl mx-auto flex justify-between items-center" },
-                el('div', { className: "flex items-center gap-4" }, [
-                    el('div', { 
-                        onClick: () => {
-                            const url = prompt("Cole o link da imagem (Google, Pinterest) ou ID do Google Drive:", characterImageUrl || '');
-                            if (url !== null) {
-                                onUpdateImage(parseImageUrl(url));
-                            }
-                        },
-                        className: "w-12 h-12 bg-slate-800 rounded-xl border border-slate-700 shadow-inner flex items-center justify-center overflow-hidden cursor-pointer hover:border-amber-500 transition-all group/avatar relative"
-                    }, [
-                        characterImageUrl ? 
-                            el('img', { src: characterImageUrl, className: "w-full h-full object-cover" }) : 
-                            el('span', { className: "text-lg" }, "👤"),
-                        el('div', { className: "absolute inset-0 bg-amber-500/20 opacity-0 group-hover/avatar:opacity-100 flex items-center justify-center transition-opacity" }, 
-                            el('span', { className: "text-[7px] font-black text-white uppercase" }, "Mudar")
-                        )
-                    ]),
-                    el('div', null,
-                        el('h2', { className: "text-xl md:text-2xl font-black uppercase tracking-tighter text-white" }, characterName),
-                        el('p', { className: "text-slate-500 text-[10px] font-bold uppercase tracking-widest italic" }, characterSheetData.info?.['Classe'] || 'Aventureiro')
-                    )
-                ]),
-                // Botão de Busca Rápida (Command Palette Ctrl+K)
-                el('button', {
-                    key: 'sheet-cmd-btn',
-                    onClick: onOpenCommandPalette,
-                    className: "hidden md:flex items-center gap-3 bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 hover:border-amber-500/50 px-4 py-2 rounded-2xl text-left transition-all shadow-inner group cursor-pointer"
-                }, [
-                    el('span', { className: "text-amber-500 text-sm group-hover:scale-110 transition-transform" }, "🔍"),
-                    el('span', { className: "text-slate-400 group-hover:text-slate-200 text-xs font-semibold" }, "Buscar magia, monstro ou rolar dados..."),
-                    el('div', { className: "flex items-center gap-1 text-[9px] font-black text-slate-400 bg-slate-900 border border-slate-700/80 px-2 py-0.5 rounded-lg ml-2" }, [
-                        el('span', null, "Ctrl"),
-                        el('span', null, "+"),
-                        el('span', null, "K")
-                    ])
-                ]),
-                // Menu Desktop (Premium VTT Glass Command Bar)
-                el('div', { className: "hidden lg:flex gap-3 items-center z-[100]" }, [
-                    // Group: Exploração
-                    el('div', { className: "group relative" }, [
-                        el('button', { className: "bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 hover:text-emerald-200 border border-emerald-500/30 px-4 py-2.5 rounded-2xl transition-all duration-300 flex items-center gap-2.5 shadow-[0_0_15px_rgba(16,185,129,0.1)] hover:shadow-[0_0_20px_rgba(16,185,129,0.25)] hover:scale-105 active:scale-95 text-[10px] font-black uppercase tracking-widest" }, [el('span', { className: "text-base drop-shadow-[0_0_5px_rgba(16,185,129,0.5)]" }, "🗺️"), "Exploração"]),
-                        el('div', { className: "absolute top-full mt-3 left-0 w-52 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2.5 z-[100] transform origin-top group-hover:scale-100 scale-95 duration-200" }, [
-                            el('button', { onClick: () => setIsBattlemapOpen(true), className: "w-full text-left px-5 py-3 hover:bg-emerald-500/10 border-l-2 border-l-transparent hover:border-l-emerald-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-emerald-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "🗺️"), "Mapa de Batalha"]),
-                            el('button', { onClick: () => setIsWorldMapOpen(true), className: "w-full text-left px-5 py-3 hover:bg-emerald-500/10 border-l-2 border-l-transparent hover:border-l-emerald-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-emerald-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "🌍"), "Atlas Global"])
-                        ])
-                    ]),
-                    
-                    // Group: Mecânicas
-                    el('div', { className: "group relative" }, [
-                        el('button', { className: "bg-purple-950/40 hover:bg-purple-900/60 text-purple-400 hover:text-purple-200 border border-purple-500/30 px-4 py-2.5 rounded-2xl transition-all duration-300 flex items-center gap-2.5 shadow-[0_0_15px_rgba(139,92,246,0.1)] hover:shadow-[0_0_20px_rgba(139,92,246,0.25)] hover:scale-105 active:scale-95 text-[10px] font-black uppercase tracking-widest" }, [el('span', { className: "text-base drop-shadow-[0_0_5px_rgba(139,92,246,0.5)]" }, "🎭"), "Mecânicas"]),
-                        el('div', { className: "absolute top-full mt-3 left-0 w-52 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2.5 z-[100] transform origin-top group-hover:scale-100 scale-95 duration-200" }, [
-                            el('button', { onClick: onToggleTree, className: "w-full text-left px-5 py-3 hover:bg-purple-500/10 border-l-2 border-l-transparent hover:border-l-purple-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-purple-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "⭐"), "Talentos"]),
-                            el('button', { onClick: () => setIsBargainOpen(true), className: "w-full text-left px-5 py-3 hover:bg-purple-500/10 border-l-2 border-l-transparent hover:border-l-purple-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-red-400 transition-all duration-200" }, [el('span', { className: "text-base" }, "👺"), "Barganhas"])
-                        ])
-                    ]),
-
-                    // Group: Customização
-                    el('div', { className: "group relative" }, [
-                        el('button', { className: "bg-pink-950/40 hover:bg-pink-900/60 text-pink-400 hover:text-pink-200 border border-pink-500/30 px-4 py-2.5 rounded-2xl transition-all duration-300 flex items-center gap-2.5 shadow-[0_0_15px_rgba(236,72,153,0.1)] hover:shadow-[0_0_20px_rgba(236,72,153,0.25)] hover:scale-105 active:scale-95 text-[10px] font-black uppercase tracking-widest" }, [el('span', { className: "text-base drop-shadow-[0_0_5px_rgba(236,72,153,0.5)]" }, "🎨"), "Estética"]),
-                        el('div', { className: "absolute top-full mt-3 left-0 w-52 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2.5 z-[100] transform origin-top group-hover:scale-100 scale-95 duration-200" }, [
-                            el('button', { onClick: () => setRollingModalOpen(true), className: "w-full text-left px-5 py-3 hover:bg-pink-500/10 border-l-2 border-l-transparent hover:border-l-pink-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-pink-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "🎲"), "Skins de Dados"]),
-                            el('button', { onClick: () => setShowThemeModal(true), className: "w-full text-left px-5 py-3 hover:bg-pink-500/10 border-l-2 border-l-transparent hover:border-l-pink-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-pink-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "🎨"), "Tema da Ficha"])
-                        ])
-                    ]),
-
-                    // Group: Conhecimento
-                    el('div', { className: "group relative" }, [
-                        el('button', { className: "bg-amber-950/40 hover:bg-amber-900/60 text-amber-400 hover:text-amber-200 border border-amber-500/30 px-4 py-2.5 rounded-2xl transition-all duration-300 flex items-center gap-2.5 shadow-[0_0_15px_rgba(245,158,11,0.15)] hover:shadow-[0_0_20px_rgba(245,158,11,0.3)] hover:scale-105 active:scale-95 text-[10px] font-black uppercase tracking-widest" }, [el('span', { className: "text-base drop-shadow-[0_0_5px_rgba(245,158,11,0.5)]" }, "📖"), "Sabedoria"]),
-                        el('div', { className: "absolute top-full mt-3 left-0 w-52 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2.5 z-[100] transform origin-top group-hover:scale-100 scale-95 duration-200" }, [
-                            el('button', { onClick: onOpenMentor, className: "w-full text-left px-5 py-3 hover:bg-amber-500/10 border-l-2 border-l-transparent hover:border-l-amber-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-amber-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "🧠"), "O Mentor"]),
-                            el('button', { onClick: () => setIsLibraryOpen(true), className: "w-full text-left px-5 py-3 hover:bg-amber-500/10 border-l-2 border-l-transparent hover:border-l-amber-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-amber-200 transition-all duration-200" }, [el('span', { className: "text-base" }, "📚"), "Biblioteca"]),
-                            el('button', { onClick: () => setShowTutorial(true), className: "w-full text-left px-5 py-3 hover:bg-amber-500/10 border-l-2 border-l-transparent hover:border-l-amber-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-amber-200 transition-all duration-200 border-t border-slate-800/80 mt-1 pt-3" }, [el('span', { className: "text-base" }, "❓"), "Ajuda / Tutorial"])
-                        ])
-                    ]),
-
-                    // Group: Configurações
-                    el('div', { className: "group relative ml-2" }, [
-                        el('button', { className: "w-11 h-11 bg-slate-900/80 hover:bg-slate-800 text-slate-400 hover:text-white rounded-2xl border border-slate-700/80 hover:border-amber-500/50 flex items-center justify-center transition-all duration-200 shadow-lg hover:scale-105 active:scale-95" }, "⚙️"),
-                        el('div', { className: "absolute top-full mt-3 right-0 w-48 bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2.5 z-[100] transform origin-top group-hover:scale-100 scale-95 duration-200" }, [
-                            el('button', { onClick: () => setIsPinModalOpen(true), className: "w-full text-left px-5 py-3 hover:bg-slate-800/80 border-l-2 border-l-transparent hover:border-l-slate-400 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white transition-all duration-200" }, [el('span', { className: "text-base" }, "🔒"), "Definir PIN"]),
-                            el('button', { onClick: onOpenAudioSettings, className: "w-full text-left px-5 py-3 hover:bg-slate-800/80 border-l-2 border-l-transparent hover:border-l-amber-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white transition-all duration-200 border-t border-slate-800/80" }, [el('span', { className: "text-base" }, "🔊"), "Sons"]),
-                            el('button', { onClick: onRequestDelete, className: "w-full text-left px-5 py-3 hover:bg-red-500/10 border-l-2 border-l-transparent hover:border-l-red-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-red-400 hover:text-red-300 transition-all duration-200 border-t border-slate-800/80 mt-1 pt-3" }, [el('span', { className: "text-base" }, "🗑️"), "Excluir Ficha"])
-                        ])
-                    ]),
-
-                    // Botão Fechar
-                    el('button', {
-                        onClick: onBack,
-                        className: "w-11 h-11 bg-slate-900/80 hover:bg-red-600/20 hover:text-red-400 text-slate-400 rounded-2xl border border-slate-700/80 hover:border-red-500/50 flex items-center justify-center transition-all duration-200 shadow-lg ml-2 hover:scale-105 active:scale-95"
-                    }, "✕")
-                ]),
-                // Botão Hamburguer (Mobile Only)
-                el('button', {
-                    className: "lg:hidden w-10 h-10 bg-slate-800 rounded-xl flex items-center justify-center text-xl text-amber-500 border border-slate-700",
-                    onClick: () => setIsMobileMenuOpen(true)
-                }, "☰")
-            )
-        ),
-
-        // --- MENU MOBILE (OVERLAY) ---
-        isMobileMenuOpen && el('div', { className: "fixed inset-0 z-[1000] bg-slate-950/95 backdrop-blur-xl p-6 md:p-8 flex flex-col gap-6 animate-fade-in overflow-y-auto custom-scrollbar pb-10" }, [
-            el('div', { className: "flex justify-between items-center mb-2 sticky top-0 bg-slate-950/95 pt-2 pb-4 z-10 border-b border-slate-800" }, [
-                el('h3', { className: "text-amber-500 font-black uppercase tracking-[0.2em] text-sm" }, "Menu de Navegação"),
-                el('button', { className: "text-slate-500 hover:text-white text-3xl", onClick: () => setIsMobileMenuOpen(false) }, "✕")
-            ]),
-            
-            // Mapas
-            el('div', null, [
-                el('h4', { className: "text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 flex items-center gap-2" }, [el('span',null,"🗺️"), "Exploração"]),
-                el('div', { className: "grid grid-cols-2 gap-3" }, [
-                    el('button', { onClick: () => { setIsBattlemapOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-emerald-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-emerald-400 hover:bg-emerald-900/20" }, [el('span', { className: "text-2xl" }, "🗺️"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Batalha")]),
-                    el('button', { onClick: () => { setIsWorldMapOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-emerald-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-emerald-400 hover:bg-emerald-900/20" }, [el('span', { className: "text-2xl" }, "🌍"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Atlas")])
-                ])
-            ]),
-
-            // Personagem
-            el('div', null, [
-                el('h4', { className: "text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 flex items-center gap-2" }, [el('span',null,"🎭"), "Mecânicas"]),
-                el('div', { className: "grid grid-cols-2 gap-3" }, [
-                    el('button', { onClick: () => { onToggleTree(); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-purple-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-purple-400 hover:bg-purple-900/20" }, [el('span', { className: "text-2xl" }, "⭐"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Talentos")]),
-                    el('button', { onClick: () => { setIsBargainOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-red-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-red-400 hover:bg-red-900/20" }, [el('span', { className: "text-2xl" }, "👺"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Barganhas")])
-                ])
-            ]),
-
-            // Customização
-            el('div', null, [
-                el('h4', { className: "text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 flex items-center gap-2" }, [el('span',null,"🎨"), "Estética"]),
-                el('div', { className: "grid grid-cols-2 gap-3" }, [
-                    el('button', { onClick: () => { setRollingModalOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-pink-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-pink-400 hover:bg-pink-900/20" }, [el('span', { className: "text-2xl" }, "🎲"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Skins de Dados")]),
-                    el('button', { onClick: () => { setShowThemeModal(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-pink-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-pink-400 hover:bg-pink-900/20" }, [el('span', { className: "text-2xl" }, "🎨"), el('span', { className: "text-[9px] font-bold uppercase tracking-widest text-center" }, "Tema da Ficha")])
-                ])
-            ]),
-
-            // Conhecimento
-            el('div', null, [
-                el('h4', { className: "text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 flex items-center gap-2" }, [el('span',null,"📖"), "Sabedoria"]),
-                el('div', { className: "grid grid-cols-3 gap-3" }, [
-                    el('button', { onClick: () => { onOpenMentor(); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-amber-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-amber-400 hover:bg-amber-900/20" }, [el('span', { className: "text-2xl" }, "🧠"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Mentor")]),
-                    el('button', { onClick: () => { setIsLibraryOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-amber-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-amber-400 hover:bg-amber-900/20" }, [el('span', { className: "text-2xl" }, "📚"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Biblioteca")]),
-                    el('button', { onClick: () => { setShowTutorial(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-amber-600/30 p-4 rounded-xl flex flex-col items-center gap-2 text-amber-400 hover:bg-amber-900/20" }, [el('span', { className: "text-2xl" }, "❓"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Ajuda")])
-                ])
-            ]),
-
-            // Configurações e Sair
-            el('div', { className: "mt-4 pt-4 border-t border-slate-800" }, [
-                el('div', { className: "grid grid-cols-4 gap-2" }, [
-                    el('button', { onClick: () => { setIsPinModalOpen(true); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-slate-700 p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-300 hover:bg-slate-800" }, [el('span', { className: "text-xl" }, "🔒"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "PIN")]),
-                    el('button', { onClick: () => { onOpenAudioSettings(); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-slate-700 p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-slate-300 hover:bg-slate-800" }, [el('span', { className: "text-xl" }, "🔊"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Sons")]),
-                    el('button', { onClick: () => { onRequestDelete(); setIsMobileMenuOpen(false); }, className: "bg-slate-900 border border-red-900/50 p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-red-500 hover:bg-red-900/20" }, [el('span', { className: "text-xl" }, "🗑️"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Excluir")]),
-                    el('button', { onClick: onBack, className: "bg-slate-800 hover:bg-slate-700 p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-white shadow-lg" }, [el('span', { className: "text-xl" }, "🚪"), el('span', { className: "text-[8px] font-bold uppercase tracking-widest text-center" }, "Sair")])
-                ])
-            ])
-        ]),
+        // --- DOCK DE NAVEGAÇÃO FLUTUANTE DO JOGADOR ---
+        el(ModernNavDock, {
+            key: 'player-nav-dock',
+            isMaster: false,
+            characterName: characterName,
+            characterImageUrl: characterImageUrl,
+            characterClass: characterSheetData?.info?.['Classe'] || 'Aventureiro',
+            onUpdateImage: onUpdateImage ? (url) => onUpdateImage(parseImageUrl(url)) : null,
+            onBack: onBack,
+            onOpenSearch: onOpenCommandPalette,
+            onOpenBattlemap: () => setIsBattlemapOpen(true),
+            onOpenWorldMap: () => setIsWorldMapOpen(true),
+            onOpenSpells: () => {
+                const elSpell = document.getElementById('secao-grimorio-magias') || document.querySelector('[data-section="spells"]');
+                if (elSpell) elSpell.scrollIntoView({ behavior: 'smooth' });
+                else window.dispatchEvent(new CustomEvent('open-system-spells'));
+            },
+            onOpenLibrary: () => setIsLibraryOpen(true),
+            onOpenCrafting: onOpenCrafting,
+            onOpenShop: onOpenShop,
+            onOpenDiceSettings: () => setRollingModalOpen(true),
+            onOpenMentor: onOpenMentor,
+            onOpenAudioSettings: onOpenAudioSettings,
+            onToggleTree: onToggleTree,
+            onOpenThemeModal: () => setShowThemeModal(true),
+            onOpenPin: () => setIsPinModalOpen(true),
+            onRequestDelete: onRequestDelete,
+            onRest: handleDescansoLongo,
+            onOpenTutorial: () => setShowTutorial(true),
+            onOpenBargain: () => setIsBargainOpen(true),
+            isShopEnabled: sessionState?.isShopEnabled || false
+        }),
 
         // --- CONTEÚDO PRINCIPAL ---
-        el('main', { key: 'sheet-main', className: "max-w-7xl mx-auto p-4 md:p-6 space-y-6 md:space-y-10" },
+        el('main', { key: 'sheet-main', className: "max-w-7xl mx-auto p-4 md:p-6 pt-20 md:pt-24 space-y-6 md:space-y-10" },
             // --- BLOCO 1: INFORMAÇÕES INICIAIS ---
             el('div', { className: "bg-slate-900 border-2 border-slate-800 p-4 md:p-6 rounded-[2rem] md:rounded-[2.5rem] shadow-xl" },
                 el('div', { className: "grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6" },
