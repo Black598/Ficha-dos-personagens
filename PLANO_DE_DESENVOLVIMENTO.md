@@ -15,6 +15,11 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 ---
 
 ## 🎨 EM ANDAMENTO
+- ao entrar pela primeira vez ou como visitante, mostrar todas as campanhas existentes na base de dados, mastrar as com senha pedir senha para entrar, dentro das publicas, na sala do mestre é possivel alterar a visibilidade da campanha para publica ou privada, como também definir se tem senha ou não e alterar a senha da campanha, definir também se você é o mestre dessa campanha e precisar logar apenas uma vez com a senha do mestre. 
+- Verificar se tem como deixar o login via google do firebase sem ser popup
+- ao entrar pela primeira vez ou como visitante, mostrar um passo a passo de como usar o site. 
+- a ideia de criar mais sessões é uma boa ideia, mas pode ser muita coisa para a pessoa gerenciar, o ideal seria ter uma forma de separar por campanha e dentro da campanha ter as sessões, ou só uma sessão por campanha. (ainda não realizar, estudando a possibilidade)
+- voice chat e video chat, compartilhar tela e mais opções (ainda não realizar, estudando a possibilidade)
 
 ---
 

@@ -182,10 +182,13 @@ function App() {
 
   useEffect(() => { 
     localStorage.setItem('selected_rpg', currentAppId); 
-    setIsMasterAuthenticated(false); 
-    setAuthenticatedCharacters([]); // Reseta autenticações ao trocar de sala
+    const isMasterSaved = localStorage.getItem('master_auth_' + currentAppId) === 'true' || 
+      localStorage.getItem('global_master_auth') === 'true' || 
+      !!userProfile?.isGlobalMaster;
+    setIsMasterAuthenticated(isMasterSaved); 
+    setAuthenticatedCharacters([]); // Reseta autenticações de personagens ao trocar de sala
     setSessionState(DEFAULT_SESSION_STATE); // Limpa o estado da sessão imediatamente ao trocar de sala para evitar vazamento entre campanhas
-  }, [currentAppId]);
+  }, [currentAppId, userProfile]);
 
   // Sincronização de Sessão (Real-time)
   useEffect(() => {
@@ -440,7 +443,14 @@ function App() {
   const onEnterRoom = async (roomId, passwordProvided = null) => {
     const campaign = campaigns.find(c => c.id === roomId);
     if (!campaign) return false;
-    if (campaign.hasPassword) {
+
+    // Se for o Mestre reconhecido desta sala ou Master Global, entra direto!
+    const isMasterKnown = isMasterAuthenticated || 
+      localStorage.getItem('master_auth_' + roomId) === 'true' || 
+      localStorage.getItem('global_master_auth') === 'true' || 
+      !!userProfile?.isGlobalMaster;
+
+    if (!isMasterKnown && campaign.hasPassword) {
         const snap = await db.collection('artifacts').doc(roomId).collection('public').doc('data').collection('global').doc('session').get();
         const correct = snap.data()?.roomPassword;
         if (correct) {
@@ -529,8 +539,16 @@ function App() {
 
   const selectCharacter = async (name) => {
     if (name.toLowerCase() === 'mestre') {
-      if (isMasterAuthenticated) {
-        setCharacterName('Mestre'); setView('master'); return;
+      const isMasterSaved = isMasterAuthenticated || 
+        localStorage.getItem('master_auth_' + currentAppId) === 'true' || 
+        localStorage.getItem('global_master_auth') === 'true' || 
+        !!userProfile?.isGlobalMaster;
+
+      if (isMasterSaved) {
+        setIsMasterAuthenticated(true);
+        setCharacterName('Mestre'); 
+        setView('master'); 
+        return;
       }
 
       const vaultSnap = await db.collection('artifacts').doc(currentAppId).collection('public').doc('data').collection('global').doc('vault').get();
@@ -548,8 +566,10 @@ function App() {
       }
       
       if (passCorrect) {
+        localStorage.setItem('master_auth_' + currentAppId, 'true');
         setIsMasterAuthenticated(true);
-        setCharacterName('Mestre'); setView('master'); 
+        setCharacterName('Mestre'); 
+        setView('master'); 
       }
       return;
     }
@@ -1057,6 +1077,20 @@ function App() {
           saveCharacter(characterName, { ...characterData, pin });
           alert("PIN atualizado com sucesso!");
         }
+      },
+      claimMaster: async () => {
+        const key = prompt('Chave Mestra Global:');
+        if (!key) return;
+        const snap = await db.collection('artifacts').doc('global_directory').collection('public').doc('master_config').get();
+        const globalKey = snap.data()?.masterKey;
+        if (!globalKey || key !== globalKey) return alert('Chave inválida.');
+        if (user && !user.isAnonymous) {
+          await db.collection('users').doc(user.uid).set({ isGlobalMaster: true }, { merge: true });
+        }
+        localStorage.setItem('global_master_auth', 'true');
+        setUserProfile(prev => ({ ...(prev || {}), isGlobalMaster: true }));
+        setIsMasterAuthenticated(true);
+        alert('👑 Privilégios de Master Global ativados com sucesso neste navegador!');
       }
     }
   });
@@ -1166,8 +1200,13 @@ function App() {
         const snap = await db.collection('artifacts').doc('global_directory').collection('public').doc('master_config').get();
         const globalKey = snap.data()?.masterKey;
         if (!globalKey || key !== globalKey) return alert('Chave inválida.');
-        await db.collection('users').doc(user.uid).set({ isGlobalMaster: true }, { merge: true });
-        alert('Privilégios de Master Global ativados!');
+        if (user && !user.isAnonymous) {
+          await db.collection('users').doc(user.uid).set({ isGlobalMaster: true }, { merge: true });
+        }
+        localStorage.setItem('global_master_auth', 'true');
+        setUserProfile(prev => ({ ...(prev || {}), isGlobalMaster: true }));
+        setIsMasterAuthenticated(true);
+        alert('👑 Privilégios de Master Global ativados com sucesso neste navegador!');
       },
       onRequestAccess: async (campId) => {
         const camp = campaigns.find(c => c.id === campId);
@@ -1196,6 +1235,13 @@ function App() {
     allCharacters, 
     rollHistory, 
     onBack: () => setView('login'), 
+    campaigns,
+    onDisconnectMaster: () => {
+      localStorage.removeItem('master_auth_' + currentAppId);
+      setIsMasterAuthenticated(false);
+      setView('login');
+      alert("Sessão de Mestre desconectada deste navegador com sucesso.");
+    },
     updateCharacterXP, 
     updateCharacterConditions, 
     updateCharacterHP, 

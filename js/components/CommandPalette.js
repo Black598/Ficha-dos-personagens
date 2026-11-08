@@ -148,6 +148,18 @@ export function CommandPalette({
             });
         }
 
+        if (q.startsWith('/master') || q.startsWith('/chave')) {
+            items.push({
+                id: 'cmd-claim-master',
+                category: '⚡ Comandos Rápidos',
+                title: '/master • Inserir Chave Mestra',
+                subtitle: 'Ativa privilégios de Master Global nesta máquina',
+                icon: '🗝️',
+                badge: 'Mestre',
+                action: () => { navigation.claimMaster?.(); onClose(); }
+            });
+        }
+
         if (q.startsWith('/clima') && isMaster) {
             const climas = [
                 { id: 'chuva', env: 'rain', label: 'Chuva', icon: '🌧️' },

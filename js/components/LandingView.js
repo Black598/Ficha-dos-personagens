@@ -18,7 +18,7 @@ export function LandingView({
     onOpenPatchNotes,
 }) {
     const el = React.createElement;
-    const { useState } = React;
+    const { useState, useEffect, useRef } = React;
     const [activeTab, setActiveTab] = useState('campaigns'); // 'campaigns' ou 'my-heroes'
     const [isCreating, setIsCreating] = useState(false);
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
@@ -28,10 +28,38 @@ export function LandingView({
     const [enteredPassword, setEnteredPassword] = useState('');
     const [passwordError, setPasswordError] = useState('');
     const [copiedId, setCopiedId] = useState(null);
+    const titleClickCountRef = useRef(0);
+    const titleClickTimerRef = useRef(null);
 
     const isAnonymous = !user || user.isAnonymous;
     const isMaster = userProfile?.isGlobalMaster || false;
     const myCharacters = userProfile?.myCharacters || [];
+
+    // Atalho Secreto no Teclado: Ctrl + Shift + M para reivindicar Chave Mestra
+    useEffect(() => {
+        const handleKeyDown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
+                e.preventDefault();
+                onClaimMaster?.();
+            }
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [onClaimMaster]);
+
+    // Gatilho secreto: 3 cliques rápidos no título da Landing abrem o prompt de Chave Mestra
+    const handleSecretTitleClick = () => {
+        titleClickCountRef.current += 1;
+        if (titleClickTimerRef.current) clearTimeout(titleClickTimerRef.current);
+        if (titleClickCountRef.current >= 3) {
+            titleClickCountRef.current = 0;
+            onClaimMaster?.();
+        } else {
+            titleClickTimerRef.current = setTimeout(() => {
+                titleClickCountRef.current = 0;
+            }, 800);
+        }
+    };
 
     const handleCopyId = (e, id) => {
         e.stopPropagation();
@@ -54,8 +82,16 @@ export function LandingView({
         return acc;
     }, {});
 
-    // Mostra todas as campanhas cadastradas para qualquer usuário navegar e entrar
-    const visibleCampaigns = campaigns;
+    // Filtra campanhas visíveis:
+    // - Master Global vê todas as salas (públicas e privadas).
+    // - Usuários comuns/visitantes veem todas as campanhas públicas (isPublic !== false).
+    // - Salas privadas só aparecem para quem já possui herói nela ou pelo Mestre.
+    const visibleCampaigns = campaigns.filter(camp => {
+        if (isMaster) return true;
+        const userHasChar = myCharacters.some(h => h.campaignId === camp.id);
+        if (userHasChar) return true;
+        return camp.isPublic !== false;
+    });
 
     return el('div', { 
         className: "min-h-screen bg-slate-950 flex flex-col items-center justify-start p-4 md:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/15 via-slate-950 to-slate-950 relative overflow-x-hidden text-slate-100" 
@@ -111,17 +147,6 @@ export function LandingView({
                     "Notes"
                 ]),
 
-                // Botão de Reivindicar Master Global (se não for ainda)
-                !isMaster && el('button', {
-                    onClick: onClaimMaster,
-                    className: "px-3 py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95",
-                    title: "Ativar privilégios de Master Global com a Chave Mestra"
-                }, [
-                    el('span', null, "🔑"),
-                    el('span', { className: "hidden sm:inline" }, "Chave"),
-                    "Master"
-                ]),
-
                 // Botão Login / Criar Conta (se for anônimo)
                 isAnonymous ? el('button', {
                     onClick: onOpenAuth,
@@ -147,7 +172,7 @@ export function LandingView({
         }, [
             // Header e Seletor de Abas
             el('div', { className: "flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4" }, [
-                el('div', null, [
+                el('div', { onClick: handleSecretTitleClick, className: "cursor-pointer select-none", title: "Painel de Aventuras" }, [
                     el('div', { className: "inline-flex items-center gap-2 px-3.5 py-1.5 bg-amber-500/10 rounded-full border border-amber-500/30 mb-2" }, [
                         el('span', { className: "w-2 h-2 rounded-full bg-amber-400 animate-pulse" }),
                         el('span', { className: "text-amber-400 text-xs font-black uppercase tracking-widest" }, "VTT RPG SYSTEM v3.5")
@@ -242,12 +267,18 @@ export function LandingView({
                                     }, camp.id === 'rpg-default' ? '⚔️' : '🏰'),
                                     
                                     el('div', { className: "flex flex-wrap items-center gap-1.5 justify-end" }, [
+                                        camp.isPublic === false && el('span', {
+                                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-purple-950/40 text-purple-300 border border-purple-500/30 flex items-center gap-1 shadow-sm",
+                                            title: "Campanha Oculta do Hub Público"
+                                        }, ["👁️‍🗨️", "Oculta"]),
+
                                         camp.hasPassword ? el('span', { 
                                             className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center gap-1 shadow-sm",
                                             title: "Campanha Protegida por Senha" 
-                                        }, ["🔒", "Privada"]) : el('span', {
-                                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 shadow-sm"
-                                        }, ["🌐", "Pública"]),
+                                        }, ["🔒", "Com Senha"]) : el('span', {
+                                            className: "text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 shadow-sm",
+                                            title: "Entrada Livre (Sem Senha)"
+                                        }, ["🌐", "Aberta"]),
 
                                         el('span', { className: `text-[9px] font-black uppercase px-2 py-0.5 rounded-lg border ${
                                             camp.id === 'rpg-default' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' : 'bg-slate-800 text-slate-400 border-slate-700'
@@ -362,6 +393,19 @@ export function LandingView({
                         )
                     ]))
                 )
+            ]),
+
+            // Rodapé minimalista com atalho discreto para o Mestre
+            el('footer', { className: "mt-8 pt-4 border-t border-slate-900/80 flex flex-wrap items-center justify-between gap-4 text-[11px] text-slate-600 select-none" }, [
+                el('span', null, "VTT RPG System • Todas as salas salvas em nuvem"),
+                el('button', {
+                    onClick: onClaimMaster,
+                    className: "hover:text-slate-400 transition-colors font-mono flex items-center gap-1.5 opacity-30 hover:opacity-100",
+                    title: "Chave Mestra Global (ou use Ctrl + Shift + M)"
+                }, [
+                    el('span', { className: "text-xs" }, "🗝️"),
+                    el('span', null, "Acesso Master")
+                ])
             ])
         ]),
 

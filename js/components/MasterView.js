@@ -83,6 +83,8 @@ export function MasterView({
     currentAppId,
     deleteCampaign,
     onOpenShop,
+    campaigns = [],
+    onDisconnectMaster,
     onOpenAudioSettings,
     onOpenCommandPalette,
     onApproveClaim,
@@ -1177,20 +1179,99 @@ export function MasterView({
                         )
                     ]),
 
-                    el('div', { className: "bg-slate-950/50 p-6 rounded-2xl border border-slate-800" }, [
-                        el('p', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2" }, "ID da Campanha Atual"),
-                        el('p', { className: "text-xs font-mono text-amber-500" }, currentAppId)
+                    el('div', { className: "bg-slate-950/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between" }, [
+                        el('div', null, [
+                            el('p', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1" }, "ID da Campanha Atual"),
+                            el('p', { className: "text-xs font-mono text-amber-500 font-bold" }, currentAppId)
+                        ]),
+                        el('button', {
+                            onClick: () => {
+                                navigator.clipboard.writeText(currentAppId);
+                                alert("ID da campanha copiado para a área de transferência!");
+                            },
+                            className: "px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-[10px] font-bold border border-slate-800 transition-all flex items-center gap-1.5"
+                        }, ["📋", "Copiar ID"])
                     ]),
+
+                    // 1. CONTROLE DE VISIBILIDADE NO HUB PRINCIPAL (PÚBLICA vs PRIVADA / OCULTA)
+                    (() => {
+                        const currentCamp = (campaigns || []).find(c => c.id === currentAppId);
+                        const isPublic = currentCamp?.isPublic !== false;
+
+                        return el('div', { className: "bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-4" }, [
+                            el('div', { className: "flex items-center justify-between" }, [
+                                el('div', null, [
+                                    el('p', { className: "text-[10px] font-black text-amber-400 uppercase tracking-widest" }, "Visibilidade no Painel Principal"),
+                                    el('p', { className: "text-[9px] text-slate-400 mt-0.5" }, 
+                                        isPublic 
+                                            ? "Campanha pública: qualquer visitante vê o card na Landing." 
+                                            : "Campanha oculta: apenas jogadores que digitarem o ID ou já estiverem na sala entram."
+                                    )
+                                ]),
+                                el('span', { 
+                                    className: `text-[10px] font-black uppercase px-2.5 py-1 rounded-lg border ${
+                                        isPublic 
+                                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' 
+                                            : 'bg-purple-500/20 text-purple-300 border-purple-500/40'
+                                    }` 
+                                }, isPublic ? "🌐 Pública" : "👁️‍🗨️ Privada / Oculta")
+                            ]),
+
+                            el('div', { className: "flex gap-2" }, [
+                                el('button', {
+                                    onClick: async () => {
+                                        try {
+                                            const snap = await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
+                                            if (snap.exists) {
+                                                const list = (snap.data().list || []).map(c => c.id === currentAppId ? { ...c, isPublic: true } : c);
+                                                await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list }, { merge: true });
+                                            }
+                                            alert("Campanha definida como PÚBLICA (visível para todos na Landing)!");
+                                        } catch (err) {
+                                            console.error(err);
+                                            alert("Erro ao alterar visibilidade.");
+                                        }
+                                    },
+                                    className: `flex-1 py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5 ${
+                                        isPublic 
+                                            ? 'bg-emerald-600 text-white border-emerald-500 shadow-md' 
+                                            : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-slate-800 hover:text-white'
+                                    }`
+                                }, ["🌐", "Tornar Pública"]),
+
+                                el('button', {
+                                    onClick: async () => {
+                                        try {
+                                            const snap = await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
+                                            if (snap.exists) {
+                                                const list = (snap.data().list || []).map(c => c.id === currentAppId ? { ...c, isPublic: false } : c);
+                                                await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').set({ list }, { merge: true });
+                                            }
+                                            alert("Campanha definida como PRIVADA / OCULTA (não aparece na Landing para visitantes)!");
+                                        } catch (err) {
+                                            console.error(err);
+                                            alert("Erro ao alterar visibilidade.");
+                                        }
+                                    },
+                                    className: `flex-1 py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5 ${
+                                        !isPublic 
+                                            ? 'bg-purple-600 text-white border-purple-500 shadow-md' 
+                                            : 'bg-slate-900 hover:bg-slate-800 text-slate-400 border-slate-800 hover:text-white'
+                                    }`
+                                }, ["👁️‍🗨️", "Tornar Privada (Oculta)"])
+                            ])
+                        ]);
+                    })(),
                     
-                    // CONTROLE DE SENHA DA SALA (LIGAR / DESLIGAR / DEFINIR)
+                    // 2. CONTROLE DE SENHA DA SALA (LIGAR / DESLIGAR / DEFINIR)
                     el('div', { className: "bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-4" }, [
                         el('div', { className: "flex items-center justify-between" }, [
                             el('div', null, [
-                                el('p', { className: "text-[10px] font-black text-amber-400 uppercase tracking-widest" }, "Proteção por Senha da Sala"),
+                                el('p', { className: "text-[10px] font-black text-amber-400 uppercase tracking-widest" }, "Proteção por Senha da Sala (Jogadores)"),
                                 el('p', { className: "text-[9px] text-slate-400 mt-0.5" }, 
                                     sessionState.roomPassword 
-                                        ? "Sala protegida por senha para jogadores entrarem." 
-                                        : "Sala pública (qualquer um entra com 1 clique)."
+                                        ? "Sala protegida: jogadores devem digitar a senha para entrar." 
+                                        : "Entrada livre: jogadores entram com 1 clique sem senha."
                                 )
                             ]),
                             el('span', { 
@@ -1199,14 +1280,14 @@ export function MasterView({
                                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' 
                                         : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                                 }` 
-                            }, sessionState.roomPassword ? "🔒 Com Senha" : "🌐 Pública")
+                            }, sessionState.roomPassword ? "🔒 Com Senha" : "🌐 Sem Senha")
                         ]),
 
                         el('div', { className: "flex gap-2" }, [
                             el('input', {
                                 id: 'room-pass-input-unique',
                                 type: 'password',
-                                placeholder: sessionState.roomPassword ? 'Digite para alterar a senha...' : 'Digite para definir uma senha...',
+                                placeholder: sessionState.roomPassword ? 'Digite nova senha da sala...' : 'Digite para definir uma senha...',
                                 defaultValue: sessionState.roomPassword || '',
                                 className: "flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50"
                             }),
@@ -1224,13 +1305,13 @@ export function MasterView({
                                     } catch (err) {
                                         console.error("Erro ao sincronizar diretório global:", err);
                                     }
-                                    alert(pass ? "Senha da sala definida e ativada!" : "Senha removida! A sala agora é pública.");
+                                    alert(pass ? "Senha da sala definida e ativada!" : "Senha removida! A sala agora é de entrada livre.");
                                 },
                                 className: "bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase transition-all shadow-md"
                             }, "Salvar"),
                             sessionState.roomPassword && el('button', {
                                 onClick: async () => {
-                                    if (!confirm("Deseja desligar a senha e tornar esta sala pública?")) return;
+                                    if (!confirm("Deseja desligar a senha e tornar esta sala pública e sem senha?")) return;
                                     await updateSessionState({ roomPassword: '' });
                                     try {
                                         const snap = await firebase.firestore().collection('artifacts').doc('global_directory').collection('public').doc('campaign_list').get();
@@ -1243,15 +1324,40 @@ export function MasterView({
                                     }
                                     const input = document.getElementById('room-pass-input-unique');
                                     if (input) input.value = '';
-                                    alert("Senha desativada! Sala agora é pública.");
+                                    alert("Senha desativada! Sala agora não requer senha dos jogadores.");
                                 },
                                 className: "bg-red-950/40 hover:bg-red-900/60 text-red-400 border border-red-500/40 font-black px-3 py-2 rounded-xl text-[10px] uppercase transition-all"
                             }, "Desligar Senha")
                         ])
                     ]),
+
+                    // 3. IDENTIDADE E AUTENTICAÇÃO PERMANENTE DO MESTRE (LOGAR 1 VEZ)
+                    el('div', { className: "bg-slate-950/60 p-6 rounded-2xl border border-amber-500/30 space-y-3" }, [
+                        el('div', { className: "flex items-center justify-between" }, [
+                            el('div', null, [
+                                el('p', { className: "text-[10px] font-black text-amber-400 uppercase tracking-widest flex items-center gap-1.5" }, [
+                                    el('span', null, "👑"),
+                                    "Mestre Desta Campanha (Sessão Automática)"
+                                ]),
+                                el('p', { className: "text-[9px] text-slate-400 mt-0.5" }, 
+                                    "Seu acesso de Mestre está ativo e lembrado neste navegador. Você entra direto sem precisar digitar a senha novamente."
+                                )
+                            ]),
+                            onDisconnectMaster && el('button', {
+                                onClick: () => {
+                                    if (confirm("Deseja desconectar sua credencial de Mestre deste navegador? Na próxima vez, será necessário digitar a senha de Mestre.")) {
+                                        onDisconnectMaster();
+                                    }
+                                },
+                                className: "px-3 py-1.5 bg-slate-900 hover:bg-red-950/50 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/40 rounded-xl text-[9px] font-black uppercase transition-all"
+                            }, "Desconectar Mestre")
+                        ])
+                    ]),
                     
+                    // 4. SENHA DE MESTRE (PARA ACESSO AO PAINEL E COFRE)
                     el('div', { className: "bg-slate-950/50 p-6 rounded-2xl border border-slate-800" }, [
-                        el('p', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-4" }, "Senha de Mestre (Para acessar este Painel)"),
+                        el('p', { className: "text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1" }, "Alterar Senha de Mestre"),
+                        el('p', { className: "text-[9px] text-slate-400 mb-4" }, "Senha usada para autenticar novos mestres ou computadores nesta sala."),
                         el('div', { className: "flex gap-2" }, [
                             el('input', {
                                 id: 'master-pass-input',
@@ -1265,7 +1371,7 @@ export function MasterView({
                                     const pass = document.getElementById('master-pass-input').value;
                                     if(pass) {
                                         updateMasterPassword(pass);
-                                        alert("Senha de MESTRE atualizada!");
+                                        alert("Senha de MESTRE atualizada com sucesso!");
                                         document.getElementById('master-pass-input').value = '';
                                     }
                                 },
