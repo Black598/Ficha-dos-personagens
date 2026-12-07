@@ -56,11 +56,13 @@ export function extractSpreadsheetId(url) {
 export function parseImageUrl(url) {
     if (!url || typeof url !== 'string' || url.trim() === '') return '';
     let finalUrl = url.trim();
-    const driveMatch = finalUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (driveMatch) {
-        return `https://lh3.googleusercontent.com/u/0/d/${driveMatch[1]}`;
-    } else if (!finalUrl.startsWith('http') && finalUrl.length > 20 && !finalUrl.includes(' ')) {
-        return `https://lh3.googleusercontent.com/u/0/d/${finalUrl}`;
+    const driveId = finalUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1]
+        || finalUrl.match(/(?:drive|docs)\.google\.com\/[^#]*[?&]id=([a-zA-Z0-9_-]+)/)?.[1]
+        || finalUrl.match(/lh3\.googleusercontent\.com\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/)?.[1];
+
+    if (driveId) return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+    if (/^[a-zA-Z0-9_-]{20,}$/.test(finalUrl)) {
+        return `https://drive.google.com/thumbnail?id=${finalUrl}&sz=w1000`;
     }
     return finalUrl;
 }

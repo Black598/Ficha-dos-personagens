@@ -24,3 +24,7 @@ baixar_dados.html
 baixar_dados_2024.html
 enrich_races.js
 update_srd_data.js
+
+# Arquivos que estão sendo editados
+SheetView.original.tmp.js
+SheetView.head.txt

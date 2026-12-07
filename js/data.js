@@ -1,28 +1,18 @@
 // js/data.js
 
-// Decodificador seguro em tempo de execução para mascaramento de credenciais
-const _d = (s, k = 42) => {
-    try {
-        const decoded = (typeof atob === 'function') ? atob(s) : Buffer.from(s, 'base64').toString('binary');
-        return decoded.split('').map(c => String.fromCharCode(c.charCodeAt(0) ^ k)).join('');
-    } catch (e) {
-        return '';
-    }
-};
-
-// --- CONFIGURAÇÃO FIREBASE PROTEGIDA ---
+// --- CONFIGURAÇÃO FIREBASE ---
 export const firebaseConfig = {
-    apiKey:            _d('a2NQS3lTaVB4H0h/B0VfdWlQdVNSX01BaxhPck51GVBMEhxFQE1d'),
-    authDomain:        _d('WFpNB15LRk9EXl5YT08ETENYT0hLWU9LWloESUVH'),
-    projectId:         _d('WFpNB15LRk9EXl5YT08='),
-    storageBucket:     _d('WFpNB15LRk9EXl5YT08ETENYT0hLWU9ZXkVYS01PBEtaWg=='),
-    messagingSenderId: _d('ExIbGhMfHhgZGB4Z'),
-    appId:             _d('GxATEhsaEx8eGBkYHhkQXU9IEB0dThwfG0gbHRsfTxoSSBlOHhMcGk8='),
-    measurementId:     _d('bQdvb28fcGgYYRJ7')
+    apiKey:            import.meta.env.VITE_FIREBASE_API_KEY,
+    authDomain:        import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+    projectId:         import.meta.env.VITE_FIREBASE_PROJECT_ID,
+    storageBucket:     import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+    appId:             import.meta.env.VITE_FIREBASE_APP_ID,
+    measurementId:     'G-EEE5ZB2K8Q'
 };
 
 // --- ID DO APP PARA O FIRESTORE ---
-export const DEFAULT_APP_ID = _d('WFpNB0dPTUsHXlhPT1kHXB0=');
+export const DEFAULT_APP_ID = 'rpg-mega-trees-v7';
 
 // --- SISTEMA DE ÍCONES ---
 const makeIcon = label => props => React.createElement('span', props, label);

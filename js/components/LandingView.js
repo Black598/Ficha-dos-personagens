@@ -121,7 +121,7 @@ export function LandingView({
             el('div', { className: "flex items-center gap-3.5" }, [
                 el('div', {
                     className: "w-11 h-11 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0"
-                }, user?.photoURL ? el('img', { src: user.photoURL, className: "w-full h-full object-cover" }) : (isMaster ? '👑' : '👤')),
+                }, (user?.photoURL || userProfile?.photoURL) ? el('img', { src: parseImageUrl(user?.photoURL || userProfile?.photoURL), className: "w-full h-full object-cover" }) : (isMaster ? '👑' : '👤')),
                 
                 el('div', { className: "text-left" }, [
                     el('div', { className: "flex items-center gap-2" }, [
@@ -411,7 +411,7 @@ export function LandingView({
                             }, [
                                 el('div', { className: "flex items-center gap-3 min-w-0" }, [
                                     el('div', { className: "w-12 h-12 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0" }, 
-                                        hero.imageUrl ? el('img', { src: hero.imageUrl, className: "w-full h-full object-cover" }) : '👤'
+                                        hero.imageUrl ? el('img', { src: parseImageUrl(hero.imageUrl), className: "w-full h-full object-cover" }) : '👤'
                                     ),
                                     el('div', { className: "min-w-0" }, [
                                         el('h4', { className: "text-sm font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight truncate" }, hero.characterName),

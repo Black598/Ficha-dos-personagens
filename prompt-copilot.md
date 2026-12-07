@@ -1,0 +1,9 @@
+﻿Contexto: projeto FichaRpg, pasta D:/Garoto de Programa/FichaRpg, subpasta Ficha-dos-personagens. JavaScript com React 18 via CDN, sem JSX, Vite 5 e Firebase 9.23. Depois de quebrar o js/app.js em js/AppComponent.js, js/auth.js, js/heroes.js e js/router.js, o site fica preso infinitamente na tela "CARREGANDO LISTA DE PERSONAGENS...". Não faça commit nem push. Não altere o comportamento do app, só corrija o erro da divisão. ATENÇÃO: no Windows não crie arquivo chamado App.js, pois ele sobrescreve o app.js. Use AppComponent.js. Não abra, copie ou exponha o conteúdo do arquivo .env real.
+
+Tarefa — Corrigir o carregamento infinito
+1. Leia js/app.js, js/AppComponent.js, js/auth.js, js/heroes.js e js/router.js e encontre a causa do carregamento infinito. Os suspeitos são: import com nome errado, export que não existe no módulo, import circular, hook ou função que ficou no arquivo errado, ou o App que não chega a ser renderizado no #root.
+2. Corrija apenas o necessário para o app voltar a carregar a lista de personagens. Não reescreva arquivos inteiros, não renomeie funções e não mude nenhuma lógica de negócio.
+3. Depois da correção, rode npm run build e confirme que o build passa em cerca de 7 a 8 segundos com chunk acima de 500 kB. Depois rode npm run dev, abra o site e confirme que a tela "CARREGANDO LISTA DE PERSONAGENS..." some e a lista de personagens aparece. Se continuar travado, leia o erro do console do navegador e corrija de novo.
+4. Se a causa for um import circular ou um módulo que não deveria existir, desfaça só aquela parte e deixe o código correspondente de volta no AppComponent.js.
+
+Ao final, reporte: qual era a causa exata do carregamento infinito, em qual arquivo e em qual linha, o que foi alterado para corrigir, o resultado do build e se o site carregou a lista de personagens no dev server.

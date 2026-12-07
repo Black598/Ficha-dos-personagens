@@ -15,6 +15,7 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 ---
 
 ## 🎨 EM ANDAMENTO / BACKLOG FUTURO
+- [ ] Na sala do mestre e no painel do jogador alguns itens ficaram de fora do menu flutuante, precisamos colocar todos os itens no menu flutuante, cada um no seu lugar lógico e também ter uma forma de editar os itens do menu.
 
 - [ ] Estudo: Separação de sessões por campanha de forma simplificada sem sobrecarregar o mestre.
 - [ ] Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT (com opção sugerida de áudio posicional por aproximação no battlemap).
