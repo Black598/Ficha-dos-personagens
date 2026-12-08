@@ -3,7 +3,6 @@ import React from 'react';
 import { ALL_SYSTEM_SPELLS, SPELL_SCHOOLS } from '../data/allSpells.js';
 
 const { useState, useEffect, useRef } = React;
-const el = React.createElement;
 
 const DND_CONDITIONS = [
   {
@@ -653,262 +652,243 @@ export function CommandPalette({
 
   if (!isOpen) return null;
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[5000] flex items-start justify-center pt-16 md:pt-24 px-4 bg-slate-950/80 backdrop-blur-md animate-fade-in',
-      onClick: (e) => {
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[5000] flex items-start justify-center pt-16 md:pt-24 px-4 bg-slate-950/80 backdrop-blur-md animate-fade-in'
+      }
+      onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
-      },
-    },
-    [
-      el(
-        'div',
-        {
-          key: 'palette-card',
-          className:
-            'w-full max-w-2xl bg-slate-900/95 border border-amber-500/30 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[75vh] animate-slide-up',
-        },
-        [
-          // BARRA DE PESQUISA SUPERIOR
-          el(
-            'div',
-            {
-              key: 'search-bar',
-              className:
-                'p-4 md:p-5 border-b border-slate-800/90 flex items-center gap-3 bg-slate-950/50',
-            },
-            [
-              el('span', { className: 'text-amber-500 text-xl' }, '🔍'),
-              el('input', {
-                ref: inputRef,
-                value: query,
-                onChange: (e) => {
-                  setQuery(e.target.value);
-                  setSelectedIndex(0);
-                },
-                onKeyDown: handleKeyDownInput,
-                placeholder:
-                  "O que você procura? (ex: 'mapa', 'fogo', 'dragão', '/r 1d20+5')...",
-                className:
-                  'flex-1 bg-transparent text-white placeholder-slate-500 text-sm md:text-base font-semibold outline-none border-none',
-              }),
-              query &&
-                el(
-                  'button',
-                  {
-                    onClick: () => {
+      }}
+    >
+      {[
+        <div
+          key={'palette-card'}
+          className={
+            'w-full max-w-2xl bg-slate-900/95 border border-amber-500/30 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col max-h-[75vh] animate-slide-up'
+          }
+        >
+          {[
+            <div
+              key={'search-bar'}
+              className={
+                'p-4 md:p-5 border-b border-slate-800/90 flex items-center gap-3 bg-slate-950/50'
+              }
+            >
+              {[
+                <span className={'text-amber-500 text-xl'}>{'🔍'}</span>,
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSelectedIndex(0);
+                  }}
+                  onKeyDown={handleKeyDownInput}
+                  placeholder={
+                    "O que você procura? (ex: 'mapa', 'fogo', 'dragão', '/r 1d20+5')..."
+                  }
+                  className={
+                    'flex-1 bg-transparent text-white placeholder-slate-500 text-sm md:text-base font-semibold outline-none border-none'
+                  }
+                />,
+                query && (
+                  <button
+                    onClick={() => {
                       setQuery('');
                       inputRef.current?.focus();
-                    },
-                    className:
-                      'text-slate-500 hover:text-white text-xs px-2 py-1 rounded bg-slate-800',
-                  },
-                  'Limpar'
+                    }}
+                    className={
+                      'text-slate-500 hover:text-white text-xs px-2 py-1 rounded bg-slate-800'
+                    }
+                  >
+                    {'Limpar'}
+                  </button>
                 ),
-              el(
-                'div',
-                {
-                  className:
-                    'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800/80 border border-slate-700/60 text-[10px] font-black text-slate-400 uppercase tracking-wider',
-                },
-                [
-                  el(
-                    'kbd',
-                    {
-                      className:
-                        'bg-slate-900 px-1 py-0.5 rounded border border-slate-700',
-                    },
-                    'ESC'
-                  ),
-                  el('span', null, 'fechar'),
-                ]
-              ),
-            ]
-          ),
+                <div
+                  className={
+                    'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800/80 border border-slate-700/60 text-[10px] font-black text-slate-400 uppercase tracking-wider'
+                  }
+                >
+                  {[
+                    <kbd
+                      className={
+                        'bg-slate-900 px-1 py-0.5 rounded border border-slate-700'
+                      }
+                    >
+                      {'ESC'}
+                    </kbd>,
+                    <span>{'fechar'}</span>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
 
-          // LISTA DE ITENS
-          el(
-            'div',
-            {
-              key: 'items-list',
-              ref: listRef,
-              className:
-                'overflow-y-auto flex-1 p-2 md:p-3 space-y-1 custom-scrollbar',
-            },
-            [
-              filteredItems.length === 0
-                ? el(
-                    'div',
-                    { className: 'py-12 text-center text-slate-500 space-y-2' },
-                    [
-                      el('span', { className: 'text-3xl block mb-2' }, '🧙‍♂️'),
-                      el(
-                        'p',
-                        { className: 'text-sm font-bold text-slate-400' },
-                        'Nenhum resultado encontrado.'
-                      ),
-                      el(
-                        'p',
-                        { className: 'text-xs text-slate-600' },
-                        "Tente buscar por termos como 'mapa', 'loja', 'descanso' ou role dados com '/r 1d20+3'"
-                      ),
-                    ]
-                  )
-                : filteredItems.map((item, idx) => {
+            <div
+              key={'items-list'}
+              ref={listRef}
+              className={
+                'overflow-y-auto flex-1 p-2 md:p-3 space-y-1 custom-scrollbar'
+              }
+            >
+              {[
+                filteredItems.length === 0 ? (
+                  <div className={'py-12 text-center text-slate-500 space-y-2'}>
+                    {[
+                      <span className={'text-3xl block mb-2'}>{'🧙‍♂️'}</span>,
+                      <p className={'text-sm font-bold text-slate-400'}>
+                        {'Nenhum resultado encontrado.'}
+                      </p>,
+                      <p className={'text-xs text-slate-600'}>
+                        {
+                          "Tente buscar por termos como 'mapa', 'loja', 'descanso' ou role dados com '/r 1d20+3'"
+                        }
+                      </p>,
+                    ]}
+                  </div>
+                ) : (
+                  filteredItems.map((item, idx) => {
                     const isSelected = idx === selectedIndex;
-                    return el(
-                      'div',
-                      {
-                        key: item.id || `item-${idx}`,
-                        onClick: () => item.action(),
-                        onMouseEnter: () => setSelectedIndex(idx),
-                        className: `group p-3 md:p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-150 ${
+                    return (
+                      <div
+                        key={item.id || `item-${idx}`}
+                        onClick={() => item.action()}
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        className={`group p-3 md:p-3.5 rounded-2xl flex items-center justify-between cursor-pointer transition-all duration-150 ${
                           isSelected
                             ? 'bg-gradient-to-r from-amber-500/20 via-slate-800/90 to-amber-500/10 border border-amber-500/40 text-white shadow-md'
                             : 'hover:bg-slate-800/50 text-slate-300 border border-transparent'
-                        }`,
-                      },
-                      [
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex items-center gap-3.5 flex-1 min-w-0',
-                          },
-                          [
-                            el(
-                              'div',
-                              {
-                                className: `w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 transition-transform ${isSelected ? 'scale-110 bg-amber-500/20' : 'bg-slate-800'}`,
-                              },
-                              item.icon || '✨'
-                            ),
-                            el(
-                              'div',
-                              { className: 'flex-1 min-w-0 truncate' },
-                              [
-                                el(
-                                  'div',
-                                  { className: 'flex items-center gap-2' },
-                                  [
-                                    el(
-                                      'span',
-                                      {
-                                        className: `text-xs md:text-sm font-bold truncate ${isSelected ? 'text-amber-400' : 'text-white'}`,
-                                      },
-                                      item.title
-                                    ),
-                                    item.badge &&
-                                      el(
-                                        'span',
-                                        {
-                                          className:
-                                            'text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300',
-                                        },
-                                        item.badge
+                        }`}
+                      >
+                        {[
+                          <div
+                            className={
+                              'flex items-center gap-3.5 flex-1 min-w-0'
+                            }
+                          >
+                            {[
+                              <div
+                                className={`w-9 h-9 rounded-xl flex items-center justify-center text-lg flex-shrink-0 transition-transform ${isSelected ? 'scale-110 bg-amber-500/20' : 'bg-slate-800'}`}
+                              >
+                                {item.icon || '✨'}
+                              </div>,
+                              <div className={'flex-1 min-w-0 truncate'}>
+                                {[
+                                  <div className={'flex items-center gap-2'}>
+                                    {[
+                                      <span
+                                        className={`text-xs md:text-sm font-bold truncate ${isSelected ? 'text-amber-400' : 'text-white'}`}
+                                      >
+                                        {item.title}
+                                      </span>,
+                                      item.badge && (
+                                        <span
+                                          className={
+                                            'text-[9px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/30 text-amber-300'
+                                          }
+                                        >
+                                          {item.badge}
+                                        </span>
                                       ),
-                                  ]
-                                ),
-                                el(
-                                  'p',
-                                  {
-                                    className:
-                                      'text-[11px] text-slate-400 truncate mt-0.5',
-                                  },
-                                  item.subtitle
-                                ),
-                              ]
-                            ),
-                          ]
-                        ),
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex items-center gap-2 pl-3 flex-shrink-0',
-                          },
-                          [
-                            el(
-                              'span',
-                              {
-                                className:
-                                  'text-[9px] uppercase font-bold text-slate-500 hidden sm:inline',
-                              },
-                              item.category
-                                ?.replace(/[^\w\s\u00C0-\u00FF]/gi, '')
-                                .trim()
-                            ),
-                            isSelected &&
-                              el(
-                                'span',
-                                {
-                                  className: 'text-amber-400 text-xs font-bold',
-                                },
-                                '↵'
+                                    ]}
+                                  </div>,
+                                  <p
+                                    className={
+                                      'text-[11px] text-slate-400 truncate mt-0.5'
+                                    }
+                                  >
+                                    {item.subtitle}
+                                  </p>,
+                                ]}
+                              </div>,
+                            ]}
+                          </div>,
+                          <div
+                            className={
+                              'flex items-center gap-2 pl-3 flex-shrink-0'
+                            }
+                          >
+                            {[
+                              <span
+                                className={
+                                  'text-[9px] uppercase font-bold text-slate-500 hidden sm:inline'
+                                }
+                              >
+                                {item.category
+                                  ?.replace(/[^\w\s\u00C0-\u00FF]/gi, '')
+                                  .trim()}
+                              </span>,
+                              isSelected && (
+                                <span
+                                  className={'text-amber-400 text-xs font-bold'}
+                                >
+                                  {'↵'}
+                                </span>
                               ),
-                          ]
-                        ),
-                      ]
+                            ]}
+                          </div>,
+                        ]}
+                      </div>
                     );
-                  }),
-            ]
-          ),
+                  })
+                ),
+              ]}
+            </div>,
 
-          // FOOTER DA PALETA COM DICAS DE ATALHOS
-          el(
-            'div',
-            {
-              key: 'palette-footer',
-              className:
-                'p-3 px-5 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center text-[10px] text-slate-500 font-bold',
-            },
-            [
-              el('div', { className: 'flex items-center gap-3' }, [
-                el('span', null, [
-                  el(
-                    'kbd',
-                    {
-                      className:
-                        'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1',
-                    },
-                    '↑'
-                  ),
-                  el(
-                    'kbd',
-                    {
-                      className:
-                        'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1',
-                    },
-                    '↓'
-                  ),
-                  'navegar',
-                ]),
-                el('span', null, [
-                  el(
-                    'kbd',
-                    {
-                      className:
-                        'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1',
-                    },
-                    '↵'
-                  ),
-                  'executar',
-                ]),
-              ]),
-              el(
-                'span',
-                {
-                  className:
-                    'text-amber-500/80 font-black tracking-widest uppercase',
-                },
-                '⚔️ RPG COMMAND PALETTE'
-              ),
-            ]
-          ),
-        ]
-      ),
-    ]
+            <div
+              key={'palette-footer'}
+              className={
+                'p-3 px-5 border-t border-slate-800 bg-slate-950/70 flex justify-between items-center text-[10px] text-slate-500 font-bold'
+              }
+            >
+              {[
+                <div className={'flex items-center gap-3'}>
+                  {[
+                    <span>
+                      {[
+                        <kbd
+                          className={
+                            'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1'
+                          }
+                        >
+                          {'↑'}
+                        </kbd>,
+                        <kbd
+                          className={
+                            'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1'
+                          }
+                        >
+                          {'↓'}
+                        </kbd>,
+                        'navegar',
+                      ]}
+                    </span>,
+                    <span>
+                      {[
+                        <kbd
+                          className={
+                            'bg-slate-800 text-slate-300 px-1.5 py-0.5 rounded border border-slate-700 mr-1'
+                          }
+                        >
+                          {'↵'}
+                        </kbd>,
+                        'executar',
+                      ]}
+                    </span>,
+                  ]}
+                </div>,
+                <span
+                  className={
+                    'text-amber-500/80 font-black tracking-widest uppercase'
+                  }
+                >
+                  {'⚔️ RPG COMMAND PALETTE'}
+                </span>,
+              ]}
+            </div>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

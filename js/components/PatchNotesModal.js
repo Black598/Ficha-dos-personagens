@@ -1,7 +1,6 @@
 import React from 'react';
 // js/components/PatchNotesModal.js
 const { useState } = React;
-const el = React.createElement;
 
 export const PATCH_NOTES_DATA = [
   {
@@ -260,299 +259,270 @@ export function PatchNotesModal({ isOpen, onClose }) {
     PATCH_NOTES_DATA.find((p) => p.version === selectedVersion) ||
     PATCH_NOTES_DATA[0];
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[120] flex items-center justify-center p-3 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in',
-      onClick: (e) => {
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[120] flex items-center justify-center p-3 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in'
+      }
+      onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
-      },
-    },
-    [
-      el(
-        'div',
-        {
-          className:
-            'bg-slate-900/95 border border-amber-500/30 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden',
-        },
-        [
-          // Header do Modal
-          el(
-            'div',
-            {
-              className:
-                'px-6 py-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60 flex-shrink-0',
-            },
-            [
-              el('div', { className: 'flex items-center gap-3' }, [
-                el(
-                  'div',
-                  {
-                    className:
-                      'w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl text-amber-400',
-                  },
-                  '📜'
-                ),
-                el('div', null, [
-                  el(
-                    'h2',
-                    {
-                      className:
-                        'text-lg md:text-xl font-black text-white uppercase italic tracking-tight flex items-center gap-2',
-                    },
-                    [
-                      'Notas de Atualização',
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[10px] font-sans font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-md not-italic',
-                        },
-                        'Patch Notes'
-                      ),
-                    ]
-                  ),
-                  el(
-                    'p',
-                    { className: 'text-xs text-slate-400 font-medium' },
-                    'Histórico de novidades, correções e melhorias do sistema'
-                  ),
-                ]),
-              ]),
-              el(
-                'button',
-                {
-                  onClick: onClose,
-                  className:
-                    'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all text-sm font-bold',
-                },
-                '✕'
-              ),
-            ]
-          ),
-
-          // Corpo: Sidebar com versões + Conteúdo da versão
-          el(
-            'div',
-            { className: 'flex-1 flex flex-col md:flex-row overflow-hidden' },
-            [
-              // Lista de Versões (Tabs)
-              el(
-                'div',
-                {
-                  className:
-                    'w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-slate-950/40 p-3 md:p-4 overflow-y-auto space-y-2 flex-shrink-0',
-                },
-                [
-                  el(
-                    'p',
-                    {
-                      className:
-                        'text-[10px] font-black uppercase text-slate-500 tracking-wider px-2 mb-2',
-                    },
-                    'Versões'
-                  ),
-                  PATCH_NOTES_DATA.map((patch) => {
-                    const isSelected = patch.version === currentPatch.version;
-                    return el(
-                      'button',
-                      {
-                        key: patch.version,
-                        onClick: () => setSelectedVersion(patch.version),
-                        className: `w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2 border ${
-                          isSelected
-                            ? 'bg-amber-500/20 border-amber-500/60 text-white shadow-md'
-                            : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                        }`,
-                      },
-                      [
-                        el('div', null, [
-                          el(
-                            'p',
-                            {
-                              className:
-                                'font-black text-xs uppercase tracking-tight flex items-center gap-1.5',
-                            },
-                            [
-                              patch.version,
-                              patch.badge &&
-                                el(
-                                  'span',
-                                  {
-                                    className:
-                                      'text-[8px] font-bold bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded',
-                                  },
-                                  patch.badge
-                                ),
-                            ]
-                          ),
-                          el(
-                            'p',
-                            { className: 'text-[10px] text-slate-500 mt-0.5' },
-                            patch.date
-                          ),
-                        ]),
-                        el(
-                          'span',
+      }}
+    >
+      {[
+        <div
+          className={
+            'bg-slate-900/95 border border-amber-500/30 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden'
+          }
+        >
+          {[
+            <div
+              className={
+                'px-6 py-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60 flex-shrink-0'
+              }
+            >
+              {[
+                <div className={'flex items-center gap-3'}>
+                  {[
+                    <div
+                      className={
+                        'w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-xl text-amber-400'
+                      }
+                    >
+                      {'📜'}
+                    </div>,
+                    <div>
+                      {[
+                        <h2
+                          className={
+                            'text-lg md:text-xl font-black text-white uppercase italic tracking-tight flex items-center gap-2'
+                          }
+                        >
+                          {[
+                            'Notas de Atualização',
+                            <span
+                              className={
+                                'text-[10px] font-sans font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-md not-italic'
+                              }
+                            >
+                              {'Patch Notes'}
+                            </span>,
+                          ]}
+                        </h2>,
+                        <p className={'text-xs text-slate-400 font-medium'}>
                           {
-                            className: `text-xs ${isSelected ? 'text-amber-400' : 'text-slate-600'}`,
-                          },
-                          '▶'
-                        ),
-                      ]
-                    );
-                  }),
-                ]
-              ),
+                            'Histórico de novidades, correções e melhorias do sistema'
+                          }
+                        </p>,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
+                <button
+                  onClick={onClose}
+                  className={
+                    'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all text-sm font-bold'
+                  }
+                >
+                  {'✕'}
+                </button>,
+              ]}
+            </div>,
 
-              // Detalhes da Versão Selecionada
-              el(
-                'div',
-                {
-                  className:
-                    'flex-1 p-5 md:p-7 overflow-y-auto space-y-6 bg-slate-900/50',
-                },
-                [
-                  // Cabeçalho da Versão
-                  el(
-                    'div',
-                    { className: 'space-y-1.5 pb-4 border-b border-white/10' },
-                    [
-                      el('div', { className: 'flex items-center gap-2' }, [
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-xs font-black uppercase px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40',
-                          },
-                          currentPatch.version
-                        ),
-                        el(
-                          'span',
-                          { className: 'text-xs text-slate-400 font-medium' },
-                          `Lançamento em ${currentPatch.date}`
-                        ),
-                      ]),
-                      el(
-                        'h3',
-                        {
-                          className:
-                            'text-xl font-black text-white uppercase tracking-tight pt-1',
-                        },
-                        currentPatch.title
-                      ),
-                    ]
-                  ),
+            <div className={'flex-1 flex flex-col md:flex-row overflow-hidden'}>
+              {[
+                <div
+                  className={
+                    'w-full md:w-64 border-b md:border-b-0 md:border-r border-white/10 bg-slate-950/40 p-3 md:p-4 overflow-y-auto space-y-2 flex-shrink-0'
+                  }
+                >
+                  {[
+                    <p
+                      className={
+                        'text-[10px] font-black uppercase text-slate-500 tracking-wider px-2 mb-2'
+                      }
+                    >
+                      {'Versões'}
+                    </p>,
+                    PATCH_NOTES_DATA.map((patch) => {
+                      const isSelected = patch.version === currentPatch.version;
+                      return (
+                        <button
+                          key={patch.version}
+                          onClick={() => setSelectedVersion(patch.version)}
+                          className={`w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2 border ${
+                            isSelected
+                              ? 'bg-amber-500/20 border-amber-500/60 text-white shadow-md'
+                              : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                          }`}
+                        >
+                          {[
+                            <div>
+                              {[
+                                <p
+                                  className={
+                                    'font-black text-xs uppercase tracking-tight flex items-center gap-1.5'
+                                  }
+                                >
+                                  {[
+                                    patch.version,
+                                    patch.badge && (
+                                      <span
+                                        className={
+                                          'text-[8px] font-bold bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded'
+                                        }
+                                      >
+                                        {patch.badge}
+                                      </span>
+                                    ),
+                                  ]}
+                                </p>,
+                                <p
+                                  className={
+                                    'text-[10px] text-slate-500 mt-0.5'
+                                  }
+                                >
+                                  {patch.date}
+                                </p>,
+                              ]}
+                            </div>,
+                            <span
+                              className={`text-xs ${isSelected ? 'text-amber-400' : 'text-slate-600'}`}
+                            >
+                              {'▶'}
+                            </span>,
+                          ]}
+                        </button>
+                      );
+                    }),
+                  ]}
+                </div>,
 
-                  // Destaques
-                  el('div', { className: 'space-y-2.5' }, [
-                    el(
-                      'h4',
-                      {
-                        className:
-                          'text-xs font-black uppercase text-amber-400 tracking-wider flex items-center gap-2',
-                      },
-                      ['✨', 'Principais Destaques']
-                    ),
-                    el(
-                      'div',
-                      { className: 'grid grid-cols-1 gap-2' },
-                      currentPatch.highlights.map((h, i) =>
-                        el(
-                          'div',
-                          {
-                            key: i,
-                            className:
-                              'bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-200 font-medium',
-                          },
-                          [
-                            el(
-                              'span',
-                              { className: 'text-amber-400 flex-shrink-0' },
-                              '◆'
-                            ),
-                            el('span', null, h),
-                          ]
-                        )
-                      )
-                    ),
-                  ]),
+                <div
+                  className={
+                    'flex-1 p-5 md:p-7 overflow-y-auto space-y-6 bg-slate-900/50'
+                  }
+                >
+                  {[
+                    <div
+                      className={'space-y-1.5 pb-4 border-b border-white/10'}
+                    >
+                      {[
+                        <div className={'flex items-center gap-2'}>
+                          {[
+                            <span
+                              className={
+                                'text-xs font-black uppercase px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              }
+                            >
+                              {currentPatch.version}
+                            </span>,
+                            <span
+                              className={'text-xs text-slate-400 font-medium'}
+                            >{`Lançamento em ${currentPatch.date}`}</span>,
+                          ]}
+                        </div>,
+                        <h3
+                          className={
+                            'text-xl font-black text-white uppercase tracking-tight pt-1'
+                          }
+                        >
+                          {currentPatch.title}
+                        </h3>,
+                      ]}
+                    </div>,
 
-                  // Categorias Detalhadas
-                  currentPatch.details &&
-                    currentPatch.details.map((cat, idx) =>
-                      el(
-                        'div',
-                        {
-                          key: idx,
-                          className: 'space-y-2 pt-2',
-                        },
-                        [
-                          el(
-                            'h5',
-                            {
-                              className:
-                                'text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5',
-                            },
-                            ['⚙️', cat.category]
-                          ),
-                          el(
-                            'ul',
-                            { className: 'space-y-1.5 pl-2' },
-                            cat.items.map((it, itIdx) =>
-                              el(
-                                'li',
-                                {
-                                  key: itIdx,
-                                  className:
-                                    'text-xs text-slate-300 flex items-start gap-2',
-                                },
-                                [
-                                  el(
-                                    'span',
-                                    { className: 'text-slate-500' },
-                                    '•'
-                                  ),
-                                  el('span', null, it),
-                                ]
-                              )
-                            )
-                          ),
-                        ]
-                      )
-                    ),
-                ]
-              ),
-            ]
-          ),
+                    <div className={'space-y-2.5'}>
+                      {[
+                        <h4
+                          className={
+                            'text-xs font-black uppercase text-amber-400 tracking-wider flex items-center gap-2'
+                          }
+                        >
+                          {['✨', 'Principais Destaques']}
+                        </h4>,
+                        <div className={'grid grid-cols-1 gap-2'}>
+                          {currentPatch.highlights.map((h, i) => (
+                            <div
+                              key={i}
+                              className={
+                                'bg-slate-950/60 border border-amber-500/20 rounded-xl p-3 flex items-start gap-2.5 text-xs text-slate-200 font-medium'
+                              }
+                            >
+                              {[
+                                <span
+                                  className={'text-amber-400 flex-shrink-0'}
+                                >
+                                  {'◆'}
+                                </span>,
+                                <span>{h}</span>,
+                              ]}
+                            </div>
+                          ))}
+                        </div>,
+                      ]}
+                    </div>,
 
-          // Footer
-          el(
-            'div',
-            {
-              className:
-                'px-6 py-3.5 border-t border-white/10 bg-slate-950/80 flex items-center justify-between flex-shrink-0',
-            },
-            [
-              el(
-                'span',
-                { className: 'text-[10px] text-slate-500 font-mono uppercase' },
-                'Ficha RPG VTT System'
-              ),
-              el(
-                'button',
-                {
-                  onClick: onClose,
-                  className:
-                    'px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all hover:scale-105 active:scale-95',
-                },
-                'Entendido'
-              ),
-            ]
-          ),
-        ]
-      ),
-    ]
+                    // Categorias Detalhadas
+                    currentPatch.details &&
+                      currentPatch.details.map((cat, idx) => (
+                        <div key={idx} className={'space-y-2 pt-2'}>
+                          {[
+                            <h5
+                              className={
+                                'text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5'
+                              }
+                            >
+                              {['⚙️', cat.category]}
+                            </h5>,
+                            <ul className={'space-y-1.5 pl-2'}>
+                              {cat.items.map((it, itIdx) => (
+                                <li
+                                  key={itIdx}
+                                  className={
+                                    'text-xs text-slate-300 flex items-start gap-2'
+                                  }
+                                >
+                                  {[
+                                    <span className={'text-slate-500'}>
+                                      {'•'}
+                                    </span>,
+                                    <span>{it}</span>,
+                                  ]}
+                                </li>
+                              ))}
+                            </ul>,
+                          ]}
+                        </div>
+                      )),
+                  ]}
+                </div>,
+              ]}
+            </div>,
+
+            <div
+              className={
+                'px-6 py-3.5 border-t border-white/10 bg-slate-950/80 flex items-center justify-between flex-shrink-0'
+              }
+            >
+              {[
+                <span
+                  className={'text-[10px] text-slate-500 font-mono uppercase'}
+                >
+                  {'Ficha RPG VTT System'}
+                </span>,
+                <button
+                  onClick={onClose}
+                  className={
+                    'px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all hover:scale-105 active:scale-95'
+                  }
+                >
+                  {'Entendido'}
+                </button>,
+              ]}
+            </div>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 import React from 'react';
 // js/components/OnboardingModal.js
 const { useState, useEffect } = React;
-const el = React.createElement;
 
 export function OnboardingModal({ isOpen, onClose }) {
   const [currentStep, setCurrentStep] = useState(0);
@@ -152,197 +151,178 @@ export function OnboardingModal({ isOpen, onClose }) {
     onClose();
   };
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[6000] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in',
-    },
-    [
-      el(
-        'div',
-        {
-          className: `bg-slate-900 border border-slate-800 rounded-3xl md:rounded-[2.5rem] max-w-2xl w-full p-6 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.8)] relative overflow-hidden flex flex-col gap-6 bg-gradient-to-br ${current.color} transition-all duration-300`,
-        },
-        [
-          // Efeito de iluminação decorativa
-          el('div', {
-            className:
-              'absolute -top-24 -right-24 w-60 h-60 bg-amber-500/10 rounded-full blur-3xl pointer-events-none',
-          }),
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[6000] bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in'
+      }
+    >
+      {[
+        <div
+          className={`bg-slate-900 border border-slate-800 rounded-3xl md:rounded-[2.5rem] max-w-2xl w-full p-6 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.8)] relative overflow-hidden flex flex-col gap-6 bg-gradient-to-br ${current.color} transition-all duration-300`}
+        >
+          {[
+            <div
+              className={
+                'absolute -top-24 -right-24 w-60 h-60 bg-amber-500/10 rounded-full blur-3xl pointer-events-none'
+              }
+            />,
 
-          // Topo: Badge + Botão Fechar
-          el('div', { className: 'flex items-center justify-between z-10' }, [
-            el(
-              'span',
-              {
-                className:
-                  'px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-950/80 border border-white/10 text-amber-400 shadow-sm',
-              },
-              current.badge
-            ),
+            <div className={'flex items-center justify-between z-10'}>
+              {[
+                <span
+                  className={
+                    'px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-950/80 border border-white/10 text-amber-400 shadow-sm'
+                  }
+                >
+                  {current.badge}
+                </span>,
 
-            el(
-              'button',
-              {
-                onClick: handleFinish,
-                className:
-                  'w-8 h-8 rounded-full bg-slate-950/60 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-sm transition-all',
-              },
-              '✕'
-            ),
-          ]),
+                <button
+                  onClick={handleFinish}
+                  className={
+                    'w-8 h-8 rounded-full bg-slate-950/60 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center text-sm transition-all'
+                  }
+                >
+                  {'✕'}
+                </button>,
+              ]}
+            </div>,
 
-          // Cabeçalho da Etapa
-          el('div', { className: 'flex items-start gap-4 z-10' }, [
-            el(
-              'div',
-              {
-                className: `w-14 h-14 md:w-16 md:h-16 rounded-2xl border flex items-center justify-center text-2xl md:text-3xl shadow-xl flex-shrink-0 ${current.iconBg}`,
-              },
-              current.icon
-            ),
-            el('div', null, [
-              el(
-                'h2',
-                {
-                  className:
-                    'text-xl md:text-2xl font-black text-white uppercase tracking-tight',
-                },
-                current.title
-              ),
-              el(
-                'p',
-                {
-                  className:
-                    'text-xs md:text-sm text-slate-300 mt-1 leading-relaxed',
-                },
-                current.description
-              ),
-            ]),
-          ]),
+            <div className={'flex items-start gap-4 z-10'}>
+              {[
+                <div
+                  className={`w-14 h-14 md:w-16 md:h-16 rounded-2xl border flex items-center justify-center text-2xl md:text-3xl shadow-xl flex-shrink-0 ${current.iconBg}`}
+                >
+                  {current.icon}
+                </div>,
+                <div>
+                  {[
+                    <h2
+                      className={
+                        'text-xl md:text-2xl font-black text-white uppercase tracking-tight'
+                      }
+                    >
+                      {current.title}
+                    </h2>,
+                    <p
+                      className={
+                        'text-xs md:text-sm text-slate-300 mt-1 leading-relaxed'
+                      }
+                    >
+                      {current.description}
+                    </p>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
 
-          // Destaques / Cards do Passo
-          el(
-            'div',
-            { className: 'grid grid-cols-1 md:grid-cols-3 gap-3 z-10 my-1' },
-            current.highlights.map((h, i) =>
-              el(
-                'div',
-                {
-                  key: i,
-                  className:
-                    'bg-slate-950/70 border border-white/5 rounded-2xl p-4 flex flex-col gap-2 hover:border-amber-500/30 transition-all shadow-inner',
-                },
-                [
-                  el('div', { className: 'flex items-center gap-2' }, [
-                    el('span', { className: 'text-xl' }, h.icon),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-xs font-black text-white uppercase tracking-wide truncate',
-                      },
-                      h.label
-                    ),
-                  ]),
-                  el(
-                    'p',
-                    { className: 'text-[11px] text-slate-400 leading-relaxed' },
-                    h.desc
-                  ),
-                ]
-              )
-            )
-          ),
+            <div className={'grid grid-cols-1 md:grid-cols-3 gap-3 z-10 my-1'}>
+              {current.highlights.map((h, i) => (
+                <div
+                  key={i}
+                  className={
+                    'bg-slate-950/70 border border-white/5 rounded-2xl p-4 flex flex-col gap-2 hover:border-amber-500/30 transition-all shadow-inner'
+                  }
+                >
+                  {[
+                    <div className={'flex items-center gap-2'}>
+                      {[
+                        <span className={'text-xl'}>{h.icon}</span>,
+                        <span
+                          className={
+                            'text-xs font-black text-white uppercase tracking-wide truncate'
+                          }
+                        >
+                          {h.label}
+                        </span>,
+                      ]}
+                    </div>,
+                    <p className={'text-[11px] text-slate-400 leading-relaxed'}>
+                      {h.desc}
+                    </p>,
+                  ]}
+                </div>
+              ))}
+            </div>,
 
-          // Rodapé: Indicadores de Progresso + Botões
-          el(
-            'div',
-            {
-              className:
-                'pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 z-10',
-            },
-            [
-              // Indicadores de bolinha
-              el(
-                'div',
-                { className: 'flex items-center gap-2' },
-                steps.map((_, idx) =>
-                  el('button', {
-                    key: idx,
-                    onClick: () => setCurrentStep(idx),
-                    className: `h-2 rounded-full transition-all duration-300 ${
-                      idx === currentStep
-                        ? 'w-8 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.5)]'
-                        : 'w-2 bg-slate-700 hover:bg-slate-500'
-                    }`,
-                  })
-                )
-              ),
+            <div
+              className={
+                'pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 z-10'
+              }
+            >
+              {[
+                <div className={'flex items-center gap-2'}>
+                  {steps.map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentStep(idx)}
+                      className={`h-2 rounded-full transition-all duration-300 ${
+                        idx === currentStep
+                          ? 'w-8 bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.5)]'
+                          : 'w-2 bg-slate-700 hover:bg-slate-500'
+                      }`}
+                    />
+                  ))}
+                </div>,
 
-              // Checkbox "Não mostrar novamente"
-              el(
-                'label',
-                {
-                  className:
-                    'flex items-center gap-2 text-slate-400 text-[11px] cursor-pointer select-none',
-                },
-                [
-                  el('input', {
-                    type: 'checkbox',
-                    checked: dontShowAgain,
-                    onChange: (e) => setDontShowAgain(e.target.checked),
-                    className:
-                      'rounded border-slate-700 bg-slate-800 text-amber-500 focus:ring-0 w-3.5 h-3.5',
-                  }),
-                  el('span', null, 'Entendi, não exibir novamente'),
-                ]
-              ),
+                <label
+                  className={
+                    'flex items-center gap-2 text-slate-400 text-[11px] cursor-pointer select-none'
+                  }
+                >
+                  {[
+                    <input
+                      type={'checkbox'}
+                      checked={dontShowAgain}
+                      onChange={(e) => setDontShowAgain(e.target.checked)}
+                      className={
+                        'rounded border-slate-700 bg-slate-800 text-amber-500 focus:ring-0 w-3.5 h-3.5'
+                      }
+                    />,
+                    <span>{'Entendi, não exibir novamente'}</span>,
+                  ]}
+                </label>,
 
-              // Botões de Ação
-              el(
-                'div',
-                { className: 'flex items-center gap-2 w-full sm:w-auto' },
-                [
-                  currentStep > 0 &&
-                    el(
-                      'button',
-                      {
-                        onClick: () => setCurrentStep((prev) => prev - 1),
-                        className:
-                          'flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all uppercase tracking-wider',
-                      },
-                      'Anterior'
+                <div className={'flex items-center gap-2 w-full sm:w-auto'}>
+                  {[
+                    currentStep > 0 && (
+                      <button
+                        onClick={() => setCurrentStep((prev) => prev - 1)}
+                        className={
+                          'flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all uppercase tracking-wider'
+                        }
+                      >
+                        {'Anterior'}
+                      </button>
                     ),
 
-                  el(
-                    'button',
-                    {
-                      onClick: () => {
+                    <button
+                      onClick={() => {
                         if (isLast) {
                           handleFinish();
                         } else {
                           setCurrentStep((prev) => prev + 1);
                         }
-                      },
-                      className: `flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-1.5 ${
+                      }}
+                      className={`flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-1.5 ${
                         isLast
                           ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black shadow-amber-500/20'
                           : 'bg-slate-100 hover:bg-white text-slate-950'
-                      }`,
-                    },
-                    [
-                      isLast ? 'Entrar na Mesa! ⚔️' : 'Próximo Passo',
-                      !isLast && el('span', null, '→'),
-                    ]
-                  ),
-                ]
-              ),
-            ]
-          ),
-        ]
-      ),
-    ]
+                      }`}
+                    >
+                      {[
+                        isLast ? 'Entrar na Mesa! ⚔️' : 'Próximo Passo',
+                        !isLast && <span>{'→'}</span>,
+                      ]}
+                    </button>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

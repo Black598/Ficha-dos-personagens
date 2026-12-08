@@ -6,7 +6,6 @@ import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 
 const { useState, useEffect } = React;
-const el = React.createElement;
 
 // Conteúdo Base Oficial D&D 5e (Adaptado em Português)
 const DEFAULT_MANUAL_SECTIONS = [
@@ -339,464 +338,458 @@ export function CampaignManual({ campaignId, isMaster, onBack }) {
     }
   };
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[500] bg-slate-950 flex flex-col animate-fade-in text-slate-100 overflow-hidden',
-    },
-    [
-      // Header Superior Estilo Grimório D&D
-      el(
-        'header',
-        {
-          className:
-            'px-6 py-4 bg-slate-900/90 border-b border-amber-500/30 backdrop-blur-md flex items-center justify-between shrink-0 shadow-xl',
-        },
-        [
-          el('div', { className: 'flex items-center gap-4' }, [
-            el(
-              'button',
-              {
-                onClick: onBack,
-                className:
-                  'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs font-black uppercase flex items-center gap-1.5',
-              },
-              ['←', 'Voltar']
-            ),
-            el('div', { className: 'flex items-center gap-2' }, [
-              el('span', { className: 'text-2xl' }, '📖'),
-              el('div', null, [
-                el(
-                  'h2',
-                  {
-                    className:
-                      'text-base md:text-lg font-black uppercase tracking-tight text-white leading-tight',
-                  },
-                  'Manual do Jogador & Compêndio'
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[500] bg-slate-950 flex flex-col animate-fade-in text-slate-100 overflow-hidden'
+      }
+    >
+      {[
+        <header
+          className={
+            'px-6 py-4 bg-slate-900/90 border-b border-amber-500/30 backdrop-blur-md flex items-center justify-between shrink-0 shadow-xl'
+          }
+        >
+          {[
+            <div className={'flex items-center gap-4'}>
+              {[
+                <button
+                  onClick={onBack}
+                  className={
+                    'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs font-black uppercase flex items-center gap-1.5'
+                  }
+                >
+                  {['←', 'Voltar']}
+                </button>,
+                <div className={'flex items-center gap-2'}>
+                  {[
+                    <span className={'text-2xl'}>{'📖'}</span>,
+                    <div>
+                      {[
+                        <h2
+                          className={
+                            'text-base md:text-lg font-black uppercase tracking-tight text-white leading-tight'
+                          }
+                        >
+                          {'Manual do Jogador & Compêndio'}
+                        </h2>,
+                        <p
+                          className={
+                            'text-[9px] text-amber-400 font-bold uppercase tracking-widest'
+                          }
+                        >
+                          {'Regras Oficiais & Diretrizes da Campanha'}
+                        </p>,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
+
+            <div className={'flex items-center gap-3'}>
+              {[
+                isMaster && (
+                  <button
+                    onClick={handleAddNewSection}
+                    className={
+                      'px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase rounded-xl shadow-md transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95'
+                    }
+                  >
+                    {['+ ', 'Nova Regra / Seção']}
+                  </button>
                 ),
-                el(
-                  'p',
-                  {
-                    className:
-                      'text-[9px] text-amber-400 font-bold uppercase tracking-widest',
-                  },
-                  'Regras Oficiais & Diretrizes da Campanha'
+                isMaster && (
+                  <button
+                    onClick={handleRestoreDefaults}
+                    className={
+                      'hidden sm:flex px-3 py-1.5 bg-slate-800 hover:bg-red-950/60 text-slate-400 hover:text-red-300 border border-slate-700 hover:border-red-500/40 font-black text-[10px] uppercase rounded-xl transition-all'
+                    }
+                  >
+                    {'Restaurar Padrões'}
+                  </button>
                 ),
-              ]),
-            ]),
-          ]),
+              ]}
+            </div>,
+          ]}
+        </header>,
 
-          // Ações do Mestre / Busca
-          el('div', { className: 'flex items-center gap-3' }, [
-            isMaster &&
-              el(
-                'button',
-                {
-                  onClick: handleAddNewSection,
-                  className:
-                    'px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase rounded-xl shadow-md transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95',
-                },
-                ['+ ', 'Nova Regra / Seção']
-              ),
-            isMaster &&
-              el(
-                'button',
-                {
-                  onClick: handleRestoreDefaults,
-                  className:
-                    'hidden sm:flex px-3 py-1.5 bg-slate-800 hover:bg-red-950/60 text-slate-400 hover:text-red-300 border border-slate-700 hover:border-red-500/40 font-black text-[10px] uppercase rounded-xl transition-all',
-                },
-                'Restaurar Padrões'
-              ),
-          ]),
-        ]
-      ),
+        <div className={'flex-grow flex flex-col md:flex-row overflow-hidden'}>
+          {[
+            <aside
+              className={
+                'w-full md:w-80 bg-slate-900/60 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden'
+              }
+            >
+              {[
+                <div className={'p-4 border-b border-slate-800'}>
+                  {[
+                    <div className={'relative'}>
+                      {[
+                        <span
+                          className={
+                            'absolute left-3 top-2.5 text-xs text-slate-500'
+                          }
+                        >
+                          {'🔍'}
+                        </span>,
+                        <input
+                          type={'text'}
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          placeholder={'Pesquisar regras, classes, magias...'}
+                          className={
+                            'w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-500/60 transition-all font-medium'
+                          }
+                        />,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
 
-      // Corpo Principal: Sidebar com Índice e Área de Leitura
-      el(
-        'div',
-        { className: 'flex-grow flex flex-col md:flex-row overflow-hidden' },
-        [
-          // Sidebar Esquerda: Navegação e Busca
-          el(
-            'aside',
-            {
-              className:
-                'w-full md:w-80 bg-slate-900/60 border-r border-slate-800 flex flex-col shrink-0 overflow-hidden',
-            },
-            [
-              // Campo de Busca
-              el('div', { className: 'p-4 border-b border-slate-800' }, [
-                el('div', { className: 'relative' }, [
-                  el(
-                    'span',
-                    {
-                      className:
-                        'absolute left-3 top-2.5 text-xs text-slate-500',
-                    },
-                    '🔍'
-                  ),
-                  el('input', {
-                    type: 'text',
-                    value: searchTerm,
-                    onChange: (e) => setSearchTerm(e.target.value),
-                    placeholder: 'Pesquisar regras, classes, magias...',
-                    className:
-                      'w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-amber-500/60 transition-all font-medium',
-                  }),
-                ]),
-              ]),
-
-              // Lista de Capítulos / Seções
-              el(
-                'nav',
-                {
-                  className:
-                    'flex-grow overflow-y-auto custom-scrollbar p-3 space-y-1.5',
-                },
-                filteredSections.map((sec) => {
-                  const isSelected = sec.id === activeSection?.id;
-                  return el(
-                    'button',
-                    {
-                      key: sec.id,
-                      onClick: () => {
-                        setSelectedSectionId(sec.id);
-                        setIsEditing(false);
-                        AudioManager.play('paper');
-                      },
-                      className: `w-full text-left px-3.5 py-3 rounded-2xl transition-all flex items-center justify-between group ${
-                        isSelected
-                          ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-md font-black'
-                          : 'text-slate-400 hover:bg-slate-800/60 hover:text-white border border-transparent'
-                      }`,
-                    },
-                    [
-                      el(
-                        'div',
-                        { className: 'flex items-center gap-2.5 truncate' },
-                        [
-                          el(
-                            'span',
-                            { className: 'text-base' },
-                            sec.icon || '📜'
+                <nav
+                  className={
+                    'flex-grow overflow-y-auto custom-scrollbar p-3 space-y-1.5'
+                  }
+                >
+                  {filteredSections.map((sec) => {
+                    const isSelected = sec.id === activeSection?.id;
+                    return (
+                      <button
+                        key={sec.id}
+                        onClick={() => {
+                          setSelectedSectionId(sec.id);
+                          setIsEditing(false);
+                          AudioManager.play('paper');
+                        }}
+                        className={`w-full text-left px-3.5 py-3 rounded-2xl transition-all flex items-center justify-between group ${
+                          isSelected
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-md font-black'
+                            : 'text-slate-400 hover:bg-slate-800/60 hover:text-white border border-transparent'
+                        }`}
+                      >
+                        {[
+                          <div className={'flex items-center gap-2.5 truncate'}>
+                            {[
+                              <span className={'text-base'}>
+                                {sec.icon || '📜'}
+                              </span>,
+                              <span className={'text-xs truncate font-bold'}>
+                                {sec.title}
+                              </span>,
+                            ]}
+                          </div>,
+                          sec.isCustom && (
+                            <span
+                              className={
+                                'text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950/60 text-purple-300 border border-purple-500/30'
+                              }
+                            >
+                              {'Custom'}
+                            </span>
                           ),
-                          el(
-                            'span',
-                            { className: 'text-xs truncate font-bold' },
-                            sec.title
-                          ),
-                        ]
-                      ),
-                      sec.isCustom &&
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-purple-950/60 text-purple-300 border border-purple-500/30',
-                          },
-                          'Custom'
-                        ),
-                    ]
-                  );
-                })
-              ),
-            ]
-          ),
+                        ]}
+                      </button>
+                    );
+                  })}
+                </nav>,
+              ]}
+            </aside>,
 
-          // Área Direita: Leitor e Editor de Regras
-          el(
-            'main',
-            {
-              className:
-                'flex-grow overflow-y-auto custom-scrollbar bg-slate-950 p-6 md:p-10 flex flex-col',
-            },
-            [
-              activeSection
-                ? el(
-                    'div',
-                    { className: 'max-w-4xl w-full mx-auto space-y-6' },
-                    [
-                      // Cabeçalho do Artigo
-                      el(
-                        'div',
-                        {
-                          className:
-                            'flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4',
-                        },
-                        [
-                          el('div', null, [
-                            el(
-                              'div',
-                              {
-                                className:
-                                  'inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-black uppercase tracking-widest mb-2',
-                              },
-                              [
-                                el('span', null, activeSection.icon || '📜'),
-                                activeSection.category
-                                  ? `COMPÊNDIO: ${activeSection.category.toUpperCase()}`
-                                  : 'D&D 5ª EDIÇÃO',
-                              ]
-                            ),
-                            el(
-                              'h1',
-                              {
-                                className:
-                                  'text-2xl md:text-3xl font-black text-white uppercase tracking-tight',
-                              },
-                              activeSection.title
-                            ),
-                          ]),
+            <main
+              className={
+                'flex-grow overflow-y-auto custom-scrollbar bg-slate-950 p-6 md:p-10 flex flex-col'
+              }
+            >
+              {[
+                activeSection ? (
+                  <div className={'max-w-4xl w-full mx-auto space-y-6'}>
+                    {[
+                      <div
+                        className={
+                          'flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4'
+                        }
+                      >
+                        {[
+                          <div>
+                            {[
+                              <div
+                                className={
+                                  'inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-black uppercase tracking-widest mb-2'
+                                }
+                              >
+                                {[
+                                  <span>{activeSection.icon || '📜'}</span>,
+                                  activeSection.category
+                                    ? `COMPÊNDIO: ${activeSection.category.toUpperCase()}`
+                                    : 'D&D 5ª EDIÇÃO',
+                                ]}
+                              </div>,
+                              <h1
+                                className={
+                                  'text-2xl md:text-3xl font-black text-white uppercase tracking-tight'
+                                }
+                              >
+                                {activeSection.title}
+                              </h1>,
+                            ]}
+                          </div>,
 
                           // Controles do Mestre para editar/excluir
-                          isMaster &&
-                            el(
-                              'div',
-                              { className: 'flex items-center gap-2 shrink-0' },
-                              [
-                                !isEditing
-                                  ? el(
-                                      'button',
-                                      {
-                                        onClick: handleStartEdit,
-                                        className:
-                                          'px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-white rounded-xl text-xs font-black uppercase border border-slate-700 transition-all flex items-center gap-1.5 shadow',
-                                      },
-                                      ['✏️', 'Editar Capítulo']
-                                    )
-                                  : el(
-                                      'button',
-                                      {
-                                        onClick: handleSaveSection,
-                                        disabled: isSaving,
-                                        className:
-                                          'px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black uppercase shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-1.5',
-                                      },
-                                      [
-                                        isSaving
-                                          ? 'Salvando...'
-                                          : '💾 Salvar Alterações',
-                                      ]
-                                    ),
-                                isEditing &&
-                                  el(
-                                    'button',
-                                    {
-                                      onClick: () => setIsEditing(false),
-                                      className:
-                                        'px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-black uppercase',
-                                    },
-                                    'Cancelar'
-                                  ),
-                                isMaster &&
-                                  activeSection.isCustom &&
-                                  el(
-                                    'button',
-                                    {
-                                      onClick: () =>
-                                        handleDeleteSection(activeSection.id),
-                                      className:
-                                        'p-2 bg-slate-900 hover:bg-red-950/60 text-slate-500 hover:text-red-400 border border-slate-800 rounded-xl transition-all',
-                                      title: 'Excluir esta seção personalizada',
-                                    },
-                                    '🗑️'
-                                  ),
-                              ]
-                            ),
-                        ]
-                      ),
+                          isMaster && (
+                            <div className={'flex items-center gap-2 shrink-0'}>
+                              {[
+                                !isEditing ? (
+                                  <button
+                                    onClick={handleStartEdit}
+                                    className={
+                                      'px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 hover:text-white rounded-xl text-xs font-black uppercase border border-slate-700 transition-all flex items-center gap-1.5 shadow'
+                                    }
+                                  >
+                                    {['✏️', 'Editar Capítulo']}
+                                  </button>
+                                ) : (
+                                  <button
+                                    onClick={handleSaveSection}
+                                    disabled={isSaving}
+                                    className={
+                                      'px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-black uppercase shadow-lg shadow-emerald-600/30 transition-all flex items-center gap-1.5'
+                                    }
+                                  >
+                                    {[
+                                      isSaving
+                                        ? 'Salvando...'
+                                        : '💾 Salvar Alterações',
+                                    ]}
+                                  </button>
+                                ),
+                                isEditing && (
+                                  <button
+                                    onClick={() => setIsEditing(false)}
+                                    className={
+                                      'px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-black uppercase'
+                                    }
+                                  >
+                                    {'Cancelar'}
+                                  </button>
+                                ),
+                                isMaster && activeSection.isCustom && (
+                                  <button
+                                    onClick={() =>
+                                      handleDeleteSection(activeSection.id)
+                                    }
+                                    className={
+                                      'p-2 bg-slate-900 hover:bg-red-950/60 text-slate-500 hover:text-red-400 border border-slate-800 rounded-xl transition-all'
+                                    }
+                                    title={'Excluir esta seção personalizada'}
+                                  >
+                                    {'🗑️'}
+                                  </button>
+                                ),
+                              ]}
+                            </div>
+                          ),
+                        ]}
+                      </div>,
 
                       // Conteúdo: Modo Edição vs Modo Leitura
-                      isEditing
-                        ? el(
-                            'div',
-                            { className: 'space-y-4 animate-fade-in' },
-                            [
-                              el(
-                                'div',
-                                {
-                                  className:
-                                    'grid grid-cols-1 sm:grid-cols-4 gap-3',
-                                },
-                                [
-                                  el(
-                                    'div',
-                                    { className: 'sm:col-span-3 space-y-1' },
-                                    [
-                                      el(
-                                        'label',
-                                        {
-                                          className:
-                                            'text-[9px] font-black uppercase text-slate-400 tracking-wider',
-                                        },
-                                        'Título do Capítulo'
-                                      ),
-                                      el('input', {
-                                        type: 'text',
-                                        value: editTitle,
-                                        onChange: (e) =>
-                                          setEditTitle(e.target.value),
-                                        className:
-                                          'w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white font-bold text-sm outline-none focus:border-amber-500',
-                                      }),
-                                    ]
-                                  ),
-                                  el('div', { className: 'space-y-1' }, [
-                                    el(
-                                      'label',
-                                      {
-                                        className:
-                                          'text-[9px] font-black uppercase text-slate-400 tracking-wider',
-                                      },
-                                      'Emoji / Ícone'
-                                    ),
-                                    el('input', {
-                                      type: 'text',
-                                      value: editIcon,
-                                      onChange: (e) =>
-                                        setEditIcon(e.target.value),
-                                      placeholder: 'Ex: ⚔️, 🛡️',
-                                      className:
-                                        'w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white font-bold text-sm text-center outline-none focus:border-amber-500',
-                                    }),
-                                  ]),
-                                ]
-                              ),
-                              el('div', { className: 'space-y-1' }, [
-                                el(
-                                  'label',
+                      isEditing ? (
+                        <div className={'space-y-4 animate-fade-in'}>
+                          {[
+                            <div
+                              className={
+                                'grid grid-cols-1 sm:grid-cols-4 gap-3'
+                              }
+                            >
+                              {[
+                                <div className={'sm:col-span-3 space-y-1'}>
+                                  {[
+                                    <label
+                                      className={
+                                        'text-[9px] font-black uppercase text-slate-400 tracking-wider'
+                                      }
+                                    >
+                                      {'Título do Capítulo'}
+                                    </label>,
+                                    <input
+                                      type={'text'}
+                                      value={editTitle}
+                                      onChange={(e) =>
+                                        setEditTitle(e.target.value)
+                                      }
+                                      className={
+                                        'w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white font-bold text-sm outline-none focus:border-amber-500'
+                                      }
+                                    />,
+                                  ]}
+                                </div>,
+                                <div className={'space-y-1'}>
+                                  {[
+                                    <label
+                                      className={
+                                        'text-[9px] font-black uppercase text-slate-400 tracking-wider'
+                                      }
+                                    >
+                                      {'Emoji / Ícone'}
+                                    </label>,
+                                    <input
+                                      type={'text'}
+                                      value={editIcon}
+                                      onChange={(e) =>
+                                        setEditIcon(e.target.value)
+                                      }
+                                      placeholder={'Ex: ⚔️, 🛡️'}
+                                      className={
+                                        'w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2 text-white font-bold text-sm text-center outline-none focus:border-amber-500'
+                                      }
+                                    />,
+                                  ]}
+                                </div>,
+                              ]}
+                            </div>,
+                            <div className={'space-y-1'}>
+                              {[
+                                <label
+                                  className={
+                                    'text-[9px] font-black uppercase text-slate-400 tracking-wider'
+                                  }
+                                >
                                   {
-                                    className:
-                                      'text-[9px] font-black uppercase text-slate-400 tracking-wider',
-                                  },
-                                  'Conteúdo das Regras (Suporta formatação Markdown com #, *, -)'
-                                ),
-                                el('textarea', {
-                                  value: editContent,
-                                  onChange: (e) =>
-                                    setEditContent(e.target.value),
-                                  rows: 18,
-                                  className:
-                                    'w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-slate-200 font-mono text-xs leading-relaxed outline-none focus:border-amber-500 custom-scrollbar',
-                                }),
-                              ]),
-                            ]
-                          )
-                        : el(
-                            'article',
-                            {
-                              className:
-                                'prose prose-invert max-w-none text-slate-300 leading-relaxed space-y-4 text-sm',
-                            },
+                                    'Conteúdo das Regras (Suporta formatação Markdown com #, *, -)'
+                                  }
+                                </label>,
+                                <textarea
+                                  value={editContent}
+                                  onChange={(e) =>
+                                    setEditContent(e.target.value)
+                                  }
+                                  rows={18}
+                                  className={
+                                    'w-full bg-slate-900 border border-slate-700 rounded-2xl p-4 text-slate-200 font-mono text-xs leading-relaxed outline-none focus:border-amber-500 custom-scrollbar'
+                                  }
+                                />,
+                              ]}
+                            </div>,
+                          ]}
+                        </div>
+                      ) : (
+                        <article
+                          className={
+                            'prose prose-invert max-w-none text-slate-300 leading-relaxed space-y-4 text-sm'
+                          }
+                        >
+                          {
                             // Renderizador simples de parágrafos e títulos markdown
                             activeSection.content
                               .split('\n')
                               .map((line, idx) => {
                                 if (line.startsWith('### ')) {
-                                  return el(
-                                    'h3',
-                                    {
-                                      key: idx,
-                                      className:
-                                        'text-lg font-black text-amber-400 uppercase tracking-tight mt-6 mb-2 border-b border-slate-800 pb-1',
-                                    },
-                                    line.replace('### ', '')
+                                  return (
+                                    <h3
+                                      key={idx}
+                                      className={
+                                        'text-lg font-black text-amber-400 uppercase tracking-tight mt-6 mb-2 border-b border-slate-800 pb-1'
+                                      }
+                                    >
+                                      {line.replace('### ', '')}
+                                    </h3>
                                   );
                                 }
                                 if (line.startsWith('## ')) {
-                                  return el(
-                                    'h2',
-                                    {
-                                      key: idx,
-                                      className:
-                                        'text-xl font-black text-amber-300 uppercase tracking-tight mt-8 mb-3',
-                                    },
-                                    line.replace('## ', '')
+                                  return (
+                                    <h2
+                                      key={idx}
+                                      className={
+                                        'text-xl font-black text-amber-300 uppercase tracking-tight mt-8 mb-3'
+                                      }
+                                    >
+                                      {line.replace('## ', '')}
+                                    </h2>
                                   );
                                 }
                                 if (line.startsWith('* **')) {
                                   const parts = line
                                     .replace('* **', '')
                                     .split(':**');
-                                  return el(
-                                    'div',
-                                    {
-                                      key: idx,
-                                      className:
-                                        'flex items-start gap-2 my-1.5 pl-2 border-l-2 border-amber-500/40',
-                                    },
-                                    [
-                                      el(
-                                        'span',
-                                        {
-                                          className:
-                                            'font-black text-white shrink-0',
-                                        },
-                                        parts[0] + ':'
-                                      ),
-                                      el(
-                                        'span',
-                                        { className: 'text-slate-300' },
-                                        parts[1] || ''
-                                      ),
-                                    ]
+                                  return (
+                                    <div
+                                      key={idx}
+                                      className={
+                                        'flex items-start gap-2 my-1.5 pl-2 border-l-2 border-amber-500/40'
+                                      }
+                                    >
+                                      {[
+                                        <span
+                                          className={
+                                            'font-black text-white shrink-0'
+                                          }
+                                        >
+                                          {parts[0] + ':'}
+                                        </span>,
+                                        <span className={'text-slate-300'}>
+                                          {parts[1] || ''}
+                                        </span>,
+                                      ]}
+                                    </div>
                                   );
                                 }
                                 if (line.startsWith('* ')) {
-                                  return el(
-                                    'li',
-                                    {
-                                      key: idx,
-                                      className:
-                                        'ml-4 list-disc text-slate-300',
-                                    },
-                                    line.replace('* ', '')
+                                  return (
+                                    <li
+                                      key={idx}
+                                      className={
+                                        'ml-4 list-disc text-slate-300'
+                                      }
+                                    >
+                                      {line.replace('* ', '')}
+                                    </li>
                                   );
                                 }
                                 if (line.startsWith('- ')) {
-                                  return el(
-                                    'li',
-                                    {
-                                      key: idx,
-                                      className:
-                                        'ml-6 list-circle text-slate-400 text-xs',
-                                    },
-                                    line.replace('- ', '')
+                                  return (
+                                    <li
+                                      key={idx}
+                                      className={
+                                        'ml-6 list-circle text-slate-400 text-xs'
+                                      }
+                                    >
+                                      {line.replace('- ', '')}
+                                    </li>
                                   );
                                 }
                                 if (line.trim() === '') {
-                                  return el('div', {
-                                    key: idx,
-                                    className: 'h-2',
-                                  });
+                                  return <div key={idx} className={'h-2'} />;
                                 }
-                                return el(
-                                  'p',
-                                  {
-                                    key: idx,
-                                    className:
-                                      'text-slate-300 text-sm leading-relaxed',
-                                  },
-                                  line
+                                return (
+                                  <p
+                                    key={idx}
+                                    className={
+                                      'text-slate-300 text-sm leading-relaxed'
+                                    }
+                                  >
+                                    {line}
+                                  </p>
                                 );
                               })
-                          ),
-                    ]
-                  )
-                : el(
-                    'div',
-                    {
-                      className:
-                        'flex items-center justify-center h-full text-slate-500',
-                    },
-                    'Selecione um capítulo no menu lateral'
-                  ),
-            ]
-          ),
-        ]
-      ),
-    ]
+                          }
+                        </article>
+                      ),
+                    ]}
+                  </div>
+                ) : (
+                  <div
+                    className={
+                      'flex items-center justify-center h-full text-slate-500'
+                    }
+                  >
+                    {'Selecione um capítulo no menu lateral'}
+                  </div>
+                ),
+              ]}
+            </main>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

@@ -76,8 +76,6 @@ const DEFAULT_SESSION_STATE = {
 };
 
 export function App() {
-  const el = React.createElement;
-
   // --- 1. ESTADOS ---
   const scriptWebhook =
     'https://script.google.com/macros/s/AKfycbyEW3GW4hV_BstFdzeuP-rMt4w67mgXza6XjYPezy1rGEnzB9u_yllzmmNHJLGVMuSTqA/exec';
@@ -620,7 +618,7 @@ export function App() {
   // --- 4. RENDERIZAÇÃO ---
 
   if (loading && view !== 'showcase' && view !== 'landing')
-    return el(LoadingScreen);
+    return <LoadingScreen />;
 
   const activeEnvs = Array.isArray(sessionState.environment)
     ? sessionState.environment
@@ -636,127 +634,127 @@ export function App() {
       if (env === 'rain') {
         for (let i = 0; i < 40; i++) {
           parts.push(
-            el('div', {
-              key: `rain-${i}`,
-              className: 'drop',
-              style: {
+            <div
+              key={`rain-${i}`}
+              className={'drop'}
+              style={{
                 left: `${Math.random() * 100}%`,
                 top: `-${Math.random() * 100}px`,
                 '--duration': `${0.5 + Math.random() * 0.5}s`,
-              },
-            })
+              }}
+            />
           );
         }
       } else if (env === 'storm') {
         for (let i = 0; i < 50; i++) {
           parts.push(
-            el('div', {
-              key: `storm-${i}`,
-              className: 'drop',
-              style: {
+            <div
+              key={`storm-${i}`}
+              className={'drop'}
+              style={{
                 left: `${Math.random() * 100}%`,
                 top: `-${Math.random() * 100}px`,
                 '--duration': `${0.4 + Math.random() * 0.4}s`,
-              },
-            })
+              }}
+            />
           );
         }
-        parts.push(
-          el('div', { key: 'lightning', className: 'lightning-effect' })
-        );
+        parts.push(<div key={'lightning'} className={'lightning-effect'} />);
       } else if (env === 'snow') {
         for (let i = 0; i < 30; i++) {
           parts.push(
-            el(
-              'div',
-              {
-                key: `snow-${i}`,
-                className: 'snowflake',
-                style: {
-                  left: `${Math.random() * 100}%`,
-                  '--duration': `${3 + Math.random() * 5}s`,
-                },
-              },
-              '❄'
-            )
+            <div
+              key={`snow-${i}`}
+              className={'snowflake'}
+              style={{
+                left: `${Math.random() * 100}%`,
+                '--duration': `${3 + Math.random() * 5}s`,
+              }}
+            >
+              {'❄'}
+            </div>
           );
         }
       } else if (env === 'fog') {
         for (let i = 0; i < 4; i++) {
           parts.push(
-            el('div', {
-              key: `fog-${i}`,
-              className: 'mist',
-              style: {
+            <div
+              key={`fog-${i}`}
+              className={'mist'}
+              style={{
                 top: `${Math.random() * 60}%`,
                 opacity: 0.12 + Math.random() * 0.08,
                 animationDelay: `${i * 3.5}s`,
-              },
-            })
+              }}
+            />
           );
         }
       } else if (env === 'fire') {
         for (let i = 0; i < 20; i++) {
           parts.push(
-            el('div', {
-              key: `fire-${i}`,
-              className: 'ember',
-              style: {
+            <div
+              key={`fire-${i}`}
+              className={'ember'}
+              style={{
                 left: `${Math.random() * 100}%`,
                 '--duration': `${2 + Math.random() * 3}s`,
                 '--drift': `${-60 + Math.random() * 120}px`,
-              },
-            })
+              }}
+            />
           );
         }
       } else if (env === 'sandstorm') {
         for (let i = 0; i < 25; i++) {
           parts.push(
-            el('div', {
-              key: `sand-${i}`,
-              className: 'sand',
-              style: {
+            <div
+              key={`sand-${i}`}
+              className={'sand'}
+              style={{
                 top: `${Math.random() * 100}%`,
                 '--y': `${Math.random() * 100}px`,
                 '--duration': `${0.8 + Math.random() * 1.2}s`,
-              },
-            })
+              }}
+            />
           );
         }
       } else if (env === 'petals') {
         for (let i = 0; i < 15; i++) {
           parts.push(
-            el('div', {
-              key: `petal-${i}`,
-              className: 'petal',
-              style: {
+            <div
+              key={`petal-${i}`}
+              className={'petal'}
+              style={{
                 left: `${Math.random() * 100}%`,
                 '--duration': `${4 + Math.random() * 6}s`,
-              },
-            })
+              }}
+            />
           );
         }
       } else if (env === 'poison') {
         for (let i = 0; i < 20; i++) {
           const size = 6 + Math.random() * 8;
           parts.push(
-            el('div', {
-              key: `poison-${i}`,
-              className: 'poison-spore',
-              style: {
+            <div
+              key={`poison-${i}`}
+              className={'poison-spore'}
+              style={{
                 left: `${Math.random() * 100}%`,
                 width: `${size}px`,
                 height: `${size}px`,
                 '--duration': `${3 + Math.random() * 4}s`,
                 '--drift': `${-80 + Math.random() * 160}px`,
-              },
-            })
+              }}
+            />
           );
         }
       }
     });
 
-    return el('div', { key: 'env', className: 'environment-overlay' }, parts);
+    return (
+      <div key={'env'} className={'environment-overlay'}>
+        {parts}
+      </div>
+    );
   })();
 
   const CelestialOverlay = (() => {
@@ -784,30 +782,31 @@ export function App() {
       ? '0 0 60px rgba(239, 68, 68, 0.95), 0 0 120px rgba(239, 68, 68, 0.65), inset 0 0 15px rgba(255, 255, 255, 0.4)'
       : '0 0 60px rgba(255, 255, 255, 0.95), 0 0 120px rgba(255, 255, 255, 0.65), inset 0 0 15px rgba(255, 255, 255, 0.8)';
 
-    return el(
-      'div',
-      {
-        key: 'celestial-bg',
-        className: 'fixed inset-0 pointer-events-none overflow-hidden',
-        style: { zIndex: 1 }, // Mantém atrás de todos os cards da ficha (que possuem z-10)
-      },
-      [
-        el('div', {
-          key: 'celestial-body',
-          className:
-            'absolute rounded-full pointer-events-none opacity-100 animate-pulse-soft',
-          style: {
-            left: `${leftPercent}%`,
-            top: `${topPercent}vh`,
-            width: '120px',
-            height: '120px',
-            transform: 'translate(-50%, -50%)',
-            background: bg,
-            boxShadow: shadow,
-            transition: 'left 1s linear, top 1s linear',
-          },
-        }),
-      ]
+    return (
+      <div
+        key={'celestial-bg'}
+        className={'fixed inset-0 pointer-events-none overflow-hidden'}
+        style={{ zIndex: 1 }}
+      >
+        {[
+          <div
+            key={'celestial-body'}
+            className={
+              'absolute rounded-full pointer-events-none opacity-100 animate-pulse-soft'
+            }
+            style={{
+              left: `${leftPercent}%`,
+              top: `${topPercent}vh`,
+              width: '120px',
+              height: '120px',
+              transform: 'translate(-50%, -50%)',
+              background: bg,
+              boxShadow: shadow,
+              transition: 'left 1s linear, top 1s linear',
+            }}
+          />,
+        ]}
+      </div>
     );
   })();
 
@@ -827,7 +826,6 @@ export function App() {
 
   const { AllOverlays, MentorOverlay, AudioSettingsOverlay } =
     createAppOverlays({
-      el,
       view,
       sessionState,
       WeatherOverlay,
@@ -893,7 +891,6 @@ export function App() {
   return renderAppScreens({
     routerTarget,
     view,
-    el,
     user,
     isAuthModalOpen,
     setIsAuthModalOpen,

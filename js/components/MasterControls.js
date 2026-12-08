@@ -5,7 +5,6 @@ import { parseImageUrl } from '../utils.js';
 const { useState, useEffect } = React;
 
 export function MasterControls({ sessionState, updateSessionState }) {
-  const el = React.createElement;
   const [isSfxMenuOpen, setIsSfxMenuOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('audio'); // 'audio', 'clock', 'climate', 'notes'
 
@@ -207,603 +206,558 @@ export function MasterControls({ sessionState, updateSessionState }) {
     }
   };
 
-  return el(
-    'div',
-    {
-      key: 'master-controls-root',
-      className:
-        'bg-slate-900 border-2 border-slate-800 rounded-[2.5rem] p-6 shadow-xl flex flex-col gap-6',
-    },
-    [
-      // CONTROLES DE ABAS (Premium Glass Tab Switcher)
-      el(
-        'div',
-        {
-          key: 'tabs-header',
-          className:
-            'grid grid-cols-4 gap-1.5 p-1.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl md:rounded-3xl shadow-inner',
-        },
-        [
-          el(
-            'button',
-            {
-              key: 'tab-audio',
-              onClick: () => {
+  return (
+    <div
+      key={'master-controls-root'}
+      className={
+        'bg-slate-900 border-2 border-slate-800 rounded-[2.5rem] p-6 shadow-xl flex flex-col gap-6'
+      }
+    >
+      {[
+        <div
+          key={'tabs-header'}
+          className={
+            'grid grid-cols-4 gap-1.5 p-1.5 bg-slate-950/60 border border-slate-800/80 rounded-2xl md:rounded-3xl shadow-inner'
+          }
+        >
+          {[
+            <button
+              key={'tab-audio'}
+              onClick={() => {
                 setActiveTab('audio');
                 AudioManager.play('click');
-              },
-              className: `py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
+              }}
+              className={`py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
                 activeTab === 'audio'
                   ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)] scale-105'
                   : 'bg-transparent text-slate-500 border-transparent hover:text-slate-300'
-              }`,
-            },
-            [
-              el('span', { className: 'text-lg' }, '🔊'),
-              el('span', { className: 'hidden md:inline' }, 'Áudio'),
-            ]
-          ),
-          el(
-            'button',
-            {
-              key: 'tab-clock',
-              onClick: () => {
+              }`}
+            >
+              {[
+                <span className={'text-lg'}>{'🔊'}</span>,
+                <span className={'hidden md:inline'}>{'Áudio'}</span>,
+              ]}
+            </button>,
+            <button
+              key={'tab-clock'}
+              onClick={() => {
                 setActiveTab('clock');
                 AudioManager.play('click');
-              },
-              className: `py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
+              }}
+              className={`py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
                 activeTab === 'clock'
                   ? 'bg-amber-500/20 text-amber-400 border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.15)] scale-105'
                   : 'bg-transparent text-slate-500 border-transparent hover:text-slate-300'
-              }`,
-            },
-            [
-              el('span', { className: 'text-lg' }, '🕒'),
-              el('span', { className: 'hidden md:inline' }, 'Tempo'),
-            ]
-          ),
-          el(
-            'button',
-            {
-              key: 'tab-climate',
-              onClick: () => {
+              }`}
+            >
+              {[
+                <span className={'text-lg'}>{'🕒'}</span>,
+                <span className={'hidden md:inline'}>{'Tempo'}</span>,
+              ]}
+            </button>,
+            <button
+              key={'tab-climate'}
+              onClick={() => {
                 setActiveTab('climate');
                 AudioManager.play('click');
-              },
-              className: `py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
+              }}
+              className={`py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
                 activeTab === 'climate'
                   ? 'bg-blue-500/20 text-blue-400 border-blue-500/30 shadow-[0_0_15px_rgba(37,99,235,0.15)] scale-105'
                   : 'bg-transparent text-slate-500 border-transparent hover:text-slate-300'
-              }`,
-            },
-            [
-              el('span', { className: 'text-lg' }, '⛅'),
-              el('span', { className: 'hidden md:inline' }, 'Clima'),
-            ]
-          ),
-          el(
-            'button',
-            {
-              key: 'tab-notes',
-              onClick: () => {
+              }`}
+            >
+              {[
+                <span className={'text-lg'}>{'⛅'}</span>,
+                <span className={'hidden md:inline'}>{'Clima'}</span>,
+              ]}
+            </button>,
+            <button
+              key={'tab-notes'}
+              onClick={() => {
                 setActiveTab('notes');
                 AudioManager.play('click');
-              },
-              className: `py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
+              }}
+              className={`py-3 px-1 rounded-xl md:rounded-2xl flex flex-col items-center justify-center gap-1 transition-all duration-300 border text-[9px] font-black uppercase tracking-widest ${
                 activeTab === 'notes'
                   ? 'bg-purple-500/20 text-purple-400 border-purple-500/30 shadow-[0_0_15px_rgba(139,92,246,0.15)] scale-105'
                   : 'bg-transparent text-slate-500 border-transparent hover:text-slate-300'
-              }`,
-            },
-            [
-              el('span', { className: 'text-lg' }, '📝'),
-              el('span', { className: 'hidden md:inline' }, 'Notas'),
-            ]
-          ),
-        ]
-      ),
+              }`}
+            >
+              {[
+                <span className={'text-lg'}>{'📝'}</span>,
+                <span className={'hidden md:inline'}>{'Notas'}</span>,
+              ]}
+            </button>,
+          ]}
+        </div>,
 
-      // CONTEÚDO DA ABA SELECIONADA
-      el(
-        'div',
-        { key: 'tab-content-area', className: 'transition-all duration-300' },
-        [
-          // ABA: AUDIO
-          activeTab === 'audio' &&
-            el(
-              'div',
-              {
-                key: 'content-audio',
-                className: 'space-y-6 animate-fade-in-fast',
-              },
-              [
-                el('div', { className: 'flex justify-between items-center' }, [
-                  el(
-                    'h3',
-                    {
-                      key: 'soundboard-title',
-                      className:
-                        'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2',
-                    },
-                    [el('span', { key: 'soundboard-icon' }, '🎼'), 'Atmosferas']
-                  ),
-                  el(
-                    'div',
-                    { className: 'flex items-center gap-2 flex-wrap' },
-                    [
-                      // Shuffle / Aleatório
-                      el(
-                        'button',
-                        {
-                          onClick: () => {
-                            if (!atmospheres.length) return;
-                            const randomTrack =
-                              atmospheres[
-                                Math.floor(Math.random() * atmospheres.length)
-                              ];
-                            toggleAtmosphere(randomTrack);
-                          },
-                          className:
-                            'px-2 py-1 bg-purple-900/30 text-purple-300 border border-purple-500/40 rounded-lg text-[9px] font-black uppercase hover:bg-purple-600 hover:text-white transition-all',
-                          title: 'Tocar atmosfera aleatória',
-                        },
-                        '🔀 Shuffle'
-                      ),
-                      // Parar / Stop Total
-                      sessionState.ambientMusic &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              updateSessionState({ ambientMusic: null });
-                              AudioManager.stopAmbient('global');
-                            },
-                            className:
-                              'px-2 py-1 bg-red-950/40 text-red-400 border border-red-500/30 rounded-lg text-[9px] font-black uppercase hover:bg-red-600 hover:text-white transition-all',
-                            title: 'Parar música imediatamente',
-                          },
-                          '⏹ Parar'
-                        ),
-                      // Botão Adicionar Atmosfera
-                      el(
-                        'button',
-                        {
-                          onClick: addCustomAtmosphere,
-                          className:
-                            'w-7 h-7 bg-emerald-900/30 text-emerald-500 rounded-lg flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all text-lg',
-                          title: 'Adicionar faixa/música personalizada',
-                        },
-                        '+'
-                      ),
-                      sessionState.ambientMusic &&
-                        el(
-                          'div',
-                          {
-                            key: 'playing-indicator',
-                            className: 'flex items-center gap-1.5 ml-1',
-                          },
-                          [
-                            el('span', {
-                              key: 'pulse',
-                              className:
-                                'w-2 h-2 bg-emerald-500 rounded-full animate-pulse',
-                            }),
-                            el(
-                              'span',
-                              {
-                                key: 'label',
-                                className:
-                                  'text-[8px] font-black text-emerald-500 uppercase',
-                              },
-                              'Tocando'
-                            ),
-                          ]
-                        ),
-                    ]
-                  ),
-                ]),
-
-                // GRID DE ATMOSFERAS (Dinâmico)
-                el(
-                  'div',
-                  {
-                    key: 'atmospheres-grid',
-                    className: 'grid grid-cols-3 gap-2',
-                  },
-                  atmospheres.map((track) => {
-                    const isActive = sessionState.ambientMusic?.id === track.id;
-                    const isCustom = track.id.startsWith('custom-');
-                    return el(
-                      'div',
-                      { key: track.id, className: 'relative group' },
-                      [
-                        el(
-                          'button',
-                          {
-                            onClick: () => toggleAtmosphere(track),
-                            className: `w-full p-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all border ${
-                              isActive
-                                ? 'bg-emerald-600/35 border-emerald-400 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                                : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-600'
-                            }`,
-                          },
-                          [
-                            el(
-                              'span',
-                              { key: 'icon', className: 'text-lg' },
-                              track.icon
-                            ),
-                            el(
-                              'span',
-                              {
-                                key: 'label',
-                                className:
-                                  'text-[8px] font-black uppercase tracking-widest text-center',
-                              },
-                              track.label
-                            ),
-                          ]
-                        ),
-                        // Editar/Remover Customizados
-                        isCustom &&
-                          el(
-                            'button',
-                            {
-                              onClick: () => removeAtmosphere(track.id),
-                              className:
-                                'absolute -top-1 -right-1 w-5 h-5 bg-red-600 text-white rounded-full text-[10px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-lg',
-                            },
-                            '×'
+        <div key={'tab-content-area'} className={'transition-all duration-300'}>
+          {[
+            // ABA: AUDIO
+            activeTab === 'audio' && (
+              <div
+                key={'content-audio'}
+                className={'space-y-6 animate-fade-in-fast'}
+              >
+                {[
+                  <div className={'flex justify-between items-center'}>
+                    {[
+                      <h3
+                        key={'soundboard-title'}
+                        className={
+                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2'
+                        }
+                      >
+                        {[
+                          <span key={'soundboard-icon'}>{'🎼'}</span>,
+                          'Atmosferas',
+                        ]}
+                      </h3>,
+                      <div className={'flex items-center gap-2 flex-wrap'}>
+                        {[
+                          <button
+                            onClick={() => {
+                              if (!atmospheres.length) return;
+                              const randomTrack =
+                                atmospheres[
+                                  Math.floor(Math.random() * atmospheres.length)
+                                ];
+                              toggleAtmosphere(randomTrack);
+                            }}
+                            className={
+                              'px-2 py-1 bg-purple-900/30 text-purple-300 border border-purple-500/40 rounded-lg text-[9px] font-black uppercase hover:bg-purple-600 hover:text-white transition-all'
+                            }
+                            title={'Tocar atmosfera aleatória'}
+                          >
+                            {'🔀 Shuffle'}
+                          </button>,
+                          // Parar / Stop Total
+                          sessionState.ambientMusic && (
+                            <button
+                              onClick={() => {
+                                updateSessionState({ ambientMusic: null });
+                                AudioManager.stopAmbient('global');
+                              }}
+                              className={
+                                'px-2 py-1 bg-red-950/40 text-red-400 border border-red-500/30 rounded-lg text-[9px] font-black uppercase hover:bg-red-600 hover:text-white transition-all'
+                              }
+                              title={'Parar música imediatamente'}
+                            >
+                              {'⏹ Parar'}
+                            </button>
                           ),
-                      ]
-                    );
-                  })
-                ),
-
-                // VOLUME
-                sessionState.ambientMusic &&
-                  el(
-                    'div',
-                    {
-                      key: 'volume-control',
-                      className:
-                        'bg-slate-950/50 p-4 rounded-2xl border border-slate-800 space-y-2',
-                    },
-                    [
-                      el(
-                        'div',
-                        {
-                          key: 'volume-header',
-                          className: 'flex justify-between items-center',
-                        },
-                        [
-                          el(
-                            'span',
-                            {
-                              key: 'label',
-                              className:
-                                'text-[8px] font-black text-slate-500 uppercase tracking-widest',
-                            },
-                            'Volume da Música'
+                          <button
+                            onClick={addCustomAtmosphere}
+                            className={
+                              'w-7 h-7 bg-emerald-900/30 text-emerald-500 rounded-lg flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all text-lg'
+                            }
+                            title={'Adicionar faixa/música personalizada'}
+                          >
+                            {'+'}
+                          </button>,
+                          sessionState.ambientMusic && (
+                            <div
+                              key={'playing-indicator'}
+                              className={'flex items-center gap-1.5 ml-1'}
+                            >
+                              {[
+                                <span
+                                  key={'pulse'}
+                                  className={
+                                    'w-2 h-2 bg-emerald-500 rounded-full animate-pulse'
+                                  }
+                                />,
+                                <span
+                                  key={'label'}
+                                  className={
+                                    'text-[8px] font-black text-emerald-500 uppercase'
+                                  }
+                                >
+                                  {'Tocando'}
+                                </span>,
+                              ]}
+                            </div>
                           ),
-                          el(
-                            'span',
-                            {
-                              key: 'value',
-                              className:
-                                'text-[8px] font-black text-emerald-400',
-                            },
-                            `${Math.round(sessionState.ambientMusic.volume * 100)}%`
-                          ),
-                        ]
-                      ),
-                      el('input', {
-                        key: 'slider',
-                        type: 'range',
-                        min: 0,
-                        max: 1,
-                        step: 0.05,
-                        value: sessionState.ambientMusic.volume,
-                        onChange: (e) => updateMusicVolume(e.target.value),
-                        className: 'w-full accent-emerald-500 cursor-pointer',
-                      }),
-                    ]
-                  ),
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
 
-                // EFEITOS SONOROS (Hamburger Menu)
-                el(
-                  'div',
-                  {
-                    key: 'sfx-section',
-                    className: 'relative pt-4 border-t border-slate-800/80',
-                  },
-                  [
-                    el(
-                      'div',
-                      { className: 'flex items-center justify-between mb-4' },
-                      [
-                        el(
-                          'h3',
-                          {
-                            className:
-                              'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500',
-                          },
-                          'Efeitos Sonoros'
-                        ),
-                        el('div', { className: 'flex items-center gap-2' }, [
-                          el(
-                            'button',
-                            {
-                              onClick: () => {
-                                const url = prompt(
-                                  'Cole a URL do arquivo de som (MP3/WAV/etc):'
-                                );
-                                if (url && url.trim()) {
-                                  updateSessionState({
-                                    globalSFX: {
-                                      url: url.trim(),
-                                      sender: 'Mestre',
-                                      timestamp: Date.now(),
-                                    },
-                                  });
-                                  AudioManager.playAudioUrl(url.trim());
+                  <div
+                    key={'atmospheres-grid'}
+                    className={'grid grid-cols-3 gap-2'}
+                  >
+                    {atmospheres.map((track) => {
+                      const isActive =
+                        sessionState.ambientMusic?.id === track.id;
+                      const isCustom = track.id.startsWith('custom-');
+                      return (
+                        <div key={track.id} className={'relative group'}>
+                          {[
+                            <button
+                              onClick={() => toggleAtmosphere(track)}
+                              className={`w-full p-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all border ${
+                                isActive
+                                  ? 'bg-emerald-600/35 border-emerald-400 text-emerald-200 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
+                                  : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:border-slate-600'
+                              }`}
+                            >
+                              {[
+                                <span key={'icon'} className={'text-lg'}>
+                                  {track.icon}
+                                </span>,
+                                <span
+                                  key={'label'}
+                                  className={
+                                    'text-[8px] font-black uppercase tracking-widest text-center'
+                                  }
+                                >
+                                  {track.label}
+                                </span>,
+                              ]}
+                            </button>,
+                            // Editar/Remover Customizados
+                            isCustom && (
+                              <button
+                                onClick={() => removeAtmosphere(track.id)}
+                                className={
+                                  'absolute -top-1 -right-1 w-5 h-5 bg-red-600 text-white rounded-full text-[10px] opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center shadow-lg'
                                 }
-                              },
-                              className:
-                                'px-2 py-1 bg-amber-950/40 border border-amber-500/40 hover:bg-amber-600 hover:text-slate-950 text-amber-400 rounded-lg text-[9px] font-black uppercase transition-all',
-                              title:
-                                'Disparar efeito sonoro customizado para todos',
-                            },
-                            '+ Som'
-                          ),
-                          el(
-                            'button',
-                            {
-                              onClick: () => setIsSfxMenuOpen(!isSfxMenuOpen),
-                              className: `w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1 transition-all ${isSfxMenuOpen ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`,
-                            },
-                            [
-                              el('div', {
-                                className: 'w-5 h-0.5 bg-current rounded-full',
-                              }),
-                              el('div', {
-                                className: 'w-5 h-0.5 bg-current rounded-full',
-                              }),
-                              el('div', {
-                                className: 'w-5 h-0.5 bg-current rounded-full',
-                              }),
-                            ]
-                          ),
-                        ]),
-                      ]
-                    ),
+                              >
+                                {'×'}
+                              </button>
+                            ),
+                          ]}
+                        </div>
+                      );
+                    })}
+                  </div>,
 
-                    // Menu Hambúrguer Aberto (Sobreposição ou Expansão)
-                    isSfxMenuOpen &&
-                      el(
-                        'div',
-                        {
-                          className:
-                            'bg-slate-950 border border-slate-800 rounded-3xl p-4 space-y-6 animate-in slide-in-from-top duration-300 shadow-2xl',
-                        },
-                        SFX_LIBRARY.map((cat) =>
-                          el(
-                            'div',
-                            { key: cat.category, className: 'space-y-2' },
-                            [
-                              el(
-                                'p',
-                                {
-                                  key: 'cat-label',
-                                  className:
-                                    'text-[7px] font-black uppercase text-slate-600 tracking-widest px-1',
-                                },
-                                cat.category
-                              ),
-                              el(
-                                'div',
-                                {
-                                  key: 'cat-grid',
-                                  className: 'grid grid-cols-5 gap-2',
-                                },
-                                cat.sounds.map((s) =>
-                                  el(
-                                    'button',
-                                    {
-                                      key: s.id,
-                                      onClick: () => triggerSound(s.id),
-                                      className:
-                                        'bg-slate-900 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500/50 p-2 rounded-xl flex flex-col items-center gap-1 transition-all group',
-                                    },
-                                    [
-                                      el(
-                                        'span',
-                                        {
-                                          key: 'icon',
-                                          className:
-                                            'text-lg group-hover:scale-120 transition-transform',
-                                        },
-                                        s.icon
-                                      ),
-                                      el(
-                                        'span',
-                                        {
-                                          key: 'label',
-                                          className:
-                                            'text-[6px] font-black uppercase text-slate-500 group-hover:text-emerald-400',
-                                        },
-                                        s.label
-                                      ),
-                                    ]
-                                  )
-                                )
-                              ),
-                            ]
-                          )
-                        )
+                  // VOLUME
+                  sessionState.ambientMusic && (
+                    <div
+                      key={'volume-control'}
+                      className={
+                        'bg-slate-950/50 p-4 rounded-2xl border border-slate-800 space-y-2'
+                      }
+                    >
+                      {[
+                        <div
+                          key={'volume-header'}
+                          className={'flex justify-between items-center'}
+                        >
+                          {[
+                            <span
+                              key={'label'}
+                              className={
+                                'text-[8px] font-black text-slate-500 uppercase tracking-widest'
+                              }
+                            >
+                              {'Volume da Música'}
+                            </span>,
+                            <span
+                              key={'value'}
+                              className={
+                                'text-[8px] font-black text-emerald-400'
+                              }
+                            >{`${Math.round(sessionState.ambientMusic.volume * 100)}%`}</span>,
+                          ]}
+                        </div>,
+                        <input
+                          key={'slider'}
+                          type={'range'}
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          value={sessionState.ambientMusic.volume}
+                          onChange={(e) => updateMusicVolume(e.target.value)}
+                          className={'w-full accent-emerald-500 cursor-pointer'}
+                        />,
+                      ]}
+                    </div>
+                  ),
+
+                  <div
+                    key={'sfx-section'}
+                    className={'relative pt-4 border-t border-slate-800/80'}
+                  >
+                    {[
+                      <div className={'flex items-center justify-between mb-4'}>
+                        {[
+                          <h3
+                            className={
+                              'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500'
+                            }
+                          >
+                            {'Efeitos Sonoros'}
+                          </h3>,
+                          <div className={'flex items-center gap-2'}>
+                            {[
+                              <button
+                                onClick={() => {
+                                  const url = prompt(
+                                    'Cole a URL do arquivo de som (MP3/WAV/etc):'
+                                  );
+                                  if (url && url.trim()) {
+                                    updateSessionState({
+                                      globalSFX: {
+                                        url: url.trim(),
+                                        sender: 'Mestre',
+                                        timestamp: Date.now(),
+                                      },
+                                    });
+                                    AudioManager.playAudioUrl(url.trim());
+                                  }
+                                }}
+                                className={
+                                  'px-2 py-1 bg-amber-950/40 border border-amber-500/40 hover:bg-amber-600 hover:text-slate-950 text-amber-400 rounded-lg text-[9px] font-black uppercase transition-all'
+                                }
+                                title={
+                                  'Disparar efeito sonoro customizado para todos'
+                                }
+                              >
+                                {'+ Som'}
+                              </button>,
+                              <button
+                                onClick={() => setIsSfxMenuOpen(!isSfxMenuOpen)}
+                                className={`w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1 transition-all ${isSfxMenuOpen ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
+                              >
+                                {[
+                                  <div
+                                    className={
+                                      'w-5 h-0.5 bg-current rounded-full'
+                                    }
+                                  />,
+                                  <div
+                                    className={
+                                      'w-5 h-0.5 bg-current rounded-full'
+                                    }
+                                  />,
+                                  <div
+                                    className={
+                                      'w-5 h-0.5 bg-current rounded-full'
+                                    }
+                                  />,
+                                ]}
+                              </button>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+
+                      // Menu Hambúrguer Aberto (Sobreposição ou Expansão)
+                      isSfxMenuOpen && (
+                        <div
+                          className={
+                            'bg-slate-950 border border-slate-800 rounded-3xl p-4 space-y-6 animate-in slide-in-from-top duration-300 shadow-2xl'
+                          }
+                        >
+                          {SFX_LIBRARY.map((cat) => (
+                            <div key={cat.category} className={'space-y-2'}>
+                              {[
+                                <p
+                                  key={'cat-label'}
+                                  className={
+                                    'text-[7px] font-black uppercase text-slate-600 tracking-widest px-1'
+                                  }
+                                >
+                                  {cat.category}
+                                </p>,
+                                <div
+                                  key={'cat-grid'}
+                                  className={'grid grid-cols-5 gap-2'}
+                                >
+                                  {cat.sounds.map((s) => (
+                                    <button
+                                      key={s.id}
+                                      onClick={() => triggerSound(s.id)}
+                                      className={
+                                        'bg-slate-900 hover:bg-emerald-600/20 border border-slate-800 hover:border-emerald-500/50 p-2 rounded-xl flex flex-col items-center gap-1 transition-all group'
+                                      }
+                                    >
+                                      {[
+                                        <span
+                                          key={'icon'}
+                                          className={
+                                            'text-lg group-hover:scale-120 transition-transform'
+                                          }
+                                        >
+                                          {s.icon}
+                                        </span>,
+                                        <span
+                                          key={'label'}
+                                          className={
+                                            'text-[6px] font-black uppercase text-slate-500 group-hover:text-emerald-400'
+                                          }
+                                        >
+                                          {s.label}
+                                        </span>,
+                                      ]}
+                                    </button>
+                                  ))}
+                                </div>,
+                              ]}
+                            </div>
+                          ))}
+                        </div>
                       ),
 
-                    // Sons Rápidos (Sempre Visíveis)
-                    !isSfxMenuOpen &&
-                      el(
-                        'div',
-                        {
-                          key: 'quick-sfx',
-                          className: 'grid grid-cols-4 gap-2',
-                        },
-                        QUICK_SOUNDS.map((s) =>
-                          el(
-                            'button',
-                            {
-                              key: s.id,
-                              onClick: () => triggerSound(s.id),
-                              className:
-                                'bg-slate-900 border border-slate-800 hover:border-emerald-500/50 p-3 rounded-2xl flex flex-col items-center gap-1 transition-all group',
-                            },
-                            [
-                              el(
-                                'span',
-                                { key: 'icon', className: 'text-lg' },
-                                s.icon
-                              ),
-                              el(
-                                'span',
-                                {
-                                  key: 'label',
-                                  className:
-                                    'text-[7px] font-black uppercase text-slate-500',
-                                },
-                                s.label
-                              ),
-                            ]
-                          )
-                        )
+                      // Sons Rápidos (Sempre Visíveis)
+                      !isSfxMenuOpen && (
+                        <div
+                          key={'quick-sfx'}
+                          className={'grid grid-cols-4 gap-2'}
+                        >
+                          {QUICK_SOUNDS.map((s) => (
+                            <button
+                              key={s.id}
+                              onClick={() => triggerSound(s.id)}
+                              className={
+                                'bg-slate-900 border border-slate-800 hover:border-emerald-500/50 p-3 rounded-2xl flex flex-col items-center gap-1 transition-all group'
+                              }
+                            >
+                              {[
+                                <span key={'icon'} className={'text-lg'}>
+                                  {s.icon}
+                                </span>,
+                                <span
+                                  key={'label'}
+                                  className={
+                                    'text-[7px] font-black uppercase text-slate-500'
+                                  }
+                                >
+                                  {s.label}
+                                </span>,
+                              ]}
+                            </button>
+                          ))}
+                        </div>
                       ),
-                  ]
-                ),
-              ]
+                    ]}
+                  </div>,
+                ]}
+              </div>
             ),
 
-          // ABA: CLOCK
-          activeTab === 'clock' &&
-            el(
-              'div',
-              {
-                key: 'content-clock',
-                className: 'space-y-4 animate-fade-in-fast',
-              },
-              [
-                el(
-                  'h3',
-                  {
-                    key: 'day-title',
-                    className:
-                      'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2',
-                  },
-                  [el('span', { key: 'day-icon' }, '🕒'), 'Relógio de Sessão']
-                ),
-                el(
-                  'div',
-                  {
-                    key: 'day-counter-box',
-                    className:
-                      'bg-slate-950 border border-slate-800 rounded-3xl p-4 shadow-inner space-y-4',
-                  },
-                  [
-                    el(
-                      'div',
-                      { className: 'flex items-center justify-between' },
-                      [
-                        el('div', { className: 'flex flex-col' }, [
-                          el(
-                            'span',
-                            {
-                              className:
-                                'text-[8px] font-black text-slate-600 uppercase tracking-widest',
-                            },
-                            'Tempo Passado'
-                          ),
-                          el(
-                            'div',
-                            {
-                              className:
-                                'flex items-center text-3xl font-black text-amber-500 tracking-tighter',
-                            },
-                            [
-                              'Dia ',
-                              el('input', {
-                                type: 'number',
-                                min: 1,
-                                value: sessionState?.day || 1,
-                                onChange: (e) =>
-                                  updateSessionState({
-                                    day: parseInt(e.target.value) || 1,
-                                  }),
-                                className:
-                                  'bg-transparent w-16 outline-none text-amber-500 ml-1 hover:bg-slate-800 rounded px-1',
-                              }),
-                            ]
-                          ),
-                        ]),
-                        el('div', { className: 'flex flex-col text-right' }, [
-                          el(
-                            'span',
-                            {
-                              className:
-                                'text-[8px] font-black text-slate-600 uppercase tracking-widest',
-                            },
-                            'Hora Atual'
-                          ),
-                          el('input', {
-                            type: 'text',
-                            value: localTime,
-                            placeholder: '08:00',
-                            onChange: (e) => setLocalTime(e.target.value),
-                            onBlur: () => {
-                              const match = localTime.match(
-                                /^([0-9]{1,2}):([0-9]{2})$/
-                              );
-                              if (match) {
-                                let hours = parseInt(match[1]);
-                                let minutes = parseInt(match[2]);
-                                if (
-                                  hours >= 0 &&
-                                  hours < 24 &&
-                                  minutes >= 0 &&
-                                  minutes < 60
-                                ) {
-                                  const newTime = hours * 60 + minutes;
-                                  const updates = { timeMinutes: newTime };
-                                  if (time < 360 && newTime >= 360)
-                                    updates.environment = 'none';
-                                  else if (time < 1080 && newTime >= 1080)
-                                    updates.environment = 'night';
-                                  updateSessionState(updates);
-                                  return;
+            // ABA: CLOCK
+            activeTab === 'clock' && (
+              <div
+                key={'content-clock'}
+                className={'space-y-4 animate-fade-in-fast'}
+              >
+                {[
+                  <h3
+                    key={'day-title'}
+                    className={
+                      'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2'
+                    }
+                  >
+                    {[
+                      <span key={'day-icon'}>{'🕒'}</span>,
+                      'Relógio de Sessão',
+                    ]}
+                  </h3>,
+                  <div
+                    key={'day-counter-box'}
+                    className={
+                      'bg-slate-950 border border-slate-800 rounded-3xl p-4 shadow-inner space-y-4'
+                    }
+                  >
+                    {[
+                      <div className={'flex items-center justify-between'}>
+                        {[
+                          <div className={'flex flex-col'}>
+                            {[
+                              <span
+                                className={
+                                  'text-[8px] font-black text-slate-600 uppercase tracking-widest'
                                 }
-                              }
-                              setLocalTime(timeStr);
-                            },
-                            onKeyDown: (e) => {
-                              if (e.key === 'Enter') e.target.blur();
-                            },
-                            className:
-                              'w-24 text-2xl font-black text-amber-400 font-mono bg-slate-900 px-3 py-1 rounded-xl border border-slate-800 outline-none hover:border-amber-500 transition-colors text-center',
-                          }),
-                        ]),
-                      ]
-                    ),
-                    el(
-                      'div',
-                      {
-                        className:
-                          'grid grid-cols-4 gap-2 border-t border-slate-800 pt-4',
-                      },
-                      [
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
+                              >
+                                {'Tempo Passado'}
+                              </span>,
+                              <div
+                                className={
+                                  'flex items-center text-3xl font-black text-amber-500 tracking-tighter'
+                                }
+                              >
+                                {[
+                                  'Dia ',
+                                  <input
+                                    type={'number'}
+                                    min={1}
+                                    value={sessionState?.day || 1}
+                                    onChange={(e) =>
+                                      updateSessionState({
+                                        day: parseInt(e.target.value) || 1,
+                                      })
+                                    }
+                                    className={
+                                      'bg-transparent w-16 outline-none text-amber-500 ml-1 hover:bg-slate-800 rounded px-1'
+                                    }
+                                  />,
+                                ]}
+                              </div>,
+                            ]}
+                          </div>,
+                          <div className={'flex flex-col text-right'}>
+                            {[
+                              <span
+                                className={
+                                  'text-[8px] font-black text-slate-600 uppercase tracking-widest'
+                                }
+                              >
+                                {'Hora Atual'}
+                              </span>,
+                              <input
+                                type={'text'}
+                                value={localTime}
+                                placeholder={'08:00'}
+                                onChange={(e) => setLocalTime(e.target.value)}
+                                onBlur={() => {
+                                  const match = localTime.match(
+                                    /^([0-9]{1,2}):([0-9]{2})$/
+                                  );
+                                  if (match) {
+                                    let hours = parseInt(match[1]);
+                                    let minutes = parseInt(match[2]);
+                                    if (
+                                      hours >= 0 &&
+                                      hours < 24 &&
+                                      minutes >= 0 &&
+                                      minutes < 60
+                                    ) {
+                                      const newTime = hours * 60 + minutes;
+                                      const updates = { timeMinutes: newTime };
+                                      if (time < 360 && newTime >= 360)
+                                        updates.environment = 'none';
+                                      else if (time < 1080 && newTime >= 1080)
+                                        updates.environment = 'night';
+                                      updateSessionState(updates);
+                                      return;
+                                    }
+                                  }
+                                  setLocalTime(timeStr);
+                                }}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') e.target.blur();
+                                }}
+                                className={
+                                  'w-24 text-2xl font-black text-amber-400 font-mono bg-slate-900 px-3 py-1 rounded-xl border border-slate-800 outline-none hover:border-amber-500 transition-colors text-center'
+                                }
+                              />,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+                      <div
+                        className={
+                          'grid grid-cols-4 gap-2 border-t border-slate-800 pt-4'
+                        }
+                      >
+                        {[
+                          <button
+                            onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
                                 sessionState?.timeMinutes !== undefined
@@ -826,16 +780,15 @@ export function MasterControls({ sessionState, updateSessionState }) {
 
                               updateSessionState(updates);
                               AudioManager.play('click');
-                            },
-                            className:
-                              'bg-slate-900 border border-slate-700 hover:border-amber-500 hover:text-white text-slate-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md',
-                          },
-                          '+ 10m'
-                        ),
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
+                            }}
+                            className={
+                              'bg-slate-900 border border-slate-700 hover:border-amber-500 hover:text-white text-slate-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md'
+                            }
+                          >
+                            {'+ 10m'}
+                          </button>,
+                          <button
+                            onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
                                 sessionState?.timeMinutes !== undefined
@@ -858,16 +811,15 @@ export function MasterControls({ sessionState, updateSessionState }) {
 
                               updateSessionState(updates);
                               AudioManager.play('click');
-                            },
-                            className:
-                              'bg-slate-900 border border-slate-700 hover:border-amber-500 hover:text-white text-slate-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md',
-                          },
-                          '+ 1h'
-                        ),
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
+                            }}
+                            className={
+                              'bg-slate-900 border border-slate-700 hover:border-amber-500 hover:text-white text-slate-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md'
+                            }
+                          >
+                            {'+ 1h'}
+                          </button>,
+                          <button
+                            onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
                                 sessionState?.timeMinutes !== undefined
@@ -892,16 +844,18 @@ export function MasterControls({ sessionState, updateSessionState }) {
                                 updates.environment = 'night';
                               updateSessionState(updates);
                               AudioManager.play('rest');
-                            },
-                            className:
-                              'bg-emerald-950/40 border border-emerald-700/50 hover:bg-emerald-600 hover:text-white text-emerald-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1',
-                          },
-                          [el('span', { key: 'icon' }, '☕'), '+ 4h (D. Curto)']
-                        ),
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
+                            }}
+                            className={
+                              'bg-emerald-950/40 border border-emerald-700/50 hover:bg-emerald-600 hover:text-white text-emerald-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1'
+                            }
+                          >
+                            {[
+                              <span key={'icon'}>{'☕'}</span>,
+                              '+ 4h (D. Curto)',
+                            ]}
+                          </button>,
+                          <button
+                            onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
                                 sessionState?.timeMinutes !== undefined
@@ -933,259 +887,254 @@ export function MasterControls({ sessionState, updateSessionState }) {
 
                               updateSessionState(updates);
                               AudioManager.play('rest');
-                            },
-                            className:
-                              'bg-indigo-900/40 border border-indigo-700/50 hover:bg-indigo-600 hover:text-white text-indigo-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1',
-                          },
-                          [el('span', { key: 'icon' }, '🏕️'), '+ 8h (D. Longo)']
-                        ),
-                      ]
-                    ),
-                  ]
-                ),
-              ]
-            ),
-
-          // ABA: CLIMATE (Cenas & Clima)
-          activeTab === 'climate' &&
-            el(
-              'div',
-              {
-                key: 'content-climate',
-                className: 'space-y-6 animate-fade-in-fast',
-              },
-              [
-                // Cenas e Revelações
-                el('div', { key: 'scene-section', className: 'space-y-4' }, [
-                  el(
-                    'h3',
-                    {
-                      key: 'scene-title',
-                      className:
-                        'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2',
-                    },
-                    [
-                      el('span', { key: 'scene-icon' }, '🎬'),
-                      'Controle de Cenas',
-                    ]
-                  ),
-                  el(
-                    'div',
-                    { key: 'scene-grid', className: 'grid grid-cols-1 gap-3' },
-                    [
-                      el(
-                        'button',
-                        {
-                          key: 'btn-cinematic',
-                          onClick: () => {
-                            const rawUrl = prompt(
-                              'Link da Imagem para Cinematic (Revelação Dramática):',
-                              'https://'
-                            );
-                            if (rawUrl && rawUrl !== 'https://') {
-                              const url = parseImageUrl(rawUrl);
-                              updateSessionState({
-                                cutscene: { url, timestamp: Date.now() },
-                              });
+                            }}
+                            className={
+                              'bg-indigo-900/40 border border-indigo-700/50 hover:bg-indigo-600 hover:text-white text-indigo-400 font-black text-[10px] py-2 rounded-xl transition-all shadow-md uppercase tracking-wider flex items-center justify-center gap-1'
                             }
-                          },
-                          className:
-                            'w-full bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-500/30 hover:from-blue-600 hover:to-indigo-600 text-blue-200 font-black text-[10px] py-4 rounded-2xl transition-all shadow-lg uppercase tracking-[0.2em] flex items-center justify-center gap-3 group',
-                        },
-                        [
-                          el(
-                            'span',
-                            {
-                              key: 'icon',
-                              className:
-                                'text-lg group-hover:scale-125 transition-transform',
-                            },
-                            '📽️'
-                          ),
-                          'Iniciar Cinematic',
-                        ]
-                      ),
-                    ]
-                  ),
-                ]),
-
-                // AMBIENTE
-                el(
-                  'div',
-                  {
-                    key: 'env-section',
-                    className: 'space-y-4 pt-4 border-t border-slate-800/80',
-                  },
-                  [
-                    el(
-                      'h3',
-                      {
-                        key: 'env-title',
-                        className:
-                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2',
-                      },
-                      [
-                        el('span', { key: 'env-icon' }, '⛅'),
-                        'Rastreador de Ambiente',
-                      ]
-                    ),
-                    el(
-                      'div',
-                      { key: 'env-grid', className: 'grid grid-cols-2 gap-3' },
-                      ENVIRONMENTS.map((env) => {
-                        const activeEnvs = Array.isArray(
-                          sessionState?.environment
-                        )
-                          ? sessionState.environment
-                          : sessionState?.environment &&
-                              sessionState.environment !== 'none'
-                            ? [sessionState.environment]
-                            : [];
-                        const isActive =
-                          (env.id === 'none' &&
-                            (activeEnvs.length === 0 ||
-                              activeEnvs.includes('none'))) ||
-                          activeEnvs.includes(env.id);
-
-                        return el(
-                          'button',
-                          {
-                            key: env.id,
-                            onClick: () => {
-                              let nextEnvs = [...activeEnvs].filter(
-                                (x) => x !== 'none'
-                              );
-                              if (env.id === 'none') {
-                                nextEnvs = ['none'];
-                              } else {
-                                if (nextEnvs.includes(env.id)) {
-                                  nextEnvs = nextEnvs.filter(
-                                    (x) => x !== env.id
-                                  );
-                                } else {
-                                  // Exclusividade mútua entre Noite e Lua de Sangue
-                                  if (env.id === 'night')
-                                    nextEnvs = nextEnvs.filter(
-                                      (x) => x !== 'blood-moon'
-                                    );
-                                  if (env.id === 'blood-moon')
-                                    nextEnvs = nextEnvs.filter(
-                                      (x) => x !== 'night'
-                                    );
-                                  nextEnvs.push(env.id);
-                                }
-                              }
-                              if (nextEnvs.length === 0) nextEnvs = ['none'];
-
-                              const newState = { environment: nextEnvs };
-
-                              // Se ativou um clima com áudio correspondente, toca automaticamente
-                              if (
-                                env.id !== 'none' &&
-                                nextEnvs.includes(env.id)
-                              ) {
-                                const matchingAtmos = atmospheres.find(
-                                  (a) => a.id === env.id
-                                );
-                                if (matchingAtmos) {
-                                  newState.ambientMusic = {
-                                    id: matchingAtmos.id,
-                                    url: matchingAtmos.url,
-                                    volume:
-                                      sessionState.ambientMusic?.volume || 0.4,
-                                  };
-                                }
-                              }
-                              updateSessionState(newState);
-                            },
-                            className: `p-4 rounded-2xl flex items-center gap-3 transition-all border ${
-                              isActive
-                                ? 'bg-amber-600/20 border-amber-400 text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
-                                : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-amber-500/30 hover:text-slate-300'
-                            }`,
-                          },
-                          [
-                            el(
-                              'span',
-                              {
-                                key: `env-icon-${env.id}`,
-                                className: 'text-lg',
-                              },
-                              env.icon
-                            ),
-                            el(
-                              'span',
-                              {
-                                key: `env-label-${env.id}`,
-                                className: 'text-[10px] font-black uppercase',
-                              },
-                              env.label
-                            ),
-                          ]
-                        );
-                      })
-                    ),
-                  ]
-                ),
-              ]
+                          >
+                            {[
+                              <span key={'icon'}>{'🏕️'}</span>,
+                              '+ 8h (D. Longo)',
+                            ]}
+                          </button>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
+                ]}
+              </div>
             ),
 
-          // ABA: NOTES
-          activeTab === 'notes' &&
-            el(
-              'div',
-              {
-                key: 'content-notes',
-                className: 'space-y-4 animate-fade-in-fast',
-              },
-              [
-                el(
-                  'div',
-                  {
-                    key: 'notes-header',
-                    className: 'flex justify-between items-center px-2',
-                  },
-                  [
-                    el(
-                      'h3',
-                      {
-                        key: 'notes-title',
-                        className:
-                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2',
-                      },
-                      [
-                        el('span', { key: 'notes-icon' }, '📝'),
-                        'Notas do Mestre (Privado)',
-                      ]
-                    ),
-                    sessionState?.masterNotes &&
-                      el(
-                        'button',
-                        {
-                          key: 'notes-clear-btn',
-                          onClick: () => {
+            // ABA: CLIMATE (Cenas & Clima)
+            activeTab === 'climate' && (
+              <div
+                key={'content-climate'}
+                className={'space-y-6 animate-fade-in-fast'}
+              >
+                {[
+                  <div key={'scene-section'} className={'space-y-4'}>
+                    {[
+                      <h3
+                        key={'scene-title'}
+                        className={
+                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2'
+                        }
+                      >
+                        {[
+                          <span key={'scene-icon'}>{'🎬'}</span>,
+                          'Controle de Cenas',
+                        ]}
+                      </h3>,
+                      <div
+                        key={'scene-grid'}
+                        className={'grid grid-cols-1 gap-3'}
+                      >
+                        {[
+                          <button
+                            key={'btn-cinematic'}
+                            onClick={() => {
+                              const rawUrl = prompt(
+                                'Link da Imagem para Cinematic (Revelação Dramática):',
+                                'https://'
+                              );
+                              if (rawUrl && rawUrl !== 'https://') {
+                                const url = parseImageUrl(rawUrl);
+                                updateSessionState({
+                                  cutscene: { url, timestamp: Date.now() },
+                                });
+                              }
+                            }}
+                            className={
+                              'w-full bg-gradient-to-r from-blue-900/40 to-indigo-900/40 border border-blue-500/30 hover:from-blue-600 hover:to-indigo-600 text-blue-200 font-black text-[10px] py-4 rounded-2xl transition-all shadow-lg uppercase tracking-[0.2em] flex items-center justify-center gap-3 group'
+                            }
+                          >
+                            {[
+                              <span
+                                key={'icon'}
+                                className={
+                                  'text-lg group-hover:scale-125 transition-transform'
+                                }
+                              >
+                                {'📽️'}
+                              </span>,
+                              'Iniciar Cinematic',
+                            ]}
+                          </button>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
+
+                  <div
+                    key={'env-section'}
+                    className={'space-y-4 pt-4 border-t border-slate-800/80'}
+                  >
+                    {[
+                      <h3
+                        key={'env-title'}
+                        className={
+                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2'
+                        }
+                      >
+                        {[
+                          <span key={'env-icon'}>{'⛅'}</span>,
+                          'Rastreador de Ambiente',
+                        ]}
+                      </h3>,
+                      <div
+                        key={'env-grid'}
+                        className={'grid grid-cols-2 gap-3'}
+                      >
+                        {ENVIRONMENTS.map((env) => {
+                          const activeEnvs = Array.isArray(
+                            sessionState?.environment
+                          )
+                            ? sessionState.environment
+                            : sessionState?.environment &&
+                                sessionState.environment !== 'none'
+                              ? [sessionState.environment]
+                              : [];
+                          const isActive =
+                            (env.id === 'none' &&
+                              (activeEnvs.length === 0 ||
+                                activeEnvs.includes('none'))) ||
+                            activeEnvs.includes(env.id);
+
+                          return (
+                            <button
+                              key={env.id}
+                              onClick={() => {
+                                let nextEnvs = [...activeEnvs].filter(
+                                  (x) => x !== 'none'
+                                );
+                                if (env.id === 'none') {
+                                  nextEnvs = ['none'];
+                                } else {
+                                  if (nextEnvs.includes(env.id)) {
+                                    nextEnvs = nextEnvs.filter(
+                                      (x) => x !== env.id
+                                    );
+                                  } else {
+                                    // Exclusividade mútua entre Noite e Lua de Sangue
+                                    if (env.id === 'night')
+                                      nextEnvs = nextEnvs.filter(
+                                        (x) => x !== 'blood-moon'
+                                      );
+                                    if (env.id === 'blood-moon')
+                                      nextEnvs = nextEnvs.filter(
+                                        (x) => x !== 'night'
+                                      );
+                                    nextEnvs.push(env.id);
+                                  }
+                                }
+                                if (nextEnvs.length === 0) nextEnvs = ['none'];
+
+                                const newState = { environment: nextEnvs };
+
+                                // Se ativou um clima com áudio correspondente, toca automaticamente
+                                if (
+                                  env.id !== 'none' &&
+                                  nextEnvs.includes(env.id)
+                                ) {
+                                  const matchingAtmos = atmospheres.find(
+                                    (a) => a.id === env.id
+                                  );
+                                  if (matchingAtmos) {
+                                    newState.ambientMusic = {
+                                      id: matchingAtmos.id,
+                                      url: matchingAtmos.url,
+                                      volume:
+                                        sessionState.ambientMusic?.volume ||
+                                        0.4,
+                                    };
+                                  }
+                                }
+                                updateSessionState(newState);
+                              }}
+                              className={`p-4 rounded-2xl flex items-center gap-3 transition-all border ${
+                                isActive
+                                  ? 'bg-amber-600/20 border-amber-400 text-amber-200 shadow-[0_0_20px_rgba(245,158,11,0.25)]'
+                                  : 'bg-slate-900 border-slate-800 text-slate-500 hover:border-amber-500/30 hover:text-slate-300'
+                              }`}
+                            >
+                              {[
+                                <span
+                                  key={`env-icon-${env.id}`}
+                                  className={'text-lg'}
+                                >
+                                  {env.icon}
+                                </span>,
+                                <span
+                                  key={`env-label-${env.id}`}
+                                  className={'text-[10px] font-black uppercase'}
+                                >
+                                  {env.label}
+                                </span>,
+                              ]}
+                            </button>
+                          );
+                        })}
+                      </div>,
+                    ]}
+                  </div>,
+                ]}
+              </div>
+            ),
+
+            // ABA: NOTES
+            activeTab === 'notes' && (
+              <div
+                key={'content-notes'}
+                className={'space-y-4 animate-fade-in-fast'}
+              >
+                {[
+                  <div
+                    key={'notes-header'}
+                    className={'flex justify-between items-center px-2'}
+                  >
+                    {[
+                      <h3
+                        key={'notes-title'}
+                        className={
+                          'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500 flex items-center gap-2'
+                        }
+                      >
+                        {[
+                          <span key={'notes-icon'}>{'📝'}</span>,
+                          'Notas do Mestre (Privado)',
+                        ]}
+                      </h3>,
+                      sessionState?.masterNotes && (
+                        <button
+                          key={'notes-clear-btn'}
+                          onClick={() => {
                             if (confirm('Limpar todas as notas?'))
                               updateSessionState({ masterNotes: '' });
-                          },
-                          className:
-                            'text-[8px] text-red-500 font-bold uppercase hover:text-red-400',
-                        },
-                        'Limpar'
+                          }}
+                          className={
+                            'text-[8px] text-red-500 font-bold uppercase hover:text-red-400'
+                          }
+                        >
+                          {'Limpar'}
+                        </button>
                       ),
-                  ]
-                ),
-                el('textarea', {
-                  key: 'notes-textarea',
-                  className:
-                    'w-full bg-slate-950 border border-slate-800 rounded-2xl p-6 text-xs text-slate-300 outline-none focus:border-purple-500/50 resize-none h-80 shadow-inner custom-scrollbar transition-colors',
-                  placeholder: 'Segredos, nomes de NPCs, planos malignos...',
-                  value: localNotes,
-                  onChange: (e) => setLocalNotes(e.target.value),
-                }),
-              ]
+                    ]}
+                  </div>,
+                  <textarea
+                    key={'notes-textarea'}
+                    className={
+                      'w-full bg-slate-950 border border-slate-800 rounded-2xl p-6 text-xs text-slate-300 outline-none focus:border-purple-500/50 resize-none h-80 shadow-inner custom-scrollbar transition-colors'
+                    }
+                    placeholder={'Segredos, nomes de NPCs, planos malignos...'}
+                    value={localNotes}
+                    onChange={(e) => setLocalNotes(e.target.value)}
+                  />,
+                ]}
+              </div>
             ),
-        ]
-      ),
-    ]
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

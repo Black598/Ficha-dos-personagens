@@ -11,7 +11,6 @@ export function CreationMentor({
   onClose,
   canEdit,
 }) {
-  const el = React.createElement;
   const [activeTab, setActiveTab] = useState('atributos'); // atributos, wiki, chat
   const [wikiSearch, setWikiSearch] = useState('');
   const [wikiResult, setWikiResult] = useState(null);
@@ -196,297 +195,298 @@ export function CreationMentor({
     alert('Dados aplicados na ficha!');
   };
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed right-0 top-0 bottom-0 w-80 bg-slate-900/95 backdrop-blur-xl border-l border-slate-800 z-[150] shadow-3xl flex flex-col animate-slide-left',
-    },
-    [
-      // Header
-      el(
-        'div',
-        {
-          className:
-            'p-4 border-b border-slate-800 flex justify-between items-center bg-indigo-950/20',
-        },
-        [
-          el(
-            'h3',
-            {
-              className:
-                'text-xs font-black uppercase tracking-tighter text-indigo-400',
-            },
-            '🧠 Mentor de Criação'
-          ),
-          el(
-            'button',
-            { onClick: onClose, className: 'text-slate-500 hover:text-white' },
-            '×'
-          ),
-        ]
-      ),
+  return (
+    <div
+      className={
+        'fixed right-0 top-0 bottom-0 w-80 bg-slate-900/95 backdrop-blur-xl border-l border-slate-800 z-[150] shadow-3xl flex flex-col animate-slide-left'
+      }
+    >
+      {[
+        <div
+          className={
+            'p-4 border-b border-slate-800 flex justify-between items-center bg-indigo-950/20'
+          }
+        >
+          {[
+            <h3
+              className={
+                'text-xs font-black uppercase tracking-tighter text-indigo-400'
+              }
+            >
+              {'🧠 Mentor de Criação'}
+            </h3>,
+            <button
+              onClick={onClose}
+              className={'text-slate-500 hover:text-white'}
+            >
+              {'×'}
+            </button>,
+          ]}
+        </div>,
 
-      // Tabs
-      el(
-        'div',
-        { className: 'flex border-b border-slate-800' },
-        [
-          ['atributos', '🎲'],
-          ['wiki', '📖'],
-          ['chat', '💬'],
-        ].map(([id, icon]) =>
-          el(
-            'button',
-            {
-              key: id,
-              onClick: () => setActiveTab(id),
-              className: `flex-1 py-3 text-sm transition-all ${activeTab === id ? 'bg-indigo-600/20 text-indigo-400 border-b-2 border-indigo-500' : 'text-slate-500 hover:bg-slate-800'}`,
-            },
-            icon
-          )
-        )
-      ),
+        <div className={'flex border-b border-slate-800'}>
+          {[
+            ['atributos', '🎲'],
+            ['wiki', '📖'],
+            ['chat', '💬'],
+          ].map(([id, icon]) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              className={`flex-1 py-3 text-sm transition-all ${activeTab === id ? 'bg-indigo-600/20 text-indigo-400 border-b-2 border-indigo-500' : 'text-slate-500 hover:bg-slate-800'}`}
+            >
+              {icon}
+            </button>
+          ))}
+        </div>,
 
-      // Content
-      el('div', { className: 'flex-1 overflow-y-auto p-4 custom-scrollbar' }, [
-        activeTab === 'atributos' &&
-          el('div', { className: 'space-y-6' }, [
-            el(
-              'div',
-              {
-                className:
-                  'bg-slate-950/50 p-4 rounded-xl border border-slate-800',
-              },
-              [
-                el(
-                  'p',
-                  {
-                    className:
-                      'text-[10px] font-black text-slate-500 uppercase mb-2',
-                  },
-                  'Regra da Sala'
-                ),
-                el(
-                  'p',
-                  { className: 'text-xs text-white italic' },
-                  sessionState.attributeRule || 'Padrão: 4d6 descarta menor'
-                ),
-              ]
-            ),
+        <div className={'flex-1 overflow-y-auto p-4 custom-scrollbar'}>
+          {[
+            activeTab === 'atributos' && (
+              <div className={'space-y-6'}>
+                {[
+                  <div
+                    className={
+                      'bg-slate-950/50 p-4 rounded-xl border border-slate-800'
+                    }
+                  >
+                    {[
+                      <p
+                        className={
+                          'text-[10px] font-black text-slate-500 uppercase mb-2'
+                        }
+                      >
+                        {'Regra da Sala'}
+                      </p>,
+                      <p className={'text-xs text-white italic'}>
+                        {sessionState.attributeRule ||
+                          'Padrão: 4d6 descarta menor'}
+                      </p>,
+                    ]}
+                  </div>,
 
-            canEdit &&
-            (!checkStatsRolled(characterSheetData) || allowOneMoreRoll)
-              ? el(
-                  'button',
-                  {
-                    onClick: handleRollStats,
-                    disabled: isRolling,
-                    className:
-                      'w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-black uppercase text-[10px] tracking-widest rounded-xl transition-all shadow-lg',
-                  },
-                  isRolling
-                    ? 'Rolando Destino...'
-                    : allowOneMoreRoll
-                      ? '🎲 Usar Rolagem de Misericórdia'
-                      : '🎲 Rolar Meus Atributos'
-                )
-              : el(
-                  'div',
-                  {
-                    className:
-                      'p-4 bg-amber-900/20 border border-amber-500/30 rounded-xl text-center',
-                  },
-                  [
-                    el(
-                      'p',
-                      {
-                        className:
-                          'text-[10px] font-black text-amber-500 uppercase',
-                      },
-                      '✨ Atributos Definidos'
-                    ),
-                    el(
-                      'p',
-                      { className: 'text-[9px] text-amber-200/60 mt-1' },
-                      canEdit
-                        ? 'Os dados de destino já foram alocados para este herói.'
-                        : 'A rolagem de atributos está bloqueada pelo mestre.'
-                    ),
-                  ]
-                ),
-
-            rolledStats.length > 0 &&
-              el('div', { className: 'space-y-4 animate-fade-in' }, [
-                el(
-                  'p',
-                  {
-                    className:
-                      'text-[10px] font-black text-amber-500 uppercase text-center',
-                  },
-                  'Seus Resultados'
-                ),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-4 gap-2' },
-                  rolledStats.map((s, i) =>
-                    el(
-                      'div',
-                      {
-                        key: i,
-                        draggable: !s.excluded && !s.used,
-                        onDragStart: (e) => {
-                          e.dataTransfer.setData(
-                            'text/plain',
-                            JSON.stringify({ val: s.val, id: s.id })
-                          );
-                          e.dataTransfer.effectAllowed = 'copy';
-                        },
-                        // Ao terminar o arraste com sucesso, marcamos como usado localmente
-                        onDragEnd: (e) => {
-                          if (e.dataTransfer.dropEffect !== 'none') {
-                            setRolledStats((prev) =>
-                              prev.map((st) =>
-                                st.id === s.id ? { ...st, used: true } : st
-                              )
-                            );
+                  canEdit &&
+                  (!checkStatsRolled(characterSheetData) ||
+                    allowOneMoreRoll) ? (
+                    <button
+                      onClick={handleRollStats}
+                      disabled={isRolling}
+                      className={
+                        'w-full py-4 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-black uppercase text-[10px] tracking-widest rounded-xl transition-all shadow-lg'
+                      }
+                    >
+                      {isRolling
+                        ? 'Rolando Destino...'
+                        : allowOneMoreRoll
+                          ? '🎲 Usar Rolagem de Misericórdia'
+                          : '🎲 Rolar Meus Atributos'}
+                    </button>
+                  ) : (
+                    <div
+                      className={
+                        'p-4 bg-amber-900/20 border border-amber-500/30 rounded-xl text-center'
+                      }
+                    >
+                      {[
+                        <p
+                          className={
+                            'text-[10px] font-black text-amber-500 uppercase'
                           }
-                        },
-                        className: `aspect-square flex items-center justify-center rounded-lg border-2 font-black transition-all ${
-                          s.excluded
-                            ? 'border-red-900/30 text-red-900/50 line-through text-xs'
-                            : s.used
-                              ? 'border-slate-800 bg-slate-950 text-slate-700 cursor-not-allowed opacity-40 scale-90'
-                              : 'border-indigo-500/50 text-white text-lg bg-indigo-950/30 cursor-grab active:cursor-grabbing hover:border-amber-500 hover:scale-105 shadow-lg'
-                        }`,
-                      },
-                      s.val
-                    )
-                  )
-                ),
-                el(
-                  'p',
-                  { className: 'text-[9px] text-slate-500 italic text-center' },
-                  'Clique e arraste os valores. Clique no atributo na ficha para devolvê-lo.'
-                ),
-              ]),
-          ]),
+                        >
+                          {'✨ Atributos Definidos'}
+                        </p>,
+                        <p className={'text-[9px] text-amber-200/60 mt-1'}>
+                          {canEdit
+                            ? 'Os dados de destino já foram alocados para este herói.'
+                            : 'A rolagem de atributos está bloqueada pelo mestre.'}
+                        </p>,
+                      ]}
+                    </div>
+                  ),
 
-        activeTab === 'wiki' &&
-          el('div', { className: 'space-y-4' }, [
-            el('div', { className: 'flex gap-2' }, [
-              el('input', {
-                placeholder: 'O que quer consultar?',
-                value: wikiSearch,
-                onChange: (e) => setWikiSearch(e.target.value),
-                onKeyDown: (e) => e.key === 'Enter' && handleWikiSearch(),
-                className:
-                  'flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-indigo-500',
-              }),
-              el(
-                'button',
-                {
-                  onClick: handleWikiSearch,
-                  className: 'bg-indigo-600 p-2 rounded-lg',
-                },
-                '🔍'
-              ),
-            ]),
-            wikiResult &&
-              el(
-                'div',
-                {
-                  className:
-                    'text-[11px] text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950/30 p-3 rounded-lg border border-slate-800',
-                },
-                wikiResult
-              ),
-          ]),
-
-        activeTab === 'chat' &&
-          el('div', { className: 'h-full flex flex-col overflow-hidden' }, [
-            el(
-              'div',
-              {
-                className:
-                  'flex-1 overflow-y-auto space-y-4 mb-4 pr-2 custom-scrollbar',
-              },
-              [
-                chatLog.map((m, i) =>
-                  el(
-                    'div',
-                    {
-                      key: i,
-                      className: `p-3 rounded-xl text-xs ${m.role === 'assistant' ? 'bg-indigo-900/20 text-indigo-200 border border-indigo-500/20' : 'bg-slate-800 text-slate-300 ml-4'}`,
-                    },
-                    [
-                      el('div', null, m.content),
-                      m.suggestion &&
-                        canEdit &&
-                        el(
-                          'button',
+                  rolledStats.length > 0 && (
+                    <div className={'space-y-4 animate-fade-in'}>
+                      {[
+                        <p
+                          className={
+                            'text-[10px] font-black text-amber-500 uppercase text-center'
+                          }
+                        >
+                          {'Seus Resultados'}
+                        </p>,
+                        <div className={'grid grid-cols-4 gap-2'}>
+                          {rolledStats.map((s, i) => (
+                            <div
+                              key={i}
+                              draggable={!s.excluded && !s.used}
+                              onDragStart={(e) => {
+                                e.dataTransfer.setData(
+                                  'text/plain',
+                                  JSON.stringify({ val: s.val, id: s.id })
+                                );
+                                e.dataTransfer.effectAllowed = 'copy';
+                              }}
+                              onDragEnd={(e) => {
+                                if (e.dataTransfer.dropEffect !== 'none') {
+                                  setRolledStats((prev) =>
+                                    prev.map((st) =>
+                                      st.id === s.id
+                                        ? { ...st, used: true }
+                                        : st
+                                    )
+                                  );
+                                }
+                              }}
+                              className={`aspect-square flex items-center justify-center rounded-lg border-2 font-black transition-all ${
+                                s.excluded
+                                  ? 'border-red-900/30 text-red-900/50 line-through text-xs'
+                                  : s.used
+                                    ? 'border-slate-800 bg-slate-950 text-slate-700 cursor-not-allowed opacity-40 scale-90'
+                                    : 'border-indigo-500/50 text-white text-lg bg-indigo-950/30 cursor-grab active:cursor-grabbing hover:border-amber-500 hover:scale-105 shadow-lg'
+                              }`}
+                            >
+                              {s.val}
+                            </div>
+                          ))}
+                        </div>,
+                        <p
+                          className={
+                            'text-[9px] text-slate-500 italic text-center'
+                          }
+                        >
                           {
-                            onClick: () => applySuggestion(m.suggestion),
-                            className:
-                              'mt-3 w-full py-2 bg-amber-600 hover:bg-amber-500 text-white text-[9px] font-black uppercase rounded-lg transition-all shadow-md',
-                          },
-                          '🪄 Aplicar Sugestões na Ficha'
-                        ),
-                      m.suggestion &&
-                        !canEdit &&
-                        el(
-                          'div',
-                          {
-                            className:
-                              'mt-2 p-2 bg-slate-950/50 rounded-lg border border-slate-800 text-[8px] text-slate-500 italic',
-                          },
-                          '⚠️ Ficha bloqueada pelo mestre. O mentor não pode aplicar mudanças agora.'
-                        ),
-                    ]
-                  )
-                ),
-                el('div', { ref: chatEndRef }),
-              ]
+                            'Clique e arraste os valores. Clique no atributo na ficha para devolvê-lo.'
+                          }
+                        </p>,
+                      ]}
+                    </div>
+                  ),
+                ]}
+              </div>
             ),
-            el(
-              'div',
-              {
-                className:
-                  'flex gap-2 bg-slate-900 p-2 border-t border-slate-800',
-              },
-              [
-                el('input', {
-                  placeholder: 'Pergunte ao Mentor...',
-                  value: chatInput,
-                  onChange: (e) => setChatInput(e.target.value),
-                  onKeyDown: (e) => e.key === 'Enter' && handleChat(),
-                  className:
-                    'flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-indigo-500',
-                }),
-                el(
-                  'button',
-                  {
-                    onClick: handleChat,
-                    className:
-                      'bg-indigo-600 p-2 rounded-lg hover:bg-indigo-500 transition-colors',
-                  },
-                  '➔'
-                ),
-              ]
-            ),
-          ]),
-      ]),
 
-      // Footer Dica
-      el(
-        'div',
-        {
-          className:
-            'p-4 bg-slate-950/80 border-t border-slate-800 text-[9px] text-slate-500 italic text-center',
-        },
-        'Dica: Arraste os valores rolados para os campos de Atributos na ficha.'
-      ),
-    ]
+            activeTab === 'wiki' && (
+              <div className={'space-y-4'}>
+                {[
+                  <div className={'flex gap-2'}>
+                    {[
+                      <input
+                        placeholder={'O que quer consultar?'}
+                        value={wikiSearch}
+                        onChange={(e) => setWikiSearch(e.target.value)}
+                        onKeyDown={(e) =>
+                          e.key === 'Enter' && handleWikiSearch()
+                        }
+                        className={
+                          'flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-indigo-500'
+                        }
+                      />,
+                      <button
+                        onClick={handleWikiSearch}
+                        className={'bg-indigo-600 p-2 rounded-lg'}
+                      >
+                        {'🔍'}
+                      </button>,
+                    ]}
+                  </div>,
+                  wikiResult && (
+                    <div
+                      className={
+                        'text-[11px] text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950/30 p-3 rounded-lg border border-slate-800'
+                      }
+                    >
+                      {wikiResult}
+                    </div>
+                  ),
+                ]}
+              </div>
+            ),
+
+            activeTab === 'chat' && (
+              <div className={'h-full flex flex-col overflow-hidden'}>
+                {[
+                  <div
+                    className={
+                      'flex-1 overflow-y-auto space-y-4 mb-4 pr-2 custom-scrollbar'
+                    }
+                  >
+                    {[
+                      chatLog.map((m, i) => (
+                        <div
+                          key={i}
+                          className={`p-3 rounded-xl text-xs ${m.role === 'assistant' ? 'bg-indigo-900/20 text-indigo-200 border border-indigo-500/20' : 'bg-slate-800 text-slate-300 ml-4'}`}
+                        >
+                          {[
+                            <div>{m.content}</div>,
+                            m.suggestion && canEdit && (
+                              <button
+                                onClick={() => applySuggestion(m.suggestion)}
+                                className={
+                                  'mt-3 w-full py-2 bg-amber-600 hover:bg-amber-500 text-white text-[9px] font-black uppercase rounded-lg transition-all shadow-md'
+                                }
+                              >
+                                {'🪄 Aplicar Sugestões na Ficha'}
+                              </button>
+                            ),
+                            m.suggestion && !canEdit && (
+                              <div
+                                className={
+                                  'mt-2 p-2 bg-slate-950/50 rounded-lg border border-slate-800 text-[8px] text-slate-500 italic'
+                                }
+                              >
+                                {
+                                  '⚠️ Ficha bloqueada pelo mestre. O mentor não pode aplicar mudanças agora.'
+                                }
+                              </div>
+                            ),
+                          ]}
+                        </div>
+                      )),
+                      <div ref={chatEndRef} />,
+                    ]}
+                  </div>,
+                  <div
+                    className={
+                      'flex gap-2 bg-slate-900 p-2 border-t border-slate-800'
+                    }
+                  >
+                    {[
+                      <input
+                        placeholder={'Pergunte ao Mentor...'}
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && handleChat()}
+                        className={
+                          'flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white outline-none focus:border-indigo-500'
+                        }
+                      />,
+                      <button
+                        onClick={handleChat}
+                        className={
+                          'bg-indigo-600 p-2 rounded-lg hover:bg-indigo-500 transition-colors'
+                        }
+                      >
+                        {'➔'}
+                      </button>,
+                    ]}
+                  </div>,
+                ]}
+              </div>
+            ),
+          ]}
+        </div>,
+
+        <div
+          className={
+            'p-4 bg-slate-950/80 border-t border-slate-800 text-[9px] text-slate-500 italic text-center'
+          }
+        >
+          {
+            'Dica: Arraste os valores rolados para os campos de Atributos na ficha.'
+          }
+        </div>,
+      ]}
+    </div>
   );
 }
 

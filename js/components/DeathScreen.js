@@ -2,7 +2,6 @@ import React from 'react';
 // DeathScreen.js — usa React global (padrão UMD da app, com imports locais do AudioManager)
 import { AudioManager } from '../AudioManager.js';
 
-const _el = React.createElement;
 const { useState, useEffect } = React;
 
 // Injeta estilos CSS necessários para as animações cinematográficas de Dark Souls e partículas de fogo
@@ -230,90 +229,82 @@ export function DeathScreen({
   const resultInfo = getResultInfo();
 
   // Skull counter dots for failures
-  const FailureDots = () =>
-    _el(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          gap: '0.6rem',
-          justifyContent: 'center',
-          margin: '0.25rem 0',
-        },
-      },
-      ...Array.from({ length: 3 }, (_, i) =>
-        _el(
-          'div',
-          {
-            key: i,
-            style: {
-              width: '1.8rem',
-              height: '1.8rem',
-              borderRadius: '50%',
-              border: `2px solid ${i < failures ? '#ef4444' : 'rgba(239,68,68,0.25)'}`,
-              background:
-                i < failures
-                  ? 'radial-gradient(circle, #dc2626, #7f1d1d)'
-                  : 'rgba(239,68,68,0.05)',
-              fontSize: '1rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: i < failures ? '0 0 12px rgba(239,68,68,0.7)' : 'none',
-              transition: 'all 0.4s ease',
-            },
-          },
-          i < failures ? '💀' : ''
-        )
-      )
-    );
+  const FailureDots = () => (
+    <div
+      style={{
+        display: 'flex',
+        gap: '0.6rem',
+        justifyContent: 'center',
+        margin: '0.25rem 0',
+      }}
+    >
+      {Array.from({ length: 3 }, (_, i) => (
+        <div
+          key={i}
+          style={{
+            width: '1.8rem',
+            height: '1.8rem',
+            borderRadius: '50%',
+            border: `2px solid ${i < failures ? '#ef4444' : 'rgba(239,68,68,0.25)'}`,
+            background:
+              i < failures
+                ? 'radial-gradient(circle, #dc2626, #7f1d1d)'
+                : 'rgba(239,68,68,0.05)',
+            fontSize: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: i < failures ? '0 0 12px rgba(239,68,68,0.7)' : 'none',
+            transition: 'all 0.4s ease',
+          }}
+        >
+          {i < failures ? '💀' : ''}
+        </div>
+      ))}
+    </div>
+  );
 
   // Heart/Star counter dots for successes
-  const SuccessDots = () =>
-    _el(
-      'div',
-      {
-        style: {
-          display: 'flex',
-          gap: '0.6rem',
-          justifyContent: 'center',
-          margin: '0.25rem 0',
-        },
-      },
-      ...Array.from({ length: 3 }, (_, i) =>
-        _el(
-          'div',
-          {
-            key: i,
-            style: {
-              width: '1.8rem',
-              height: '1.8rem',
-              borderRadius: '50%',
-              border: `2px solid ${i < successes ? '#10b981' : 'rgba(16,185,129,0.25)'}`,
-              background:
-                i < successes
-                  ? 'radial-gradient(circle, #10b981, #065f46)'
-                  : 'rgba(16,185,129,0.05)',
-              fontSize: '1rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow:
-                i < successes ? '0 0 12px rgba(16,185,129,0.7)' : 'none',
-              transition: 'all 0.4s ease',
-            },
-          },
-          i < successes ? '❤️' : ''
-        )
-      )
-    );
+  const SuccessDots = () => (
+    <div
+      style={{
+        display: 'flex',
+        gap: '0.6rem',
+        justifyContent: 'center',
+        margin: '0.25rem 0',
+      }}
+    >
+      {Array.from({ length: 3 }, (_, i) => (
+        <div
+          key={i}
+          style={{
+            width: '1.8rem',
+            height: '1.8rem',
+            borderRadius: '50%',
+            border: `2px solid ${i < successes ? '#10b981' : 'rgba(16,185,129,0.25)'}`,
+            background:
+              i < successes
+                ? 'radial-gradient(circle, #10b981, #065f46)'
+                : 'rgba(16,185,129,0.05)',
+            fontSize: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: i < successes ? '0 0 12px rgba(16,185,129,0.7)' : 'none',
+            transition: 'all 0.4s ease',
+          }}
+        >
+          {i < successes ? '❤️' : ''}
+        </div>
+      ))}
+    </div>
+  );
 
   // FASE 1: Introdução Cinematográfica estilo Dark Souls
   if (screenPhase === 'cinematic') {
-    return _el(
-      'div',
-      {
-        style: {
+    return (
+      <div
+        style={{
           position: 'fixed',
           inset: 0,
           zIndex: 9999,
@@ -325,27 +316,23 @@ export function DeathScreen({
           userSelect: 'none',
           overflow: 'hidden',
           animation: 'ds-vignette 6.2s ease-in-out infinite',
-        },
-      },
-      [
-        // Efeito Vignette Cinematográfico
-        _el('div', {
-          key: 'vignette',
-          style: {
-            position: 'absolute',
-            inset: 0,
-            pointerEvents: 'none',
-            background:
-              'radial-gradient(circle, transparent 30%, rgba(0,0,0,0.95) 100%)',
-          },
-        }),
+        }}
+      >
+        {[
+          <div
+            key={'vignette'}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              pointerEvents: 'none',
+              background:
+                'radial-gradient(circle, transparent 30%, rgba(0,0,0,0.95) 100%)',
+            }}
+          />,
 
-        // Texto "VOCÊ MORREU"
-        _el(
-          'h1',
-          {
-            key: 'death-title',
-            style: {
+          <h1
+            key={'death-title'}
+            style={{
               fontSize: '3.6rem',
               fontWeight: 400,
               fontFamily: "'Cinzel', 'Times New Roman', Garamond, serif",
@@ -357,18 +344,15 @@ export function DeathScreen({
                 '0 0 35px rgba(185, 28, 28, 0.85), 0 0 70px rgba(185, 28, 28, 0.4)',
               animation:
                 'ds-fade-in-text 6.2s cubic-bezier(0.1, 0.8, 0.2, 1) forwards',
-            },
-          },
-          'VOCÊ MORREU'
-        ),
+            }}
+          >
+            {'VOCÊ MORREU'}
+          </h1>,
 
-        // Botão sutil para pular a introdução cinematográfica
-        _el(
-          'button',
-          {
-            key: 'skip-intro',
-            onClick: () => setScreenPhase('interactive'),
-            style: {
+          <button
+            key={'skip-intro'}
+            onClick={() => setScreenPhase('interactive')}
+            style={{
               position: 'absolute',
               bottom: '2.5rem',
               right: '2.5rem',
@@ -382,27 +366,27 @@ export function DeathScreen({
               letterSpacing: '0.12em',
               textTransform: 'uppercase',
               transition: 'all 0.3s ease',
-            },
-            onMouseEnter: (e) => {
+            }}
+            onMouseEnter={(e) => {
               e.target.style.color = '#ffffff';
               e.target.style.borderColor = 'rgba(255, 255, 255, 0.4)';
-            },
-            onMouseLeave: (e) => {
+            }}
+            onMouseLeave={(e) => {
               e.target.style.color = 'rgba(255, 255, 255, 0.35)';
               e.target.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-            },
-          },
-          'Pular'
-        ),
-      ]
+            }}
+          >
+            {'Pular'}
+          </button>,
+        ]}
+      </div>
     );
   }
 
   // FASE 2: Painel Interativo com partículas de fogo subindo
-  return _el(
-    'div',
-    {
-      style: {
+  return (
+    <div
+      style={{
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
@@ -412,55 +396,49 @@ export function DeathScreen({
         background:
           'radial-gradient(ellipse at center, rgba(16,0,0,0.98) 0%, rgba(0,0,0,1) 100%)',
         overflow: 'hidden',
-      },
-    },
-    [
-      // Partículas de Fogo (Ember Particles) subindo
-      _el(
-        'div',
-        {
-          key: 'fire-container',
-          style: {
+      }}
+    >
+      {[
+        <div
+          key={'fire-container'}
+          style={{
             position: 'absolute',
             inset: 0,
             pointerEvents: 'none',
             overflow: 'hidden',
-          },
-        },
-        particlesData.map((p, i) =>
-          _el('div', {
-            key: i,
-            style: {
-              position: 'absolute',
-              bottom: '-12px',
-              left: `${p.left}%`,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              borderRadius: '50%',
-              background:
-                i % 3 === 0
-                  ? 'radial-gradient(circle, #f97316 20%, #ea580c 100%)'
-                  : i % 3 === 1
-                    ? 'radial-gradient(circle, #ef4444 20%, #b91c1c 100%)'
-                    : 'radial-gradient(circle, #facc15 20%, #ca8a04 100%)',
-              animation: `fire-rise ${p.duration}s linear infinite`,
-              animationDelay: `${p.delay}s`,
-              boxShadow:
-                '0 0 10px rgba(239, 68, 68, 0.8), 0 0 20px rgba(239, 68, 68, 0.4)',
-              filter: 'blur(0.5px)',
-              '--drift': `${p.drift}px`,
-              '--max-opacity': p.opacity,
-            },
-          })
-        )
-      ),
+          }}
+        >
+          {particlesData.map((p, i) => (
+            <div
+              key={i}
+              style={{
+                position: 'absolute',
+                bottom: '-12px',
+                left: `${p.left}%`,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                borderRadius: '50%',
+                background:
+                  i % 3 === 0
+                    ? 'radial-gradient(circle, #f97316 20%, #ea580c 100%)'
+                    : i % 3 === 1
+                      ? 'radial-gradient(circle, #ef4444 20%, #b91c1c 100%)'
+                      : 'radial-gradient(circle, #facc15 20%, #ca8a04 100%)',
+                animation: `fire-rise ${p.duration}s linear infinite`,
+                animationDelay: `${p.delay}s`,
+                boxShadow:
+                  '0 0 10px rgba(239, 68, 68, 0.8), 0 0 20px rgba(239, 68, 68, 0.4)',
+                filter: 'blur(0.5px)',
+                '--drift': `${p.drift}px`,
+                '--max-opacity': p.opacity,
+              }}
+            />
+          ))}
+        </div>,
 
-      // Painel central interativo com fade-in suave
-      _el(
-        'div',
-        {
-          key: 'interactive-panel',
-          style: {
+        <div
+          key={'interactive-panel'}
+          style={{
             position: 'relative',
             display: 'flex',
             flexDirection: 'column',
@@ -472,126 +450,114 @@ export function DeathScreen({
             textAlign: 'center',
             animation:
               'panel-fade-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-          },
-        },
-        [
-          // Crânio
-          _el(
-            'div',
-            {
-              key: 'skull',
-              style: {
+          }}
+        >
+          {[
+            <div
+              key={'skull'}
+              style={{
                 fontSize: '4.5rem',
                 filter: `drop-shadow(0 0 ${isBlocked ? 60 : 28}px rgba(220,38,38,0.9))`,
                 animation: 'pulse 2.2s ease-in-out infinite',
-              },
-            },
-            isBlocked ? '☠️' : '💀'
-          ),
+              }}
+            >
+              {isBlocked ? '☠️' : '💀'}
+            </div>,
 
-          // Título principal
-          _el('div', { key: 'titles' }, [
-            _el(
-              'h1',
-              {
-                key: 't',
-                style: {
-                  fontSize: '2.2rem',
-                  fontWeight: 900,
-                  color: '#dc2626',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.15em',
-                  textShadow: '0 0 40px rgba(220,38,38,0.9)',
-                  lineHeight: 1,
-                },
-              },
-              isBlocked ? 'SEM SAÍDA' : 'VOCÊ MORREU'
-            ),
-            _el(
-              'p',
-              {
-                key: 's',
-                style: {
-                  color: '#94a3b8',
-                  marginTop: '0.4rem',
-                  fontSize: '0.8rem',
-                  letterSpacing: '0.08em',
-                },
-              },
-              isBlocked
-                ? 'Apenas o diabo pode salvá-lo agora...'
-                : 'O diabo aguarda sua decisão...'
-            ),
-          ]),
+            <div key={'titles'}>
+              {[
+                <h1
+                  key={'t'}
+                  style={{
+                    fontSize: '2.2rem',
+                    fontWeight: 900,
+                    color: '#dc2626',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.15em',
+                    textShadow: '0 0 40px rgba(220,38,38,0.9)',
+                    lineHeight: 1,
+                  }}
+                >
+                  {isBlocked ? 'SEM SAÍDA' : 'VOCÊ MORREU'}
+                </h1>,
+                <p
+                  key={'s'}
+                  style={{
+                    color: '#94a3b8',
+                    marginTop: '0.4rem',
+                    fontSize: '0.8rem',
+                    letterSpacing: '0.08em',
+                  }}
+                >
+                  {isBlocked
+                    ? 'Apenas o diabo pode salvá-lo agora...'
+                    : 'O diabo aguarda sua decisão...'}
+                </p>,
+              ]}
+            </div>,
 
-          // Divisor
-          _el('div', {
-            key: 'sep',
-            style: {
-              width: '80%',
-              height: '1px',
-              background:
-                'linear-gradient(to right, transparent, #dc2626, transparent)',
-            },
-          }),
+            <div
+              key={'sep'}
+              style={{
+                width: '80%',
+                height: '1px',
+                background:
+                  'linear-gradient(to right, transparent, #dc2626, transparent)',
+              }}
+            />,
 
-          // Contadores de sucesso e falha
-          _el(
-            'div',
-            {
-              key: 'counters',
-              style: {
+            <div
+              key={'counters'}
+              style={{
                 display: 'flex',
                 gap: '2rem',
                 justifyContent: 'center',
                 width: '100%',
-              },
-            },
-            [
-              _el('div', { key: 'successes-col' }, [
-                _el(
-                  'p',
-                  {
-                    key: 'lbl-succ',
-                    style: {
-                      color: '#64748b',
-                      fontSize: '0.65rem',
-                      letterSpacing: '0.15em',
-                      textTransform: 'uppercase',
-                      marginBottom: '0.4rem',
-                    },
-                  },
-                  'Sucessos'
-                ),
-                _el(SuccessDots, { key: 'dots-succ' }),
-              ]),
-              _el('div', { key: 'failures-col' }, [
-                _el(
-                  'p',
-                  {
-                    key: 'lbl-fail',
-                    style: {
-                      color: '#64748b',
-                      fontSize: '0.65rem',
-                      letterSpacing: '0.15em',
-                      textTransform: 'uppercase',
-                      marginBottom: '0.4rem',
-                    },
-                  },
-                  'Falhas'
-                ),
-                _el(FailureDots, { key: 'dots-fail' }),
-              ]),
-            ]
-          ),
+              }}
+            >
+              {[
+                <div key={'successes-col'}>
+                  {[
+                    <p
+                      key={'lbl-succ'}
+                      style={{
+                        color: '#64748b',
+                        fontSize: '0.65rem',
+                        letterSpacing: '0.15em',
+                        textTransform: 'uppercase',
+                        marginBottom: '0.4rem',
+                      }}
+                    >
+                      {'Sucessos'}
+                    </p>,
+                    <SuccessDots key={'dots-succ'} />,
+                  ]}
+                </div>,
+                <div key={'failures-col'}>
+                  {[
+                    <p
+                      key={'lbl-fail'}
+                      style={{
+                        color: '#64748b',
+                        fontSize: '0.65rem',
+                        letterSpacing: '0.15em',
+                        textTransform: 'uppercase',
+                        marginBottom: '0.4rem',
+                      }}
+                    >
+                      {'Falhas'}
+                    </p>,
+                    <FailureDots key={'dots-fail'} />,
+                  ]}
+                </div>,
+              ]}
+            </div>,
 
-          // Resultado do dado
-          diceResult &&
-            _el(
-              'div',
-              {
-                key: 'result',
-                style: {
+            // Resultado do dado
+            diceResult && (
+              <div
+                key={'result'}
+                style={{
                   padding: '0.9rem 1.8rem',
                   borderRadius: '1rem',
                   border: `1px solid ${resultInfo.color}40`,
@@ -599,172 +565,150 @@ export function DeathScreen({
                   backdropFilter: 'blur(10px)',
                   transition: 'all 0.5s ease',
                   width: '100%',
-                },
-              },
-              [
-                _el(
-                  'div',
-                  { key: 'icon', style: { fontSize: '1.5rem' } },
-                  resultInfo.icon
-                ),
-                _el(
-                  'div',
-                  {
-                    key: 'num',
-                    style: {
+                }}
+              >
+                {[
+                  <div key={'icon'} style={{ fontSize: '1.5rem' }}>
+                    {resultInfo.icon}
+                  </div>,
+                  <div
+                    key={'num'}
+                    style={{
                       fontSize: '2.8rem',
                       fontWeight: 900,
                       color: resultInfo.color,
                       lineHeight: 1,
-                    },
-                  },
-                  diceResult.mod !== 0
-                    ? `${diceResult.total} (${diceResult.raw}${diceResult.mod >= 0 ? '+' : ''}${diceResult.mod})`
-                    : diceResult.total
-                ),
-                _el(
-                  'div',
-                  {
-                    key: 'lbl',
-                    style: {
+                    }}
+                  >
+                    {diceResult.mod !== 0
+                      ? `${diceResult.total} (${diceResult.raw}${diceResult.mod >= 0 ? '+' : ''}${diceResult.mod})`
+                      : diceResult.total}
+                  </div>,
+                  <div
+                    key={'lbl'}
+                    style={{
                       color: '#94a3b8',
                       fontSize: '0.8rem',
                       marginTop: '0.25rem',
-                    },
-                  },
-                  resultInfo.label
-                ),
-                _el(
-                  'div',
-                  {
-                    key: 'sub',
-                    style: {
+                    }}
+                  >
+                    {resultInfo.label}
+                  </div>,
+                  <div
+                    key={'sub'}
+                    style={{
                       color: resultInfo.color + 'bb',
                       fontSize: '0.72rem',
                       marginTop: '0.15rem',
-                    },
-                  },
-                  resultInfo.sub
-                ),
-              ]
+                    }}
+                  >
+                    {resultInfo.sub}
+                  </div>,
+                ]}
+              </div>
             ),
 
-          // --- AÇÕES ---
-          _el(
-            'div',
-            {
-              key: 'actions',
-              style: {
+            <div
+              key={'actions'}
+              style={{
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '0.65rem',
                 width: '100%',
-              },
-            },
-            [
-              // Adicionar modificador (só aparece se não bloqueado e não reviveu)
-              !isBlocked &&
-                phase !== 'revived' &&
-                _el('div', { key: 'mod-section' }, [
-                  _el(
-                    'button',
-                    {
-                      key: 'mod-btn',
-                      onClick: () => setShowModInput((v) => !v),
-                      style: {
-                        width: '100%',
-                        padding: '0.65rem 1.2rem',
-                        borderRadius: '0.7rem',
-                        background: showModInput
-                          ? 'rgba(245,158,11,0.2)'
-                          : 'rgba(245,158,11,0.08)',
-                        border: '1px solid rgba(245,158,11,0.35)',
-                        color: '#f59e0b',
-                        fontWeight: 700,
-                        fontSize: '0.85rem',
-                        cursor: 'pointer',
-                        letterSpacing: '0.04em',
-                        transition: 'all 0.2s',
-                      },
-                    },
-                    `🎲 Adicionar Valor ao Dado${modInput !== 0 ? ` (${modInput >= 0 ? '+' : ''}${modInput})` : ''}`
-                  ),
+              }}
+            >
+              {[
+                // Adicionar modificador (só aparece se não bloqueado e não reviveu)
+                !isBlocked && phase !== 'revived' && (
+                  <div key={'mod-section'}>
+                    {[
+                      <button
+                        key={'mod-btn'}
+                        onClick={() => setShowModInput((v) => !v)}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 1.2rem',
+                          borderRadius: '0.7rem',
+                          background: showModInput
+                            ? 'rgba(245,158,11,0.2)'
+                            : 'rgba(245,158,11,0.08)',
+                          border: '1px solid rgba(245,158,11,0.35)',
+                          color: '#f59e0b',
+                          fontWeight: 700,
+                          fontSize: '0.85rem',
+                          cursor: 'pointer',
+                          letterSpacing: '0.04em',
+                          transition: 'all 0.2s',
+                        }}
+                      >{`🎲 Adicionar Valor ao Dado${modInput !== 0 ? ` (${modInput >= 0 ? '+' : ''}${modInput})` : ''}`}</button>,
 
-                  showModInput &&
-                    _el(
-                      'div',
-                      {
-                        key: 'mod-row',
-                        style: {
-                          display: 'flex',
-                          gap: '0.5rem',
-                          marginTop: '0.4rem',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        },
-                      },
-                      [
-                        _el(
-                          'button',
-                          {
-                            key: '-',
-                            onClick: () => setModInput((v) => v - 1),
-                            style: {
-                              width: '2.4rem',
-                              height: '2.4rem',
-                              borderRadius: '0.5rem',
-                              background: 'rgba(255,255,255,0.08)',
-                              border: '1px solid rgba(255,255,255,0.15)',
-                              color: 'white',
-                              fontSize: '1.2rem',
-                              cursor: 'pointer',
-                            },
-                          },
-                          '−'
-                        ),
-                        _el(
-                          'div',
-                          {
-                            key: 'val',
-                            style: {
-                              minWidth: '3rem',
-                              textAlign: 'center',
-                              fontSize: '1.4rem',
-                              fontWeight: 900,
-                              color: modInput >= 0 ? '#4ade80' : '#f87171',
-                            },
-                          },
-                          modInput >= 0 ? `+${modInput}` : modInput
-                        ),
-                        _el(
-                          'button',
-                          {
-                            key: '+',
-                            onClick: () => setModInput((v) => v + 1),
-                            style: {
-                              width: '2.4rem',
-                              height: '2.4rem',
-                              borderRadius: '0.5rem',
-                              background: 'rgba(255,255,255,0.08)',
-                              border: '1px solid rgba(255,255,255,0.15)',
-                              color: 'white',
-                              fontSize: '1.2rem',
-                              cursor: 'pointer',
-                            },
-                          },
-                          '+'
-                        ),
-                      ]
-                    ),
-                ]),
+                      showModInput && (
+                        <div
+                          key={'mod-row'}
+                          style={{
+                            display: 'flex',
+                            gap: '0.5rem',
+                            marginTop: '0.4rem',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {[
+                            <button
+                              key={'-'}
+                              onClick={() => setModInput((v) => v - 1)}
+                              style={{
+                                width: '2.4rem',
+                                height: '2.4rem',
+                                borderRadius: '0.5rem',
+                                background: 'rgba(255,255,255,0.08)',
+                                border: '1px solid rgba(255,255,255,0.15)',
+                                color: 'white',
+                                fontSize: '1.2rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {'−'}
+                            </button>,
+                            <div
+                              key={'val'}
+                              style={{
+                                minWidth: '3rem',
+                                textAlign: 'center',
+                                fontSize: '1.4rem',
+                                fontWeight: 900,
+                                color: modInput >= 0 ? '#4ade80' : '#f87171',
+                              }}
+                            >
+                              {modInput >= 0 ? `+${modInput}` : modInput}
+                            </div>,
+                            <button
+                              key={'+'}
+                              onClick={() => setModInput((v) => v + 1)}
+                              style={{
+                                width: '2.4rem',
+                                height: '2.4rem',
+                                borderRadius: '0.5rem',
+                                background: 'rgba(255,255,255,0.08)',
+                                border: '1px solid rgba(255,255,255,0.15)',
+                                color: 'white',
+                                fontSize: '1.2rem',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {'+'}
+                            </button>,
+                          ]}
+                        </div>
+                      ),
+                    ]}
+                  </div>
+                ),
 
-              // Barganha com o diabo (sempre disponível)
-              _el(
-                'button',
-                {
-                  key: 'bargain',
-                  onClick: onBargain,
-                  style: {
+                <button
+                  key={'bargain'}
+                  onClick={onBargain}
+                  style={{
                     width: '100%',
                     padding: isBlocked ? '1rem 1.5rem' : '0.65rem 1.2rem',
                     borderRadius: '0.7rem',
@@ -781,23 +725,20 @@ export function DeathScreen({
                     boxShadow: isBlocked
                       ? '0 0 30px rgba(139,92,246,0.4)'
                       : 'none',
-                  },
-                },
-                isBlocked
-                  ? '😈 Fazer Pacto com o Diabo'
-                  : '😈 Solicitar Barganha com o Diabo'
-              ),
+                  }}
+                >
+                  {isBlocked
+                    ? '😈 Fazer Pacto com o Diabo'
+                    : '😈 Solicitar Barganha com o Diabo'}
+                </button>,
 
-              // Rolar dado (bloqueado se 3 falhas ou já reviveu)
-              !isBlocked &&
-                phase !== 'revived' &&
-                _el(
-                  'button',
-                  {
-                    key: 'roll',
-                    onClick: handleRoll,
-                    disabled: rolling,
-                    style: {
+                // Rolar dado (bloqueado se 3 falhas ou já reviveu)
+                !isBlocked && phase !== 'revived' && (
+                  <button
+                    key={'roll'}
+                    onClick={handleRoll}
+                    disabled={rolling}
+                    style={{
                       width: '100%',
                       padding: '0.9rem 1.5rem',
                       borderRadius: '0.7rem',
@@ -816,21 +757,18 @@ export function DeathScreen({
                         ? 'none'
                         : '0 0 18px rgba(220,38,38,0.3)',
                       opacity: rolling ? 0.6 : 1,
-                    },
-                  },
-                  rolling ? '🎲 Rolando...' : '🎲 Rolar Dado de Morte'
+                    }}
+                  >
+                    {rolling ? '🎲 Rolando...' : '🎲 Rolar Dado de Morte'}
+                  </button>
                 ),
 
-              // Botão dispensar (só aparece se puder)
-              phase !== 'revived' &&
-                !isBlocked &&
-                onClose &&
-                _el(
-                  'button',
-                  {
-                    key: 'close',
-                    onClick: onClose,
-                    style: {
+                // Botão dispensar (só aparece se puder)
+                phase !== 'revived' && !isBlocked && onClose && (
+                  <button
+                    key={'close'}
+                    onClick={onClose}
+                    style={{
                       marginTop: '0.25rem',
                       background: 'none',
                       border: 'none',
@@ -840,15 +778,17 @@ export function DeathScreen({
                       letterSpacing: '0.08em',
                       textDecoration: 'underline',
                       textUnderlineOffset: '3px',
-                    },
-                  },
-                  'Dispensar (continuar mesmo assim)'
+                    }}
+                  >
+                    {'Dispensar (continuar mesmo assim)'}
+                  </button>
                 ),
-            ]
-          ),
-        ]
-      ),
-    ]
+              ]}
+            </div>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }
 

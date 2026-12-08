@@ -1,6 +1,5 @@
 import React from 'react';
 const { useState, useRef, useEffect } = React;
-const el = React.createElement;
 import { parseImageUrl } from '../utils.js';
 
 export function WorldMapView({
@@ -90,374 +89,374 @@ export function WorldMapView({
 
   const handlePointerUp = () => setIsDragging(false);
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[400] bg-[#1a1410] flex flex-col overflow-hidden select-none font-serif touch-none',
-      onWheel: handleWheel,
-      onPointerMove: handlePointerMove,
-      onPointerUp: handlePointerUp,
-      onContextMenu: (e) => e.preventDefault(),
-    },
-    [
-      // --- TOOLBAR ---
-      el(
-        'div',
-        {
-          className:
-            'absolute top-6 left-6 right-6 z-[410] flex justify-between items-center pointer-events-none',
-        },
-        [
-          el('div', { className: 'flex gap-3 pointer-events-auto' }, [
-            el(
-              'button',
-              {
-                onClick: onBack,
-                className:
-                  'bg-orange-950/80 backdrop-blur-md text-orange-200 p-4 rounded-2xl border border-orange-500/30 hover:bg-orange-900 transition-all shadow-xl group',
-              },
-              [
-                el(
-                  'span',
-                  {
-                    className:
-                      'text-xl group-hover:-translate-x-1 inline-block transition-transform',
-                  },
-                  '←'
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[400] bg-[#1a1410] flex flex-col overflow-hidden select-none font-serif touch-none'
+      }
+      onWheel={handleWheel}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      {[
+        <div
+          className={
+            'absolute top-6 left-6 right-6 z-[410] flex justify-between items-center pointer-events-none'
+          }
+        >
+          {[
+            <div className={'flex gap-3 pointer-events-auto'}>
+              {[
+                <button
+                  onClick={onBack}
+                  className={
+                    'bg-orange-950/80 backdrop-blur-md text-orange-200 p-4 rounded-2xl border border-orange-500/30 hover:bg-orange-900 transition-all shadow-xl group'
+                  }
+                >
+                  {[
+                    <span
+                      className={
+                        'text-xl group-hover:-translate-x-1 inline-block transition-transform'
+                      }
+                    >
+                      {'←'}
+                    </span>,
+                    <span
+                      className={
+                        'ml-2 font-black uppercase text-xs tracking-widest'
+                      }
+                    >
+                      {'Voltar'}
+                    </span>,
+                  ]}
+                </button>,
+                mode === 'master' && (
+                  <button
+                    onClick={() => {
+                      const url = prompt(
+                        'URL da Imagem do Mapa Mundi:',
+                        mapImageUrl
+                      );
+                      if (url)
+                        updateSessionState({
+                          worldMap: {
+                            ...worldMapData,
+                            imageUrl: parseImageUrl(url),
+                          },
+                        });
+                    }}
+                    className={
+                      'bg-orange-950/80 backdrop-blur-md text-orange-200 px-6 rounded-2xl border border-orange-500/30 hover:bg-orange-900 font-black text-xs uppercase tracking-widest'
+                    }
+                  >
+                    {'🖼️ Trocar Mapa'}
+                  </button>
                 ),
-                el(
-                  'span',
-                  {
-                    className:
-                      'ml-2 font-black uppercase text-xs tracking-widest',
-                  },
-                  'Voltar'
-                ),
-              ]
-            ),
-            mode === 'master' &&
-              el(
-                'button',
-                {
-                  onClick: () => {
-                    const url = prompt(
-                      'URL da Imagem do Mapa Mundi:',
-                      mapImageUrl
-                    );
-                    if (url)
-                      updateSessionState({
-                        worldMap: {
-                          ...worldMapData,
-                          imageUrl: parseImageUrl(url),
-                        },
-                      });
-                  },
-                  className:
-                    'bg-orange-950/80 backdrop-blur-md text-orange-200 px-6 rounded-2xl border border-orange-500/30 hover:bg-orange-900 font-black text-xs uppercase tracking-widest',
-                },
-                '🖼️ Trocar Mapa'
-              ),
-          ]),
+              ]}
+            </div>,
 
-          el(
-            'div',
-            {
-              className:
-                'bg-orange-950/90 backdrop-blur-md px-8 py-3 rounded-3xl border border-orange-500/40 shadow-2xl flex items-center gap-6 pointer-events-auto',
-            },
-            [
-              el(
-                'button',
-                {
-                  onClick: () =>
+            <div
+              className={
+                'bg-orange-950/90 backdrop-blur-md px-8 py-3 rounded-3xl border border-orange-500/40 shadow-2xl flex items-center gap-6 pointer-events-auto'
+              }
+            >
+              {[
+                <button
+                  onClick={() =>
                     setCamera((prev) => ({
                       ...prev,
                       scale: Math.max(0.1, prev.scale - 0.2),
-                    })),
-                  className:
-                    'text-orange-500 hover:text-orange-200 text-lg font-black',
-                  title: 'Afastar (-)',
-                },
-                '➖'
-              ),
-              el(
-                'h1',
-                {
-                  className:
-                    'text-orange-200 text-xl font-black uppercase tracking-[0.4em] drop-shadow-lg hidden sm:block',
-                },
-                'Atlas'
-              ),
-              el(
-                'button',
-                {
-                  onClick: () =>
+                    }))
+                  }
+                  className={
+                    'text-orange-500 hover:text-orange-200 text-lg font-black'
+                  }
+                  title={'Afastar (-)'}
+                >
+                  {'➖'}
+                </button>,
+                <h1
+                  className={
+                    'text-orange-200 text-xl font-black uppercase tracking-[0.4em] drop-shadow-lg hidden sm:block'
+                  }
+                >
+                  {'Atlas'}
+                </h1>,
+                <button
+                  onClick={() =>
                     setCamera((prev) => ({
                       ...prev,
                       scale: Math.min(5, prev.scale + 0.2),
-                    })),
-                  className:
-                    'text-orange-500 hover:text-orange-200 text-lg font-black',
-                  title: 'Aproximar (+)',
-                },
-                '➕'
-              ),
-            ]
-          ),
+                    }))
+                  }
+                  className={
+                    'text-orange-500 hover:text-orange-200 text-lg font-black'
+                  }
+                  title={'Aproximar (+)'}
+                >
+                  {'➕'}
+                </button>,
+              ]}
+            </div>,
 
-          el('div', { className: 'flex gap-3 pointer-events-auto' }, [
-            mode === 'master' &&
-              el(
-                'button',
-                {
-                  onClick: () => setIsAddingPin(!isAddingPin),
-                  className: `px-6 rounded-2xl border font-black text-xs uppercase tracking-widest transition-all ${
-                    isAddingPin
-                      ? 'bg-orange-500 text-white border-orange-400 animate-pulse'
-                      : 'bg-orange-950/80 text-orange-200 border-orange-500/30 hover:bg-orange-900'
-                  }`,
-                },
-                isAddingPin ? 'Clique no Mapa...' : '📍 Adicionar Ponto'
-              ),
-          ]),
-        ]
-      ),
+            <div className={'flex gap-3 pointer-events-auto'}>
+              {[
+                mode === 'master' && (
+                  <button
+                    onClick={() => setIsAddingPin(!isAddingPin)}
+                    className={`px-6 rounded-2xl border font-black text-xs uppercase tracking-widest transition-all ${
+                      isAddingPin
+                        ? 'bg-orange-500 text-white border-orange-400 animate-pulse'
+                        : 'bg-orange-950/80 text-orange-200 border-orange-500/30 hover:bg-orange-900'
+                    }`}
+                  >
+                    {isAddingPin ? 'Clique no Mapa...' : '📍 Adicionar Ponto'}
+                  </button>
+                ),
+              ]}
+            </div>,
+          ]}
+        </div>,
 
-      // --- MAP CANVAS ---
-      el(
-        'div',
-        {
-          ref: containerRef,
-          className:
-            'flex-1 relative cursor-grab active:cursor-grabbing overflow-hidden',
-          onPointerDown: handlePointerDown,
-        },
-        [
-          el(
-            'div',
-            {
-              ref: mapRef,
-              className:
-                'absolute origin-top-left transition-transform duration-75 ease-out',
-              style: {
+        <div
+          ref={containerRef}
+          className={
+            'flex-1 relative cursor-grab active:cursor-grabbing overflow-hidden'
+          }
+          onPointerDown={handlePointerDown}
+        >
+          {[
+            <div
+              ref={mapRef}
+              className={
+                'absolute origin-top-left transition-transform duration-75 ease-out'
+              }
+              style={{
                 transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})`,
-              },
-            },
-            [
-              // Imagem do Mapa
-              el('img', {
-                src: mapImageUrl,
-                // max-w-none e width-auto são essenciais para evitar que o mobile encolha a imagem via CSS
-                className:
-                  'max-w-none shadow-[0_0_100px_rgba(0,0,0,0.5)] border-4 border-orange-900/50',
-                style: { width: 'auto', height: 'auto' },
-                onLoad: (e) => {
-                  // Centralizar mapa inicialmente usando dimensões NATURAIS
-                  const img = e.target;
-                  setCamera({
-                    x: (window.innerWidth - img.naturalWidth) / 2,
-                    y: (window.innerHeight - img.naturalHeight) / 2,
-                    scale: 0.8,
-                  });
-                },
-              }),
+              }}
+            >
+              {[
+                <img
+                  src={mapImageUrl}
+                  className={
+                    'max-w-none shadow-[0_0_100px_rgba(0,0,0,0.5)] border-4 border-orange-900/50'
+                  }
+                  style={{ width: 'auto', height: 'auto' }}
+                  onLoad={(e) => {
+                    // Centralizar mapa inicialmente usando dimensões NATURAIS
+                    const img = e.target;
+                    setCamera({
+                      x: (window.innerWidth - img.naturalWidth) / 2,
+                      y: (window.innerHeight - img.naturalHeight) / 2,
+                      scale: 0.8,
+                    });
+                  }}
+                />,
 
-              // Pins (Marcadores)
-              pins.map((pin) =>
-                el(
-                  'div',
-                  {
-                    key: pin.id,
-                    className:
-                      'absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group',
-                    style: { left: `${pin.x}px`, top: `${pin.y}px` },
-                    onClick: (e) => {
+                // Pins (Marcadores)
+                pins.map((pin) => (
+                  <div
+                    key={pin.id}
+                    className={
+                      'absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group'
+                    }
+                    style={{ left: `${pin.x}px`, top: `${pin.y}px` }}
+                    onClick={(e) => {
                       e.stopPropagation();
                       setSelectedPin(pin);
-                    },
-                  },
-                  [
-                    // Visual do Pin
-                    el('div', { className: 'relative' }, [
-                      el(
-                        'div',
-                        {
-                          className:
-                            'text-3xl drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] group-hover:scale-125 transition-transform',
-                        },
-                        pin.icon || '📍'
-                      ),
-                      el(
-                        'div',
-                        {
-                          className:
-                            'absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-orange-950/90 text-orange-100 text-[10px] font-black uppercase px-2 py-1 rounded border border-orange-500/30 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity',
-                        },
-                        pin.name
-                      ),
-                    ]),
-                  ]
-                )
-              ),
-            ]
-          ),
-        ]
-      ),
+                    }}
+                  >
+                    {[
+                      <div className={'relative'}>
+                        {[
+                          <div
+                            className={
+                              'text-3xl drop-shadow-[0_4px_4px_rgba(0,0,0,0.5)] group-hover:scale-125 transition-transform'
+                            }
+                          >
+                            {pin.icon || '📍'}
+                          </div>,
+                          <div
+                            className={
+                              'absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-orange-950/90 text-orange-100 text-[10px] font-black uppercase px-2 py-1 rounded border border-orange-500/30 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity'
+                            }
+                          >
+                            {pin.name}
+                          </div>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>
+                )),
+              ]}
+            </div>,
+          ]}
+        </div>,
 
-      // --- PIN DETAILS OVERLAY ---
-      selectedPin &&
-        el(
-          'div',
-          {
-            className:
-              'fixed inset-0 z-[500] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6',
-            onClick: () => setSelectedPin(null),
-          },
-          [
-            el(
-              'div',
-              {
-                className:
-                  'bg-[#2a1e16] border-2 border-orange-500/40 rounded-[2.5rem] w-full max-w-lg shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden animate-slide-up',
-                onClick: (e) => e.stopPropagation(),
-              },
-              [
-                el('div', { className: 'p-10' }, [
-                  el(
-                    'div',
-                    { className: 'flex items-start justify-between mb-6' },
-                    [
-                      el('div', null, [
-                        el(
-                          'span',
-                          { className: 'text-4xl' },
-                          selectedPin.icon || '📍'
-                        ),
-                        el(
-                          'h2',
-                          {
-                            className:
-                              'text-3xl font-black text-orange-200 mt-2 tracking-tight',
-                          },
-                          selectedPin.name
-                        ),
-                      ]),
-                      el(
-                        'button',
-                        {
-                          onClick: () => setSelectedPin(null),
-                          className:
-                            'text-orange-500/50 hover:text-orange-200 text-2xl transition-colors',
-                        },
-                        '×'
-                      ),
-                    ]
-                  ),
+        // --- PIN DETAILS OVERLAY ---
+        selectedPin && (
+          <div
+            className={
+              'fixed inset-0 z-[500] bg-black/60 backdrop-blur-sm flex items-center justify-center p-6'
+            }
+            onClick={() => setSelectedPin(null)}
+          >
+            {[
+              <div
+                className={
+                  'bg-[#2a1e16] border-2 border-orange-500/40 rounded-[2.5rem] w-full max-w-lg shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden animate-slide-up'
+                }
+                onClick={(e) => e.stopPropagation()}
+              >
+                {[
+                  <div className={'p-10'}>
+                    {[
+                      <div className={'flex items-start justify-between mb-6'}>
+                        {[
+                          <div>
+                            {[
+                              <span className={'text-4xl'}>
+                                {selectedPin.icon || '📍'}
+                              </span>,
+                              <h2
+                                className={
+                                  'text-3xl font-black text-orange-200 mt-2 tracking-tight'
+                                }
+                              >
+                                {selectedPin.name}
+                              </h2>,
+                            ]}
+                          </div>,
+                          <button
+                            onClick={() => setSelectedPin(null)}
+                            className={
+                              'text-orange-500/50 hover:text-orange-200 text-2xl transition-colors'
+                            }
+                          >
+                            {'×'}
+                          </button>,
+                        ]}
+                      </div>,
 
-                  el('div', { className: 'space-y-6' }, [
-                    el('div', null, [
-                      el(
-                        'p',
-                        {
-                          className:
-                            'text-xs font-black text-orange-500 uppercase tracking-widest mb-2',
-                        },
-                        '📖 Descrição & Lore'
-                      ),
-                      el(
-                        'div',
-                        {
-                          className:
-                            'bg-black/20 p-5 rounded-2xl border border-orange-900/30 text-orange-100/80 leading-relaxed italic',
-                        },
-                        selectedPin.description ||
-                          'Nenhuma informação disponível sobre este local ainda.'
-                      ),
-                    ]),
+                      <div className={'space-y-6'}>
+                        {[
+                          <div>
+                            {[
+                              <p
+                                className={
+                                  'text-xs font-black text-orange-500 uppercase tracking-widest mb-2'
+                                }
+                              >
+                                {'📖 Descrição & Lore'}
+                              </p>,
+                              <div
+                                className={
+                                  'bg-black/20 p-5 rounded-2xl border border-orange-900/30 text-orange-100/80 leading-relaxed italic'
+                                }
+                              >
+                                {selectedPin.description ||
+                                  'Nenhuma informação disponível sobre este local ainda.'}
+                              </div>,
+                            ]}
+                          </div>,
 
-                    el('div', { className: 'flex gap-3' }, [
-                      selectedPin.linkedBattlemapId &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              onOpenBattlemap(selectedPin.linkedBattlemapId);
-                              setSelectedPin(null);
-                            },
-                            className:
-                              'flex-1 bg-orange-600 hover:bg-orange-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95',
-                          },
-                          '⚔️ Viajar para Local'
-                        ),
+                          <div className={'flex gap-3'}>
+                            {[
+                              selectedPin.linkedBattlemapId && (
+                                <button
+                                  onClick={() => {
+                                    onOpenBattlemap(
+                                      selectedPin.linkedBattlemapId
+                                    );
+                                    setSelectedPin(null);
+                                  }}
+                                  className={
+                                    'flex-1 bg-orange-600 hover:bg-orange-500 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95'
+                                  }
+                                >
+                                  {'⚔️ Viajar para Local'}
+                                </button>
+                              ),
 
-                      mode === 'master' &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              const mapId = prompt(
-                                'ID do Mapa de Batalha para linkar (ou deixe vazio):',
-                                selectedPin.linkedBattlemapId || ''
-                              );
-                              const newPins = pins.map((p) =>
-                                p.id === selectedPin.id
-                                  ? { ...p, linkedBattlemapId: mapId }
-                                  : p
-                              );
-                              updateSessionState({
-                                worldMap: { ...worldMapData, pins: newPins },
-                              });
-                              setSelectedPin({
-                                ...selectedPin,
-                                linkedBattlemapId: mapId,
-                              });
-                            },
-                            className:
-                              'flex-1 bg-orange-950 hover:bg-orange-900 text-orange-200 py-4 rounded-2xl border border-orange-500/30 font-black text-xs uppercase tracking-widest transition-all',
-                          },
-                          '🔗 Vincular VTT'
-                        ),
+                              mode === 'master' && (
+                                <button
+                                  onClick={() => {
+                                    const mapId = prompt(
+                                      'ID do Mapa de Batalha para linkar (ou deixe vazio):',
+                                      selectedPin.linkedBattlemapId || ''
+                                    );
+                                    const newPins = pins.map((p) =>
+                                      p.id === selectedPin.id
+                                        ? { ...p, linkedBattlemapId: mapId }
+                                        : p
+                                    );
+                                    updateSessionState({
+                                      worldMap: {
+                                        ...worldMapData,
+                                        pins: newPins,
+                                      },
+                                    });
+                                    setSelectedPin({
+                                      ...selectedPin,
+                                      linkedBattlemapId: mapId,
+                                    });
+                                  }}
+                                  className={
+                                    'flex-1 bg-orange-950 hover:bg-orange-900 text-orange-200 py-4 rounded-2xl border border-orange-500/30 font-black text-xs uppercase tracking-widest transition-all'
+                                  }
+                                >
+                                  {'🔗 Vincular VTT'}
+                                </button>
+                              ),
 
-                      mode === 'master' &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              if (confirm('Excluir este ponto do mapa?')) {
-                                const newPins = pins.filter(
-                                  (p) => p.id !== selectedPin.id
-                                );
-                                updateSessionState({
-                                  worldMap: { ...worldMapData, pins: newPins },
-                                });
-                                setSelectedPin(null);
-                              }
-                            },
-                            className:
-                              'w-16 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white py-4 rounded-2xl border border-red-500/30 transition-all flex items-center justify-center',
-                          },
-                          '🗑️'
-                        ),
-                    ]),
-                  ]),
-                ]),
-              ]
-            ),
-          ]
+                              mode === 'master' && (
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      confirm('Excluir este ponto do mapa?')
+                                    ) {
+                                      const newPins = pins.filter(
+                                        (p) => p.id !== selectedPin.id
+                                      );
+                                      updateSessionState({
+                                        worldMap: {
+                                          ...worldMapData,
+                                          pins: newPins,
+                                        },
+                                      });
+                                      setSelectedPin(null);
+                                    }
+                                  }}
+                                  className={
+                                    'w-16 bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white py-4 rounded-2xl border border-red-500/30 transition-all flex items-center justify-center'
+                                  }
+                                >
+                                  {'🗑️'}
+                                </button>
+                              ),
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
+                ]}
+              </div>,
+            ]}
+          </div>
         ),
 
-      // --- FOOTER INFO ---
-      el(
-        'div',
-        {
-          className:
-            'absolute bottom-6 left-6 text-orange-500/40 text-[10px] font-black uppercase tracking-[0.2em]',
-        },
-        [
-          'Sistema de Navegação Atlas v1.0 • Role para Zoom • Arraste para Mover',
-        ]
-      ),
-    ]
+        <div
+          className={
+            'absolute bottom-6 left-6 text-orange-500/40 text-[10px] font-black uppercase tracking-[0.2em]'
+          }
+        >
+          {[
+            'Sistema de Navegação Atlas v1.0 • Role para Zoom • Arraste para Mover',
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

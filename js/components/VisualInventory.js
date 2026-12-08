@@ -3,7 +3,6 @@ import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 
 const { useState } = React;
-const el = React.createElement;
 
 export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
   const [selectedItem, setSelectedItem] = useState(null);
@@ -261,234 +260,230 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     return '📦';
   };
 
-  return el('div', { className: 'flex flex-col gap-6' }, [
-    // Grid de Slots
-    el(
-      'div',
-      { className: 'grid grid-cols-4 md:grid-cols-6 gap-3' },
-      slots.map((_, idx) => {
-        const item = items[idx];
-        const isEmpty = !item;
-        const { displayName, isEquipped } = parseItem(item || '');
+  return (
+    <div className={'flex flex-col gap-6'}>
+      {[
+        <div className={'grid grid-cols-4 md:grid-cols-6 gap-3'}>
+          {slots.map((_, idx) => {
+            const item = items[idx];
+            const isEmpty = !item;
+            const { displayName, isEquipped } = parseItem(item || '');
 
-        return el(
-          'div',
-          {
-            key: `slot-${idx}`,
-            onClick: () =>
-              !isEmpty && setSelectedItem({ name: item, index: idx }),
-            className: `
+            return (
+              <div
+                key={`slot-${idx}`}
+                onClick={() =>
+                  !isEmpty && setSelectedItem({ name: item, index: idx })
+                }
+                className={`
                         aspect-square rounded-2xl border-2 flex items-center justify-center relative transition-all group
                         ${isEmpty ? 'border-slate-800/50 bg-slate-950/20' : 'border-amber-500/30 bg-slate-900 shadow-lg cursor-pointer hover:border-amber-500 hover:scale-105'}
                         ${selectedItem?.index === idx ? 'ring-2 ring-amber-500 border-amber-500 bg-amber-500/10' : ''}
                         ${isEquipped ? 'border-amber-500 ring-2 ring-amber-500/20' : ''}
-                    `,
-          },
-          [
-            !isEmpty &&
-              el(
-                'span',
-                { className: 'text-2xl drop-shadow-md' },
-                getItemIcon(item)
-              ),
-            isEquipped &&
-              el('div', {
-                className:
-                  'absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse',
-              }),
-
-            // Tooltip
-            !isEmpty &&
-              el(
-                'div',
-                {
-                  className:
-                    'absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded border border-slate-700 pointer-events-none opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 transition-opacity uppercase',
-                },
-                displayName
-              ),
-          ]
-        );
-      })
-    ),
-
-    // Painel de Detalhes
-    selectedItem &&
-      (() => {
-        const { displayName, isEquipped, bonuses } = parseItem(
-          selectedItem.name
-        );
-        return el(
-          'div',
-          {
-            className:
-              'bg-slate-950/60 border border-amber-500/30 p-5 rounded-[2rem] animate-slide-up space-y-4 shadow-2xl',
-          },
-          [
-            el('div', { className: 'flex justify-between items-start' }, [
-              el('div', { className: 'flex items-center gap-4' }, [
-                el(
-                  'button',
-                  {
-                    onClick: () =>
-                      handleSetCustomIcon(
-                        selectedItem.index,
-                        selectedItem.name
-                      ),
-                    className:
-                      'w-14 h-14 bg-amber-500/10 hover:bg-amber-500/20 rounded-2xl flex items-center justify-center text-3xl border border-amber-500/20 transition-all group/icon relative',
-                    title: 'Mudar ícone',
-                  },
-                  [
-                    getItemIcon(selectedItem.name),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'absolute -bottom-1 -right-1 text-[10px] opacity-0 group-hover/icon:opacity-100 transition-opacity',
-                      },
-                      '✏️'
-                    ),
-                  ]
-                ),
-                el('div', null, [
-                  el(
-                    'p',
-                    {
-                      className:
-                        'text-amber-500 font-black uppercase text-[8px] tracking-[0.2em]',
-                    },
-                    isEquipped ? '🛡️ Equipado' : '🎒 Na Mochila'
+                    `}
+              >
+                {[
+                  !isEmpty && (
+                    <span className={'text-2xl drop-shadow-md'}>
+                      {getItemIcon(item)}
+                    </span>
                   ),
-                  el(
-                    'h5',
-                    {
-                      className: 'text-white font-black text-lg tracking-tight',
-                    },
-                    displayName
+                  isEquipped && (
+                    <div
+                      className={
+                        'absolute top-1 right-1 w-2 h-2 bg-amber-500 rounded-full animate-pulse'
+                      }
+                    />
                   ),
-                ]),
-              ]),
-              el(
-                'button',
-                {
-                  onClick: () => setSelectedItem(null),
-                  className:
-                    'text-slate-600 hover:text-white transition-colors',
-                },
-                '✕'
-              ),
-            ]),
 
-            // Lista de Bônus Ativos
-            bonuses.length > 0 &&
-              el(
-                'div',
-                { className: 'flex flex-wrap gap-2' },
-                bonuses.map((b, i) =>
-                  el(
-                    'span',
-                    {
-                      key: i,
-                      className:
-                        'bg-amber-500/10 text-amber-500 text-[8px] font-black px-2 py-1 rounded-lg border border-amber-500/20 uppercase',
-                    },
-                    `${b.key}: ${b.val}`
-                  )
-                )
-              ),
+                  // Tooltip
+                  !isEmpty && (
+                    <div
+                      className={
+                        'absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-[10px] font-black px-2 py-1 rounded border border-slate-700 pointer-events-none opacity-0 group-hover:opacity-100 whitespace-nowrap z-50 transition-opacity uppercase'
+                      }
+                    >
+                      {displayName}
+                    </div>
+                  ),
+                ]}
+              </div>
+            );
+          })}
+        </div>,
 
-            // Ações
-            el(
-              'div',
-              {
-                className:
-                  'grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-slate-800/50',
-              },
-              [
-                el(
-                  'button',
-                  {
-                    onClick: () =>
-                      handleToggleEquip(selectedItem.index, selectedItem.name),
-                    className: `px-4 py-3 rounded-xl text-[9px] font-black uppercase transition-all border ${isEquipped ? 'bg-amber-600 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'}`,
-                  },
-                  isEquipped ? 'Desequipar' : 'Equipar'
-                ),
+        // Painel de Detalhes
+        selectedItem &&
+          (() => {
+            const { displayName, isEquipped, bonuses } = parseItem(
+              selectedItem.name
+            );
+            return (
+              <div
+                className={
+                  'bg-slate-950/60 border border-amber-500/30 p-5 rounded-[2rem] animate-slide-up space-y-4 shadow-2xl'
+                }
+              >
+                {[
+                  <div className={'flex justify-between items-start'}>
+                    {[
+                      <div className={'flex items-center gap-4'}>
+                        {[
+                          <button
+                            onClick={() =>
+                              handleSetCustomIcon(
+                                selectedItem.index,
+                                selectedItem.name
+                              )
+                            }
+                            className={
+                              'w-14 h-14 bg-amber-500/10 hover:bg-amber-500/20 rounded-2xl flex items-center justify-center text-3xl border border-amber-500/20 transition-all group/icon relative'
+                            }
+                            title={'Mudar ícone'}
+                          >
+                            {[
+                              getItemIcon(selectedItem.name),
+                              <span
+                                className={
+                                  'absolute -bottom-1 -right-1 text-[10px] opacity-0 group-hover/icon:opacity-100 transition-opacity'
+                                }
+                              >
+                                {'✏️'}
+                              </span>,
+                            ]}
+                          </button>,
+                          <div>
+                            {[
+                              <p
+                                className={
+                                  'text-amber-500 font-black uppercase text-[8px] tracking-[0.2em]'
+                                }
+                              >
+                                {isEquipped ? '🛡️ Equipado' : '🎒 Na Mochila'}
+                              </p>,
+                              <h5
+                                className={
+                                  'text-white font-black text-lg tracking-tight'
+                                }
+                              >
+                                {displayName}
+                              </h5>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+                      <button
+                        onClick={() => setSelectedItem(null)}
+                        className={
+                          'text-slate-600 hover:text-white transition-colors'
+                        }
+                      >
+                        {'✕'}
+                      </button>,
+                    ]}
+                  </div>,
 
-                el(
-                  'button',
-                  {
-                    onClick: () =>
-                      handleSetBonus(selectedItem.index, selectedItem.name),
-                    className:
-                      'bg-slate-800 hover:bg-slate-700 text-slate-400 px-4 py-3 rounded-xl border border-slate-700 text-[9px] font-black uppercase transition-all',
-                  },
-                  'Definir Bônus'
-                ),
+                  // Lista de Bônus Ativos
+                  bonuses.length > 0 && (
+                    <div className={'flex flex-wrap gap-2'}>
+                      {bonuses.map((b, i) => (
+                        <span
+                          key={i}
+                          className={
+                            'bg-amber-500/10 text-amber-500 text-[8px] font-black px-2 py-1 rounded-lg border border-amber-500/20 uppercase'
+                          }
+                        >{`${b.key}: ${b.val}`}</span>
+                      ))}
+                    </div>
+                  ),
 
-                el(
-                  'button',
-                  {
-                    onClick: () => handleRemoveItem(selectedItem.index),
-                    className:
-                      'bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white px-4 py-3 rounded-xl border border-red-500/30 text-[9px] font-black uppercase transition-all',
-                  },
-                  'Descartar'
-                ),
+                  <div
+                    className={
+                      'grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-slate-800/50'
+                    }
+                  >
+                    {[
+                      <button
+                        onClick={() =>
+                          handleToggleEquip(
+                            selectedItem.index,
+                            selectedItem.name
+                          )
+                        }
+                        className={`px-4 py-3 rounded-xl text-[9px] font-black uppercase transition-all border ${isEquipped ? 'bg-amber-600 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'}`}
+                      >
+                        {isEquipped ? 'Desequipar' : 'Equipar'}
+                      </button>,
 
-                el(
-                  'button',
-                  {
-                    onClick: () => setSelectedItem(null),
-                    className:
-                      'hidden md:block bg-slate-900 hover:bg-slate-800 text-slate-500 px-4 py-3 rounded-xl text-[9px] font-black uppercase transition-all',
-                  },
-                  'Fechar'
-                ),
-              ]
-            ),
-          ]
-        );
-      })(),
+                      <button
+                        onClick={() =>
+                          handleSetBonus(selectedItem.index, selectedItem.name)
+                        }
+                        className={
+                          'bg-slate-800 hover:bg-slate-700 text-slate-400 px-4 py-3 rounded-xl border border-slate-700 text-[9px] font-black uppercase transition-all'
+                        }
+                      >
+                        {'Definir Bônus'}
+                      </button>,
 
-    // Rodapé com Troca de Visão
-    el(
-      'div',
-      {
-        className:
-          'flex justify-between items-center mt-2 border-t border-slate-800/50 pt-4',
-      },
-      [
-        el(
-          'p',
-          {
-            className:
-              'text-[9px] text-slate-500 font-bold uppercase tracking-widest',
-          },
-          `Ocupado: ${items.length} / ${totalSlots} slots`
-        ),
-        el('div', { className: 'flex gap-4' }, [
-          el(
-            'button',
-            {
-              onClick: handleAddItem,
-              className:
-                'bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all shadow-lg flex items-center gap-2',
-            },
-            [el('span', null, '➕'), 'Adicionar Item']
-          ),
-          el(
-            'button',
-            {
-              onClick: onToggleClassic,
-              className:
-                'text-amber-500/50 hover:text-amber-500 text-[9px] font-black uppercase tracking-widest flex items-center gap-2 transition-all',
-            },
-            [el('span', null, '⌨️'), 'Editar como Texto']
-          ),
-        ]),
-      ]
-    ),
-  ]);
+                      <button
+                        onClick={() => handleRemoveItem(selectedItem.index)}
+                        className={
+                          'bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white px-4 py-3 rounded-xl border border-red-500/30 text-[9px] font-black uppercase transition-all'
+                        }
+                      >
+                        {'Descartar'}
+                      </button>,
+
+                      <button
+                        onClick={() => setSelectedItem(null)}
+                        className={
+                          'hidden md:block bg-slate-900 hover:bg-slate-800 text-slate-500 px-4 py-3 rounded-xl text-[9px] font-black uppercase transition-all'
+                        }
+                      >
+                        {'Fechar'}
+                      </button>,
+                    ]}
+                  </div>,
+                ]}
+              </div>
+            );
+          })(),
+
+        <div
+          className={
+            'flex justify-between items-center mt-2 border-t border-slate-800/50 pt-4'
+          }
+        >
+          {[
+            <p
+              className={
+                'text-[9px] text-slate-500 font-bold uppercase tracking-widest'
+              }
+            >{`Ocupado: ${items.length} / ${totalSlots} slots`}</p>,
+            <div className={'flex gap-4'}>
+              {[
+                <button
+                  onClick={handleAddItem}
+                  className={
+                    'bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all shadow-lg flex items-center gap-2'
+                  }
+                >
+                  {[<span>{'➕'}</span>, 'Adicionar Item']}
+                </button>,
+                <button
+                  onClick={onToggleClassic}
+                  className={
+                    'text-amber-500/50 hover:text-amber-500 text-[9px] font-black uppercase tracking-widest flex items-center gap-2 transition-all'
+                  }
+                >
+                  {[<span>{'⌨️'}</span>, 'Editar como Texto']}
+                </button>,
+              ]}
+            </div>,
+          ]}
+        </div>,
+      ]}
+    </div>
+  );
 }

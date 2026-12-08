@@ -13,7 +13,6 @@ export function DiceRoller({
 }) {
   // localQuantity: how many dice to roll at once (NdX)
   const [localQuantity, setLocalQuantity] = React.useState(1);
-  const el = React.createElement;
   const [visibleRolls, setVisibleRolls] = React.useState([]);
   const [isFirstLoad, setIsFirstLoad] = React.useState(true);
 
@@ -679,573 +678,548 @@ export function DiceRoller({
     }
   }, [externalRoll, isRollingModalOpen, tabletopMode]);
 
-  return el(React.Fragment, null, [
-    // 1. MODAL VERSION
-    isRollingModalOpen &&
-      el(
-        'div',
-        {
-          key: 'modal-overlay',
-          className:
-            'fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm pointer-events-auto',
-        },
-        [
-          el(
-            'button',
-            {
-              key: 'close',
-              onClick: () => setRollingModalOpen(false),
-              className:
-                'absolute top-6 right-6 text-white text-3xl font-black hover:text-red-500 z-[110] cursor-pointer',
-            },
-            '× Fechar'
-          ),
-          el(
-            'main',
-            {
-              key: 'main',
-              className:
-                'bg-slate-900/60 backdrop-blur-xl border border-slate-700/50 rounded-3xl p-8 shadow-2xl items-center flex flex-col gap-6',
-            },
-            [
-              el('header', { key: 'header', className: 'text-center' }, [
-                el(
-                  'h1',
-                  {
-                    className:
-                      'text-4xl font-black bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent uppercase tracking-widest',
-                  },
-                  'Rolador de Dados'
-                ),
-              ]),
-              el(
-                'section',
-                {
-                  key: 'display',
-                  className: 'display-section flex flex-col items-center',
-                },
-                [
-                  el(
-                    'div',
-                    {
-                      key: 'display-box',
-                      className: 'dice-display relative',
-                      style: { height: '250px', width: '320px' },
-                    },
-                    [
-                      el('div', {
-                        key: 'canvas',
-                        ref: canvasContainerRef,
-                        className: 'absolute inset-0 z-10',
-                      }),
-                    ]
-                  ),
-                  el(
-                    'div',
-                    {
-                      key: 'label',
-                      ref: diceLabelRef,
-                      className:
-                        'dice-label mt-4 text-purple-400 font-bold tracking-widest text-lg uppercase h-8',
-                    },
-                    'Escolha o dado'
-                  ),
-                ]
-              ),
-              el(
-                'section',
-                {
-                  key: 'controls',
-                  className:
-                    'controls relative z-[120] flex flex-col items-center gap-5 mt-4 w-full',
-                },
-                [
-                  // Skins & Colors (Cosméticos)
-                  el(
-                    'div',
-                    {
-                      key: 'customization',
-                      className:
-                        'w-full bg-slate-950/80 border border-indigo-500/30 rounded-2xl p-3 flex flex-col sm:flex-row gap-4 items-center justify-around shadow-inner',
-                    },
-                    [
-                      el('div', { className: 'flex items-center gap-3' }, [
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-[10px] font-black text-indigo-400 uppercase tracking-widest',
-                          },
-                          '🎨 Material:'
-                        ),
-                        el(
-                          'select',
-                          {
-                            value: diceSkin,
-                            onChange: (e) => setDiceSkin(e.target.value),
-                            className:
-                              'bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-3 py-1.5 outline-none focus:border-indigo-500',
-                          },
-                          [
-                            el(
-                              'option',
-                              { value: 'padrao' },
-                              'Plástico Padrão'
-                            ),
-                            el('option', { value: 'metal' }, 'Aço Polido'),
-                            el(
-                              'option',
-                              { value: 'cristal' },
-                              'Cristal Mágico'
-                            ),
-                            el('option', { value: 'magma' }, 'Magma Fervente'),
-                          ]
-                        ),
-                      ]),
-                      el('div', { className: 'flex items-center gap-3' }, [
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-[10px] font-black text-indigo-400 uppercase tracking-widest',
-                          },
-                          '🖌️ Cor do Dado:'
-                        ),
-                        el(
-                          'div',
-                          {
-                            className:
-                              'relative w-8 h-8 rounded-full overflow-hidden border-2 border-slate-700 hover:border-indigo-500 transition-colors',
-                          },
-                          [
-                            el('input', {
-                              type: 'color',
-                              value: diceColor,
-                              onChange: (e) => setDiceColor(e.target.value),
-                              className:
-                                'absolute -top-2 -left-2 w-12 h-12 cursor-pointer bg-transparent',
-                            }),
-                          ]
-                        ),
-                      ]),
-                    ]
-                  ),
+  return (
+    <React.Fragment>
+      {[
+        // 1. MODAL VERSION
+        isRollingModalOpen && (
+          <div
+            key={'modal-overlay'}
+            className={
+              'fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm pointer-events-auto'
+            }
+          >
+            {[
+              <button
+                key={'close'}
+                onClick={() => setRollingModalOpen(false)}
+                className={
+                  'absolute top-6 right-6 text-white text-3xl font-black hover:text-red-500 z-[110] cursor-pointer'
+                }
+              >
+                {'× Fechar'}
+              </button>,
+              <main
+                key={'main'}
+                className={
+                  'bg-slate-900/60 backdrop-blur-xl border border-slate-700/50 rounded-3xl p-8 shadow-2xl items-center flex flex-col gap-6'
+                }
+              >
+                {[
+                  <header key={'header'} className={'text-center'}>
+                    {[
+                      <h1
+                        className={
+                          'text-4xl font-black bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent uppercase tracking-widest'
+                        }
+                      >
+                        {'Rolador de Dados'}
+                      </h1>,
+                    ]}
+                  </header>,
+                  <section
+                    key={'display'}
+                    className={'display-section flex flex-col items-center'}
+                  >
+                    {[
+                      <div
+                        key={'display-box'}
+                        className={'dice-display relative'}
+                        style={{ height: '250px', width: '320px' }}
+                      >
+                        {[
+                          <div
+                            key={'canvas'}
+                            ref={canvasContainerRef}
+                            className={'absolute inset-0 z-10'}
+                          />,
+                        ]}
+                      </div>,
+                      <div
+                        key={'label'}
+                        ref={diceLabelRef}
+                        className={
+                          'dice-label mt-4 text-purple-400 font-bold tracking-widest text-lg uppercase h-8'
+                        }
+                      >
+                        {'Escolha o dado'}
+                      </div>,
+                    ]}
+                  </section>,
+                  <section
+                    key={'controls'}
+                    className={
+                      'controls relative z-[120] flex flex-col items-center gap-5 mt-4 w-full'
+                    }
+                  >
+                    {[
+                      <div
+                        key={'customization'}
+                        className={
+                          'w-full bg-slate-950/80 border border-indigo-500/30 rounded-2xl p-3 flex flex-col sm:flex-row gap-4 items-center justify-around shadow-inner'
+                        }
+                      >
+                        {[
+                          <div className={'flex items-center gap-3'}>
+                            {[
+                              <span
+                                className={
+                                  'text-[10px] font-black text-indigo-400 uppercase tracking-widest'
+                                }
+                              >
+                                {'🎨 Material:'}
+                              </span>,
+                              <select
+                                value={diceSkin}
+                                onChange={(e) => setDiceSkin(e.target.value)}
+                                className={
+                                  'bg-slate-900 border border-slate-700 text-white text-xs font-bold rounded-lg px-3 py-1.5 outline-none focus:border-indigo-500'
+                                }
+                              >
+                                {[
+                                  <option value={'padrao'}>
+                                    {'Plástico Padrão'}
+                                  </option>,
+                                  <option value={'metal'}>
+                                    {'Aço Polido'}
+                                  </option>,
+                                  <option value={'cristal'}>
+                                    {'Cristal Mágico'}
+                                  </option>,
+                                  <option value={'magma'}>
+                                    {'Magma Fervente'}
+                                  </option>,
+                                ]}
+                              </select>,
+                            ]}
+                          </div>,
+                          <div className={'flex items-center gap-3'}>
+                            {[
+                              <span
+                                className={
+                                  'text-[10px] font-black text-indigo-400 uppercase tracking-widest'
+                                }
+                              >
+                                {'🖌️ Cor do Dado:'}
+                              </span>,
+                              <div
+                                className={
+                                  'relative w-8 h-8 rounded-full overflow-hidden border-2 border-slate-700 hover:border-indigo-500 transition-colors'
+                                }
+                              >
+                                {[
+                                  <input
+                                    type={'color'}
+                                    value={diceColor}
+                                    onChange={(e) =>
+                                      setDiceColor(e.target.value)
+                                    }
+                                    className={
+                                      'absolute -top-2 -left-2 w-12 h-12 cursor-pointer bg-transparent'
+                                    }
+                                  />,
+                                ]}
+                              </div>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
 
-                  el(
-                    'div',
-                    {
-                      key: 'qty-section',
-                      className:
-                        'w-full bg-slate-950/60 border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3',
-                    },
-                    [
-                      el(
-                        'p',
-                        {
-                          key: 'qty-title',
-                          className:
-                            'text-[9px] font-black text-amber-500 uppercase tracking-[0.3em] text-center',
-                        },
-                        'Quantos dados rodar?'
-                      ),
-                      el(
-                        'div',
-                        {
-                          key: 'qty-btns',
-                          className: 'flex gap-2 justify-center',
-                        },
-                        [1, 2, 3, 4, 5, 6, 8, 10].map((n) =>
-                          el(
-                            'button',
-                            {
-                              key: n,
-                              onClick: () => setLocalQuantity(n),
-                              className:
-                                n === localQuantity
-                                  ? 'w-10 h-10 rounded-xl font-black text-sm border-2 bg-amber-500 border-amber-400 text-slate-900 shadow-[0_0_12px_rgba(245,158,11,0.5)] scale-110 transition-all'
-                                  : 'w-10 h-10 rounded-xl font-black text-sm border-2 bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:border-amber-500/50 transition-all',
-                            },
-                            n
-                          )
-                        )
-                      ),
-                    ]
-                  ),
+                      <div
+                        key={'qty-section'}
+                        className={
+                          'w-full bg-slate-950/60 border border-amber-500/20 rounded-2xl p-4 flex flex-col gap-3'
+                        }
+                      >
+                        {[
+                          <p
+                            key={'qty-title'}
+                            className={
+                              'text-[9px] font-black text-amber-500 uppercase tracking-[0.3em] text-center'
+                            }
+                          >
+                            {'Quantos dados rodar?'}
+                          </p>,
+                          <div
+                            key={'qty-btns'}
+                            className={'flex gap-2 justify-center'}
+                          >
+                            {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
+                              <button
+                                key={n}
+                                onClick={() => setLocalQuantity(n)}
+                                className={
+                                  n === localQuantity
+                                    ? 'w-10 h-10 rounded-xl font-black text-sm border-2 bg-amber-500 border-amber-400 text-slate-900 shadow-[0_0_12px_rgba(245,158,11,0.5)] scale-110 transition-all'
+                                    : 'w-10 h-10 rounded-xl font-black text-sm border-2 bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:border-amber-500/50 transition-all'
+                                }
+                              >
+                                {n}
+                              </button>
+                            ))}
+                          </div>,
+                        ]}
+                      </div>,
 
-                  el(
-                    'div',
-                    {
-                      key: 'dice-grid',
-                      className: 'grid grid-cols-4 gap-3 w-full',
-                    },
-                    [2, 4, 6, 8, 10, 12, 20, 100].map((s) =>
-                      el(
-                        'button',
-                        {
-                          key: s,
-                          onClick: () => {
-                            if (window._dmRollTrigger)
-                              window._dmRollTrigger(
-                                s,
-                                localSecret,
-                                null,
-                                null,
-                                localQuantity
-                              );
-                          },
-                          className:
-                            'dice-btn bg-slate-800 hover:bg-amber-600 border border-slate-700 hover:border-amber-400 text-white font-black py-4 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95',
-                        },
-                        [
-                          localQuantity > 1
-                            ? el(
-                                'span',
-                                {
-                                  key: 'formula',
-                                  className:
-                                    'text-amber-300 text-[10px] font-black leading-none',
-                                },
-                                localQuantity + 'd' + s
-                              )
-                            : el(
-                                'span',
-                                {
-                                  key: 'd',
-                                  className: 'text-slate-400 text-[10px]',
-                                },
-                                'D'
+                      <div
+                        key={'dice-grid'}
+                        className={'grid grid-cols-4 gap-3 w-full'}
+                      >
+                        {[2, 4, 6, 8, 10, 12, 20, 100].map((s) => (
+                          <button
+                            key={s}
+                            onClick={() => {
+                              if (window._dmRollTrigger)
+                                window._dmRollTrigger(
+                                  s,
+                                  localSecret,
+                                  null,
+                                  null,
+                                  localQuantity
+                                );
+                            }}
+                            className={
+                              'dice-btn bg-slate-800 hover:bg-amber-600 border border-slate-700 hover:border-amber-400 text-white font-black py-4 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95'
+                            }
+                          >
+                            {[
+                              localQuantity > 1 ? (
+                                <span
+                                  key={'formula'}
+                                  className={
+                                    'text-amber-300 text-[10px] font-black leading-none'
+                                  }
+                                >
+                                  {localQuantity + 'd' + s}
+                                </span>
+                              ) : (
+                                <span
+                                  key={'d'}
+                                  className={'text-slate-400 text-[10px]'}
+                                >
+                                  {'D'}
+                                </span>
                               ),
-                          el(
-                            'span',
-                            { key: 'num', className: 'text-xl leading-none' },
-                            s
-                          ),
-                        ]
-                      )
-                    )
-                  ),
+                              <span
+                                key={'num'}
+                                className={'text-xl leading-none'}
+                              >
+                                {s}
+                              </span>,
+                            ]}
+                          </button>
+                        ))}
+                      </div>,
 
-                  el(
-                    'div',
-                    {
-                      key: 'options',
-                      className:
-                        'flex flex-col sm:flex-row gap-4 w-full items-center justify-center',
-                    },
-                    [
-                      el(
-                        'div',
-                        {
-                          key: 'modes',
-                          className:
-                            'flex gap-4 bg-slate-950/50 p-2 px-4 rounded-2xl border border-slate-800',
-                        },
-                        [
-                          el(
-                            'label',
-                            {
-                              key: 'norm',
-                              className:
-                                'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white',
-                            },
-                            [
-                              el('input', {
-                                type: 'radio',
-                                name: 'rollMode',
-                                value: 'normal',
-                                checked: localRollMode === 'normal',
-                                onChange: () => setLocalRollMode('normal'),
-                                className: 'accent-purple-500',
-                              }),
-                              el('span', { key: 'txt' }, 'Normal'),
-                            ]
-                          ),
-                          el(
-                            'label',
-                            {
-                              key: 'vant',
-                              className:
-                                'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white',
-                            },
-                            [
-                              el('input', {
-                                type: 'radio',
-                                name: 'rollMode',
-                                value: 'vantagem',
-                                checked: localRollMode === 'vantagem',
-                                onChange: () => setLocalRollMode('vantagem'),
-                                className: 'accent-purple-500',
-                              }),
-                              el('span', { key: 'txt' }, 'Vantagem'),
-                            ]
-                          ),
-                          el(
-                            'label',
-                            {
-                              key: 'desv',
-                              className:
-                                'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white',
-                            },
-                            [
-                              el('input', {
-                                type: 'radio',
-                                name: 'rollMode',
-                                value: 'desvantagem',
-                                checked: localRollMode === 'desvantagem',
-                                onChange: () => setLocalRollMode('desvantagem'),
-                                className: 'accent-purple-500',
-                              }),
-                              el('span', { key: 'txt' }, 'Desvantagem'),
-                            ]
-                          ),
-                          el(
-                            'label',
-                            {
-                              key: 'secret',
-                              className:
-                                'flex items-center gap-2 cursor-pointer ml-4 border-l border-slate-700 pl-4 text-purple-500 hover:text-purple-400',
-                            },
-                            el('input', {
-                              type: 'checkbox',
-                              checked: localSecret,
-                              onChange: (e) => setLocalSecret(e.target.checked),
-                              className: 'accent-purple-500',
-                            }),
-                            el(
-                              'span',
-                              {
-                                key: 'txt',
-                                className: 'font-bold text-xs uppercase',
-                              },
-                              characterName &&
-                                characterName.toLowerCase() === 'mestre'
-                                ? 'Oculto'
-                                : 'Privado'
-                            )
-                          ),
-                        ]
-                      ),
-                      el(
-                        'div',
-                        {
-                          key: 'mod-box',
-                          className:
-                            'modifiers flex items-center gap-3 bg-slate-950/50 p-2 px-4 rounded-2xl border border-slate-800',
-                        },
-                        [
-                          el(
-                            'label',
-                            {
-                              key: 'lbl',
-                              className:
-                                'text-slate-400 text-sm font-bold uppercase tracking-wider',
-                            },
-                            'Bonus:'
-                          ),
-                          el(
-                            'div',
-                            {
-                              key: 'inp',
-                              className:
-                                'flex items-center bg-slate-800 rounded-lg overflow-hidden border border-slate-700',
-                            },
-                            [
-                              el(
-                                'button',
-                                {
-                                  key: 'sub',
-                                  onClick: () => setLocalModifier((m) => m - 1),
-                                  className:
-                                    'px-3 py-1 hover:bg-slate-700 text-white font-black',
-                                },
-                                '-'
-                              ),
-                              el('input', {
-                                key: 'val',
-                                ref: modifierRef,
-                                type: 'number',
-                                value: localModifier,
-                                readOnly: true,
-                                className:
-                                  'w-10 bg-transparent text-center text-white font-black outline-none',
-                              }),
-                              el(
-                                'button',
-                                {
-                                  key: 'add',
-                                  onClick: () => setLocalModifier((m) => m + 1),
-                                  className:
-                                    'px-3 py-1 hover:bg-slate-700 text-white font-black',
-                                },
-                                '+'
-                              ),
-                            ]
-                          ),
-                        ]
-                      ),
-                    ]
-                  ),
-                ]
-              ),
-            ]
-          ),
-        ]
-      ),
+                      <div
+                        key={'options'}
+                        className={
+                          'flex flex-col sm:flex-row gap-4 w-full items-center justify-center'
+                        }
+                      >
+                        {[
+                          <div
+                            key={'modes'}
+                            className={
+                              'flex gap-4 bg-slate-950/50 p-2 px-4 rounded-2xl border border-slate-800'
+                            }
+                          >
+                            {[
+                              <label
+                                key={'norm'}
+                                className={
+                                  'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white'
+                                }
+                              >
+                                {[
+                                  <input
+                                    type={'radio'}
+                                    name={'rollMode'}
+                                    value={'normal'}
+                                    checked={localRollMode === 'normal'}
+                                    onChange={() => setLocalRollMode('normal')}
+                                    className={'accent-purple-500'}
+                                  />,
+                                  <span key={'txt'}>{'Normal'}</span>,
+                                ]}
+                              </label>,
+                              <label
+                                key={'vant'}
+                                className={
+                                  'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white'
+                                }
+                              >
+                                {[
+                                  <input
+                                    type={'radio'}
+                                    name={'rollMode'}
+                                    value={'vantagem'}
+                                    checked={localRollMode === 'vantagem'}
+                                    onChange={() =>
+                                      setLocalRollMode('vantagem')
+                                    }
+                                    className={'accent-purple-500'}
+                                  />,
+                                  <span key={'txt'}>{'Vantagem'}</span>,
+                                ]}
+                              </label>,
+                              <label
+                                key={'desv'}
+                                className={
+                                  'flex items-center gap-2 cursor-pointer text-slate-400 hover:text-white'
+                                }
+                              >
+                                {[
+                                  <input
+                                    type={'radio'}
+                                    name={'rollMode'}
+                                    value={'desvantagem'}
+                                    checked={localRollMode === 'desvantagem'}
+                                    onChange={() =>
+                                      setLocalRollMode('desvantagem')
+                                    }
+                                    className={'accent-purple-500'}
+                                  />,
+                                  <span key={'txt'}>{'Desvantagem'}</span>,
+                                ]}
+                              </label>,
+                              <label
+                                key={'secret'}
+                                className={
+                                  'flex items-center gap-2 cursor-pointer ml-4 border-l border-slate-700 pl-4 text-purple-500 hover:text-purple-400'
+                                }
+                              >
+                                <input
+                                  type={'checkbox'}
+                                  checked={localSecret}
+                                  onChange={(e) =>
+                                    setLocalSecret(e.target.checked)
+                                  }
+                                  className={'accent-purple-500'}
+                                />
+                                <span
+                                  key={'txt'}
+                                  className={'font-bold text-xs uppercase'}
+                                >
+                                  {characterName &&
+                                  characterName.toLowerCase() === 'mestre'
+                                    ? 'Oculto'
+                                    : 'Privado'}
+                                </span>
+                              </label>,
+                            ]}
+                          </div>,
+                          <div
+                            key={'mod-box'}
+                            className={
+                              'modifiers flex items-center gap-3 bg-slate-950/50 p-2 px-4 rounded-2xl border border-slate-800'
+                            }
+                          >
+                            {[
+                              <label
+                                key={'lbl'}
+                                className={
+                                  'text-slate-400 text-sm font-bold uppercase tracking-wider'
+                                }
+                              >
+                                {'Bonus:'}
+                              </label>,
+                              <div
+                                key={'inp'}
+                                className={
+                                  'flex items-center bg-slate-800 rounded-lg overflow-hidden border border-slate-700'
+                                }
+                              >
+                                {[
+                                  <button
+                                    key={'sub'}
+                                    onClick={() =>
+                                      setLocalModifier((m) => m - 1)
+                                    }
+                                    className={
+                                      'px-3 py-1 hover:bg-slate-700 text-white font-black'
+                                    }
+                                  >
+                                    {'-'}
+                                  </button>,
+                                  <input
+                                    key={'val'}
+                                    ref={modifierRef}
+                                    type={'number'}
+                                    value={localModifier}
+                                    readOnly={true}
+                                    className={
+                                      'w-10 bg-transparent text-center text-white font-black outline-none'
+                                    }
+                                  />,
+                                  <button
+                                    key={'add'}
+                                    onClick={() =>
+                                      setLocalModifier((m) => m + 1)
+                                    }
+                                    className={
+                                      'px-3 py-1 hover:bg-slate-700 text-white font-black'
+                                    }
+                                  >
+                                    {'+'}
+                                  </button>,
+                                ]}
+                              </div>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+                    ]}
+                  </section>,
+                ]}
+              </main>,
+            ]}
+          </div>
+        ),
 
-    // 2. TABLETOP VERSION (Dice Buttons + 3D Canvas)
-    tabletopMode &&
-      el(React.Fragment, { key: 'tabletop-fragment' }, [
-        // 3D Canvas Layer
-        !isRollingModalOpen &&
-          el(
-            'div',
-            {
-              key: 'tabletop-canvas',
-              className: `fixed inset-0 z-[250] pointer-events-none flex flex-col items-center justify-center -translate-y-20 transition-all duration-1000 ${tabletopActive ? 'opacity-100' : 'opacity-0'}`,
-            },
-            [
-              el('div', {
-                key: 'canvas',
-                ref: canvasContainerRef,
-                className: 'w-[600px] h-[400px] relative z-10',
-              }),
-              el('div', {
-                key: 'label',
-                ref: diceLabelRef,
-                className:
-                  'dice-label text-purple-400 font-bold tracking-widest text-lg uppercase h-8 mt-4',
-              }),
-            ]
-          ),
+        // 2. TABLETOP VERSION (Dice Buttons + 3D Canvas)
+        tabletopMode && (
+          <React.Fragment key={'tabletop-fragment'}>
+            {[
+              // 3D Canvas Layer
+              !isRollingModalOpen && (
+                <div
+                  key={'tabletop-canvas'}
+                  className={`fixed inset-0 z-[250] pointer-events-none flex flex-col items-center justify-center -translate-y-20 transition-all duration-1000 ${tabletopActive ? 'opacity-100' : 'opacity-0'}`}
+                >
+                  {[
+                    <div
+                      key={'canvas'}
+                      ref={canvasContainerRef}
+                      className={'w-[600px] h-[400px] relative z-10'}
+                    />,
+                    <div
+                      key={'label'}
+                      ref={diceLabelRef}
+                      className={
+                        'dice-label text-purple-400 font-bold tracking-widest text-lg uppercase h-8 mt-4'
+                      }
+                    />,
+                  ]}
+                </div>
+              ),
 
-        // Quick Bar (Dice Buttons at the bottom) - Apenas se o mapa estiver aberto
-        isBattlemapOpen &&
-          el(
-            'div',
-            {
-              key: 'quick-bar',
-              className:
-                'fixed top-24 left-4 z-[300] flex flex-col gap-2 p-2 bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl pointer-events-auto',
-            },
-            [
-              [4, 6, 8, 10, 12, 20].map((s) =>
-                el(
-                  'button',
-                  {
-                    key: s,
-                    onClick: () => {
-                      if (window._dmRollTrigger)
-                        window._dmRollTrigger(
-                          s,
-                          localSecret,
-                          localModifier,
-                          localRollMode,
-                          localQuantity
-                        );
-                    },
-                    className:
-                      'w-10 h-10 md:w-12 md:h-12 flex flex-col items-center justify-center bg-slate-800 hover:bg-amber-600 border border-slate-700 hover:border-amber-400 rounded-xl text-white transition-all active:scale-90',
-                  },
-                  [
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[8px] text-slate-400 font-black uppercase',
-                      },
-                      `d${s}`
-                    ),
-                    el(
-                      'span',
-                      {
-                        className: 'text-sm md:text-lg font-black leading-none',
-                      },
-                      s
-                    ),
-                  ]
-                )
+              // Quick Bar (Dice Buttons at the bottom) - Apenas se o mapa estiver aberto
+              isBattlemapOpen && (
+                <div
+                  key={'quick-bar'}
+                  className={
+                    'fixed top-24 left-4 z-[300] flex flex-col gap-2 p-2 bg-slate-900/80 backdrop-blur-xl border border-slate-700/50 rounded-2xl shadow-2xl pointer-events-auto'
+                  }
+                >
+                  {[
+                    [4, 6, 8, 10, 12, 20].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => {
+                          if (window._dmRollTrigger)
+                            window._dmRollTrigger(
+                              s,
+                              localSecret,
+                              localModifier,
+                              localRollMode,
+                              localQuantity
+                            );
+                        }}
+                        className={
+                          'w-10 h-10 md:w-12 md:h-12 flex flex-col items-center justify-center bg-slate-800 hover:bg-amber-600 border border-slate-700 hover:border-amber-400 rounded-xl text-white transition-all active:scale-90'
+                        }
+                      >
+                        {[
+                          <span
+                            className={
+                              'text-[8px] text-slate-400 font-black uppercase'
+                            }
+                          >{`d${s}`}</span>,
+                          <span
+                            className={
+                              'text-sm md:text-lg font-black leading-none'
+                            }
+                          >
+                            {s}
+                          </span>,
+                        ]}
+                      </button>
+                    )),
+                    <div className={'h-px bg-slate-700 my-1 w-full'} />,
+                    <button
+                      onClick={() => setRollingModalOpen(true)}
+                      className={
+                        'w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all'
+                      }
+                    >
+                      {'🎲+'}
+                    </button>,
+                  ]}
+                </div>
               ),
-              el('div', { className: 'h-px bg-slate-700 my-1 w-full' }),
-              el(
-                'button',
-                {
-                  onClick: () => setRollingModalOpen(true),
-                  className:
-                    'w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all',
-                },
-                '🎲+'
-              ),
-            ]
-          ),
-      ]),
+            ]}
+          </React.Fragment>
+        ),
 
-    // 3. BALLOONS
-    el(
-      'div',
-      {
-        key: 'balloons',
-        className:
-          'fixed bottom-24 right-6 z-50 flex flex-col-reverse gap-3 pointer-events-none',
-      },
-      visibleRolls.map((roll) =>
-        el(
-          'div',
-          {
-            key: roll.id || Math.random(),
-            className:
-              'bg-slate-900/95 border-2 border-amber-500 p-5 rounded-2xl shadow-2xl animate-bounce-in min-w-[140px]',
-          },
-          el(
-            'div',
-            {
-              key: 'h',
-              className:
-                'flex justify-between mb-1 border-b border-slate-800 pb-2',
-            },
-            el(
-              'span',
-              {
-                key: 'p',
-                className:
-                  'text-[10px] font-black text-amber-500 uppercase flex flex-col',
-              },
-              el(
-                'span',
-                { key: 'player' },
-                roll.playerName === characterName ? 'Você' : roll.playerName
-              ),
-              roll.label
-                ? el(
-                    'span',
-                    {
-                      key: 'label',
-                      className:
-                        'bg-amber-500/10 text-amber-300 px-1 rounded-md',
-                    },
-                    roll.label
-                  )
-                : null
-            ),
-            el(
-              'span',
-              {
-                key: 's',
-                className:
-                  'text-[10px] text-slate-500 font-mono bg-slate-800 px-2 py-1 rounded-md',
-              },
-              `D${roll.sides}`
-            )
-          ),
-          el(
-            'p',
-            {
-              key: 'r',
-              className: 'text-4xl mt-2 font-black text-center text-white',
-            },
-            roll.result
-          )
-        )
-      )
-    ),
-  ]);
+        <div
+          key={'balloons'}
+          className={
+            'fixed bottom-24 right-6 z-50 flex flex-col-reverse gap-3 pointer-events-none'
+          }
+        >
+          {visibleRolls.map((roll) => (
+            <div
+              key={roll.id || Math.random()}
+              className={
+                'bg-slate-900/95 border-2 border-amber-500 p-5 rounded-2xl shadow-2xl animate-bounce-in min-w-[140px]'
+              }
+            >
+              <div
+                key={'h'}
+                className={
+                  'flex justify-between mb-1 border-b border-slate-800 pb-2'
+                }
+              >
+                <span
+                  key={'p'}
+                  className={
+                    'text-[10px] font-black text-amber-500 uppercase flex flex-col'
+                  }
+                >
+                  <span key={'player'}>
+                    {roll.playerName === characterName
+                      ? 'Você'
+                      : roll.playerName}
+                  </span>
+                  {roll.label ? (
+                    <span
+                      key={'label'}
+                      className={
+                        'bg-amber-500/10 text-amber-300 px-1 rounded-md'
+                      }
+                    >
+                      {roll.label}
+                    </span>
+                  ) : null}
+                </span>
+                <span
+                  key={'s'}
+                  className={
+                    'text-[10px] text-slate-500 font-mono bg-slate-800 px-2 py-1 rounded-md'
+                  }
+                >{`D${roll.sides}`}</span>
+              </div>
+              <p
+                key={'r'}
+                className={'text-4xl mt-2 font-black text-center text-white'}
+              >
+                {roll.result}
+              </p>
+            </div>
+          ))}
+        </div>,
+      ]}
+    </React.Fragment>
+  );
 }

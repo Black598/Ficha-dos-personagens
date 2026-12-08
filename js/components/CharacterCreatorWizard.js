@@ -202,8 +202,6 @@ if (typeof document !== 'undefined') {
 }
 
 export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
-  const el = React.createElement;
-
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
@@ -1042,157 +1040,153 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     };
 
     if (eq.includes('Arma Simples')) {
-      return el(
-        'li',
-        {
-          key: uniqueKey,
-          className:
-            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
-        },
-        el(
-          'span',
-          {
-            className:
-              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
-          },
-          '⚔️ ' + eq
-        ),
-        el(
-          'select',
-          {
-            value: currentChoice,
-            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
-            className:
-              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
-          },
-          el(
-            'option',
-            { key: 'default-simple', value: '' },
-            '-- Escolha uma Arma Simples --'
-          ),
-          SIMPLE_WEAPONS.map((w) =>
-            el('option', { key: w.value, value: w.value }, w.label)
-          )
-        )
+      return (
+        <li
+          key={uniqueKey}
+          className={
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in'
+          }
+        >
+          <span
+            className={
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
+            }
+          >
+            {'⚔️ ' + eq}
+          </span>
+          <select
+            value={currentChoice}
+            onChange={(e) => handleSelectEquip(uniqueKey, e.target.value)}
+            className={
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium'
+            }
+          >
+            <option key={'default-simple'} value={''}>
+              {'-- Escolha uma Arma Simples --'}
+            </option>
+            {SIMPLE_WEAPONS.map((w) => (
+              <option key={w.value} value={w.value}>
+                {w.label}
+              </option>
+            ))}
+          </select>
+        </li>
       );
     }
 
     if (eq.includes('Arma Marcial')) {
-      return el(
-        'li',
-        {
-          key: uniqueKey,
-          className:
-            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
-        },
-        el(
-          'span',
-          {
-            className:
-              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
-          },
-          '⚔️ ' + eq
-        ),
-        el(
-          'select',
-          {
-            value: currentChoice,
-            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
-            className:
-              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
-          },
-          el(
-            'option',
-            { key: 'default-martial', value: '' },
-            '-- Escolha uma Arma Marcial --'
-          ),
-          MARTIAL_WEAPONS.map((w) =>
-            el('option', { key: w.value, value: w.value }, w.label)
-          )
-        )
+      return (
+        <li
+          key={uniqueKey}
+          className={
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in'
+          }
+        >
+          <span
+            className={
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
+            }
+          >
+            {'⚔️ ' + eq}
+          </span>
+          <select
+            value={currentChoice}
+            onChange={(e) => handleSelectEquip(uniqueKey, e.target.value)}
+            className={
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium'
+            }
+          >
+            <option key={'default-martial'} value={''}>
+              {'-- Escolha uma Arma Marcial --'}
+            </option>
+            {MARTIAL_WEAPONS.map((w) => (
+              <option key={w.value} value={w.value}>
+                {w.label}
+              </option>
+            ))}
+          </select>
+        </li>
       );
     }
 
     if (eq.includes('Instrumento Musical')) {
-      return el(
-        'li',
-        {
-          key: uniqueKey,
-          className:
-            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
-        },
-        el(
-          'span',
-          {
-            className:
-              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
-          },
-          '🪕 ' + eq
-        ),
-        el(
-          'select',
-          {
-            value: currentChoice,
-            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
-            className:
-              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
-          },
-          el(
-            'option',
-            { key: 'default-music', value: '' },
-            '-- Escolha um Instrumento --'
-          ),
-          MUSICAL_INSTRUMENTS.map((ins) =>
-            el('option', { key: ins.value, value: ins.value }, ins.label)
-          )
-        )
+      return (
+        <li
+          key={uniqueKey}
+          className={
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in'
+          }
+        >
+          <span
+            className={
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
+            }
+          >
+            {'🪕 ' + eq}
+          </span>
+          <select
+            value={currentChoice}
+            onChange={(e) => handleSelectEquip(uniqueKey, e.target.value)}
+            className={
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium'
+            }
+          >
+            <option key={'default-music'} value={''}>
+              {'-- Escolha um Instrumento --'}
+            </option>
+            {MUSICAL_INSTRUMENTS.map((ins) => (
+              <option key={ins.value} value={ins.value}>
+                {ins.label}
+              </option>
+            ))}
+          </select>
+        </li>
       );
     }
 
     if (eq.includes('Ferramentas de Artesão')) {
-      return el(
-        'li',
-        {
-          key: uniqueKey,
-          className:
-            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
-        },
-        el(
-          'span',
-          {
-            className:
-              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
-          },
-          '🔨 ' + eq
-        ),
-        el(
-          'select',
-          {
-            value: currentChoice,
-            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
-            className:
-              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
-          },
-          el(
-            'option',
-            { key: 'default-artisan', value: '' },
-            '-- Escolha uma Ferramenta --'
-          ),
-          ARTISAN_TOOLS.map((t) =>
-            el('option', { key: t.value, value: t.value }, t.label)
-          )
-        )
+      return (
+        <li
+          key={uniqueKey}
+          className={
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in'
+          }
+        >
+          <span
+            className={
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
+            }
+          >
+            {'🔨 ' + eq}
+          </span>
+          <select
+            value={currentChoice}
+            onChange={(e) => handleSelectEquip(uniqueKey, e.target.value)}
+            className={
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium'
+            }
+          >
+            <option key={'default-artisan'} value={''}>
+              {'-- Escolha uma Ferramenta --'}
+            </option>
+            {ARTISAN_TOOLS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </li>
       );
     }
 
-    return el(
-      'li',
-      {
-        key: uniqueKey,
-        className: 'flex items-start gap-1.5 py-0.5 text-slate-300',
-      },
-      el('span', { className: 'text-amber-500 mt-1 select-none' }, '•'),
-      el('span', null, eq)
+    return (
+      <li
+        key={uniqueKey}
+        className={'flex items-start gap-1.5 py-0.5 text-slate-300'}
+      >
+        <span className={'text-amber-500 mt-1 select-none'}>{'•'}</span>
+        <span>{eq}</span>
+      </li>
     );
   };
 
@@ -1805,26 +1799,19 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   const renderStepContent = () => {
     switch (currentStep) {
       case 0:
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in' },
-          el(
-            'h3',
-            { className: 'text-xl font-black text-amber-500 mb-4' },
-            '0. Livro de Regras'
-          ),
-          el(
-            'p',
-            { className: 'mb-6' },
-            'Escolha qual edição das regras você deseja usar para este personagem. Isso mudará raças, classes, magias e mecânicas disponíveis.'
-          ),
-          el(
-            'div',
-            { className: 'flex gap-4' },
-            el(
-              'button',
+        return (
+          <div className={'text-slate-300 animate-fade-in'}>
+            <h3 className={'text-xl font-black text-amber-500 mb-4'}>
+              {'0. Livro de Regras'}
+            </h3>
+            <p className={'mb-6'}>
               {
-                onClick: () =>
+                'Escolha qual edição das regras você deseja usar para este personagem. Isso mudará raças, classes, magias e mecânicas disponíveis.'
+              }
+            </p>
+            <div className={'flex gap-4'}>
+              <button
+                onClick={() =>
                   setCharData({
                     ...charData,
                     ruleset: '2014',
@@ -1832,24 +1819,19 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                     className: null,
                     background: null,
                     spells: [],
-                  }),
-                className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2014' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-              },
-              el(
-                'strong',
-                { className: 'text-white text-lg block mb-2' },
-                'Legado (2014)'
-              ),
-              el(
-                'span',
-                { className: 'text-sm text-slate-400' },
-                'Regras base clássicas da 5ª Edição.'
-              )
-            ),
-            el(
-              'button',
-              {
-                onClick: () =>
+                  })
+                }
+                className={`p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2014' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+              >
+                <strong className={'text-white text-lg block mb-2'}>
+                  {'Legado (2014)'}
+                </strong>
+                <span className={'text-sm text-slate-400'}>
+                  {'Regras base clássicas da 5ª Edição.'}
+                </span>
+              </button>
+              <button
+                onClick={() =>
                   setCharData({
                     ...charData,
                     ruleset: '2024',
@@ -1857,183 +1839,151 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                     className: null,
                     background: null,
                     spells: [],
-                  }),
-                className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2024' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-              },
-              el(
-                'strong',
-                { className: 'text-white text-lg block mb-2' },
-                'Atualizado (2024)'
-              ),
-              el(
-                'span',
-                { className: 'text-sm text-slate-400' },
-                'Regras expandidas e balanceadas (One D&D).'
-              )
-            )
-          )
+                  })
+                }
+                className={`p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2024' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+              >
+                <strong className={'text-white text-lg block mb-2'}>
+                  {'Atualizado (2024)'}
+                </strong>
+                <span className={'text-sm text-slate-400'}>
+                  {'Regras expandidas e balanceadas (One D&D).'}
+                </span>
+              </button>
+            </div>
+          </div>
         );
       case 1:
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            { className: 'text-xl font-black text-amber-500 mb-4' },
-            '1. Escolha sua Raça'
-          ),
-          el(
-            'section',
-            {
-              className: 'ccw-appearance-control',
-              'aria-label': 'Gênero do personagem',
-            },
-            [
-              el(
-                'p',
-                { className: 'ccw-appearance-label', key: 'label' },
-                'Gênero do corpo'
-              ),
-              el(
-                'div',
-                {
-                  className: 'ccw-gender-options',
-                  role: 'radiogroup',
-                  'aria-label': 'Gênero do corpo',
-                  key: 'options',
-                },
-                [
-                  { id: 'male', label: 'Homem' },
-                  { id: 'female', label: 'Mulher' },
-                ].map((option) =>
-                  el(
-                    'button',
-                    {
-                      key: option.id,
-                      type: 'button',
-                      role: 'radio',
-                      'aria-checked': charData.gender === option.id,
-                      className: `ccw-gender-option ${charData.gender === option.id ? 'is-selected' : ''}`,
-                      onClick: () =>
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3 className={'text-xl font-black text-amber-500 mb-4'}>
+              {'1. Escolha sua Raça'}
+            </h3>
+            <section
+              className={'ccw-appearance-control'}
+              aria-label={'Gênero do personagem'}
+            >
+              {[
+                <p className={'ccw-appearance-label'} key={'label'}>
+                  {'Gênero do corpo'}
+                </p>,
+                <div
+                  className={'ccw-gender-options'}
+                  role={'radiogroup'}
+                  aria-label={'Gênero do corpo'}
+                  key={'options'}
+                >
+                  {[
+                    { id: 'male', label: 'Homem' },
+                    { id: 'female', label: 'Mulher' },
+                  ].map((option) => (
+                    <button
+                      key={option.id}
+                      type={'button'}
+                      role={'radio'}
+                      aria-checked={charData.gender === option.id}
+                      className={`ccw-gender-option ${charData.gender === option.id ? 'is-selected' : ''}`}
+                      onClick={() =>
                         setCharData((prev) => ({
                           ...prev,
                           gender: option.id,
-                        })),
-                    },
-                    option.label
-                  )
-                )
-              ),
-            ]
-          ),
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[500px]' },
-            // Left Column
-            el(
-              'div',
-              { className: 'ccw-col-half w-1/2 flex flex-col' },
-              el('input', {
-                type: 'text',
-                placeholder: 'Buscar raça...',
-                value: searchQuery,
-                onChange: (e) => setSearchQuery(e.target.value),
-                className:
-                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500',
-              }),
-              el(
-                'div',
-                {
-                  className:
-                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4',
-                },
-                Object.values(SRD.races)
-                  .filter((r) =>
-                    r.name.toLowerCase().includes(searchQuery.toLowerCase())
-                  )
-                  .map((race) =>
-                    el(
-                      'button',
-                      {
-                        key: race.id,
-                        onClick: () =>
-                          setCharData({ ...charData, race: race.id }),
-                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === race.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                      },
-                      el(
-                        'strong',
-                        { className: 'text-white block truncate' },
-                        race.name
-                      )
+                        }))
+                      }
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>,
+              ]}
+            </section>
+            <div className={'ccw-step-cols flex gap-6 h-[500px]'}>
+              <div className={'ccw-col-half w-1/2 flex flex-col'}>
+                <input
+                  type={'text'}
+                  placeholder={'Buscar raça...'}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={
+                    'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500'
+                  }
+                />
+                <div
+                  className={
+                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4'
+                  }
+                >
+                  {Object.values(SRD.races)
+                    .filter((r) =>
+                      r.name.toLowerCase().includes(searchQuery.toLowerCase())
                     )
-                  ),
-                el(
-                  'button',
-                  {
-                    onClick: () => setCharData({ ...charData, race: 'custom' }),
-                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                  },
-                  el(
-                    'strong',
-                    { className: 'text-white block' },
-                    '+ Personalizado'
-                  )
-                )
-              )
-            ),
-            // Right Column
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar',
-              },
-              charData.race === 'custom'
-                ? el(
-                    'div',
-                    { className: 'animate-fade-in' },
-                    el(
-                      'label',
-                      { className: 'block text-sm text-slate-400 mb-2' },
-                      'Nome da Raça Personalizada:'
-                    ),
-                    el('input', {
-                      type: 'text',
-                      value: charData.customRaceName || '',
-                      onChange: (e) =>
+                    .map((race) => (
+                      <button
+                        key={race.id}
+                        onClick={() =>
+                          setCharData({ ...charData, race: race.id })
+                        }
+                        className={`p-3 border-2 rounded-xl text-left transition-all ${charData.race === race.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                      >
+                        <strong className={'text-white block truncate'}>
+                          {race.name}
+                        </strong>
+                      </button>
+                    ))}
+                  <button
+                    onClick={() => setCharData({ ...charData, race: 'custom' })}
+                    className={`p-3 border-2 rounded-xl text-left transition-all ${charData.race === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                  >
+                    <strong className={'text-white block'}>
+                      {'+ Personalizado'}
+                    </strong>
+                  </button>
+                </div>
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar'
+                }
+              >
+                {charData.race === 'custom' ? (
+                  <div className={'animate-fade-in'}>
+                    <label className={'block text-sm text-slate-400 mb-2'}>
+                      {'Nome da Raça Personalizada:'}
+                    </label>
+                    <input
+                      type={'text'}
+                      value={charData.customRaceName || ''}
+                      onChange={(e) =>
                         setCharData({
                           ...charData,
                           customRaceName: e.target.value,
-                        }),
-                      className:
-                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500',
-                      placeholder: 'Ex: Meio-Dragão',
-                    })
-                  )
-                : charData.race
-                  ? (() => {
-                      const activeRace = getEnrichedRace(
-                        charData.race,
-                        SRD.races[charData.race]
-                      );
-                      return el(
-                        'div',
-                        { className: 'animate-fade-in' },
-                        el(
-                          'div',
-                          { className: 'flex justify-between items-start' },
-                          el(
-                            'h4',
-                            {
-                              className:
-                                'text-2xl font-bold text-amber-500 mb-2',
-                            },
-                            activeRace.name
-                          ),
-                          activeRace.imageUrl &&
-                            el('img', {
-                              src: activeRace.imageUrl,
-                              onError: (e) => {
+                        })
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500'
+                      }
+                      placeholder={'Ex: Meio-Dragão'}
+                    />
+                  </div>
+                ) : charData.race ? (
+                  (() => {
+                    const activeRace = getEnrichedRace(
+                      charData.race,
+                      SRD.races[charData.race]
+                    );
+                    return (
+                      <div className={'animate-fade-in'}>
+                        <div className={'flex justify-between items-start'}>
+                          <h4
+                            className={'text-2xl font-bold text-amber-500 mb-2'}
+                          >
+                            {activeRace.name}
+                          </h4>
+                          {activeRace.imageUrl && (
+                            <img
+                              src={activeRace.imageUrl}
+                              onError={(e) => {
                                 if (e.target.dataset.fallback === 'true') {
                                   e.target.style.display = 'none';
                                   return;
@@ -2067,40 +2017,38 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                                   e.target.dataset.fallback = 'true';
                                   e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${activeRace.cleanName}%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
                                 }
-                              },
-                              className:
-                                'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50',
-                            })
-                        ),
-                        el(
-                          'p',
-                          { className: 'text-slate-400 mb-4' },
-                          `Deslocamento: ${activeRace.speed}`
-                        ),
-                        el(
-                          'h5',
-                          {
-                            className:
-                              'font-bold text-slate-300 mb-2 flex items-center justify-between',
-                          },
-                          'Características:',
-                          isTranslatingTraits &&
-                            el(
-                              'span',
-                              {
-                                className:
-                                  'text-[10px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse flex items-center gap-1',
-                              },
-                              '✨ Traduzindo IA...'
-                            )
-                        ),
-                        el(
-                          'ul',
-                          {
-                            className:
-                              'list-disc pl-5 text-sm space-y-1 text-slate-300',
-                          },
-                          (activeRace.traits || []).map((t) => {
+                              }}
+                              className={
+                                'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50'
+                              }
+                            />
+                          )}
+                        </div>
+                        <p
+                          className={'text-slate-400 mb-4'}
+                        >{`Deslocamento: ${activeRace.speed}`}</p>
+                        <h5
+                          className={
+                            'font-bold text-slate-300 mb-2 flex items-center justify-between'
+                          }
+                        >
+                          {'Características:'}
+                          {isTranslatingTraits && (
+                            <span
+                              className={
+                                'text-[10px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse flex items-center gap-1'
+                              }
+                            >
+                              {'✨ Traduzindo IA...'}
+                            </span>
+                          )}
+                        </h5>
+                        <ul
+                          className={
+                            'list-disc pl-5 text-sm space-y-1 text-slate-300'
+                          }
+                        >
+                          {(activeRace.traits || []).map((t) => {
                             const tName = typeof t === 'string' ? t : t.name;
                             const originalDesc =
                               typeof t === 'object' && t.desc ? t.desc : null;
@@ -2115,98 +2063,93 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                             const finalDesc =
                               translatedObj.desc || originalDesc;
 
-                            return el(
-                              'li',
-                              { key: tName },
-                              el(
-                                'strong',
-                                { className: 'text-amber-400' },
-                                finalName
-                              ),
-                              finalDesc
-                                ? el('div', {
-                                    className:
-                                      'text-xs text-slate-400 mt-1 mb-2 leading-relaxed',
-                                    dangerouslySetInnerHTML: {
+                            return (
+                              <li key={tName}>
+                                <strong className={'text-amber-400'}>
+                                  {finalName}
+                                </strong>
+                                {finalDesc ? (
+                                  <div
+                                    className={
+                                      'text-xs text-slate-400 mt-1 mb-2 leading-relaxed'
+                                    }
+                                    dangerouslySetInnerHTML={{
                                       __html: finalDesc,
-                                    },
-                                  })
-                                : null
+                                    }}
+                                  />
+                                ) : null}
+                              </li>
                             );
-                          })
-                        )
-                      );
-                    })()
-                  : el(
-                      'div',
-                      {
-                        className:
-                          'flex items-center justify-center h-full text-slate-500 text-center p-4',
-                      },
-                      'Selecione uma raça na lista para ver seus detalhes e habilidades.'
-                    )
-            )
-          ),
-          el(
-            'section',
-            {
-              className: 'ccw-skin-control',
-              'aria-label': 'Cor da pele do personagem',
-            },
-            [
-              el('div', { className: 'ccw-skin-heading', key: 'heading' }, [
-                el(
-                  'p',
-                  { className: 'ccw-appearance-label', key: 'label' },
-                  'Cor da pele'
-                ),
-                el(
-                  'span',
-                  { className: 'ccw-skin-current', key: 'current' },
-                  CHARACTER_SKIN_TONES.find(
-                    (tone) => tone.color === charData.skinColor
-                  )?.label || 'Personalizada'
-                ),
-              ]),
-              el(
-                'div',
-                {
-                  className: 'ccw-skin-palette',
-                  role: 'radiogroup',
-                  'aria-label': 'Paleta de cores da pele',
-                  key: 'palette',
-                },
-                CHARACTER_SKIN_TONES.map((tone) =>
-                  el(
-                    'button',
+                          })}
+                        </ul>
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div
+                    className={
+                      'flex items-center justify-center h-full text-slate-500 text-center p-4'
+                    }
+                  >
                     {
-                      key: tone.id,
-                      type: 'button',
-                      role: 'radio',
-                      'aria-label': `Tom de pele ${tone.label}`,
-                      'aria-checked': charData.skinColor === tone.color,
-                      title: tone.label,
-                      className: `ccw-skin-swatch ${charData.skinColor === tone.color ? 'is-selected' : ''}`,
-                      onClick: () =>
+                      'Selecione uma raça na lista para ver seus detalhes e habilidades.'
+                    }
+                  </div>
+                )}
+              </div>
+            </div>
+            <section
+              className={'ccw-skin-control'}
+              aria-label={'Cor da pele do personagem'}
+            >
+              {[
+                <div className={'ccw-skin-heading'} key={'heading'}>
+                  {[
+                    <p className={'ccw-appearance-label'} key={'label'}>
+                      {'Cor da pele'}
+                    </p>,
+                    <span className={'ccw-skin-current'} key={'current'}>
+                      {CHARACTER_SKIN_TONES.find(
+                        (tone) => tone.color === charData.skinColor
+                      )?.label || 'Personalizada'}
+                    </span>,
+                  ]}
+                </div>,
+                <div
+                  className={'ccw-skin-palette'}
+                  role={'radiogroup'}
+                  aria-label={'Paleta de cores da pele'}
+                  key={'palette'}
+                >
+                  {CHARACTER_SKIN_TONES.map((tone) => (
+                    <button
+                      key={tone.id}
+                      type={'button'}
+                      role={'radio'}
+                      aria-label={`Tom de pele ${tone.label}`}
+                      aria-checked={charData.skinColor === tone.color}
+                      title={tone.label}
+                      className={`ccw-skin-swatch ${charData.skinColor === tone.color ? 'is-selected' : ''}`}
+                      onClick={() =>
                         setCharData((prev) => ({
                           ...prev,
                           skinColor: tone.color,
-                        })),
-                    },
-                    el('span', {
-                      className: 'ccw-skin-swatch-color',
-                      style: { backgroundColor: tone.color },
-                    }),
-                    el(
-                      'span',
-                      { className: 'ccw-skin-swatch-label' },
-                      tone.label
-                    )
-                  )
-                )
-              ),
-            ]
-          )
+                        }))
+                      }
+                    >
+                      <span
+                        className={'ccw-skin-swatch-color'}
+                        style={{ backgroundColor: tone.color }}
+                      />
+                      <span className={'ccw-skin-swatch-label'}>
+                        {tone.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>,
+              ]}
+            </section>
+          </div>
         );
       case 2: {
         const currentClass = charData.className
@@ -2339,306 +2282,279 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           setCharData((prev) => ({ ...prev, level: nextLevel }));
         };
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            { className: 'text-xl font-black text-amber-500 mb-4' },
-            '2. Classe e Nível'
-          ),
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[500px]' },
-            // Left Column
-            el(
-              'div',
-              { className: 'ccw-col-half w-1/2 flex flex-col' },
-              el('input', {
-                type: 'text',
-                placeholder: 'Buscar classe...',
-                value: searchQuery,
-                onChange: (e) => setSearchQuery(e.target.value),
-                className:
-                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500',
-              }),
-              el(
-                'div',
-                {
-                  className:
-                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4',
-                },
-                Object.values(SRD.classes)
-                  .filter((c) =>
-                    c.name.toLowerCase().includes(searchQuery.toLowerCase())
-                  )
-                  .map((cls) =>
-                    el(
-                      'button',
-                      {
-                        key: cls.id,
-                        onClick: () => {
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3 className={'text-xl font-black text-amber-500 mb-4'}>
+              {'2. Classe e Nível'}
+            </h3>
+            <div className={'ccw-step-cols flex gap-6 h-[500px]'}>
+              <div className={'ccw-col-half w-1/2 flex flex-col'}>
+                <input
+                  type={'text'}
+                  placeholder={'Buscar classe...'}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={
+                    'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500'
+                  }
+                />
+                <div
+                  className={
+                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4'
+                  }
+                >
+                  {Object.values(SRD.classes)
+                    .filter((c) =>
+                      c.name.toLowerCase().includes(searchQuery.toLowerCase())
+                    )
+                    .map((cls) => (
+                      <button
+                        key={cls.id}
+                        onClick={() => {
                           AudioManager.play('click');
                           setCharData({
                             ...charData,
                             className: cls.id,
                             level: charData.level || 1,
                           });
-                        },
-                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === cls.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                      },
-                      el(
-                        'strong',
-                        { className: 'text-white block truncate' },
-                        cls.name
-                      )
-                    )
-                  ),
-                el(
-                  'button',
-                  {
-                    onClick: () => {
+                        }}
+                        className={`p-3 border-2 rounded-xl text-left transition-all ${charData.className === cls.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                      >
+                        <strong className={'text-white block truncate'}>
+                          {cls.name}
+                        </strong>
+                      </button>
+                    ))}
+                  <button
+                    onClick={() => {
                       AudioManager.play('click');
                       setCharData({
                         ...charData,
                         className: 'custom',
                         level: charData.level || 1,
                       });
-                    },
-                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                  },
-                  el(
-                    'strong',
-                    { className: 'text-white block' },
-                    '+ Personalizado'
-                  )
-                )
-              ),
-              charData.className &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'ccw-level-picker mt-4 pt-4 border-t border-slate-700',
-                  },
-                  [
-                    el('div', { className: 'ccw-level-picker-heading' }, [
-                      el('div', null, [
-                        el(
-                          'span',
-                          { className: 'ccw-level-eyebrow' },
-                          'Progressão do personagem'
-                        ),
-                        el(
-                          'p',
-                          { className: 'ccw-level-helper' },
-                          'Arraste, clique ou use as setas do teclado'
-                        ),
-                      ]),
-                      el('span', { className: 'ccw-level-cap' }, 'NÍVEL 1–20'),
-                    ]),
-                    el('div', { className: 'ccw-level-readout' }, [
-                      el(
-                        'button',
-                        {
-                          type: 'button',
-                          className: 'ccw-level-neighbor',
-                          disabled: level <= 1,
-                          'aria-label':
-                            level > 1
-                              ? `Selecionar nível ${level - 1}`
-                              : 'Nível mínimo',
-                          onClick: () => updateLevel(level - 1),
-                        },
-                        [
-                          el('span', null, 'ANTERIOR'),
-                          el('strong', null, level > 1 ? level - 1 : '—'),
-                        ]
-                      ),
-                      el(
-                        'div',
-                        {
-                          className: 'ccw-level-current',
-                          'aria-live': 'polite',
-                        },
-                        [
-                          el('span', null, 'NÍVEL ATUAL'),
-                          el('strong', null, level),
-                          el('small', null, 'de 20'),
-                        ]
-                      ),
-                      el(
-                        'button',
-                        {
-                          type: 'button',
-                          className: 'ccw-level-neighbor',
-                          disabled: level >= 20,
-                          'aria-label':
-                            level < 20
-                              ? `Selecionar nível ${level + 1}`
-                              : 'Nível máximo',
-                          onClick: () => updateLevel(level + 1),
-                        },
-                        [
-                          el('span', null, 'PRÓXIMO'),
-                          el('strong', null, level < 20 ? level + 1 : '—'),
-                        ]
-                      ),
-                    ]),
-                    el('input', {
-                      type: 'range',
-                      min: 1,
-                      max: 20,
-                      step: 1,
-                      value: level,
-                      'aria-label': 'Nível do personagem',
-                      'aria-valuetext': `Nível ${level} de 20`,
-                      className: 'ccw-level-range',
-                      style: {
-                        '--ccw-level-progress': `${((level - 1) / 19) * 100}%`,
-                      },
-                      onChange: (event) => updateLevel(event.target.value),
-                    }),
-                    el(
-                      'div',
-                      {
-                        className: 'ccw-level-ticks',
-                        'aria-hidden': 'true',
-                      },
-                      [1, 5, 10, 15, 20].map((milestone) =>
-                        el(
-                          'span',
-                          {
-                            key: milestone,
-                            className:
-                              level >= milestone ? 'is-reached' : undefined,
-                          },
-                          milestone
-                        )
-                      )
-                    ),
-                    el('div', { className: 'ccw-level-impact' }, [
-                      el('div', { className: 'ccw-level-stat' }, [
-                        el('span', null, 'PONTOS DE VIDA'),
-                        el('strong', null, `${estimatedHp} HP`),
-                        el('small', null, 'estimativa pela média'),
-                      ]),
-                      el('div', { className: 'ccw-level-stat' }, [
-                        el('span', null, 'PROFICIÊNCIA'),
-                        el('strong', null, `+${proficiencyBonus}`),
-                        el('small', null, 'bônus do personagem'),
-                      ]),
-                    ]),
-                    el(
-                      'div',
-                      {
-                        className: 'ccw-level-unlocks',
-                        'aria-live': 'polite',
-                      },
-                      [
-                        el(
-                          'span',
-                          { className: 'ccw-level-unlocks-label' },
-                          `DESTAQUES DO NÍVEL ${level}`
-                        ),
-                        levelUnlocks.length > 0
-                          ? el(
-                              'ul',
-                              null,
-                              levelUnlocks
-                                .slice(0, 3)
-                                .map((unlock, index) =>
-                                  el('li', { key: `${unlock.name}-${index}` }, [
-                                    el('strong', null, unlock.name),
-                                    unlock.description &&
-                                      el('small', null, unlock.description),
-                                  ])
-                                )
-                            )
-                          : el(
-                              'p',
-                              null,
-                              'Nenhuma característica específica deste nível está detalhada para esta classe.'
-                            ),
-                      ]
-                    ),
-                  ]
-                )
-            ),
-            // Right Column
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between',
-              },
-              charData.className === 'custom'
-                ? el(
-                    'div',
-                    { className: 'animate-fade-in' },
-                    el(
-                      'label',
-                      { className: 'block text-sm text-slate-400 mb-2' },
-                      'Nome da Classe Personalizada:'
-                    ),
-                    el('input', {
-                      type: 'text',
-                      value: charData.customClassName || '',
-                      onChange: (e) =>
+                    }}
+                    className={`p-3 border-2 rounded-xl text-left transition-all ${charData.className === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                  >
+                    <strong className={'text-white block'}>
+                      {'+ Personalizado'}
+                    </strong>
+                  </button>
+                </div>
+                {charData.className && (
+                  <div
+                    className={
+                      'ccw-level-picker mt-4 pt-4 border-t border-slate-700'
+                    }
+                  >
+                    {[
+                      <div className={'ccw-level-picker-heading'}>
+                        {[
+                          <div>
+                            {[
+                              <span className={'ccw-level-eyebrow'}>
+                                {'Progressão do personagem'}
+                              </span>,
+                              <p className={'ccw-level-helper'}>
+                                {'Arraste, clique ou use as setas do teclado'}
+                              </p>,
+                            ]}
+                          </div>,
+                          <span className={'ccw-level-cap'}>
+                            {'NÍVEL 1–20'}
+                          </span>,
+                        ]}
+                      </div>,
+                      <div className={'ccw-level-readout'}>
+                        {[
+                          <button
+                            type={'button'}
+                            className={'ccw-level-neighbor'}
+                            disabled={level <= 1}
+                            aria-label={
+                              level > 1
+                                ? `Selecionar nível ${level - 1}`
+                                : 'Nível mínimo'
+                            }
+                            onClick={() => updateLevel(level - 1)}
+                          >
+                            {[
+                              <span>{'ANTERIOR'}</span>,
+                              <strong>{level > 1 ? level - 1 : '—'}</strong>,
+                            ]}
+                          </button>,
+                          <div
+                            className={'ccw-level-current'}
+                            aria-live={'polite'}
+                          >
+                            {[
+                              <span>{'NÍVEL ATUAL'}</span>,
+                              <strong>{level}</strong>,
+                              <small>{'de 20'}</small>,
+                            ]}
+                          </div>,
+                          <button
+                            type={'button'}
+                            className={'ccw-level-neighbor'}
+                            disabled={level >= 20}
+                            aria-label={
+                              level < 20
+                                ? `Selecionar nível ${level + 1}`
+                                : 'Nível máximo'
+                            }
+                            onClick={() => updateLevel(level + 1)}
+                          >
+                            {[
+                              <span>{'PRÓXIMO'}</span>,
+                              <strong>{level < 20 ? level + 1 : '—'}</strong>,
+                            ]}
+                          </button>,
+                        ]}
+                      </div>,
+                      <input
+                        type={'range'}
+                        min={1}
+                        max={20}
+                        step={1}
+                        value={level}
+                        aria-label={'Nível do personagem'}
+                        aria-valuetext={`Nível ${level} de 20`}
+                        className={'ccw-level-range'}
+                        style={{
+                          '--ccw-level-progress': `${((level - 1) / 19) * 100}%`,
+                        }}
+                        onChange={(event) => updateLevel(event.target.value)}
+                      />,
+                      <div className={'ccw-level-ticks'} aria-hidden={'true'}>
+                        {[1, 5, 10, 15, 20].map((milestone) => (
+                          <span
+                            key={milestone}
+                            className={
+                              level >= milestone ? 'is-reached' : undefined
+                            }
+                          >
+                            {milestone}
+                          </span>
+                        ))}
+                      </div>,
+                      <div className={'ccw-level-impact'}>
+                        {[
+                          <div className={'ccw-level-stat'}>
+                            {[
+                              <span>{'PONTOS DE VIDA'}</span>,
+                              <strong>{`${estimatedHp} HP`}</strong>,
+                              <small>{'estimativa pela média'}</small>,
+                            ]}
+                          </div>,
+                          <div className={'ccw-level-stat'}>
+                            {[
+                              <span>{'PROFICIÊNCIA'}</span>,
+                              <strong>{`+${proficiencyBonus}`}</strong>,
+                              <small>{'bônus do personagem'}</small>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+                      <div className={'ccw-level-unlocks'} aria-live={'polite'}>
+                        {[
+                          <span
+                            className={'ccw-level-unlocks-label'}
+                          >{`DESTAQUES DO NÍVEL ${level}`}</span>,
+                          levelUnlocks.length > 0 ? (
+                            <ul>
+                              {levelUnlocks.slice(0, 3).map((unlock, index) => (
+                                <li key={`${unlock.name}-${index}`}>
+                                  {[
+                                    <strong>{unlock.name}</strong>,
+                                    unlock.description && (
+                                      <small>{unlock.description}</small>
+                                    ),
+                                  ]}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p>
+                              {
+                                'Nenhuma característica específica deste nível está detalhada para esta classe.'
+                              }
+                            </p>
+                          ),
+                        ]}
+                      </div>,
+                    ]}
+                  </div>
+                )}
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between'
+                }
+              >
+                {charData.className === 'custom' ? (
+                  <div className={'animate-fade-in'}>
+                    <label className={'block text-sm text-slate-400 mb-2'}>
+                      {'Nome da Classe Personalizada:'}
+                    </label>
+                    <input
+                      type={'text'}
+                      value={charData.customClassName || ''}
+                      onChange={(e) =>
                         setCharData({
                           ...charData,
                           customClassName: e.target.value,
-                        }),
-                      className:
-                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-4 outline-none focus:border-indigo-500',
-                      placeholder: 'Ex: Invocador Místico',
-                    }),
-                    el(
-                      'label',
-                      { className: 'block text-sm text-slate-400 mb-2' },
-                      'Dado de Vida (Hit Dice):'
-                    ),
-                    el(
-                      'select',
-                      {
-                        value: charData.customClassHitDice || 'd8',
-                        onChange: (e) =>
-                          setCharData({
-                            ...charData,
-                            customClassHitDice: e.target.value,
-                          }),
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500',
-                      },
-                      ['d6', 'd8', 'd10', 'd12'].map((hd) =>
-                        el('option', { key: hd, value: hd }, hd)
-                      )
-                    )
-                  )
-                : currentClass
-                  ? el(
-                      'div',
-                      {
-                        className:
-                          'animate-fade-in flex flex-col justify-between h-full',
-                      },
-                      [
-                        el('div', {}, [
-                          el(
-                            'div',
-                            { className: 'flex justify-between items-start' },
-                            el(
-                              'h4',
-                              {
-                                className:
-                                  'text-2xl font-bold text-amber-500 mb-2',
-                              },
-                              currentClass.name
-                            ),
-                            currentClass.imageUrl &&
-                              el('img', {
-                                src: currentClass.imageUrl,
-                                onError: (e) => {
+                        })
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-4 outline-none focus:border-indigo-500'
+                      }
+                      placeholder={'Ex: Invocador Místico'}
+                    />
+                    <label className={'block text-sm text-slate-400 mb-2'}>
+                      {'Dado de Vida (Hit Dice):'}
+                    </label>
+                    <select
+                      value={charData.customClassHitDice || 'd8'}
+                      onChange={(e) =>
+                        setCharData({
+                          ...charData,
+                          customClassHitDice: e.target.value,
+                        })
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500'
+                      }
+                    >
+                      {['d6', 'd8', 'd10', 'd12'].map((hd) => (
+                        <option key={hd} value={hd}>
+                          {hd}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : currentClass ? (
+                  <div
+                    className={
+                      'animate-fade-in flex flex-col justify-between h-full'
+                    }
+                  >
+                    {[
+                      <div>
+                        {[
+                          <div className={'flex justify-between items-start'}>
+                            <h4
+                              className={
+                                'text-2xl font-bold text-amber-500 mb-2'
+                              }
+                            >
+                              {currentClass.name}
+                            </h4>
+                            {currentClass.imageUrl && (
+                              <img
+                                src={currentClass.imageUrl}
+                                onError={(e) => {
                                   if (e.target.dataset.fallback === 'true') {
                                     e.target.style.display = 'none';
                                     return;
@@ -2648,191 +2564,176 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                                     .split(' ')
                                     .join('%20');
                                   e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${cleanName}%20class%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
-                                },
-                                className:
-                                  'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50',
-                              })
-                          ),
-                          el(
-                            'p',
-                            { className: 'text-slate-400 mb-4' },
-                            `Dado de Vida: ${currentClass.hitDice || `d${currentClass.hpBase}`}`
-                          ),
-                          el(
-                            'h5',
-                            { className: 'font-bold text-slate-300 mb-1' },
-                            'Salvaguardas:'
-                          ),
-                          el(
-                            'p',
-                            { className: 'text-sm text-slate-400 mb-4' },
-                            (currentClass.savingThrows || []).join(', ')
-                          ),
-                          el(
-                            'h5',
-                            { className: 'font-bold text-slate-300 mb-1' },
-                            `Perícias (${currentClass.skillsChoices || 2}):`
-                          ),
-                          el(
-                            'ul',
-                            {
-                              className:
-                                'list-disc pl-5 text-sm text-slate-400 space-y-1',
-                            },
-                            (currentClass.skillsList || []).map((sk) =>
-                              el('li', { key: sk }, sk.replace('Skill: ', ''))
-                            )
-                          ),
-                        ]),
-                        currentClass.features &&
-                          el(
-                            'div',
-                            {
-                              className:
-                                'mt-4 pt-4 border-t border-slate-700/60',
-                            },
-                            [
-                              el(
-                                'h5',
-                                {
-                                  className:
-                                    'font-black text-amber-500 text-xs uppercase tracking-widest mb-3 flex items-center justify-between',
-                                },
-                                [
-                                  el(
-                                    'span',
-                                    null,
+                                }}
+                                className={
+                                  'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50'
+                                }
+                              />
+                            )}
+                          </div>,
+                          <p
+                            className={'text-slate-400 mb-4'}
+                          >{`Dado de Vida: ${currentClass.hitDice || `d${currentClass.hpBase}`}`}</p>,
+                          <h5 className={'font-bold text-slate-300 mb-1'}>
+                            {'Salvaguardas:'}
+                          </h5>,
+                          <p className={'text-sm text-slate-400 mb-4'}>
+                            {(currentClass.savingThrows || []).join(', ')}
+                          </p>,
+                          <h5
+                            className={'font-bold text-slate-300 mb-1'}
+                          >{`Perícias (${currentClass.skillsChoices || 2}):`}</h5>,
+                          <ul
+                            className={
+                              'list-disc pl-5 text-sm text-slate-400 space-y-1'
+                            }
+                          >
+                            {(currentClass.skillsList || []).map((sk) => (
+                              <li key={sk}>{sk.replace('Skill: ', '')}</li>
+                            ))}
+                          </ul>,
+                        ]}
+                      </div>,
+                      currentClass.features && (
+                        <div
+                          className={'mt-4 pt-4 border-t border-slate-700/60'}
+                        >
+                          {[
+                            <h5
+                              className={
+                                'font-black text-amber-500 text-xs uppercase tracking-widest mb-3 flex items-center justify-between'
+                              }
+                            >
+                              {[
+                                <span>
+                                  {
                                     '✨ Progressão de Características (Nível 1 a 20)'
-                                  ),
-                                  el(
-                                    'span',
-                                    {
-                                      className:
-                                        'text-[10px] text-slate-500 font-bold',
-                                    },
-                                    'Arraste para o lado ↔️'
-                                  ),
-                                ]
-                              ),
-                              el(
-                                'div',
-                                {
-                                  className:
-                                    'flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar scroll-smooth',
-                                },
-                                Array.from({ length: 20 }, (_, i) => {
-                                  const lvl = i + 1;
-                                  const lvlFeats = (
-                                    currentClass.features || []
-                                  ).filter(
-                                    (f) => f.level === lvl || f.lvl === lvl
-                                  );
-                                  const isCurrentLvl = charData.level === lvl;
+                                  }
+                                </span>,
+                                <span
+                                  className={
+                                    'text-[10px] text-slate-500 font-bold'
+                                  }
+                                >
+                                  {'Arraste para o lado ↔️'}
+                                </span>,
+                              ]}
+                            </h5>,
+                            <div
+                              className={
+                                'flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar scroll-smooth'
+                              }
+                            >
+                              {Array.from({ length: 20 }, (_, i) => {
+                                const lvl = i + 1;
+                                const lvlFeats = (
+                                  currentClass.features || []
+                                ).filter(
+                                  (f) => f.level === lvl || f.lvl === lvl
+                                );
+                                const isCurrentLvl = charData.level === lvl;
 
-                                  return el(
-                                    'div',
-                                    {
-                                      key: lvl,
-                                      className: `flex-shrink-0 w-[200px] p-3 rounded-xl border-2 transition-all flex flex-col justify-between ${
-                                        isCurrentLvl
-                                          ? 'bg-amber-900/35 border-amber-500 shadow-md shadow-amber-950/40'
-                                          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-                                      }`,
-                                    },
-                                    [
-                                      el(
-                                        'div',
-                                        {
-                                          className:
-                                            'flex justify-between items-center border-b border-slate-800 pb-1.5 mb-2',
-                                        },
-                                        [
-                                          el(
-                                            'span',
-                                            {
-                                              className: `text-[10px] font-black uppercase tracking-wider ${isCurrentLvl ? 'text-amber-400' : 'text-slate-500'}`,
-                                            },
-                                            `Nível ${lvl}`
+                                return (
+                                  <div
+                                    key={lvl}
+                                    className={`flex-shrink-0 w-[200px] p-3 rounded-xl border-2 transition-all flex flex-col justify-between ${
+                                      isCurrentLvl
+                                        ? 'bg-amber-900/35 border-amber-500 shadow-md shadow-amber-950/40'
+                                        : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                                    }`}
+                                  >
+                                    {[
+                                      <div
+                                        className={
+                                          'flex justify-between items-center border-b border-slate-800 pb-1.5 mb-2'
+                                        }
+                                      >
+                                        {[
+                                          <span
+                                            className={`text-[10px] font-black uppercase tracking-wider ${isCurrentLvl ? 'text-amber-400' : 'text-slate-500'}`}
+                                          >{`Nível ${lvl}`}</span>,
+                                          isCurrentLvl && (
+                                            <span
+                                              className={
+                                                'text-[8px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full font-black uppercase'
+                                              }
+                                            >
+                                              {'Ativo'}
+                                            </span>
                                           ),
-                                          isCurrentLvl &&
-                                            el(
-                                              'span',
-                                              {
-                                                className:
-                                                  'text-[8px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full font-black uppercase',
-                                              },
-                                              'Ativo'
-                                            ),
-                                        ]
-                                      ),
-                                      el(
-                                        'div',
-                                        {
-                                          className:
-                                            'space-y-2 flex-1 overflow-y-auto max-h-[100px] custom-scrollbar pr-1 text-left',
-                                        },
-                                        lvlFeats.length === 0
-                                          ? el(
-                                              'span',
-                                              {
-                                                className:
-                                                  'text-[10px] text-slate-600 italic block py-4',
-                                              },
-                                              'Sem novas características'
-                                            )
-                                          : lvlFeats.map((f) => {
-                                              const translatedName =
-                                                TRAITS_PT[f.name] || f.name;
-                                              const translatedDesc =
-                                                TRAITS_PT[f.name + '_desc'] ||
-                                                f.desc ||
-                                                'Habilidade de classe.';
-                                              return el(
-                                                'div',
-                                                {
-                                                  key: f.name,
-                                                  className:
-                                                    'group/feat relative',
-                                                },
-                                                [
-                                                  el(
-                                                    'strong',
-                                                    {
-                                                      className:
-                                                        'text-slate-200 text-[10.5px] block font-bold leading-tight',
-                                                    },
-                                                    translatedName
-                                                  ),
-                                                  el(
-                                                    'p',
-                                                    {
-                                                      className:
-                                                        'text-[9.5px] text-slate-450 leading-relaxed mt-0.5',
-                                                    },
-                                                    translatedDesc
-                                                  ),
-                                                ]
-                                              );
-                                            })
-                                      ),
-                                    ]
-                                  );
-                                })
-                              ),
-                            ]
-                          ),
-                      ]
-                    )
-                  : el(
-                      'div',
-                      {
-                        className:
-                          'flex items-center justify-center h-full text-slate-500 text-center p-4',
-                      },
-                      'Selecione uma classe para ver suas características base.'
-                    )
-            )
-          )
+                                        ]}
+                                      </div>,
+                                      <div
+                                        className={
+                                          'space-y-2 flex-1 overflow-y-auto max-h-[100px] custom-scrollbar pr-1 text-left'
+                                        }
+                                      >
+                                        {lvlFeats.length === 0 ? (
+                                          <span
+                                            className={
+                                              'text-[10px] text-slate-600 italic block py-4'
+                                            }
+                                          >
+                                            {'Sem novas características'}
+                                          </span>
+                                        ) : (
+                                          lvlFeats.map((f) => {
+                                            const translatedName =
+                                              TRAITS_PT[f.name] || f.name;
+                                            const translatedDesc =
+                                              TRAITS_PT[f.name + '_desc'] ||
+                                              f.desc ||
+                                              'Habilidade de classe.';
+                                            return (
+                                              <div
+                                                key={f.name}
+                                                className={
+                                                  'group/feat relative'
+                                                }
+                                              >
+                                                {[
+                                                  <strong
+                                                    className={
+                                                      'text-slate-200 text-[10.5px] block font-bold leading-tight'
+                                                    }
+                                                  >
+                                                    {translatedName}
+                                                  </strong>,
+                                                  <p
+                                                    className={
+                                                      'text-[9.5px] text-slate-450 leading-relaxed mt-0.5'
+                                                    }
+                                                  >
+                                                    {translatedDesc}
+                                                  </p>,
+                                                ]}
+                                              </div>
+                                            );
+                                          })
+                                        )}
+                                      </div>,
+                                    ]}
+                                  </div>
+                                );
+                              })}
+                            </div>,
+                          ]}
+                        </div>
+                      ),
+                    ]}
+                  </div>
+                ) : (
+                  <div
+                    className={
+                      'flex items-center justify-center h-full text-slate-500 text-center p-4'
+                    }
+                  >
+                    {'Selecione uma classe para ver suas características base.'}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         );
       }
       case 3: {
@@ -2937,24 +2838,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           CAR: 'Carisma',
         };
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in flex flex-col' },
-          el(
-            'h3',
-            {
-              className:
-                'ccw-step-title text-xl font-black text-amber-500 mb-4',
-            },
-            '3. Valores de Habilidade'
-          ),
-          el(
-            'div',
-            { className: 'ccw-method-btns flex gap-4 mb-6' },
-            el(
-              'button',
-              {
-                onClick: () => {
+        return (
+          <div className={'text-slate-300 animate-fade-in flex flex-col'}>
+            <h3
+              className={
+                'ccw-step-title text-xl font-black text-amber-500 mb-4'
+              }
+            >
+              {'3. Valores de Habilidade'}
+            </h3>
+            <div className={'ccw-method-btns flex gap-4 mb-6'}>
+              <button
+                onClick={() => {
                   setCharData({
                     ...charData,
                     abilityMethod: 'pointbuy',
@@ -2969,497 +2864,479 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                   });
                   setRollPool([]);
                   setDndItems([]);
-                },
-                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'pointbuy' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
-              },
-              'Compra de Pontos'
-            ),
-            el(
-              'button',
-              {
-                onClick: () => {
+                }}
+                className={`flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'pointbuy' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`}
+              >
+                {'Compra de Pontos'}
+              </button>
+              <button
+                onClick={() => {
                   handleStandardArray();
-                },
-                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'standard' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
-              },
-              'Valores Padrão'
-            ),
-            el(
-              'button',
-              {
-                onClick: () => {
+                }}
+                className={`flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'standard' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`}
+              >
+                {'Valores Padrão'}
+              </button>
+              <button
+                onClick={() => {
                   setCharData({ ...charData, abilityMethod: 'roll' });
                   if (rollPool.length === 0) handleRollAll();
-                },
-                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'roll' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
-              },
-              'Rolar Dados'
-            )
-          ),
+                }}
+                className={`flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'roll' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`}
+              >
+                {'Rolar Dados'}
+              </button>
+            </div>
+            <div className={'ccw-step-cols flex gap-8'}>
+              <div className={'ccw-attrs-grid flex-1 grid grid-cols-2 gap-4'}>
+                {Object.keys(charData.abilityScores).map((attr) => {
+                  const assignedItem = dndItems.find(
+                    (i) => i.location === attr
+                  );
+                  const isDndMode =
+                    charData.abilityMethod === 'roll' ||
+                    charData.abilityMethod === 'standard';
+                  const bonus = charData.abilityBonuses?.[attr] || 0;
+                  const totalScore = charData.abilityScores[attr] + bonus;
 
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-8' },
-            // Controles de Atributos
-            el(
-              'div',
-              { className: 'ccw-attrs-grid flex-1 grid grid-cols-2 gap-4' },
-              Object.keys(charData.abilityScores).map((attr) => {
-                const assignedItem = dndItems.find((i) => i.location === attr);
-                const isDndMode =
-                  charData.abilityMethod === 'roll' ||
-                  charData.abilityMethod === 'standard';
-                const bonus = charData.abilityBonuses?.[attr] || 0;
-                const totalScore = charData.abilityScores[attr] + bonus;
-
-                return el(
-                  'div',
-                  {
-                    key: attr,
-                    className: `bg-slate-800/50 border-2 ${isDndMode && !assignedItem ? 'border-dashed border-slate-600 bg-slate-800/30' : 'border-slate-700'} rounded-xl p-4 flex flex-col items-center justify-center relative overflow-hidden transition-all`,
-                    onDrop: isDndMode ? (e) => handleDrop(e, attr) : undefined,
-                    onDragOver: isDndMode ? handleDragOver : undefined,
-                  },
-                  el(
-                    'span',
-                    {
-                      className:
-                        'text-xs font-black text-slate-500 uppercase tracking-widest mb-1.5 pointer-events-none',
-                    },
-                    ATTR_NAMES[attr]
-                  ),
-
-                  // Display Origin Bonus badge if any
-                  bonus > 0 &&
-                    el(
-                      'span',
+                  return (
+                    <div
+                      key={attr}
+                      className={`bg-slate-800/50 border-2 ${isDndMode && !assignedItem ? 'border-dashed border-slate-600 bg-slate-800/30' : 'border-slate-700'} rounded-xl p-4 flex flex-col items-center justify-center relative overflow-hidden transition-all`}
+                      onDrop={
+                        isDndMode ? (e) => handleDrop(e, attr) : undefined
+                      }
+                      onDragOver={isDndMode ? handleDragOver : undefined}
+                    >
+                      <span
+                        className={
+                          'text-xs font-black text-slate-500 uppercase tracking-widest mb-1.5 pointer-events-none'
+                        }
+                      >
+                        {ATTR_NAMES[attr]}
+                      </span>
                       {
-                        className:
-                          'absolute top-1 left-2 text-[8px] bg-amber-500 text-slate-950 font-black px-1 py-0.2 rounded-full uppercase',
-                      },
-                      `+${bonus} Origem`
-                    ),
-
-                  // Remove button for DnD mode
-                  isDndMode &&
-                    assignedItem &&
-                    el(
-                      'button',
-                      {
-                        onClick: () => {
-                          AudioManager.play('click');
-                          const newItems = dndItems.map((i) =>
-                            i.location === attr ? { ...i, location: 'pool' } : i
-                          );
-                          setDndItems(newItems);
-                          const newScores = { ...charData.abilityScores };
-                          newScores[attr] = 8;
-                          setCharData((prev) => ({
-                            ...prev,
-                            abilityScores: newScores,
-                          }));
-                        },
-                        className:
-                          'absolute top-1 right-1 text-[8.5px] text-slate-400 hover:text-red-400 bg-slate-900 hover:bg-slate-800 h-4 w-4 rounded-full flex items-center justify-center font-bold',
-                      },
-                      '✕'
-                    ),
-
-                  el(
-                    'div',
-                    { className: 'flex flex-col items-center gap-1.5' },
-                    el(
-                      'div',
-                      { className: 'flex items-center gap-3' },
-                      charData.abilityMethod === 'pointbuy' &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              AudioManager.play('click');
-                              const current = charData.abilityScores[attr];
-                              if (current > 8)
-                                setCharData({
-                                  ...charData,
-                                  abilityScores: {
-                                    ...charData.abilityScores,
-                                    [attr]: current - 1,
-                                  },
-                                });
-                            },
-                            className:
-                              'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold',
-                          },
-                          '-'
-                        ),
-
-                      isDndMode
-                        ? // DnD Assigned Block
-                          assignedItem
-                          ? el(
-                              'div',
-                              {
-                                draggable: true,
-                                onDragStart: (e) =>
-                                  handleDragStart(e, assignedItem.id),
-                                onDragEnd: handleDragEnd,
-                                className:
-                                  'w-16 h-16 bg-amber-500 border-2 border-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-grab active:cursor-grabbing transition-transform hover:scale-105',
-                              },
-                              assignedItem.val
-                            )
-                          : el(
-                              'div',
-                              {
-                                className:
-                                  'w-16 h-16 rounded-2xl border-2 border-dashed border-slate-600 flex items-center justify-center text-slate-600 text-sm font-bold',
-                              },
-                              'Solte'
-                            )
-                        : // Point Buy Input
-                          el('input', {
-                            type: 'number',
-                            min: 8,
-                            max: 15,
-                            value: charData.abilityScores[attr],
-                            onChange: (e) => {
-                              let val = parseInt(e.target.value) || 0;
-                              val = Math.max(8, Math.min(15, val));
-                              setCharData({
-                                ...charData,
-                                abilityScores: {
-                                  ...charData.abilityScores,
-                                  [attr]: val,
-                                },
-                              });
-                            },
-                            className:
-                              'w-16 h-16 bg-slate-900 border-2 border-slate-700 rounded-2xl text-center text-2xl font-black text-white outline-none focus:border-amber-500 transition-colors',
-                          }),
-
-                      charData.abilityMethod === 'pointbuy' &&
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
-                              AudioManager.play('click');
-                              const current = charData.abilityScores[attr];
-                              if (
-                                current < 15 &&
-                                pointsRemaining >=
-                                  getPointBuyCost(current + 1) -
-                                    getPointBuyCost(current)
-                              ) {
-                                setCharData({
-                                  ...charData,
-                                  abilityScores: {
-                                    ...charData.abilityScores,
-                                    [attr]: current + 1,
-                                  },
-                                });
-                              }
-                            },
-                            className:
-                              'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold',
-                          },
-                          '+'
+                        // Display Origin Bonus badge if any
+                        bonus > 0 && (
+                          <span
+                            className={
+                              'absolute top-1 left-2 text-[8px] bg-amber-500 text-slate-950 font-black px-1 py-0.2 rounded-full uppercase'
+                            }
+                          >{`+${bonus} Origem`}</span>
                         )
-                    ),
-
-                    // Quick-assign dropdown for Dnd Mode on mobile
-                    isDndMode &&
-                      !assignedItem &&
-                      dndItems.filter((i) => i.location === 'pool').length >
-                        0 &&
-                      el(
-                        'select',
-                        {
-                          value: '',
-                          onChange: (e) => {
-                            AudioManager.play('click');
-                            const itemId = e.target.value;
-                            if (itemId) {
+                      }
+                      {
+                        // Remove button for DnD mode
+                        isDndMode && assignedItem && (
+                          <button
+                            onClick={() => {
+                              AudioManager.play('click');
                               const newItems = dndItems.map((i) =>
-                                i.id === itemId ? { ...i, location: attr } : i
+                                i.location === attr
+                                  ? { ...i, location: 'pool' }
+                                  : i
                               );
                               setDndItems(newItems);
                               const newScores = { ...charData.abilityScores };
-                              newScores[attr] = dndItems.find(
-                                (i) => i.id === itemId
-                              ).val;
+                              newScores[attr] = 8;
                               setCharData((prev) => ({
                                 ...prev,
                                 abilityScores: newScores,
                               }));
+                            }}
+                            className={
+                              'absolute top-1 right-1 text-[8.5px] text-slate-400 hover:text-red-400 bg-slate-900 hover:bg-slate-800 h-4 w-4 rounded-full flex items-center justify-center font-bold'
                             }
-                          },
-                          className:
-                            'bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[9px] text-indigo-300 outline-none cursor-pointer w-20 text-center',
-                        },
-                        [
-                          el('option', { value: '' }, 'Selecionar'),
-                          ...dndItems
-                            .filter((i) => i.location === 'pool')
-                            .map((item) =>
-                              el(
-                                'option',
-                                { key: item.id, value: item.id },
-                                `${item.val}`
-                              )
-                            ),
-                        ]
-                      )
-                  ),
-
-                  // Final Modifier with Bonuses included!
-                  el(
-                    'div',
-                    {
-                      className:
-                        'absolute bottom-0 w-full text-center bg-slate-950/80 py-0.5 text-[10px] font-bold text-amber-500 pointer-events-none',
-                    },
-                    `Total: ${totalScore} (${Math.floor((totalScore - 10) / 2) >= 0 ? '+' : ''}${Math.floor((totalScore - 10) / 2)})`
-                  )
-                );
-              })
-            ),
-
-            // Painel Auxiliar
-            el(
-              'div',
-              { className: 'ccw-side-panel w-1/3 flex flex-col gap-4' },
-              charData.abilityMethod === 'pointbuy' &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 text-center',
-                  },
-                  el(
-                    'h4',
-                    {
-                      className:
-                        'text-slate-400 font-bold mb-2 uppercase text-sm tracking-wider',
-                    },
-                    'Pontos Restantes'
-                  ),
-                  el(
-                    'div',
-                    {
-                      className: `text-5xl font-black ${pointsRemaining === 0 ? 'text-emerald-500' : pointsRemaining < 0 ? 'text-red-500' : 'text-amber-500'}`,
-                    },
-                    pointsRemaining
-                  ),
-                  el(
-                    'p',
-                    { className: 'text-xs text-slate-500 mt-4' },
-                    'Todos os atributos começam em 8. Máximo de 15 antes de modificadores raciais.'
-                  )
-                ),
-
-              (charData.abilityMethod === 'roll' ||
-                charData.abilityMethod === 'standard') &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 flex flex-col items-center min-h-[200px]',
-                    onDrop: (e) => handleDrop(e, 'pool'),
-                    onDragOver: handleDragOver,
-                  },
-                  el(
-                    'h4',
-                    {
-                      className:
-                        'text-slate-400 font-bold mb-4 uppercase text-sm tracking-wider',
-                    },
-                    charData.abilityMethod === 'roll'
-                      ? 'Valores Rolados'
-                      : 'Conjunto Padrão'
-                  ),
-                  el(
-                    'div',
-                    {
-                      className:
-                        'flex flex-wrap gap-3 justify-center mb-6 min-h-[50px] w-full bg-slate-900/50 p-3 rounded-xl border border-slate-700/50',
-                    },
-                    dndItems.filter((i) => i.location === 'pool').length === 0
-                      ? el(
-                          'span',
-                          {
-                            className:
-                              'text-slate-600 text-sm flex items-center',
-                          },
-                          'Todos os valores distribuídos!'
+                          >
+                            {'✕'}
+                          </button>
                         )
-                      : dndItems
-                          .filter((i) => i.location === 'pool')
-                          .map((item) =>
-                            el(
-                              'div',
-                              {
-                                key: item.id,
-                                draggable: true,
-                                onDragStart: (e) => handleDragStart(e, item.id),
-                                onDragEnd: handleDragEnd,
-                                className:
-                                  'w-12 h-12 bg-slate-800 border-2 border-indigo-500/50 hover:border-indigo-400 rounded-xl flex items-center justify-center font-black text-indigo-300 shadow-lg cursor-grab active:cursor-grabbing hover:scale-110 transition-transform',
-                              },
-                              item.val
+                      }
+                      <div className={'flex flex-col items-center gap-1.5'}>
+                        <div className={'flex items-center gap-3'}>
+                          {charData.abilityMethod === 'pointbuy' && (
+                            <button
+                              onClick={() => {
+                                AudioManager.play('click');
+                                const current = charData.abilityScores[attr];
+                                if (current > 8)
+                                  setCharData({
+                                    ...charData,
+                                    abilityScores: {
+                                      ...charData.abilityScores,
+                                      [attr]: current - 1,
+                                    },
+                                  });
+                              }}
+                              className={
+                                'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold'
+                              }
+                            >
+                              {'-'}
+                            </button>
+                          )}
+                          {isDndMode ? (
+                            // DnD Assigned Block
+                            assignedItem ? (
+                              <div
+                                draggable={true}
+                                onDragStart={(e) =>
+                                  handleDragStart(e, assignedItem.id)
+                                }
+                                onDragEnd={handleDragEnd}
+                                className={
+                                  'w-16 h-16 bg-amber-500 border-2 border-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-grab active:cursor-grabbing transition-transform hover:scale-105'
+                                }
+                              >
+                                {assignedItem.val}
+                              </div>
+                            ) : (
+                              <div
+                                className={
+                                  'w-16 h-16 rounded-2xl border-2 border-dashed border-slate-600 flex items-center justify-center text-slate-600 text-sm font-bold'
+                                }
+                              >
+                                {'Solte'}
+                              </div>
                             )
-                          )
-                  ),
-                  charData.abilityMethod === 'roll' &&
-                    el(
-                      'button',
+                          ) : (
+                            <input
+                              type={'number'}
+                              min={8}
+                              max={15}
+                              value={charData.abilityScores[attr]}
+                              onChange={(e) => {
+                                let val = parseInt(e.target.value) || 0;
+                                val = Math.max(8, Math.min(15, val));
+                                setCharData({
+                                  ...charData,
+                                  abilityScores: {
+                                    ...charData.abilityScores,
+                                    [attr]: val,
+                                  },
+                                });
+                              }}
+                              className={
+                                'w-16 h-16 bg-slate-900 border-2 border-slate-700 rounded-2xl text-center text-2xl font-black text-white outline-none focus:border-amber-500 transition-colors'
+                              }
+                            />
+                          )}
+                          {charData.abilityMethod === 'pointbuy' && (
+                            <button
+                              onClick={() => {
+                                AudioManager.play('click');
+                                const current = charData.abilityScores[attr];
+                                if (
+                                  current < 15 &&
+                                  pointsRemaining >=
+                                    getPointBuyCost(current + 1) -
+                                      getPointBuyCost(current)
+                                ) {
+                                  setCharData({
+                                    ...charData,
+                                    abilityScores: {
+                                      ...charData.abilityScores,
+                                      [attr]: current + 1,
+                                    },
+                                  });
+                                }
+                              }}
+                              className={
+                                'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold'
+                              }
+                            >
+                              {'+'}
+                            </button>
+                          )}
+                        </div>
+                        {
+                          // Quick-assign dropdown for Dnd Mode on mobile
+                          isDndMode &&
+                            !assignedItem &&
+                            dndItems.filter((i) => i.location === 'pool')
+                              .length > 0 && (
+                              <select
+                                value={''}
+                                onChange={(e) => {
+                                  AudioManager.play('click');
+                                  const itemId = e.target.value;
+                                  if (itemId) {
+                                    const newItems = dndItems.map((i) =>
+                                      i.id === itemId
+                                        ? { ...i, location: attr }
+                                        : i
+                                    );
+                                    setDndItems(newItems);
+                                    const newScores = {
+                                      ...charData.abilityScores,
+                                    };
+                                    newScores[attr] = dndItems.find(
+                                      (i) => i.id === itemId
+                                    ).val;
+                                    setCharData((prev) => ({
+                                      ...prev,
+                                      abilityScores: newScores,
+                                    }));
+                                  }
+                                }}
+                                className={
+                                  'bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[9px] text-indigo-300 outline-none cursor-pointer w-20 text-center'
+                                }
+                              >
+                                {[
+                                  <option value={''}>{'Selecionar'}</option>,
+                                  ...dndItems
+                                    .filter((i) => i.location === 'pool')
+                                    .map((item) => (
+                                      <option
+                                        key={item.id}
+                                        value={item.id}
+                                      >{`${item.val}`}</option>
+                                    )),
+                                ]}
+                              </select>
+                            )
+                        }
+                      </div>
+                      <div
+                        className={
+                          'absolute bottom-0 w-full text-center bg-slate-950/80 py-0.5 text-[10px] font-bold text-amber-500 pointer-events-none'
+                        }
+                      >{`Total: ${totalScore} (${Math.floor((totalScore - 10) / 2) >= 0 ? '+' : ''}${Math.floor((totalScore - 10) / 2)})`}</div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className={'ccw-side-panel w-1/3 flex flex-col gap-4'}>
+                {charData.abilityMethod === 'pointbuy' && (
+                  <div
+                    className={
+                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 text-center'
+                    }
+                  >
+                    <h4
+                      className={
+                        'text-slate-400 font-bold mb-2 uppercase text-sm tracking-wider'
+                      }
+                    >
+                      {'Pontos Restantes'}
+                    </h4>
+                    <div
+                      className={`text-5xl font-black ${pointsRemaining === 0 ? 'text-emerald-500' : pointsRemaining < 0 ? 'text-red-500' : 'text-amber-500'}`}
+                    >
+                      {pointsRemaining}
+                    </div>
+                    <p className={'text-xs text-slate-500 mt-4'}>
                       {
-                        onClick: handleRollAll,
-                        className:
-                          'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors uppercase tracking-widest text-sm',
-                      },
-                      'Rolar Novamente (4d6)'
-                    ),
-                  el(
-                    'p',
-                    {
-                      className:
-                        'text-xs text-slate-500 mt-4 text-center pointer-events-none',
-                    },
-                    'Arraste e solte os valores acima para os espaços de atributos à esquerda.'
-                  )
-                ),
+                        'Todos os atributos começam em 8. Máximo de 15 antes de modificadores raciais.'
+                      }
+                    </p>
+                  </div>
+                )}
+                {(charData.abilityMethod === 'roll' ||
+                  charData.abilityMethod === 'standard') && (
+                  <div
+                    className={
+                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 flex flex-col items-center min-h-[200px]'
+                    }
+                    onDrop={(e) => handleDrop(e, 'pool')}
+                    onDragOver={handleDragOver}
+                  >
+                    <h4
+                      className={
+                        'text-slate-400 font-bold mb-4 uppercase text-sm tracking-wider'
+                      }
+                    >
+                      {charData.abilityMethod === 'roll'
+                        ? 'Valores Rolados'
+                        : 'Conjunto Padrão'}
+                    </h4>
+                    <div
+                      className={
+                        'flex flex-wrap gap-3 justify-center mb-6 min-h-[50px] w-full bg-slate-900/50 p-3 rounded-xl border border-slate-700/50'
+                      }
+                    >
+                      {dndItems.filter((i) => i.location === 'pool').length ===
+                      0 ? (
+                        <span
+                          className={'text-slate-600 text-sm flex items-center'}
+                        >
+                          {'Todos os valores distribuídos!'}
+                        </span>
+                      ) : (
+                        dndItems
+                          .filter((i) => i.location === 'pool')
+                          .map((item) => (
+                            <div
+                              key={item.id}
+                              draggable={true}
+                              onDragStart={(e) => handleDragStart(e, item.id)}
+                              onDragEnd={handleDragEnd}
+                              className={
+                                'w-12 h-12 bg-slate-800 border-2 border-indigo-500/50 hover:border-indigo-400 rounded-xl flex items-center justify-center font-black text-indigo-300 shadow-lg cursor-grab active:cursor-grabbing hover:scale-110 transition-transform'
+                              }
+                            >
+                              {item.val}
+                            </div>
+                          ))
+                      )}
+                    </div>
+                    {charData.abilityMethod === 'roll' && (
+                      <button
+                        onClick={handleRollAll}
+                        className={
+                          'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors uppercase tracking-widest text-sm'
+                        }
+                      >
+                        {'Rolar Novamente (4d6)'}
+                      </button>
+                    )}
+                    <p
+                      className={
+                        'text-xs text-slate-500 mt-4 text-center pointer-events-none'
+                      }
+                    >
+                      {
+                        'Arraste e solte os valores acima para os espaços de atributos à esquerda.'
+                      }
+                    </p>
+                  </div>
+                )}
+                <div
+                  className={
+                    'bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3'
+                  }
+                >
+                  {[
+                    <h4
+                      className={
+                        'text-amber-500 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5'
+                      }
+                    >
+                      {'⚡ Bônus de Origem (+2 / +1)'}
+                    </h4>,
+                    <p className={'text-[10px] text-slate-400 leading-normal'}>
+                      {
+                        'Escolha onde aplicar seus bônus de criação (+2 em um atributo e +1 em outro) para o cálculo final.'
+                      }
+                    </p>,
 
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3',
-                },
-                [
-                  el(
-                    'h4',
-                    {
-                      className:
-                        'text-amber-500 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5',
-                    },
-                    '⚡ Bônus de Origem (+2 / +1)'
-                  ),
-                  el(
-                    'p',
-                    { className: 'text-[10px] text-slate-400 leading-normal' },
-                    'Escolha onde aplicar seus bônus de criação (+2 em um atributo e +1 em outro) para o cálculo final.'
-                  ),
+                    <div className={'grid grid-cols-2 gap-3'}>
+                      {[
+                        <div>
+                          {[
+                            <label
+                              className={
+                                'block text-[9px] text-slate-500 font-black uppercase mb-1'
+                              }
+                            >
+                              {'Aplicar +2 em:'}
+                            </label>,
+                            <select
+                              value={
+                                Object.entries(
+                                  charData.abilityBonuses || {}
+                                ).find(([k, v]) => v === 2)?.[0] || ''
+                              }
+                              onChange={(e) => {
+                                AudioManager.play('click');
+                                const targetAttr = e.target.value;
+                                const newBonuses = {
+                                  ...charData.abilityBonuses,
+                                };
+                                // Clear old +2
+                                Object.keys(newBonuses).forEach((k) => {
+                                  if (newBonuses[k] === 2) newBonuses[k] = 0;
+                                });
+                                if (targetAttr) {
+                                  if (newBonuses[targetAttr] === 1)
+                                    newBonuses[targetAttr] = 0;
+                                  newBonuses[targetAttr] = 2;
+                                }
+                                setCharData((prev) => ({
+                                  ...prev,
+                                  abilityBonuses: newBonuses,
+                                }));
+                              }}
+                              className={
+                                'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer'
+                              }
+                            >
+                              {[
+                                <option value={''}>{'Nenhum'}</option>,
+                                ...Object.keys(charData.abilityScores).map(
+                                  (k) => (
+                                    <option
+                                      key={k}
+                                      value={k}
+                                    >{`${ATTR_NAMES[k]} (${k})`}</option>
+                                  )
+                                ),
+                              ]}
+                            </select>,
+                          ]}
+                        </div>,
+                        <div>
+                          {[
+                            <label
+                              className={
+                                'block text-[9px] text-slate-500 font-black uppercase mb-1'
+                              }
+                            >
+                              {'Aplicar +1 em:'}
+                            </label>,
+                            <select
+                              value={
+                                Object.entries(
+                                  charData.abilityBonuses || {}
+                                ).find(([k, v]) => v === 1)?.[0] || ''
+                              }
+                              onChange={(e) => {
+                                AudioManager.play('click');
+                                const targetAttr = e.target.value;
+                                const newBonuses = {
+                                  ...charData.abilityBonuses,
+                                };
+                                // Clear old +1
+                                Object.keys(newBonuses).forEach((k) => {
+                                  if (newBonuses[k] === 1) newBonuses[k] = 0;
+                                });
+                                if (targetAttr) {
+                                  if (newBonuses[targetAttr] === 2)
+                                    newBonuses[targetAttr] = 0;
+                                  newBonuses[targetAttr] = 1;
+                                }
+                                setCharData((prev) => ({
+                                  ...prev,
+                                  abilityBonuses: newBonuses,
+                                }));
+                              }}
+                              className={
+                                'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer'
+                              }
+                            >
+                              {[
+                                <option value={''}>{'Nenhum'}</option>,
+                                ...Object.keys(charData.abilityScores).map(
+                                  (k) => (
+                                    <option
+                                      key={k}
+                                      value={k}
+                                    >{`${ATTR_NAMES[k]} (${k})`}</option>
+                                  )
+                                ),
+                              ]}
+                            </select>,
+                          ]}
+                        </div>,
+                      ]}
+                    </div>,
 
-                  el('div', { className: 'grid grid-cols-2 gap-3' }, [
-                    el('div', null, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'block text-[9px] text-slate-500 font-black uppercase mb-1',
-                        },
-                        'Aplicar +2 em:'
-                      ),
-                      el(
-                        'select',
-                        {
-                          value:
-                            Object.entries(charData.abilityBonuses || {}).find(
-                              ([k, v]) => v === 2
-                            )?.[0] || '',
-                          onChange: (e) => {
-                            AudioManager.play('click');
-                            const targetAttr = e.target.value;
-                            const newBonuses = { ...charData.abilityBonuses };
-                            // Clear old +2
-                            Object.keys(newBonuses).forEach((k) => {
-                              if (newBonuses[k] === 2) newBonuses[k] = 0;
-                            });
-                            if (targetAttr) {
-                              if (newBonuses[targetAttr] === 1)
-                                newBonuses[targetAttr] = 0;
-                              newBonuses[targetAttr] = 2;
-                            }
-                            setCharData((prev) => ({
-                              ...prev,
-                              abilityBonuses: newBonuses,
-                            }));
-                          },
-                          className:
-                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer',
-                        },
-                        [
-                          el('option', { value: '' }, 'Nenhum'),
-                          ...Object.keys(charData.abilityScores).map((k) =>
-                            el(
-                              'option',
-                              { key: k, value: k },
-                              `${ATTR_NAMES[k]} (${k})`
-                            )
-                          ),
-                        ]
-                      ),
-                    ]),
-                    el('div', null, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'block text-[9px] text-slate-500 font-black uppercase mb-1',
-                        },
-                        'Aplicar +1 em:'
-                      ),
-                      el(
-                        'select',
-                        {
-                          value:
-                            Object.entries(charData.abilityBonuses || {}).find(
-                              ([k, v]) => v === 1
-                            )?.[0] || '',
-                          onChange: (e) => {
-                            AudioManager.play('click');
-                            const targetAttr = e.target.value;
-                            const newBonuses = { ...charData.abilityBonuses };
-                            // Clear old +1
-                            Object.keys(newBonuses).forEach((k) => {
-                              if (newBonuses[k] === 1) newBonuses[k] = 0;
-                            });
-                            if (targetAttr) {
-                              if (newBonuses[targetAttr] === 2)
-                                newBonuses[targetAttr] = 0;
-                              newBonuses[targetAttr] = 1;
-                            }
-                            setCharData((prev) => ({
-                              ...prev,
-                              abilityBonuses: newBonuses,
-                            }));
-                          },
-                          className:
-                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer',
-                        },
-                        [
-                          el('option', { value: '' }, 'Nenhum'),
-                          ...Object.keys(charData.abilityScores).map((k) =>
-                            el(
-                              'option',
-                              { key: k, value: k },
-                              `${ATTR_NAMES[k]} (${k})`
-                            )
-                          ),
-                        ]
-                      ),
-                    ]),
-                  ]),
-
-                  charData.race &&
-                    el(
-                      'div',
-                      { className: 'mt-2 pt-2 border-t border-slate-700/50' },
-                      [
-                        el(
-                          'button',
-                          {
-                            onClick: () => {
+                    charData.race && (
+                      <div className={'mt-2 pt-2 border-t border-slate-700/50'}>
+                        {[
+                          <button
+                            onClick={() => {
                               AudioManager.play('click');
                               const bonuses =
                                 SRD.races[charData.race]?.bonuses || {};
@@ -3480,18 +3357,21 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                                 alert(
                                   'Esta raça não tem bônus predefinidos nesta versão das regras. Adicione manualmente.'
                                 );
-                            },
-                            className:
-                              'w-full py-1.5 bg-amber-600/80 hover:bg-amber-500 text-white rounded-lg font-bold transition-colors text-[10px] uppercase tracking-wider',
-                          },
-                          'Aplicar Bônus Raciais Legados'
-                        ),
-                      ]
+                            }}
+                            className={
+                              'w-full py-1.5 bg-amber-600/80 hover:bg-amber-500 text-white rounded-lg font-bold transition-colors text-[10px] uppercase tracking-wider'
+                            }
+                          >
+                            {'Aplicar Bônus Raciais Legados'}
+                          </button>,
+                        ]}
+                      </div>
                     ),
-                ]
-              )
-            )
-          )
+                  ]}
+                </div>
+              </div>
+            </div>
+          </div>
         );
       }
       case 4: {
@@ -3609,602 +3489,592 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           }));
         };
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            { className: 'text-xl font-black text-amber-500 mb-4' },
-            '4. Antecedente, Perícias & Personalidade'
-          ),
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[520px]' },
-            // Coluna 1: Lista de Antecedentes (28%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4',
-              },
-              el('input', {
-                type: 'text',
-                placeholder: 'Buscar antecedente...',
-                value: searchQuery,
-                onChange: (e) => setSearchQuery(e.target.value),
-                className:
-                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500 text-sm',
-              }),
-              el(
-                'div',
-                {
-                  className:
-                    'overflow-y-auto pr-2 flex flex-col gap-3 pb-4 custom-scrollbar',
-                },
-                Object.values(SRD.backgrounds)
-                  .filter((b) =>
-                    b.name.toLowerCase().includes(searchQuery.toLowerCase())
-                  )
-                  .map((bg) =>
-                    el(
-                      'button',
-                      {
-                        key: bg.id,
-                        onClick: () =>
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3 className={'text-xl font-black text-amber-500 mb-4'}>
+              {'4. Antecedente, Perícias & Personalidade'}
+            </h3>
+            <div className={'ccw-step-cols flex gap-6 h-[520px]'}>
+              <div
+                className={
+                  'ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4'
+                }
+              >
+                <input
+                  type={'text'}
+                  placeholder={'Buscar antecedente...'}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className={
+                    'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500 text-sm'
+                  }
+                />
+                <div
+                  className={
+                    'overflow-y-auto pr-2 flex flex-col gap-3 pb-4 custom-scrollbar'
+                  }
+                >
+                  {Object.values(SRD.backgrounds)
+                    .filter((b) =>
+                      b.name.toLowerCase().includes(searchQuery.toLowerCase())
+                    )
+                    .map((bg) => (
+                      <button
+                        key={bg.id}
+                        onClick={() =>
                           setCharData({
                             ...charData,
                             background: bg.id,
                             skills: [],
-                          }),
-                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === bg.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                      },
-                      el(
-                        'strong',
-                        { className: 'text-white block truncate text-sm' },
-                        bg.name
-                      )
-                    )
-                  ),
-                el(
-                  'button',
-                  {
-                    onClick: () =>
+                          })
+                        }
+                        className={`p-3 border-2 rounded-xl text-left transition-all ${charData.background === bg.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                      >
+                        <strong className={'text-white block truncate text-sm'}>
+                          {bg.name}
+                        </strong>
+                      </button>
+                    ))}
+                  <button
+                    onClick={() =>
                       setCharData({
                         ...charData,
                         background: 'custom',
                         skills: [],
-                      }),
-                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
-                  },
-                  el(
-                    'strong',
-                    { className: 'text-white block text-sm' },
-                    '+ Personalizado'
-                  )
-                )
-              )
-            ),
-
-            // Coluna 2: Perícias (32%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-third w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full',
-              },
-              // Card superior: Resumo do Antecedente
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex-none',
-                },
-                charData.background === 'custom'
-                  ? el(
-                      'div',
-                      { className: 'animate-fade-in' },
-                      el(
-                        'label',
-                        { className: 'block text-xs text-slate-400 mb-2' },
-                        'Nome do Antecedente:'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: charData.customBackgroundName || '',
-                        onChange: (e) =>
+                      })
+                    }
+                    className={`p-3 border-2 rounded-xl text-left transition-all ${charData.background === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`}
+                  >
+                    <strong className={'text-white block text-sm'}>
+                      {'+ Personalizado'}
+                    </strong>
+                  </button>
+                </div>
+              </div>
+              <div
+                className={
+                  'ccw-col-third w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full'
+                }
+              >
+                <div
+                  className={
+                    'bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex-none'
+                  }
+                >
+                  {charData.background === 'custom' ? (
+                    <div className={'animate-fade-in'}>
+                      <label className={'block text-xs text-slate-400 mb-2'}>
+                        {'Nome do Antecedente:'}
+                      </label>
+                      <input
+                        type={'text'}
+                        value={charData.customBackgroundName || ''}
+                        onChange={(e) =>
                           setCharData({
                             ...charData,
                             customBackgroundName: e.target.value,
-                          }),
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500 text-sm',
-                        placeholder: 'Ex: Viajante',
-                      })
-                    )
-                  : charData.background
-                    ? el(
-                        'div',
-                        { className: 'animate-fade-in flex flex-col gap-2.5' },
-                        el(
-                          'h4',
-                          { className: 'text-lg font-bold text-amber-500' },
-                          SRD.backgrounds[charData.background].name
-                        ),
-                        SRD.backgrounds[charData.background].skills &&
-                          SRD.backgrounds[charData.background].skills.length >
-                            0 &&
-                          el(
-                            'div',
-                            {},
-                            el(
-                              'h5',
-                              {
-                                className:
-                                  'font-bold text-slate-350 text-xs mb-1',
-                              },
-                              'Perícias Concedidas:'
-                            ),
-                            el(
-                              'ul',
-                              {
-                                className:
-                                  'list-disc pl-5 text-xs space-y-1 text-slate-400',
-                              },
-                              SRD.backgrounds[charData.background].skills.map(
-                                (s) => el('li', { key: s }, translateSkill(s))
-                              )
-                            )
-                          ),
-                        SRD.backgrounds[charData.background].desc &&
-                          el(
-                            'div',
+                          })
+                        }
+                        className={
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500 text-sm'
+                        }
+                        placeholder={'Ex: Viajante'}
+                      />
+                    </div>
+                  ) : charData.background ? (
+                    <div className={'animate-fade-in flex flex-col gap-2.5'}>
+                      <h4 className={'text-lg font-bold text-amber-500'}>
+                        {SRD.backgrounds[charData.background].name}
+                      </h4>
+                      {SRD.backgrounds[charData.background].skills &&
+                        SRD.backgrounds[charData.background].skills.length >
+                          0 && (
+                          <div>
+                            <h5
+                              className={
+                                'font-bold text-slate-350 text-xs mb-1'
+                              }
+                            >
+                              {'Perícias Concedidas:'}
+                            </h5>
+                            <ul
+                              className={
+                                'list-disc pl-5 text-xs space-y-1 text-slate-400'
+                              }
+                            >
+                              {SRD.backgrounds[charData.background].skills.map(
+                                (s) => (
+                                  <li key={s}>{translateSkill(s)}</li>
+                                )
+                              )}
+                            </ul>
+                          </div>
+                        )}
+                      {SRD.backgrounds[charData.background].desc && (
+                        <div
+                          className={
+                            'border-t border-slate-700/50 pt-2 flex flex-col gap-2'
+                          }
+                        >
+                          <button
+                            onClick={() => setBgDetailsOpen(true)}
+                            className={
+                              'w-full bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-[10px] tracking-wider py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95'
+                            }
+                          >
+                            {'📖 Ver Detalhes & Tabelas'}
+                          </button>
+                          <p
+                            className={
+                              'text-[10px] text-slate-400 text-center leading-normal'
+                            }
+                          >
                             {
-                              className:
-                                'border-t border-slate-700/50 pt-2 flex flex-col gap-2',
-                            },
-                            el(
-                              'button',
-                              {
-                                onClick: () => setBgDetailsOpen(true),
-                                className:
-                                  'w-full bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-[10px] tracking-wider py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95',
-                              },
-                              '📖 Ver Detalhes & Tabelas'
-                            ),
-                            el(
-                              'p',
-                              {
-                                className:
-                                  'text-[10px] text-slate-400 text-center leading-normal',
-                              },
                               'Clique para ver todas as características, equipamentos, idiomas e tabelas de lore detalhadas em tela cheia.'
-                            )
-                          )
-                      )
-                    : el(
-                        'div',
-                        {
-                          className:
-                            'flex items-center justify-center p-4 text-slate-500 text-center text-xs',
-                        },
-                        'Selecione um antecedente para ver detalhes.'
-                      )
-              ),
+                            }
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        'flex items-center justify-center p-4 text-slate-500 text-center text-xs'
+                      }
+                    >
+                      {'Selecione um antecedente para ver detalhes.'}
+                    </div>
+                  )}
+                </div>
+                {
+                  // Card inferior: Perícias de Classe (Vertical List - NO TRUNCATION!)
+                  charData.className && currentClass && (
+                    <div
+                      className={
+                        'bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col flex-1 overflow-hidden'
+                      }
+                    >
+                      <p
+                        className={
+                          'font-bold text-amber-500 mb-2.5 text-xs flex-shrink-0'
+                        }
+                      >{`Perícias de Classe (${charData.skills.length}/${currentClass.skillsChoices}):`}</p>
+                      <div
+                        className={
+                          'overflow-y-auto pr-2 custom-scrollbar flex-1'
+                        }
+                      >
+                        <div className={'flex flex-col gap-2.5 w-full'}>
+                          {(() => {
+                            const bgSkills =
+                              (charData.background &&
+                                SRD.backgrounds[charData.background]?.skills) ||
+                              [];
+                            const cleanSkillName = (s) =>
+                              s
+                                .replace(/Skill:\s*/i, '')
+                                .replace(/Perícia:\s*/i, '')
+                                .trim()
+                                .toLowerCase();
+                            const isSkillGrantedByBg = (skillStr) => {
+                              const cleaned = cleanSkillName(skillStr);
+                              return bgSkills.some(
+                                (bgS) => cleanSkillName(bgS) === cleaned
+                              );
+                            };
 
-              // Card inferior: Perícias de Classe (Vertical List - NO TRUNCATION!)
-              charData.className &&
-                currentClass &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col flex-1 overflow-hidden',
-                  },
-                  el(
-                    'p',
-                    {
-                      className:
-                        'font-bold text-amber-500 mb-2.5 text-xs flex-shrink-0',
-                    },
-                    `Perícias de Classe (${charData.skills.length}/${currentClass.skillsChoices}):`
-                  ),
-                  el(
-                    'div',
-                    {
-                      className: 'overflow-y-auto pr-2 custom-scrollbar flex-1',
-                    },
-                    el(
-                      'div',
-                      { className: 'flex flex-col gap-2.5 w-full' },
-                      (() => {
-                        const bgSkills =
-                          (charData.background &&
-                            SRD.backgrounds[charData.background]?.skills) ||
-                          [];
-                        const cleanSkillName = (s) =>
-                          s
-                            .replace(/Skill:\s*/i, '')
-                            .replace(/Perícia:\s*/i, '')
-                            .trim()
-                            .toLowerCase();
-                        const isSkillGrantedByBg = (skillStr) => {
-                          const cleaned = cleanSkillName(skillStr);
-                          return bgSkills.some(
-                            (bgS) => cleanSkillName(bgS) === cleaned
-                          );
-                        };
-
-                        return currentClass.skillsList.map((skill) => {
-                          const isGranted = isSkillGrantedByBg(skill);
-                          return el(
-                            'label',
-                            {
-                              key: skill,
-                              className: `flex items-center p-1.5 rounded-lg transition-colors w-full border ${isGranted ? 'bg-amber-950/10 border-amber-500/15 cursor-not-allowed opacity-90' : 'cursor-pointer hover:bg-slate-800/30 border-transparent'}`,
-                            },
-                            el('input', {
-                              type: 'checkbox',
-                              checked:
-                                isGranted || charData.skills.includes(skill),
-                              disabled:
-                                isGranted ||
-                                (!charData.skills.includes(skill) &&
-                                  charData.skills.length >=
-                                    currentClass.skillsChoices),
-                              onChange: (e) => {
-                                if (isGranted) return;
-                                const newSkills = e.target.checked
-                                  ? [...charData.skills, skill]
-                                  : charData.skills.filter((s) => s !== skill);
-                                setCharData({ ...charData, skills: newSkills });
-                              },
-                              className:
-                                'mr-3 accent-amber-500 cursor-pointer flex-shrink-0 w-4 h-4',
-                            }),
-                            el(
-                              'span',
-                              {
-                                className: `text-xs font-medium leading-none ${isGranted || charData.skills.includes(skill) ? 'text-amber-400 font-bold' : 'text-slate-350'}`,
-                              },
-                              translateSkill(skill)
-                            ),
-                            isGranted &&
-                              el(
-                                'span',
-                                {
-                                  className:
-                                    'text-[9px] bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold px-1.5 py-0.5 rounded-md ml-auto',
-                                },
-                                'Antecedente'
+                            return currentClass.skillsList.map((skill) => {
+                              const isGranted = isSkillGrantedByBg(skill);
+                              return (
+                                <label
+                                  key={skill}
+                                  className={`flex items-center p-1.5 rounded-lg transition-colors w-full border ${isGranted ? 'bg-amber-950/10 border-amber-500/15 cursor-not-allowed opacity-90' : 'cursor-pointer hover:bg-slate-800/30 border-transparent'}`}
+                                >
+                                  <input
+                                    type={'checkbox'}
+                                    checked={
+                                      isGranted ||
+                                      charData.skills.includes(skill)
+                                    }
+                                    disabled={
+                                      isGranted ||
+                                      (!charData.skills.includes(skill) &&
+                                        charData.skills.length >=
+                                          currentClass.skillsChoices)
+                                    }
+                                    onChange={(e) => {
+                                      if (isGranted) return;
+                                      const newSkills = e.target.checked
+                                        ? [...charData.skills, skill]
+                                        : charData.skills.filter(
+                                            (s) => s !== skill
+                                          );
+                                      setCharData({
+                                        ...charData,
+                                        skills: newSkills,
+                                      });
+                                    }}
+                                    className={
+                                      'mr-3 accent-amber-500 cursor-pointer flex-shrink-0 w-4 h-4'
+                                    }
+                                  />
+                                  <span
+                                    className={`text-xs font-medium leading-none ${isGranted || charData.skills.includes(skill) ? 'text-amber-400 font-bold' : 'text-slate-350'}`}
+                                  >
+                                    {translateSkill(skill)}
+                                  </span>
+                                  {isGranted && (
+                                    <span
+                                      className={
+                                        'text-[9px] bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold px-1.5 py-0.5 rounded-md ml-auto'
+                                      }
+                                    >
+                                      {'Antecedente'}
+                                    </span>
+                                  )}
+                                </label>
+                              );
+                            });
+                          })()}
+                        </div>
+                      </div>
+                    </div>
+                  )
+                }
+              </div>
+              <div
+                className={
+                  'ccw-col-third w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden'
+                }
+              >
+                <div
+                  className={
+                    'flex justify-between items-center mb-3 flex-shrink-0'
+                  }
+                >
+                  <h4
+                    className={
+                      'font-black text-amber-500 uppercase tracking-wider text-sm flex items-center gap-1.5'
+                    }
+                  >
+                    {'📜 Personalidade'}
+                    {isTranslatingBg && (
+                      <span
+                        className={
+                          'text-[9px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse ml-2'
+                        }
+                      >
+                        {'Traduzindo...'}
+                      </span>
+                    )}
+                  </h4>
+                  <div className={'flex gap-1.5 items-center'}>
+                    <button
+                      onClick={() =>
+                        setCharLanguage(charLanguage === 'pt' ? 'en' : 'pt')
+                      }
+                      title={'Alternar idioma das sugestões (PT-BR / EN)'}
+                      className={
+                        'text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-500 px-2 py-1 rounded font-bold border border-slate-700 transition-colors cursor-pointer'
+                      }
+                    >
+                      {charLanguage === 'pt' ? 'PT' : 'EN'}
+                    </button>
+                    <button
+                      onClick={generateBackgroundCharacteristics}
+                      className={
+                        'text-[10px] bg-indigo-650 hover:bg-indigo-550 text-white px-2.5 py-1 rounded font-bold transition-colors cursor-pointer'
+                      }
+                    >
+                      {'🎲 Rolar'}
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className={
+                    'flex bg-slate-900/60 p-1 rounded-xl mb-4 border border-slate-750/50 w-full flex-shrink-0'
+                  }
+                >
+                  {[
+                    { id: 'traits', name: 'Traços' },
+                    { id: 'ideals', name: 'Ideais' },
+                    { id: 'bonds', name: 'Vínculos' },
+                    { id: 'flaws', name: 'Defeitos' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveCharTab(tab.id)}
+                      className={`flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer text-center ${activeCharTab === tab.id ? 'bg-amber-500 text-slate-950 font-extrabold shadow-md' : 'text-slate-400 hover:text-white'}`}
+                    >
+                      {tab.name}
+                    </button>
+                  ))}
+                </div>
+                {
+                  // Conteúdo da Aba Ativa
+                  activeCharTab === 'traits' && (
+                    <div
+                      className={
+                        'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full'
+                      }
+                    >
+                      <label
+                        className={
+                          'text-[11px] text-slate-400 uppercase font-black tracking-wider'
+                        }
+                      >
+                        {'Traços de Personalidade'}
+                      </label>
+                      {bgCharacteristics.traits &&
+                        bgCharacteristics.traits.length > 0 && (
+                          <select
+                            onChange={(e) => {
+                              if (e.target.value)
+                                setCharData({
+                                  ...charData,
+                                  personalityTraits: e.target.value,
+                                });
+                            }}
+                            value={
+                              bgCharacteristics.traits.includes(
+                                charData.personalityTraits
                               )
-                          );
-                        });
-                      })()
-                    )
+                                ? charData.personalityTraits
+                                : ''
+                            }
+                            className={
+                              'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors'
+                            }
+                          >
+                            {[
+                              <option
+                                key={'default-trait'}
+                                value={''}
+                                disabled={true}
+                              >
+                                {'-- Selecionar Traço Sugerido --'}
+                              </option>,
+                              ...bgCharacteristics.traits.map((t, idx) => (
+                                <option
+                                  key={idx}
+                                  value={t}
+                                >{`${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`}</option>
+                              )),
+                            ]}
+                          </select>
+                        )}
+                      <textarea
+                        value={charData.personalityTraits || ''}
+                        onChange={(e) =>
+                          setCharData({
+                            ...charData,
+                            personalityTraits: e.target.value,
+                          })
+                        }
+                        placeholder={
+                          'Escreva ou selecione os traços de personalidade do seu personagem...'
+                        }
+                        className={
+                          'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]'
+                        }
+                      />
+                    </div>
                   )
-                )
-            ),
-
-            // Coluna 3: Traços, Ideais, Vínculos, Defeitos (Abas Premium 40%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-third w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden',
-              },
-              el(
-                'div',
-                {
-                  className:
-                    'flex justify-between items-center mb-3 flex-shrink-0',
-                },
-                el(
-                  'h4',
-                  {
-                    className:
-                      'font-black text-amber-500 uppercase tracking-wider text-sm flex items-center gap-1.5',
-                  },
-                  '📜 Personalidade',
-                  isTranslatingBg &&
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse ml-2',
-                      },
-                      'Traduzindo...'
-                    )
-                ),
-                el(
-                  'div',
-                  { className: 'flex gap-1.5 items-center' },
-                  el(
-                    'button',
-                    {
-                      onClick: () =>
-                        setCharLanguage(charLanguage === 'pt' ? 'en' : 'pt'),
-                      title: 'Alternar idioma das sugestões (PT-BR / EN)',
-                      className:
-                        'text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-500 px-2 py-1 rounded font-bold border border-slate-700 transition-colors cursor-pointer',
-                    },
-                    charLanguage === 'pt' ? 'PT' : 'EN'
-                  ),
-                  el(
-                    'button',
-                    {
-                      onClick: generateBackgroundCharacteristics,
-                      className:
-                        'text-[10px] bg-indigo-650 hover:bg-indigo-550 text-white px-2.5 py-1 rounded font-bold transition-colors cursor-pointer',
-                    },
-                    '🎲 Rolar'
-                  )
-                )
-              ),
-
-              // Seletor de Abas (Segmented Control Premium)
-              el(
-                'div',
-                {
-                  className:
-                    'flex bg-slate-900/60 p-1 rounded-xl mb-4 border border-slate-750/50 w-full flex-shrink-0',
-                },
-                [
-                  { id: 'traits', name: 'Traços' },
-                  { id: 'ideals', name: 'Ideais' },
-                  { id: 'bonds', name: 'Vínculos' },
-                  { id: 'flaws', name: 'Defeitos' },
-                ].map((tab) =>
-                  el(
-                    'button',
-                    {
-                      key: tab.id,
-                      onClick: () => setActiveCharTab(tab.id),
-                      className: `flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer text-center ${activeCharTab === tab.id ? 'bg-amber-500 text-slate-950 font-extrabold shadow-md' : 'text-slate-400 hover:text-white'}`,
-                    },
-                    tab.name
-                  )
-                )
-              ),
-
-              // Conteúdo da Aba Ativa
-              activeCharTab === 'traits' &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
-                  },
-                  el(
-                    'label',
-                    {
-                      className:
-                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
-                    },
-                    'Traços de Personalidade'
-                  ),
-                  bgCharacteristics.traits &&
-                    bgCharacteristics.traits.length > 0 &&
-                    el(
-                      'select',
-                      {
-                        onChange: (e) => {
-                          if (e.target.value)
-                            setCharData({
-                              ...charData,
-                              personalityTraits: e.target.value,
-                            });
-                        },
-                        value: bgCharacteristics.traits.includes(
-                          charData.personalityTraits
-                        )
-                          ? charData.personalityTraits
-                          : '',
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
-                      },
-                      [
-                        el(
-                          'option',
-                          { key: 'default-trait', value: '', disabled: true },
-                          '-- Selecionar Traço Sugerido --'
-                        ),
-                        ...bgCharacteristics.traits.map((t, idx) =>
-                          el(
-                            'option',
-                            { key: idx, value: t },
-                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
-                          )
-                        ),
-                      ]
-                    ),
-                  el('textarea', {
-                    value: charData.personalityTraits || '',
-                    onChange: (e) =>
-                      setCharData({
-                        ...charData,
-                        personalityTraits: e.target.value,
-                      }),
-                    placeholder:
-                      'Escreva ou selecione os traços de personalidade do seu personagem...',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
-                  })
-                ),
-
-              activeCharTab === 'ideals' &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
-                  },
-                  el(
-                    'label',
-                    {
-                      className:
-                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
-                    },
-                    'Ideais'
-                  ),
-                  bgCharacteristics.ideals &&
-                    bgCharacteristics.ideals.length > 0 &&
-                    el(
-                      'select',
-                      {
-                        onChange: (e) => {
-                          if (e.target.value)
-                            setCharData({
-                              ...charData,
-                              ideals: e.target.value,
-                            });
-                        },
-                        value: bgCharacteristics.ideals.includes(
-                          charData.ideals
-                        )
-                          ? charData.ideals
-                          : '',
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
-                      },
-                      [
-                        el(
-                          'option',
-                          { key: 'default-ideal', value: '', disabled: true },
-                          '-- Selecionar Ideal Sugerido --'
-                        ),
-                        ...bgCharacteristics.ideals.map((t, idx) =>
-                          el(
-                            'option',
-                            { key: idx, value: t },
-                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
-                          )
-                        ),
-                      ]
-                    ),
-                  el('textarea', {
-                    value: charData.ideals || '',
-                    onChange: (e) =>
-                      setCharData({ ...charData, ideals: e.target.value }),
-                    placeholder:
-                      'Escreva ou selecione os ideais do seu personagem...',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
-                  })
-                ),
-
-              activeCharTab === 'bonds' &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
-                  },
-                  el(
-                    'label',
-                    {
-                      className:
-                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
-                    },
-                    'Vínculos'
-                  ),
-                  bgCharacteristics.bonds &&
-                    bgCharacteristics.bonds.length > 0 &&
-                    el(
-                      'select',
-                      {
-                        onChange: (e) => {
-                          if (e.target.value)
-                            setCharData({ ...charData, bonds: e.target.value });
-                        },
-                        value: bgCharacteristics.bonds.includes(charData.bonds)
-                          ? charData.bonds
-                          : '',
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
-                      },
-                      [
-                        el(
-                          'option',
-                          { key: 'default-bond', value: '', disabled: true },
-                          '-- Selecionar Vínculo Sugerido --'
-                        ),
-                        ...bgCharacteristics.bonds.map((t, idx) =>
-                          el(
-                            'option',
-                            { key: idx, value: t },
-                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
-                          )
-                        ),
-                      ]
-                    ),
-                  el('textarea', {
-                    value: charData.bonds || '',
-                    onChange: (e) =>
-                      setCharData({ ...charData, bonds: e.target.value }),
-                    placeholder:
-                      'Escreva ou selecione os vínculos do seu personagem...',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
-                  })
-                ),
-
-              activeCharTab === 'flaws' &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
-                  },
-                  el(
-                    'label',
-                    {
-                      className:
-                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
-                    },
-                    'Defeitos'
-                  ),
-                  bgCharacteristics.flaws &&
-                    bgCharacteristics.flaws.length > 0 &&
-                    el(
-                      'select',
-                      {
-                        onChange: (e) => {
-                          if (e.target.value)
-                            setCharData({ ...charData, flaws: e.target.value });
-                        },
-                        value: bgCharacteristics.flaws.includes(charData.flaws)
-                          ? charData.flaws
-                          : '',
-                        className:
-                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
-                      },
-                      [
-                        el(
-                          'option',
-                          { key: 'default-flaw', value: '', disabled: true },
-                          '-- Selecionar Defeito Sugerido --'
-                        ),
-                        ...bgCharacteristics.flaws.map((t, idx) =>
-                          el(
-                            'option',
-                            { key: idx, value: t },
-                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
-                          )
-                        ),
-                      ]
-                    ),
-                  el('textarea', {
-                    value: charData.flaws || '',
-                    onChange: (e) =>
-                      setCharData({ ...charData, flaws: e.target.value }),
-                    placeholder:
-                      'Escreva ou selecione os defeitos do seu personagem...',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
-                  })
-                )
-            )
-          )
+                }
+                {activeCharTab === 'ideals' && (
+                  <div
+                    className={
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full'
+                    }
+                  >
+                    <label
+                      className={
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider'
+                      }
+                    >
+                      {'Ideais'}
+                    </label>
+                    {bgCharacteristics.ideals &&
+                      bgCharacteristics.ideals.length > 0 && (
+                        <select
+                          onChange={(e) => {
+                            if (e.target.value)
+                              setCharData({
+                                ...charData,
+                                ideals: e.target.value,
+                              });
+                          }}
+                          value={
+                            bgCharacteristics.ideals.includes(charData.ideals)
+                              ? charData.ideals
+                              : ''
+                          }
+                          className={
+                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors'
+                          }
+                        >
+                          {[
+                            <option
+                              key={'default-ideal'}
+                              value={''}
+                              disabled={true}
+                            >
+                              {'-- Selecionar Ideal Sugerido --'}
+                            </option>,
+                            ...bgCharacteristics.ideals.map((t, idx) => (
+                              <option
+                                key={idx}
+                                value={t}
+                              >{`${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`}</option>
+                            )),
+                          ]}
+                        </select>
+                      )}
+                    <textarea
+                      value={charData.ideals || ''}
+                      onChange={(e) =>
+                        setCharData({ ...charData, ideals: e.target.value })
+                      }
+                      placeholder={
+                        'Escreva ou selecione os ideais do seu personagem...'
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]'
+                      }
+                    />
+                  </div>
+                )}
+                {activeCharTab === 'bonds' && (
+                  <div
+                    className={
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full'
+                    }
+                  >
+                    <label
+                      className={
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider'
+                      }
+                    >
+                      {'Vínculos'}
+                    </label>
+                    {bgCharacteristics.bonds &&
+                      bgCharacteristics.bonds.length > 0 && (
+                        <select
+                          onChange={(e) => {
+                            if (e.target.value)
+                              setCharData({
+                                ...charData,
+                                bonds: e.target.value,
+                              });
+                          }}
+                          value={
+                            bgCharacteristics.bonds.includes(charData.bonds)
+                              ? charData.bonds
+                              : ''
+                          }
+                          className={
+                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors'
+                          }
+                        >
+                          {[
+                            <option
+                              key={'default-bond'}
+                              value={''}
+                              disabled={true}
+                            >
+                              {'-- Selecionar Vínculo Sugerido --'}
+                            </option>,
+                            ...bgCharacteristics.bonds.map((t, idx) => (
+                              <option
+                                key={idx}
+                                value={t}
+                              >{`${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`}</option>
+                            )),
+                          ]}
+                        </select>
+                      )}
+                    <textarea
+                      value={charData.bonds || ''}
+                      onChange={(e) =>
+                        setCharData({ ...charData, bonds: e.target.value })
+                      }
+                      placeholder={
+                        'Escreva ou selecione os vínculos do seu personagem...'
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]'
+                      }
+                    />
+                  </div>
+                )}
+                {activeCharTab === 'flaws' && (
+                  <div
+                    className={
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full'
+                    }
+                  >
+                    <label
+                      className={
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider'
+                      }
+                    >
+                      {'Defeitos'}
+                    </label>
+                    {bgCharacteristics.flaws &&
+                      bgCharacteristics.flaws.length > 0 && (
+                        <select
+                          onChange={(e) => {
+                            if (e.target.value)
+                              setCharData({
+                                ...charData,
+                                flaws: e.target.value,
+                              });
+                          }}
+                          value={
+                            bgCharacteristics.flaws.includes(charData.flaws)
+                              ? charData.flaws
+                              : ''
+                          }
+                          className={
+                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors'
+                          }
+                        >
+                          {[
+                            <option
+                              key={'default-flaw'}
+                              value={''}
+                              disabled={true}
+                            >
+                              {'-- Selecionar Defeito Sugerido --'}
+                            </option>,
+                            ...bgCharacteristics.flaws.map((t, idx) => (
+                              <option
+                                key={idx}
+                                value={t}
+                              >{`${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`}</option>
+                            )),
+                          ]}
+                        </select>
+                      )}
+                    <textarea
+                      value={charData.flaws || ''}
+                      onChange={(e) =>
+                        setCharData({ ...charData, flaws: e.target.value })
+                      }
+                      placeholder={
+                        'Escreva ou selecione os defeitos do seu personagem...'
+                      }
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]'
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         );
       }
       case 5: {
@@ -4229,501 +4099,410 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           setHitDiceRolls(rolls);
         };
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            {
-              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
-            },
-            '5. HP & Subclasse'
-          ),
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
-
-            // Coluna Esquerda: HP (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4',
-              },
-              el(
-                'div',
-                {},
-                el(
-                  'h4',
-                  { className: 'text-base font-bold text-amber-400 mb-1' },
-                  'Cálculo de Pontos de Vida (HP)'
-                ),
-                el(
-                  'p',
-                  { className: 'text-xs text-slate-400' },
-                  `Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`
-                )
-              ),
-
-              // Seletor de método de HP
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-900/60 p-3 rounded-lg border border-slate-800',
-                },
-                el(
-                  'label',
-                  {
-                    className:
-                      'block text-xs font-bold text-slate-350 mb-2 uppercase tracking-wider',
-                  },
-                  'Método de Cálculo:'
-                ),
-                el(
-                  'div',
-                  { className: 'flex gap-3' },
-                  el(
-                    'button',
-                    {
-                      onClick: () =>
-                        setCharData({ ...charData, hpMethod: 'average' }),
-                      className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3
+              className={'text-xl font-black text-amber-500 mb-4 flex-shrink-0'}
+            >
+              {'5. HP & Subclasse'}
+            </h3>
+            <div
+              className={'ccw-step-cols flex gap-6 h-[400px] overflow-hidden'}
+            >
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4'
+                }
+              >
+                <div>
+                  <h4 className={'text-base font-bold text-amber-400 mb-1'}>
+                    {'Cálculo de Pontos de Vida (HP)'}
+                  </h4>
+                  <p
+                    className={'text-xs text-slate-400'}
+                  >{`Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`}</p>
+                </div>
+                <div
+                  className={
+                    'bg-slate-900/60 p-3 rounded-lg border border-slate-800'
+                  }
+                >
+                  <label
+                    className={
+                      'block text-xs font-bold text-slate-350 mb-2 uppercase tracking-wider'
+                    }
+                  >
+                    {'Método de Cálculo:'}
+                  </label>
+                  <div className={'flex gap-3'}>
+                    <button
+                      onClick={() =>
+                        setCharData({ ...charData, hpMethod: 'average' })
+                      }
+                      className={`flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                         charData.hpMethod === 'average'
                           ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20'
                           : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
-                      }`,
-                    },
-                    '🏆 Média Fixa'
-                  ),
-                  el(
-                    'button',
-                    {
-                      onClick: () =>
-                        setCharData({ ...charData, hpMethod: 'rolled' }),
-                      className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                      }`}
+                    >
+                      {'🏆 Média Fixa'}
+                    </button>
+                    <button
+                      onClick={() =>
+                        setCharData({ ...charData, hpMethod: 'rolled' })
+                      }
+                      className={`flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
                         charData.hpMethod === 'rolled'
                           ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20'
                           : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
-                      }`,
-                    },
-                    '🎲 Rolar Dados'
-                  )
-                )
-              ),
-
-              // Detalhamento matemático de HP
-              el(
-                'div',
+                      }`}
+                    >
+                      {'🎲 Rolar Dados'}
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className={
+                    'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-between gap-3 min-h-[140px]'
+                  }
+                >
+                  {charData.hpMethod === 'average' ? (
+                    <div
+                      className={
+                        'animate-fade-in text-xs flex flex-col gap-2.5 w-full'
+                      }
+                    >
+                      <div
+                        className={
+                          'flex justify-between items-center border-b border-slate-800 pb-1.5'
+                        }
+                      >
+                        <span className={'text-slate-400'}>
+                          {'Nível 1 (Máximo do Dado):'}
+                        </span>
+                        <strong
+                          className={'text-white'}
+                        >{`${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
+                      </div>
+                      {level > 1 && (
+                        <div
+                          className={
+                            'flex justify-between items-center border-b border-slate-800 pb-1.5'
+                          }
+                        >
+                          <span
+                            className={'text-slate-400'}
+                          >{`Níveis 2 a ${level} (${level - 1} níveis):`}</span>
+                          <strong
+                            className={'text-white'}
+                          >{`${level - 1} x (Média ${averageGain} + ${conModifierText}) = ${(level - 1) * (averageGain + conModifier)} HP`}</strong>
+                        </div>
+                      )}
+                      <div className={'flex justify-between items-center pt-1'}>
+                        <span className={'text-amber-500 font-bold'}>
+                          {'Total por Média:'}
+                        </span>
+                        <strong
+                          className={'text-amber-400 text-base'}
+                        >{`${charData.hp} HP`}</strong>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        'animate-fade-in text-xs flex flex-col gap-2.5 h-full justify-between w-full'
+                      }
+                    >
+                      <div className={'flex flex-col gap-2'}>
+                        <div
+                          className={
+                            'flex justify-between items-center border-b border-slate-800 pb-1.5'
+                          }
+                        >
+                          <span className={'text-slate-400'}>
+                            {'Nível 1 (Fixo):'}
+                          </span>
+                          <strong
+                            className={'text-white'}
+                          >{`${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
+                        </div>
+                        {level > 1 && (
+                          <div className={'flex flex-col gap-1.5'}>
+                            <div
+                              className={'flex justify-between items-center'}
+                            >
+                              <span
+                                className={'text-slate-400'}
+                              >{`Rolagens para lvls 2 a ${level} (${level - 1}d${hpBase}):`}</span>
+                              <strong
+                                className={'text-white'}
+                              >{`[ ${hitDiceRolls.join(', ')} ] = ${hitDiceRolls.reduce((sum, r) => sum + r, 0)}`}</strong>
+                            </div>
+                            <div
+                              className={
+                                'flex justify-between items-center border-b border-slate-800 pb-1.5'
+                              }
+                            >
+                              <span className={'text-slate-400'}>
+                                {'Mod. CON acumulado:'}
+                              </span>
+                              <strong
+                                className={'text-white'}
+                              >{`${level - 1} x ${conModifierText} = ${(level - 1) * conModifier}`}</strong>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      {level > 1 && (
+                        <button
+                          onClick={handleRollHitDice}
+                          className={
+                            'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-900/20 active:scale-95 flex items-center justify-center gap-1.5 mt-2'
+                          }
+                        >
+                          {'🎲 Rolar Novos Dados de Vida'}
+                        </button>
+                      )}
+                      <div
+                        className={
+                          'flex justify-between items-center pt-2 border-t border-slate-800'
+                        }
+                      >
+                        <span className={'text-amber-500 font-bold'}>
+                          {'Total Rolado:'}
+                        </span>
+                        <strong
+                          className={'text-amber-400 text-base'}
+                        >{`${charData.hp} HP`}</strong>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4'
+                }
+              >
+                <div>
+                  <h4 className={'text-base font-bold text-amber-400 mb-1'}>
+                    {'Especialização de Subclasse'}
+                  </h4>
+                  <p className={'text-xs text-slate-400'}>
+                    {charData.ruleset === '2024'
+                      ? 'No D&D 2024, todas as classes escolhem sua subclasse no nível 3 para manter o equilíbrio.'
+                      : 'Sua subclasse define suas habilidades de arquétipo especializado.'}
+                  </p>
+                </div>
                 {
-                  className:
-                    'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-between gap-3 min-h-[140px]',
-                },
-                charData.hpMethod === 'average'
-                  ? el(
-                      'div',
-                      {
-                        className:
-                          'animate-fade-in text-xs flex flex-col gap-2.5 w-full',
-                      },
-                      el(
-                        'div',
-                        {
-                          className:
-                            'flex justify-between items-center border-b border-slate-800 pb-1.5',
-                        },
-                        el(
-                          'span',
-                          { className: 'text-slate-400' },
-                          'Nível 1 (Máximo do Dado):'
-                        ),
-                        el(
-                          'strong',
-                          { className: 'text-white' },
-                          `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`
-                        )
-                      ),
-                      level > 1 &&
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex justify-between items-center border-b border-slate-800 pb-1.5',
-                          },
-                          el(
-                            'span',
-                            { className: 'text-slate-400' },
-                            `Níveis 2 a ${level} (${level - 1} níveis):`
-                          ),
-                          el(
-                            'strong',
-                            { className: 'text-white' },
-                            `${level - 1} x (Média ${averageGain} + ${conModifierText}) = ${(level - 1) * (averageGain + conModifier)} HP`
-                          )
-                        ),
-                      el(
-                        'div',
-                        { className: 'flex justify-between items-center pt-1' },
-                        el(
-                          'span',
-                          { className: 'text-amber-500 font-bold' },
-                          'Total por Média:'
-                        ),
-                        el(
-                          'strong',
-                          { className: 'text-amber-400 text-base' },
-                          `${charData.hp} HP`
-                        )
-                      )
-                    )
-                  : el(
-                      'div',
-                      {
-                        className:
-                          'animate-fade-in text-xs flex flex-col gap-2.5 h-full justify-between w-full',
-                      },
-                      el(
-                        'div',
-                        { className: 'flex flex-col gap-2' },
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex justify-between items-center border-b border-slate-800 pb-1.5',
-                          },
-                          el(
-                            'span',
-                            { className: 'text-slate-400' },
-                            'Nível 1 (Fixo):'
-                          ),
-                          el(
-                            'strong',
-                            { className: 'text-white' },
-                            `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`
-                          )
-                        ),
-                        level > 1 &&
-                          el(
-                            'div',
-                            { className: 'flex flex-col gap-1.5' },
-                            el(
-                              'div',
-                              {
-                                className: 'flex justify-between items-center',
-                              },
-                              el(
-                                'span',
-                                { className: 'text-slate-400' },
-                                `Rolagens para lvls 2 a ${level} (${level - 1}d${hpBase}):`
-                              ),
-                              el(
-                                'strong',
-                                { className: 'text-white' },
-                                `[ ${hitDiceRolls.join(', ')} ] = ${hitDiceRolls.reduce((sum, r) => sum + r, 0)}`
-                              )
-                            ),
-                            el(
-                              'div',
-                              {
-                                className:
-                                  'flex justify-between items-center border-b border-slate-800 pb-1.5',
-                              },
-                              el(
-                                'span',
-                                { className: 'text-slate-400' },
-                                'Mod. CON acumulado:'
-                              ),
-                              el(
-                                'strong',
-                                { className: 'text-white' },
-                                `${level - 1} x ${conModifierText} = ${(level - 1) * conModifier}`
-                              )
-                            )
-                          )
-                      ),
-                      level > 1 &&
-                        el(
-                          'button',
-                          {
-                            onClick: handleRollHitDice,
-                            className:
-                              'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-900/20 active:scale-95 flex items-center justify-center gap-1.5 mt-2',
-                          },
-                          '🎲 Rolar Novos Dados de Vida'
-                        ),
-                      el(
-                        'div',
-                        {
-                          className:
-                            'flex justify-between items-center pt-2 border-t border-slate-800',
-                        },
-                        el(
-                          'span',
-                          { className: 'text-amber-500 font-bold' },
-                          'Total Rolado:'
-                        ),
-                        el(
-                          'strong',
-                          { className: 'text-amber-400 text-base' },
-                          `${charData.hp} HP`
-                        )
-                      )
-                    )
-              )
-            ),
-
-            // Coluna Direita: Subclasse (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4',
-              },
-              el(
-                'div',
-                {},
-                el(
-                  'h4',
-                  { className: 'text-base font-bold text-amber-400 mb-1' },
-                  'Especialização de Subclasse'
-                ),
-                el(
-                  'p',
-                  { className: 'text-xs text-slate-400' },
-                  charData.ruleset === '2024'
-                    ? 'No D&D 2024, todas as classes escolhem sua subclasse no nível 3 para manter o equilíbrio.'
-                    : 'Sua subclasse define suas habilidades de arquétipo especializado.'
-                )
-              ),
-
-              // Se tiver nível suficiente
-              charData.className && level >= (currentClass?.subclassLevel || 3)
-                ? el(
-                    'div',
-                    { className: 'flex flex-col gap-3 flex-1 w-full' },
-                    [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'block text-xs font-bold text-slate-350 uppercase tracking-wider',
-                        },
-                        'Escolha sua Subclasse:'
-                      ),
-                      el(
-                        'div',
-                        { className: 'grid grid-cols-1 gap-2.5' },
-                        Object.values(currentClass?.subclasses || {}).map(
-                          (sc) =>
-                            el(
-                              'button',
-                              {
-                                key: sc.id,
-                                onClick: () => {
+                  // Se tiver nível suficiente
+                  charData.className &&
+                  level >= (currentClass?.subclassLevel || 3) ? (
+                    <div className={'flex flex-col gap-3 flex-1 w-full'}>
+                      {[
+                        <label
+                          className={
+                            'block text-xs font-bold text-slate-350 uppercase tracking-wider'
+                          }
+                        >
+                          {'Escolha sua Subclasse:'}
+                        </label>,
+                        <div className={'grid grid-cols-1 gap-2.5'}>
+                          {Object.values(currentClass?.subclasses || {}).map(
+                            (sc) => (
+                              <button
+                                key={sc.id}
+                                onClick={() => {
                                   AudioManager.play('click');
                                   setCharData({ ...charData, subclass: sc.id });
-                                },
-                                className: `p-3.5 border-2 rounded-xl text-left transition-all cursor-pointer flex flex-col ${
+                                }}
+                                className={`p-3.5 border-2 rounded-xl text-left transition-all cursor-pointer flex flex-col ${
                                   charData.subclass === sc.id
                                     ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
                                     : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                                }`,
-                              },
-                              el(
-                                'strong',
-                                {
-                                  className: `text-sm font-bold ${charData.subclass === sc.id ? 'text-amber-400' : 'text-white'}`,
-                                },
-                                sc.name
-                              ),
-                              el(
-                                'span',
-                                {
-                                  className:
-                                    'text-[10px] text-slate-400 mt-1 leading-normal',
-                                },
-                                sc.id === 'custom-subclass'
-                                  ? 'Adicione uma subclasse customizada com suas próprias regras.'
-                                  : 'Especialização oficial de regras da D&D Beyond.'
-                              )
+                                }`}
+                              >
+                                <strong
+                                  className={`text-sm font-bold ${charData.subclass === sc.id ? 'text-amber-400' : 'text-white'}`}
+                                >
+                                  {sc.name}
+                                </strong>
+                                <span
+                                  className={
+                                    'text-[10px] text-slate-400 mt-1 leading-normal'
+                                  }
+                                >
+                                  {sc.id === 'custom-subclass'
+                                    ? 'Adicione uma subclasse customizada com suas próprias regras.'
+                                    : 'Especialização oficial de regras da D&D Beyond.'}
+                                </span>
+                              </button>
                             )
-                        )
-                      ),
-                      charData.subclass === 'custom-subclass' &&
-                        el(
-                          'div',
-                          {
-                            className:
-                              'mt-2 p-3.5 bg-slate-900 border border-slate-800 rounded-xl animate-fade-in flex flex-col gap-2',
-                          },
-                          el(
-                            'label',
-                            {
-                              className:
-                                'block text-xs font-bold text-slate-400',
-                            },
-                            'Nome da Subclasse Personalizada:'
+                          )}
+                        </div>,
+                        charData.subclass === 'custom-subclass' && (
+                          <div
+                            className={
+                              'mt-2 p-3.5 bg-slate-900 border border-slate-800 rounded-xl animate-fade-in flex flex-col gap-2'
+                            }
+                          >
+                            <label
+                              className={
+                                'block text-xs font-bold text-slate-400'
+                              }
+                            >
+                              {'Nome da Subclasse Personalizada:'}
+                            </label>
+                            <input
+                              type={'text'}
+                              value={charData.customSubclassName || ''}
+                              onChange={(e) =>
+                                setCharData({
+                                  ...charData,
+                                  customSubclassName: e.target.value,
+                                })
+                              }
+                              className={
+                                'w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white outline-none text-xs focus:border-indigo-500'
+                              }
+                              placeholder={'Ex: Domínio do Tempo'}
+                            />
+                          </div>
+                        ),
+                        charData.subclass &&
+                          SUBCLASSES_DETAILS_PT[charData.subclass] && (
+                            <div
+                              className={
+                                'mt-4 p-3 bg-slate-900/80 border border-slate-800 rounded-xl space-y-3'
+                              }
+                            >
+                              {[
+                                <span
+                                  className={
+                                    'block text-[10px] font-black text-amber-500 uppercase tracking-widest border-b border-slate-800 pb-1'
+                                  }
+                                >
+                                  {'✨ Linha do Tempo da Subclasse'}
+                                </span>,
+                                <div
+                                  className={
+                                    'space-y-2 max-h-[140px] overflow-y-auto custom-scrollbar pr-1'
+                                  }
+                                >
+                                  {SUBCLASSES_DETAILS_PT[charData.subclass].map(
+                                    (feat) => (
+                                      <div
+                                        key={feat.name}
+                                        className={
+                                          'flex gap-2 text-xs border-l-2 border-indigo-500/50 pl-2 py-0.5'
+                                        }
+                                      >
+                                        {[
+                                          <div
+                                            className={'flex flex-col flex-1'}
+                                          >
+                                            {[
+                                              <div
+                                                className={
+                                                  'flex justify-between items-center'
+                                                }
+                                              >
+                                                {[
+                                                  <strong
+                                                    className={
+                                                      'text-slate-200 text-[11px]'
+                                                    }
+                                                  >
+                                                    {feat.name}
+                                                  </strong>,
+                                                  <span
+                                                    className={
+                                                      'text-[9px] font-bold text-indigo-400 bg-indigo-950/65 px-1.5 py-0.2 rounded-full'
+                                                    }
+                                                  >{`Nível ${feat.level}`}</span>,
+                                                ]}
+                                              </div>,
+                                              <p
+                                                className={
+                                                  'text-[10px] text-slate-400 leading-normal mt-0.5'
+                                                }
+                                              >
+                                                {feat.desc}
+                                              </p>,
+                                            ]}
+                                          </div>,
+                                        ]}
+                                      </div>
+                                    )
+                                  )}
+                                </div>,
+                              ]}
+                            </div>
                           ),
-                          el('input', {
-                            type: 'text',
-                            value: charData.customSubclassName || '',
-                            onChange: (e) =>
-                              setCharData({
-                                ...charData,
-                                customSubclassName: e.target.value,
-                              }),
-                            className:
-                              'w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white outline-none text-xs focus:border-indigo-500',
-                            placeholder: 'Ex: Domínio do Tempo',
-                          })
-                        ),
-                      charData.subclass &&
-                        SUBCLASSES_DETAILS_PT[charData.subclass] &&
-                        el(
-                          'div',
-                          {
-                            className:
-                              'mt-4 p-3 bg-slate-900/80 border border-slate-800 rounded-xl space-y-3',
-                          },
-                          [
-                            el(
-                              'span',
-                              {
-                                className:
-                                  'block text-[10px] font-black text-amber-500 uppercase tracking-widest border-b border-slate-800 pb-1',
-                              },
-                              '✨ Linha do Tempo da Subclasse'
-                            ),
-                            el(
-                              'div',
-                              {
-                                className:
-                                  'space-y-2 max-h-[140px] overflow-y-auto custom-scrollbar pr-1',
-                              },
-                              SUBCLASSES_DETAILS_PT[charData.subclass].map(
-                                (feat) =>
-                                  el(
-                                    'div',
-                                    {
-                                      key: feat.name,
-                                      className:
-                                        'flex gap-2 text-xs border-l-2 border-indigo-500/50 pl-2 py-0.5',
-                                    },
-                                    [
-                                      el(
-                                        'div',
-                                        { className: 'flex flex-col flex-1' },
-                                        [
-                                          el(
-                                            'div',
-                                            {
-                                              className:
-                                                'flex justify-between items-center',
-                                            },
-                                            [
-                                              el(
-                                                'strong',
-                                                {
-                                                  className:
-                                                    'text-slate-200 text-[11px]',
-                                                },
-                                                feat.name
-                                              ),
-                                              el(
-                                                'span',
-                                                {
-                                                  className:
-                                                    'text-[9px] font-bold text-indigo-400 bg-indigo-950/65 px-1.5 py-0.2 rounded-full',
-                                                },
-                                                `Nível ${feat.level}`
-                                              ),
-                                            ]
-                                          ),
-                                          el(
-                                            'p',
-                                            {
-                                              className:
-                                                'text-[10px] text-slate-400 leading-normal mt-0.5',
-                                            },
-                                            feat.desc
-                                          ),
-                                        ]
-                                      ),
-                                    ]
-                                  )
+                      ]}
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        'flex-1 bg-slate-950/20 p-5 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center text-center gap-3 w-full'
+                      }
+                    >
+                      <span className={'text-3xl filter grayscale opacity-70'}>
+                        {'🔒'}
+                      </span>
+                      <h5
+                        className={
+                          'font-black text-slate-300 text-sm uppercase tracking-wide'
+                        }
+                      >{`Subclasse Bloqueada (Nível ${level})`}</h5>
+                      <p
+                        className={
+                          'text-xs text-slate-400 max-w-xs leading-relaxed'
+                        }
+                      >
+                        {`Seu personagem é Nível ${level}. No D&D, classes selecionam suas subclasses apenas no `}
+                        <strong
+                          className={'text-amber-400'}
+                        >{`Nível ${currentClass?.subclassLevel || 3}`}</strong>
+                        {`. Avance o nível no passo "Classe" para liberar esta escolha!`}
+                      </p>
+                      {currentClass?.subclasses && (
+                        <div
+                          className={
+                            'w-full mt-2 pt-3 border-t border-slate-800/80 text-left'
+                          }
+                        >
+                          <span
+                            className={
+                              'block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5'
+                            }
+                          >
+                            {'Subclasses Disponíveis Futuramente:'}
+                          </span>
+                          <div className={'flex flex-wrap gap-1.5'}>
+                            {Object.values(currentClass.subclasses).map(
+                              (sc) => (
+                                <span
+                                  key={sc.id}
+                                  className={
+                                    'text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/60'
+                                  }
+                                >
+                                  {sc.name}
+                                </span>
                               )
-                            ),
-                          ]
-                        ),
-                    ]
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )
-                : el(
-                    'div',
-                    {
-                      className:
-                        'flex-1 bg-slate-950/20 p-5 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center text-center gap-3 w-full',
-                    },
-                    el(
-                      'span',
-                      { className: 'text-3xl filter grayscale opacity-70' },
-                      '🔒'
-                    ),
-                    el(
-                      'h5',
-                      {
-                        className:
-                          'font-black text-slate-300 text-sm uppercase tracking-wide',
-                      },
-                      `Subclasse Bloqueada (Nível ${level})`
-                    ),
-                    el(
-                      'p',
-                      {
-                        className:
-                          'text-xs text-slate-400 max-w-xs leading-relaxed',
-                      },
-                      `Seu personagem é Nível ${level}. No D&D, classes selecionam suas subclasses apenas no `,
-                      el(
-                        'strong',
-                        { className: 'text-amber-400' },
-                        `Nível ${currentClass?.subclassLevel || 3}`
-                      ),
-                      `. Avance o nível no passo "Classe" para liberar esta escolha!`
-                    ),
-                    currentClass?.subclasses &&
-                      el(
-                        'div',
-                        {
-                          className:
-                            'w-full mt-2 pt-3 border-t border-slate-800/80 text-left',
-                        },
-                        el(
-                          'span',
-                          {
-                            className:
-                              'block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5',
-                          },
-                          'Subclasses Disponíveis Futuramente:'
-                        ),
-                        el(
-                          'div',
-                          { className: 'flex flex-wrap gap-1.5' },
-                          Object.values(currentClass.subclasses).map((sc) =>
-                            el(
-                              'span',
-                              {
-                                key: sc.id,
-                                className:
-                                  'text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/60',
-                              },
-                              sc.name
-                            )
-                          )
-                        )
-                      )
-                  )
-            )
-          )
+                }
+              </div>
+            </div>
+          </div>
         );
       }
       case 6: {
@@ -4778,329 +4557,245 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         // Compile standard background equipment preview
         const bgEquips = getBackgroundEquipmentText(charData.background, SRD);
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            {
-              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
-            },
-            '6. Equipamento & Mochila'
-          ),
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
-
-            // Coluna Esquerda: Escolha de Método (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4',
-              },
-              el(
-                'div',
-                { className: 'flex flex-col gap-2' },
-                el(
-                  'h4',
-                  { className: 'text-base font-bold text-amber-400' },
-                  'Como deseja obter seu equipamento inicial?'
-                ),
-                el(
-                  'p',
-                  { className: 'text-xs text-slate-400 leading-relaxed' },
-                  'Escolha entre carregar a mochila oficial pré-fabricada de sua classe ou rolar riqueza para comprar suas peças individualmente.'
-                )
-              ),
-
-              // Cards de Seleção
-              el(
-                'div',
-                { className: 'flex flex-col gap-3 flex-1 justify-center' },
-                el(
-                  'button',
-                  {
-                    onClick: () =>
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3
+              className={'text-xl font-black text-amber-500 mb-4 flex-shrink-0'}
+            >
+              {'6. Equipamento & Mochila'}
+            </h3>
+            <div
+              className={'ccw-step-cols flex gap-6 h-[400px] overflow-hidden'}
+            >
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4'
+                }
+              >
+                <div className={'flex flex-col gap-2'}>
+                  <h4 className={'text-base font-bold text-amber-400'}>
+                    {'Como deseja obter seu equipamento inicial?'}
+                  </h4>
+                  <p className={'text-xs text-slate-400 leading-relaxed'}>
+                    {
+                      'Escolha entre carregar a mochila oficial pré-fabricada de sua classe ou rolar riqueza para comprar suas peças individualmente.'
+                    }
+                  </p>
+                </div>
+                <div className={'flex flex-col gap-3 flex-1 justify-center'}>
+                  <button
+                    onClick={() =>
                       setCharData((prev) => ({
                         ...prev,
                         equipmentChoice: 'pack',
-                      })),
-                    className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
+                      }))
+                    }
+                    className={`p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
                       charData.equipmentChoice === 'pack'
                         ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                    }`,
-                  },
-                  el('span', { className: 'text-3xl' }, '🎒'),
-                  el(
-                    'div',
-                    { className: 'flex flex-col' },
-                    el(
-                      'strong',
-                      {
-                        className: `text-sm font-bold ${charData.equipmentChoice === 'pack' ? 'text-amber-400' : 'text-white'}`,
-                      },
-                      'Mochila Completa de Aventuras'
-                    ),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[10px] text-slate-400 mt-0.5 leading-normal',
-                      },
-                      `Receba armas, armaduras e o kit padrão da classe ${classTitle}.`
-                    )
-                  )
-                ),
-
-                el(
-                  'button',
-                  {
-                    onClick: () => {
+                    }`}
+                  >
+                    <span className={'text-3xl'}>{'🎒'}</span>
+                    <div className={'flex flex-col'}>
+                      <strong
+                        className={`text-sm font-bold ${charData.equipmentChoice === 'pack' ? 'text-amber-400' : 'text-white'}`}
+                      >
+                        {'Mochila Completa de Aventuras'}
+                      </strong>
+                      <span
+                        className={
+                          'text-[10px] text-slate-400 mt-0.5 leading-normal'
+                        }
+                      >{`Receba armas, armaduras e o kit padrão da classe ${classTitle}.`}</span>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => {
                       setCharData((prev) => ({
                         ...prev,
                         equipmentChoice: 'gold',
                       }));
                       if (!charData.goldAmount) handleRollGold();
-                    },
-                    className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
+                    }}
+                    className={`p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
                       charData.equipmentChoice === 'gold'
                         ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                    }`,
-                  },
-                  el('span', { className: 'text-3xl' }, '💰'),
-                  el(
-                    'div',
-                    { className: 'flex flex-col' },
-                    el(
-                      'strong',
-                      {
-                        className: `text-sm font-bold ${charData.equipmentChoice === 'gold' ? 'text-amber-400' : 'text-white'}`,
-                      },
-                      'Riqueza / Ouro Inicial'
-                    ),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[10px] text-slate-400 mt-0.5 leading-normal',
-                      },
-                      `Role dados de riqueza para iniciar com moedas de ouro e comprar suas coisas.`
-                    )
-                  )
-                )
-              ),
-
-              el(
-                'div',
-                { className: 'text-[10px] text-slate-500 italic text-center' },
-                'Nota: Os equipamentos selecionados serão carregados diretamente na sua ficha final.'
-              )
-            ),
-
-            // Coluna Direita: Detalhes e Visualização (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden',
-              },
-              charData.equipmentChoice === 'pack'
-                ? el(
-                    'div',
-                    {
-                      className:
-                        'flex flex-col h-full overflow-hidden animate-fade-in gap-3',
-                    },
-                    el(
-                      'div',
-                      {},
-                      el(
-                        'h4',
-                        {
-                          className: 'text-sm font-bold text-amber-400 mb-0.5',
-                        },
-                        '🎒 Conteúdo da Sua Mochila'
-                      ),
-                      el(
-                        'p',
-                        { className: 'text-[10px] text-slate-400' },
-                        `Itens automáticos que você carrega ao iniciar a campanha como ${classTitle}:`
-                      )
-                    ),
-
-                    // Backpack List Area
-                    el(
-                      'div',
-                      {
-                        className:
-                          'flex-1 overflow-y-auto pr-1.5 custom-scrollbar flex flex-col gap-3',
-                      },
-                      el(
-                        'div',
-                        {
-                          className:
-                            'bg-slate-900/60 p-3 rounded-lg border border-slate-850',
-                        },
-                        el(
-                          'span',
-                          {
-                            className:
-                              'block text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5',
-                          },
-                          `⚔️ Equipamentos de Classe (${classTitle})`
-                        ),
-                        el(
-                          'ul',
-                          { className: 'flex flex-col gap-2 pl-1' },
-                          classEquips.map((eq, i) =>
+                    }`}
+                  >
+                    <span className={'text-3xl'}>{'💰'}</span>
+                    <div className={'flex flex-col'}>
+                      <strong
+                        className={`text-sm font-bold ${charData.equipmentChoice === 'gold' ? 'text-amber-400' : 'text-white'}`}
+                      >
+                        {'Riqueza / Ouro Inicial'}
+                      </strong>
+                      <span
+                        className={
+                          'text-[10px] text-slate-400 mt-0.5 leading-normal'
+                        }
+                      >{`Role dados de riqueza para iniciar com moedas de ouro e comprar suas coisas.`}</span>
+                    </div>
+                  </button>
+                </div>
+                <div
+                  className={'text-[10px] text-slate-500 italic text-center'}
+                >
+                  {
+                    'Nota: Os equipamentos selecionados serão carregados diretamente na sua ficha final.'
+                  }
+                </div>
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden'
+                }
+              >
+                {charData.equipmentChoice === 'pack' ? (
+                  <div
+                    className={
+                      'flex flex-col h-full overflow-hidden animate-fade-in gap-3'
+                    }
+                  >
+                    <div>
+                      <h4 className={'text-sm font-bold text-amber-400 mb-0.5'}>
+                        {'🎒 Conteúdo da Sua Mochila'}
+                      </h4>
+                      <p
+                        className={'text-[10px] text-slate-400'}
+                      >{`Itens automáticos que você carrega ao iniciar a campanha como ${classTitle}:`}</p>
+                    </div>
+                    <div
+                      className={
+                        'flex-1 overflow-y-auto pr-1.5 custom-scrollbar flex flex-col gap-3'
+                      }
+                    >
+                      <div
+                        className={
+                          'bg-slate-900/60 p-3 rounded-lg border border-slate-850'
+                        }
+                      >
+                        <span
+                          className={
+                            'block text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5'
+                          }
+                        >{`⚔️ Equipamentos de Classe (${classTitle})`}</span>
+                        <ul className={'flex flex-col gap-2 pl-1'}>
+                          {classEquips.map((eq, i) =>
                             renderInteractiveEquipmentItem(eq, `class-eq-${i}`)
-                          )
-                        )
-                      ),
-
-                      el(
-                        'div',
-                        {
-                          className:
-                            'bg-slate-900/60 p-3 rounded-lg border border-slate-850',
-                        },
-                        el(
-                          'span',
-                          {
-                            className:
-                              'block text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5',
-                          },
-                          `📜 Equipamentos de Antecedente (${bgTitle})`
-                        ),
-                        el(
-                          'ul',
-                          { className: 'flex flex-col gap-2 pl-1' },
-                          bgEquips.map((eq, i) =>
+                          )}
+                        </ul>
+                      </div>
+                      <div
+                        className={
+                          'bg-slate-900/60 p-3 rounded-lg border border-slate-850'
+                        }
+                      >
+                        <span
+                          className={
+                            'block text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5'
+                          }
+                        >{`📜 Equipamentos de Antecedente (${bgTitle})`}</span>
+                        <ul className={'flex flex-col gap-2 pl-1'}>
+                          {bgEquips.map((eq, i) =>
                             renderInteractiveEquipmentItem(eq, `bg-eq-${i}`)
-                          )
-                        )
-                      )
-                    )
-                  )
-                : el(
-                    'div',
-                    {
-                      className:
-                        'flex flex-col h-full justify-between animate-fade-in gap-4',
-                    },
-                    el(
-                      'div',
-                      {},
-                      el(
-                        'h4',
-                        {
-                          className: 'text-sm font-bold text-amber-400 mb-0.5',
-                        },
-                        '💰 Rolar Fortuna Inicial'
-                      ),
-                      el(
-                        'p',
-                        { className: 'text-[10px] text-slate-400' },
-                        `Sua classe de prestígio (${classTitle}) possui a seguinte fórmula de riqueza:`
-                      )
-                    ),
-
-                    // Gold roll interface
-                    el(
-                      'div',
-                      {
-                        className:
-                          'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-center items-center text-center gap-3.5 min-h-[160px]',
-                      },
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-xs font-bold text-slate-455 uppercase tracking-wider',
-                        },
-                        'Fórmula de Classe:'
-                      ),
-                      el(
-                        'strong',
-                        { className: 'text-lg text-indigo-400 font-black' },
-                        formulaObj.pt
-                      ),
-
-                      charData.goldRollDetails &&
-                        el(
-                          'div',
-                          {
-                            className:
-                              'animate-scale-in text-[10px] text-slate-400 bg-slate-900 border border-slate-850 py-1.5 px-3 rounded-lg font-mono',
-                          },
-                          `Dados: ${charData.goldRollDetails}`
-                        ),
-
-                      el(
-                        'div',
-                        {
-                          className: 'flex flex-col items-center gap-1.5 mt-1',
-                        },
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-amber-400 text-3xl font-black font-mono tracking-wide',
-                          },
-                          `${charData.goldAmount || 0} PO`
-                        ),
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-[9px] text-slate-500 uppercase tracking-widest',
-                          },
-                          'Peças de Ouro (GP)'
-                        )
-                      ),
-
-                      el(
-                        'button',
-                        {
-                          onClick: handleRollGold,
-                          className:
-                            'py-2 px-5 bg-indigo-650 hover:bg-indigo-600 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-950/30 active:scale-95 flex items-center justify-center gap-1.5',
-                        },
-                        '🎲 Rolar Riqueza da Classe'
-                      )
-                    ),
-
-                    // Manual modifier
-                    el(
-                      'div',
-                      {
-                        className:
-                          'bg-slate-900/60 p-3 rounded-lg border border-slate-850 flex items-center justify-between',
-                      },
-                      el(
-                        'label',
-                        { className: 'text-xs font-bold text-slate-400' },
-                        'Ajustar Ouro Manualmente:'
-                      ),
-                      el('input', {
-                        type: 'number',
-                        min: 0,
-                        value: charData.goldAmount || 0,
-                        onChange: (e) =>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    className={
+                      'flex flex-col h-full justify-between animate-fade-in gap-4'
+                    }
+                  >
+                    <div>
+                      <h4 className={'text-sm font-bold text-amber-400 mb-0.5'}>
+                        {'💰 Rolar Fortuna Inicial'}
+                      </h4>
+                      <p
+                        className={'text-[10px] text-slate-400'}
+                      >{`Sua classe de prestígio (${classTitle}) possui a seguinte fórmula de riqueza:`}</p>
+                    </div>
+                    <div
+                      className={
+                        'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-center items-center text-center gap-3.5 min-h-[160px]'
+                      }
+                    >
+                      <span
+                        className={
+                          'text-xs font-bold text-slate-455 uppercase tracking-wider'
+                        }
+                      >
+                        {'Fórmula de Classe:'}
+                      </span>
+                      <strong className={'text-lg text-indigo-400 font-black'}>
+                        {formulaObj.pt}
+                      </strong>
+                      {charData.goldRollDetails && (
+                        <div
+                          className={
+                            'animate-scale-in text-[10px] text-slate-400 bg-slate-900 border border-slate-850 py-1.5 px-3 rounded-lg font-mono'
+                          }
+                        >{`Dados: ${charData.goldRollDetails}`}</div>
+                      )}
+                      <div
+                        className={'flex flex-col items-center gap-1.5 mt-1'}
+                      >
+                        <span
+                          className={
+                            'text-amber-400 text-3xl font-black font-mono tracking-wide'
+                          }
+                        >{`${charData.goldAmount || 0} PO`}</span>
+                        <span
+                          className={
+                            'text-[9px] text-slate-500 uppercase tracking-widest'
+                          }
+                        >
+                          {'Peças de Ouro (GP)'}
+                        </span>
+                      </div>
+                      <button
+                        onClick={handleRollGold}
+                        className={
+                          'py-2 px-5 bg-indigo-650 hover:bg-indigo-600 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-950/30 active:scale-95 flex items-center justify-center gap-1.5'
+                        }
+                      >
+                        {'🎲 Rolar Riqueza da Classe'}
+                      </button>
+                    </div>
+                    <div
+                      className={
+                        'bg-slate-900/60 p-3 rounded-lg border border-slate-850 flex items-center justify-between'
+                      }
+                    >
+                      <label className={'text-xs font-bold text-slate-400'}>
+                        {'Ajustar Ouro Manualmente:'}
+                      </label>
+                      <input
+                        type={'number'}
+                        min={0}
+                        value={charData.goldAmount || 0}
+                        onChange={(e) =>
                           setCharData((prev) => ({
                             ...prev,
                             goldAmount: parseInt(e.target.value) || 0,
-                          })),
-                        className:
-                          'w-24 bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-center text-white outline-none text-xs font-bold focus:border-indigo-500',
-                      })
-                    )
-                  )
-            )
-          )
+                          }))
+                        }
+                        className={
+                          'w-24 bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-center text-white outline-none text-xs font-bold focus:border-indigo-500'
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         );
       }
       case 7: {
@@ -5741,113 +5436,90 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             ? (selectedLevelSpells.length / limits.maxSpells) * 100
             : 0;
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            {
-              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
-            },
-            '7. Grimório de Magias'
-          ),
-
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[460px] overflow-hidden' },
-
-            // Coluna Esquerda: Listagem e Filtros (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between',
-              },
-
-              // Tabs de Nível
-              el(
-                'div',
-                {
-                  className:
-                    'flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar',
-                },
-                tabsToRender.map((t) =>
-                  el(
-                    'button',
-                    {
-                      key: t.id,
-                      onClick: () => setSpellLevelTab(t.id),
-                      className: `px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3
+              className={'text-xl font-black text-amber-500 mb-4 flex-shrink-0'}
+            >
+              {'7. Grimório de Magias'}
+            </h3>
+            <div
+              className={'ccw-step-cols flex gap-6 h-[460px] overflow-hidden'}
+            >
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between'
+                }
+              >
+                <div
+                  className={
+                    'flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar'
+                  }
+                >
+                  {tabsToRender.map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setSpellLevelTab(t.id)}
+                      className={`px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
                         spellLevelTab === t.id
                           ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
                           : 'text-slate-400 hover:text-slate-200'
-                      }`,
-                    },
-                    t.label
-                  )
-                )
-              ),
-
-              // Campo de Busca & Filtro de Escopo
-              el(
-                'div',
-                { className: 'flex-shrink-0 flex gap-2 mb-3' },
-                el('input', {
-                  type: 'text',
-                  placeholder: '🔎 Buscar magia pelo nome...',
-                  value: spellSearch,
-                  onChange: (e) => setSpellSearch(e.target.value),
-                  className:
-                    'flex-1 bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500',
-                }),
-
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex bg-slate-900 border border-slate-700 rounded-lg p-0.5',
-                  },
-                  el(
-                    'button',
-                    {
-                      onClick: () => setSpellScope('class'),
-                      className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                <div className={'flex-shrink-0 flex gap-2 mb-3'}>
+                  <input
+                    type={'text'}
+                    placeholder={'🔎 Buscar magia pelo nome...'}
+                    value={spellSearch}
+                    onChange={(e) => setSpellSearch(e.target.value)}
+                    className={
+                      'flex-1 bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500'
+                    }
+                  />
+                  <div
+                    className={
+                      'flex bg-slate-900 border border-slate-700 rounded-lg p-0.5'
+                    }
+                  >
+                    <button
+                      onClick={() => setSpellScope('class')}
+                      className={`px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
                         spellScope === 'class'
                           ? 'bg-amber-900/50 text-amber-400'
                           : 'text-slate-400'
-                      }`,
-                    },
-                    'Classe'
-                  ),
-                  el(
-                    'button',
-                    {
-                      onClick: () => setSpellScope('all'),
-                      className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
+                      }`}
+                    >
+                      {'Classe'}
+                    </button>
+                    <button
+                      onClick={() => setSpellScope('all')}
+                      className={`px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
                         spellScope === 'all'
                           ? 'bg-amber-900/50 text-amber-400'
                           : 'text-slate-400'
-                      }`,
-                    },
-                    'Geral'
-                  )
-                )
-              ),
-
-              // Lista de Cards de Magias
-              el(
-                'div',
-                {
-                  className:
-                    'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-2 mb-3 h-[250px]',
-                },
-                filteredSpells.length === 0
-                  ? el(
-                      'div',
-                      { className: 'text-center text-slate-500 text-xs py-8' },
-                      'Nenhuma magia encontrada neste círculo.'
-                    )
-                  : filteredSpells.map((sp) => {
+                      }`}
+                    >
+                      {'Geral'}
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className={
+                    'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-2 mb-3 h-[250px]'
+                  }
+                >
+                  {filteredSpells.length === 0 ? (
+                    <div className={'text-center text-slate-500 text-xs py-8'}>
+                      {'Nenhuma magia encontrada neste círculo.'}
+                    </div>
+                  ) : (
+                    filteredSpells.map((sp) => {
                       const ptName = SPELL_TRANSLATIONS[sp.id] || sp.name;
                       const isChecked = charData.spells.some(
                         (s) => s.id === sp.id
@@ -5855,324 +5527,271 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                       const schoolPt =
                         SCHOOL_TRANSLATIONS[sp.school] || sp.school;
 
-                      return el(
-                        'div',
-                        {
-                          key: sp.id,
-                          onClick: () => handleSpellToggle(sp),
-                          className: `flex items-center justify-between p-2.5 border-2 rounded-xl transition-all cursor-pointer select-none group ${
+                      return (
+                        <div
+                          key={sp.id}
+                          onClick={() => handleSpellToggle(sp)}
+                          className={`flex items-center justify-between p-2.5 border-2 rounded-xl transition-all cursor-pointer select-none group ${
                             isChecked
                               ? 'bg-amber-950/20 border-amber-500/80 shadow-sm'
                               : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
-                          }`,
-                        },
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex items-center gap-3 overflow-hidden flex-1',
-                          },
-                          el('input', {
-                            type: 'checkbox',
-                            checked: isChecked,
-                            readOnly: true,
-                            className: 'accent-amber-500 h-3.5 w-3.5',
-                          }),
-                          el(
-                            'div',
-                            {
-                              className:
-                                'flex flex-col overflow-hidden text-left',
-                            },
-                            el(
-                              'strong',
-                              {
-                                className: `text-xs font-bold leading-snug truncate ${isChecked ? 'text-amber-400' : 'text-white group-hover:text-amber-400'}`,
-                              },
-                              ptName
-                            ),
-                            el(
-                              'span',
-                              {
-                                className:
-                                  'text-[9px] text-slate-500 italic truncate',
-                              },
-                              sp.name
-                            )
-                          )
-                        ),
-                        el(
-                          'div',
-                          { className: 'flex items-center gap-2' },
-                          el(
-                            'span',
-                            {
-                              className: `px-1.5 py-0.5 rounded text-[8px] font-bold uppercase border ${getSchoolColor(sp.school)}`,
-                            },
-                            schoolPt
-                          ),
-                          el(
-                            'button',
-                            {
-                              onClick: (e) => {
+                          }`}
+                        >
+                          <div
+                            className={
+                              'flex items-center gap-3 overflow-hidden flex-1'
+                            }
+                          >
+                            <input
+                              type={'checkbox'}
+                              checked={isChecked}
+                              readOnly={true}
+                              className={'accent-amber-500 h-3.5 w-3.5'}
+                            />
+                            <div
+                              className={
+                                'flex flex-col overflow-hidden text-left'
+                              }
+                            >
+                              <strong
+                                className={`text-xs font-bold leading-snug truncate ${isChecked ? 'text-amber-400' : 'text-white group-hover:text-amber-400'}`}
+                              >
+                                {ptName}
+                              </strong>
+                              <span
+                                className={
+                                  'text-[9px] text-slate-500 italic truncate'
+                                }
+                              >
+                                {sp.name}
+                              </span>
+                            </div>
+                          </div>
+                          <div className={'flex items-center gap-2'}>
+                            <span
+                              className={`px-1.5 py-0.5 rounded text-[8px] font-bold uppercase border ${getSchoolColor(sp.school)}`}
+                            >
+                              {schoolPt}
+                            </span>
+                            <button
+                              onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedSpellPreview(sp);
-                              },
-                              className:
-                                'p-1 rounded bg-slate-800 border border-slate-750 hover:border-amber-500 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer',
-                            },
-                            '👁️'
-                          )
-                        )
+                              }}
+                              className={
+                                'p-1 rounded bg-slate-800 border border-slate-750 hover:border-amber-500 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer'
+                              }
+                            >
+                              {'👁️'}
+                            </button>
+                          </div>
+                        </div>
                       );
                     })
-              ),
-
-              // Alerta de Não Conjurador
-              !casterInfo &&
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex-shrink-0 text-[10px] bg-slate-900/80 text-slate-400 p-2.5 rounded-lg border border-slate-800',
-                  },
-                  "⚠️ Sua classe base não possui conjuração nativa. Use o escopo 'Geral' ou crie magias personalizadas para adivinhar truques de talentos."
-                )
-            ),
-
-            // Coluna Direita: Grimório de Magias Selecionadas & Calculadora de Stats (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full gap-4 overflow-hidden',
-              },
-
-              // Painel de Estatísticas de Conjuração
-              casterInfo
-                ? el(
-                    'div',
-                    { className: 'grid grid-cols-3 gap-2 flex-shrink-0' },
-                    el(
-                      'div',
-                      {
-                        className:
-                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
-                      },
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
-                        },
-                        `Habilidade`
-                      ),
-                      el(
-                        'strong',
-                        {
-                          className: 'text-amber-400 text-xs font-black block',
-                        },
-                        `${casterInfo.ability} (${casterInfo.abilityName})`
-                      ),
-                      el(
-                        'span',
-                        { className: 'text-[9px] text-slate-500 mt-0.5' },
-                        `${abilityScoreVal} (${abilityModifier >= 0 ? '+' : ''}${abilityModifier})`
-                      )
-                    ),
-                    el(
-                      'div',
-                      {
-                        className:
-                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
-                      },
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
-                        },
-                        'CD Magia'
-                      ),
-                      el(
-                        'strong',
-                        {
-                          className:
-                            'text-amber-500 text-sm font-black block leading-none',
-                        },
-                        spellSaveDC
-                      ),
-                      el(
-                        'span',
-                        { className: 'text-[8px] text-slate-500 mt-1' },
-                        `8 + ${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`
-                      )
-                    ),
-                    el(
-                      'div',
-                      {
-                        className:
-                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
-                      },
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
-                        },
-                        'Mod de Ataque'
-                      ),
-                      el(
-                        'strong',
-                        {
-                          className:
-                            'text-amber-500 text-sm font-black block leading-none',
-                        },
-                        `${spellAttackMod >= 0 ? '+' : ''}${spellAttackMod}`
-                      ),
-                      el(
-                        'span',
-                        { className: 'text-[8px] text-slate-500 mt-1' },
-                        `${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`
-                      )
-                    )
-                  )
-                : el(
-                    'div',
-                    {
-                      className:
-                        'bg-slate-800/20 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center h-[52px] flex-shrink-0',
-                    },
-                    'Ficha sem canalização mágica nativa.'
-                  ),
-
-              // Lista de Magias Escolhidas no Grimório com Indicadores de Limite
-              el(
-                'div',
+                  )}
+                </div>
                 {
-                  className:
-                    'flex-1 bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-col overflow-hidden',
-                },
-
-                // Gauges visual / Progress bars for spellbook slots
-                limits.isCaster &&
-                  el(
-                    'div',
-                    {
-                      className:
-                        'grid grid-cols-2 gap-3 mb-3 bg-slate-950/40 p-2.5 border border-slate-800/60 rounded-lg flex-shrink-0',
-                    },
-                    limits.maxCantrips > 0 &&
-                      el(
-                        'div',
-                        null,
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex justify-between text-[8px] font-bold uppercase tracking-wider',
-                          },
-                          el(
-                            'span',
-                            { className: 'text-slate-450' },
-                            'Truques Conhecidos'
-                          ),
-                          el(
-                            'span',
-                            {
-                              className:
-                                selectedCantrips.length >= limits.maxCantrips
-                                  ? 'text-emerald-400'
-                                  : 'text-amber-500',
-                            },
-                            `${selectedCantrips.length}/${limits.maxCantrips}`
-                          )
-                        ),
-                        el(
-                          'div',
-                          {
-                            className:
-                              'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1',
-                          },
-                          el('div', {
-                            className: `h-full rounded-full transition-all duration-300 ${selectedCantrips.length >= limits.maxCantrips ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
-                            style: { width: `${Math.min(100, cantripPct)}%` },
-                          })
-                        )
-                      ),
-                    limits.maxSpells > 0 &&
-                      el(
-                        'div',
-                        null,
-                        el(
-                          'div',
-                          {
-                            className:
-                              'flex justify-between text-[8px] font-bold uppercase tracking-wider',
-                          },
-                          el(
-                            'span',
-                            { className: 'text-slate-450' },
-                            'Magias Conhecidas'
-                          ),
-                          el(
-                            'span',
-                            {
-                              className:
-                                selectedLevelSpells.length >= limits.maxSpells
-                                  ? 'text-emerald-400'
-                                  : 'text-amber-500',
-                            },
-                            `${selectedLevelSpells.length}/${limits.maxSpells}`
-                          )
-                        ),
-                        el(
-                          'div',
-                          {
-                            className:
-                              'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1',
-                          },
-                          el('div', {
-                            className: `h-full rounded-full transition-all duration-300 ${selectedLevelSpells.length >= limits.maxSpells ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
-                            style: { width: `${Math.min(100, spellsPct)}%` },
-                          })
-                        )
-                      )
-                  ),
-
-                el(
-                  'h4',
-                  {
-                    className:
-                      'text-xs font-black text-amber-500 uppercase tracking-widest mb-2 flex-shrink-0 flex justify-between',
-                  },
-                  el('span', null, '📖 Magias Preparadas'),
-                  el(
-                    'span',
-                    { className: 'text-[10px] text-slate-400' },
-                    `${charData.spells.length} selecionadas`
+                  // Alerta de Não Conjurador
+                  !casterInfo && (
+                    <div
+                      className={
+                        'flex-shrink-0 text-[10px] bg-slate-900/80 text-slate-400 p-2.5 rounded-lg border border-slate-800'
+                      }
+                    >
+                      {
+                        "⚠️ Sua classe base não possui conjuração nativa. Use o escopo 'Geral' ou crie magias personalizadas para adivinhar truques de talentos."
+                      }
+                    </div>
                   )
-                ),
-
-                el(
-                  'div',
+                }
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full gap-4 overflow-hidden'
+                }
+              >
+                {
+                  // Painel de Estatísticas de Conjuração
+                  casterInfo ? (
+                    <div className={'grid grid-cols-3 gap-2 flex-shrink-0'}>
+                      <div
+                        className={
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle'
+                        }
+                      >
+                        <span
+                          className={
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5'
+                          }
+                        >{`Habilidade`}</span>
+                        <strong
+                          className={'text-amber-400 text-xs font-black block'}
+                        >{`${casterInfo.ability} (${casterInfo.abilityName})`}</strong>
+                        <span
+                          className={'text-[9px] text-slate-500 mt-0.5'}
+                        >{`${abilityScoreVal} (${abilityModifier >= 0 ? '+' : ''}${abilityModifier})`}</span>
+                      </div>
+                      <div
+                        className={
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle'
+                        }
+                      >
+                        <span
+                          className={
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5'
+                          }
+                        >
+                          {'CD Magia'}
+                        </span>
+                        <strong
+                          className={
+                            'text-amber-500 text-sm font-black block leading-none'
+                          }
+                        >
+                          {spellSaveDC}
+                        </strong>
+                        <span
+                          className={'text-[8px] text-slate-500 mt-1'}
+                        >{`8 + ${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`}</span>
+                      </div>
+                      <div
+                        className={
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle'
+                        }
+                      >
+                        <span
+                          className={
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5'
+                          }
+                        >
+                          {'Mod de Ataque'}
+                        </span>
+                        <strong
+                          className={
+                            'text-amber-500 text-sm font-black block leading-none'
+                          }
+                        >{`${spellAttackMod >= 0 ? '+' : ''}${spellAttackMod}`}</strong>
+                        <span
+                          className={'text-[8px] text-slate-500 mt-1'}
+                        >{`${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`}</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      className={
+                        'bg-slate-800/20 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center h-[52px] flex-shrink-0'
+                      }
+                    >
+                      {'Ficha sem canalização mágica nativa.'}
+                    </div>
+                  )
+                }
+                <div
+                  className={
+                    'flex-1 bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-col overflow-hidden'
+                  }
+                >
                   {
-                    className:
-                      'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-3',
-                  },
-                  charData.spells.length === 0
-                    ? el(
-                        'div',
-                        {
-                          className:
-                            'text-center text-slate-600 text-xs py-8 italic',
-                        },
-                        'Nenhuma magia selecionada no grimório.'
-                      )
-                    : el(
-                        'div',
-                        { className: 'flex flex-wrap gap-2 align-start' },
-                        charData.spells.map((s) => {
+                    // Gauges visual / Progress bars for spellbook slots
+                    limits.isCaster && (
+                      <div
+                        className={
+                          'grid grid-cols-2 gap-3 mb-3 bg-slate-950/40 p-2.5 border border-slate-800/60 rounded-lg flex-shrink-0'
+                        }
+                      >
+                        {limits.maxCantrips > 0 && (
+                          <div>
+                            <div
+                              className={
+                                'flex justify-between text-[8px] font-bold uppercase tracking-wider'
+                              }
+                            >
+                              <span className={'text-slate-450'}>
+                                {'Truques Conhecidos'}
+                              </span>
+                              <span
+                                className={
+                                  selectedCantrips.length >= limits.maxCantrips
+                                    ? 'text-emerald-400'
+                                    : 'text-amber-500'
+                                }
+                              >{`${selectedCantrips.length}/${limits.maxCantrips}`}</span>
+                            </div>
+                            <div
+                              className={
+                                'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1'
+                              }
+                            >
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ${selectedCantrips.length >= limits.maxCantrips ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`}
+                                style={{
+                                  width: `${Math.min(100, cantripPct)}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                        {limits.maxSpells > 0 && (
+                          <div>
+                            <div
+                              className={
+                                'flex justify-between text-[8px] font-bold uppercase tracking-wider'
+                              }
+                            >
+                              <span className={'text-slate-450'}>
+                                {'Magias Conhecidas'}
+                              </span>
+                              <span
+                                className={
+                                  selectedLevelSpells.length >= limits.maxSpells
+                                    ? 'text-emerald-400'
+                                    : 'text-amber-500'
+                                }
+                              >{`${selectedLevelSpells.length}/${limits.maxSpells}`}</span>
+                            </div>
+                            <div
+                              className={
+                                'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1'
+                              }
+                            >
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ${selectedLevelSpells.length >= limits.maxSpells ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`}
+                                style={{
+                                  width: `${Math.min(100, spellsPct)}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  }
+                  <h4
+                    className={
+                      'text-xs font-black text-amber-500 uppercase tracking-widest mb-2 flex-shrink-0 flex justify-between'
+                    }
+                  >
+                    <span>{'📖 Magias Preparadas'}</span>
+                    <span
+                      className={'text-[10px] text-slate-400'}
+                    >{`${charData.spells.length} selecionadas`}</span>
+                  </h4>
+                  <div
+                    className={
+                      'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-3'
+                    }
+                  >
+                    {charData.spells.length === 0 ? (
+                      <div
+                        className={
+                          'text-center text-slate-600 text-xs py-8 italic'
+                        }
+                      >
+                        {'Nenhuma magia selecionada no grimório.'}
+                      </div>
+                    ) : (
+                      <div className={'flex flex-wrap gap-2 align-start'}>
+                        {charData.spells.map((s) => {
                           const ptName = SPELL_TRANSLATIONS[s.id] || s.name;
                           const spellLvl = getSpellLevel(s);
                           const lvlBadge = s.isCustom
@@ -6181,244 +5800,209 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                               ? 'Truque'
                               : `${spellLvl}º`;
 
-                          return el(
-                            'div',
-                            {
-                              key: s.id,
-                              className:
-                                'inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700/60 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-300 animate-fade-in',
-                            },
-                            el(
-                              'span',
-                              {
-                                className:
-                                  'text-[9px] font-bold text-amber-500 uppercase bg-slate-950/80 px-1.5 py-0.5 rounded-full',
-                              },
-                              lvlBadge
-                            ),
-                            el(
-                              'span',
-                              { className: 'truncate max-w-[100px]' },
-                              ptName
-                            ),
-                            el(
-                              'button',
-                              {
-                                onClick: () =>
+                          return (
+                            <div
+                              key={s.id}
+                              className={
+                                'inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700/60 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-300 animate-fade-in'
+                              }
+                            >
+                              <span
+                                className={
+                                  'text-[9px] font-bold text-amber-500 uppercase bg-slate-950/80 px-1.5 py-0.5 rounded-full'
+                                }
+                              >
+                                {lvlBadge}
+                              </span>
+                              <span className={'truncate max-w-[100px]'}>
+                                {ptName}
+                              </span>
+                              <button
+                                onClick={() =>
                                   setCharData((prev) => ({
                                     ...prev,
                                     spells: prev.spells.filter(
                                       (sp) => sp.id !== s.id
                                     ),
-                                  })),
-                                className:
-                                  'text-[10px] text-red-500 hover:text-red-400 font-bold ml-1 cursor-pointer select-none',
-                              },
-                              '✕'
-                            )
+                                  }))
+                                }
+                                className={
+                                  'text-[10px] text-red-500 hover:text-red-400 font-bold ml-1 cursor-pointer select-none'
+                                }
+                              >
+                                {'✕'}
+                              </button>
+                            </div>
                           );
-                        })
-                      )
-                )
-              ),
-
-              // Formulário de Adicionar Magia Customizada (Homebrew)
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-800/40 border border-slate-750 rounded-xl p-3 flex-shrink-0',
-                },
-                el(
-                  'span',
-                  {
-                    className:
-                      'text-[9.5px] font-black text-indigo-400 uppercase tracking-wider block mb-2',
-                  },
-                  '🧙‍♂️ Criar Magia Homebrew (Personalizada)'
-                ),
-                el(
-                  'div',
-                  { className: 'flex gap-2' },
-                  el('input', {
-                    type: 'text',
-                    id: 'customSpellName',
-                    placeholder: 'Nome da magia customizada...',
-                    className:
-                      'flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500',
-                  }),
-                  el(
-                    'select',
-                    {
-                      id: 'customSpellCircle',
-                      className:
-                        'bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 outline-none focus:border-indigo-500',
-                    },
-                    el('option', { value: 'cantrip' }, 'Truque'),
-                    el('option', { value: '1' }, '1º Nível'),
-                    el('option', { value: '2' }, '2º Nível'),
-                    el('option', { value: '3' }, '3º Nível')
-                  ),
-                  el(
-                    'button',
-                    {
-                      onClick: handleAddCustomSpell,
-                      className:
-                        'px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black rounded-lg transition-colors cursor-pointer',
-                    },
-                    '+ Criar'
-                  )
-                )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                <div
+                  className={
+                    'bg-slate-800/40 border border-slate-750 rounded-xl p-3 flex-shrink-0'
+                  }
+                >
+                  <span
+                    className={
+                      'text-[9.5px] font-black text-indigo-400 uppercase tracking-wider block mb-2'
+                    }
+                  >
+                    {'🧙‍♂️ Criar Magia Homebrew (Personalizada)'}
+                  </span>
+                  <div className={'flex gap-2'}>
+                    <input
+                      type={'text'}
+                      id={'customSpellName'}
+                      placeholder={'Nome da magia customizada...'}
+                      className={
+                        'flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500'
+                      }
+                    />
+                    <select
+                      id={'customSpellCircle'}
+                      className={
+                        'bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 outline-none focus:border-indigo-500'
+                      }
+                    >
+                      <option value={'cantrip'}>{'Truque'}</option>
+                      <option value={'1'}>{'1º Nível'}</option>
+                      <option value={'2'}>{'2º Nível'}</option>
+                      <option value={'3'}>{'3º Nível'}</option>
+                    </select>
+                    <button
+                      onClick={handleAddCustomSpell}
+                      className={
+                        'px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black rounded-lg transition-colors cursor-pointer'
+                      }
+                    >
+                      {'+ Criar'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {
+              // Modal Glassmorphic de Detalhes da Magia
+              selectedSpellPreview && (
+                <div
+                  className={
+                    'fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex items-center justify-center animate-fade-in p-4'
+                  }
+                >
+                  <div
+                    className={
+                      'bg-slate-900/90 border border-slate-700 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative animate-scale-up'
+                    }
+                  >
+                    <button
+                      onClick={() => setSelectedSpellPreview(null)}
+                      className={
+                        'absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-black cursor-pointer bg-slate-800 hover:bg-slate-700 h-8 w-8 rounded-full flex items-center justify-center'
+                      }
+                    >
+                      {'✕'}
+                    </button>
+                    <div className={'flex items-start gap-4 mb-4 mt-2'}>
+                      <div className={'flex-1'}>
+                        <h4 className={'text-xl font-black text-amber-500'}>
+                          {SPELL_TRANSLATIONS[selectedSpellPreview.id] ||
+                            selectedSpellPreview.name}
+                        </h4>
+                        <span className={'text-xs text-slate-500 italic'}>
+                          {selectedSpellPreview.name}
+                        </span>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase border ${getSchoolColor(selectedSpellPreview.school)}`}
+                      >
+                        {SCHOOL_TRANSLATIONS[selectedSpellPreview.school] ||
+                          selectedSpellPreview.school}
+                      </span>
+                    </div>
+                    <div
+                      className={
+                        'grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl mb-4 text-center'
+                      }
+                    >
+                      <div>
+                        <span
+                          className={
+                            'text-[9px] text-slate-500 uppercase font-bold block'
+                          }
+                        >
+                          {'Conjuração'}
+                        </span>
+                        <span
+                          className={
+                            'text-[11px] text-slate-200 font-bold block mt-0.5'
+                          }
+                        >
+                          {selectedSpellPreview.castTime || '1 Ação'}
+                        </span>
+                      </div>
+                      <div>
+                        <span
+                          className={
+                            'text-[9px] text-slate-500 uppercase font-bold block'
+                          }
+                        >
+                          {'Alcance'}
+                        </span>
+                        <span
+                          className={
+                            'text-[11px] text-slate-200 font-bold block mt-0.5'
+                          }
+                        >
+                          {selectedSpellPreview.range || 'Pessoal'}
+                        </span>
+                      </div>
+                      <div>
+                        <span
+                          className={
+                            'text-[9px] text-slate-500 uppercase font-bold block'
+                          }
+                        >
+                          {'Duração'}
+                        </span>
+                        <span
+                          className={
+                            'text-[11px] text-slate-200 font-bold block mt-0.5'
+                          }
+                        >
+                          {selectedSpellPreview.duration || 'Instantânea'}
+                        </span>
+                      </div>
+                    </div>
+                    <div
+                      className={
+                        'bg-slate-950/40 p-4 rounded-xl border border-slate-800'
+                      }
+                    >
+                      <span
+                        className={
+                          'text-[10px] text-amber-500 font-black uppercase tracking-wider block mb-2'
+                        }
+                      >
+                        {'Descrição:'}
+                      </span>
+                      <div
+                        className={
+                          'text-slate-350 text-xs leading-relaxed overflow-y-auto pr-1 max-h-[180px] custom-scrollbar space-y-2'
+                        }
+                        dangerouslySetInnerHTML={{
+                          __html:
+                            selectedSpellPreview.desc ||
+                            'Nenhuma descrição detalhada disponível.',
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
               )
-            )
-          ),
-
-          // Modal Glassmorphic de Detalhes da Magia
-          selectedSpellPreview &&
-            el(
-              'div',
-              {
-                className:
-                  'fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex items-center justify-center animate-fade-in p-4',
-              },
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-900/90 border border-slate-700 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative animate-scale-up',
-                },
-                el(
-                  'button',
-                  {
-                    onClick: () => setSelectedSpellPreview(null),
-                    className:
-                      'absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-black cursor-pointer bg-slate-800 hover:bg-slate-700 h-8 w-8 rounded-full flex items-center justify-center',
-                  },
-                  '✕'
-                ),
-
-                el(
-                  'div',
-                  { className: 'flex items-start gap-4 mb-4 mt-2' },
-                  el(
-                    'div',
-                    { className: 'flex-1' },
-                    el(
-                      'h4',
-                      { className: 'text-xl font-black text-amber-500' },
-                      SPELL_TRANSLATIONS[selectedSpellPreview.id] ||
-                        selectedSpellPreview.name
-                    ),
-                    el(
-                      'span',
-                      { className: 'text-xs text-slate-500 italic' },
-                      selectedSpellPreview.name
-                    )
-                  ),
-                  el(
-                    'span',
-                    {
-                      className: `px-2 py-0.5 rounded text-[9px] font-bold uppercase border ${getSchoolColor(selectedSpellPreview.school)}`,
-                    },
-                    SCHOOL_TRANSLATIONS[selectedSpellPreview.school] ||
-                      selectedSpellPreview.school
-                  )
-                ),
-
-                el(
-                  'div',
-                  {
-                    className:
-                      'grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl mb-4 text-center',
-                  },
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase font-bold block',
-                      },
-                      'Conjuração'
-                    ),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[11px] text-slate-200 font-bold block mt-0.5',
-                      },
-                      selectedSpellPreview.castTime || '1 Ação'
-                    )
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase font-bold block',
-                      },
-                      'Alcance'
-                    ),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[11px] text-slate-200 font-bold block mt-0.5',
-                      },
-                      selectedSpellPreview.range || 'Pessoal'
-                    )
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase font-bold block',
-                      },
-                      'Duração'
-                    ),
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[11px] text-slate-200 font-bold block mt-0.5',
-                      },
-                      selectedSpellPreview.duration || 'Instantânea'
-                    )
-                  )
-                ),
-
-                el(
-                  'div',
-                  {
-                    className:
-                      'bg-slate-950/40 p-4 rounded-xl border border-slate-800',
-                  },
-                  el(
-                    'span',
-                    {
-                      className:
-                        'text-[10px] text-amber-500 font-black uppercase tracking-wider block mb-2',
-                    },
-                    'Descrição:'
-                  ),
-                  el('div', {
-                    className:
-                      'text-slate-350 text-xs leading-relaxed overflow-y-auto pr-1 max-h-[180px] custom-scrollbar space-y-2',
-                    dangerouslySetInnerHTML: {
-                      __html:
-                        selectedSpellPreview.desc ||
-                        'Nenhuma descrição detalhada disponível.',
-                    },
-                  })
-                )
-              )
-            )
+            }
+          </div>
         );
       }
       case 8: {
@@ -6513,493 +6097,400 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           CAR: 'CAR',
         };
 
-        return el(
-          'div',
-          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
-          el(
-            'h3',
-            {
-              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
-            },
-            '8. Identidade e Conclusão'
-          ),
-
-          el(
-            'div',
-            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
-
-            // Coluna Esquerda: Nome, Tendência, Avatar (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4',
-              },
-
-              // Nome
-              el(
-                'div',
-                { className: 'flex flex-col gap-3 flex-shrink-0' },
-                el(
-                  'div',
-                  null,
-                  el(
-                    'label',
-                    {
-                      className:
-                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
-                    },
-                    'Nome do Personagem'
-                  ),
-                  el('input', {
-                    value: charData.identity.name || '',
-                    onChange: (e) => handleSetName(e.target.value),
-                    placeholder: 'Ex: Geralt de Rívia',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold mb-2',
-                  }),
-                  el(
-                    'label',
-                    {
-                      className:
-                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
-                    },
-                    'Nome do Jogador'
-                  ),
-                  el('input', {
-                    value: charData.identity.playerName || '',
-                    onChange: (e) =>
-                      setCharData((prev) => ({
-                        ...prev,
-                        identity: {
-                          ...prev.identity,
-                          playerName: e.target.value,
-                        },
-                      })),
-                    placeholder: 'Seu nome',
-                    className:
-                      'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold',
-                  })
-                )
-              ),
-
-              // Tendência (Alinhamento Grid)
-              el(
-                'div',
-                { className: 'flex flex-col gap-1.5 flex-shrink-0' },
-                el(
-                  'label',
-                  {
-                    className:
-                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
-                  },
-                  'Tendência (Alinhamento)'
-                ),
-                el(
-                  'div',
-                  {
-                    className:
-                      'grid grid-cols-3 gap-1.5 bg-slate-950/45 p-2 border border-slate-800/80 rounded-xl',
-                  },
-                  [
-                    { id: 'LB', name: 'Leal/Bom', desc: 'LB' },
-                    { id: 'NB', name: 'Neutro/Bom', desc: 'NB' },
-                    { id: 'CB', name: 'Caótico/Bom', desc: 'CB' },
-                    { id: 'LN', name: 'Leal/Neutro', desc: 'LN' },
-                    { id: 'N', name: 'Neutro Abs.', desc: 'N' },
-                    { id: 'CN', name: 'Caótico/Neutro', desc: 'CN' },
-                    { id: 'LM', name: 'Leal/Mau', desc: 'LM' },
-                    { id: 'NM', name: 'Neutro/Mau', desc: 'NM' },
-                    { id: 'CM', name: 'Caótico/Mau', desc: 'CM' },
-                  ].map((al) => {
-                    const isSelected =
-                      charData.identity.alignment === al.id ||
-                      (!charData.identity.alignment && al.id === 'N');
-                    return el(
-                      'button',
-                      {
-                        key: al.id,
-                        onClick: () => handleSetAlignment(al.id),
-                        className: `flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all cursor-pointer select-none active:scale-95 ${
-                          isSelected
-                            ? 'bg-amber-900/40 border-amber-500 text-amber-400 shadow-md shadow-amber-950/30'
-                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-350'
-                        }`,
-                      },
-                      el(
-                        'strong',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase tracking-tighter',
-                        },
-                        al.desc
-                      ),
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[7.5px] leading-tight mt-0.5 whitespace-nowrap block',
-                        },
-                        al.name
-                      )
-                    );
-                  })
-                )
-              ),
-
-              // Avatar list
-              el(
-                'div',
-                { className: 'flex flex-col flex-1 min-h-[140px]' },
-                el(
-                  'label',
-                  {
-                    className:
-                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2',
-                  },
-                  'Escolha um Retrato ou Insira uma URL'
-                ),
-
-                el(
-                  'div',
-                  { className: 'grid grid-cols-6 gap-2 mb-3' },
-                  AVATARS.map((av) =>
-                    el(
-                      'button',
-                      {
-                        key: av.id,
-                        onClick: () => handleSetAvatar(av.url),
-                        className: `relative rounded-lg overflow-hidden h-11 border-2 transition-all cursor-pointer ${
+        return (
+          <div
+            className={'text-slate-300 animate-fade-in h-full flex flex-col'}
+          >
+            <h3
+              className={'text-xl font-black text-amber-500 mb-4 flex-shrink-0'}
+            >
+              {'8. Identidade e Conclusão'}
+            </h3>
+            <div
+              className={'ccw-step-cols flex gap-6 h-[400px] overflow-hidden'}
+            >
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4'
+                }
+              >
+                <div className={'flex flex-col gap-3 flex-shrink-0'}>
+                  <div>
+                    <label
+                      className={
+                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1'
+                      }
+                    >
+                      {'Nome do Personagem'}
+                    </label>
+                    <input
+                      value={charData.identity.name || ''}
+                      onChange={(e) => handleSetName(e.target.value)}
+                      placeholder={'Ex: Geralt de Rívia'}
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold mb-2'
+                      }
+                    />
+                    <label
+                      className={
+                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1'
+                      }
+                    >
+                      {'Nome do Jogador'}
+                    </label>
+                    <input
+                      value={charData.identity.playerName || ''}
+                      onChange={(e) =>
+                        setCharData((prev) => ({
+                          ...prev,
+                          identity: {
+                            ...prev.identity,
+                            playerName: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder={'Seu nome'}
+                      className={
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold'
+                      }
+                    />
+                  </div>
+                </div>
+                <div className={'flex flex-col gap-1.5 flex-shrink-0'}>
+                  <label
+                    className={
+                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1'
+                    }
+                  >
+                    {'Tendência (Alinhamento)'}
+                  </label>
+                  <div
+                    className={
+                      'grid grid-cols-3 gap-1.5 bg-slate-950/45 p-2 border border-slate-800/80 rounded-xl'
+                    }
+                  >
+                    {[
+                      { id: 'LB', name: 'Leal/Bom', desc: 'LB' },
+                      { id: 'NB', name: 'Neutro/Bom', desc: 'NB' },
+                      { id: 'CB', name: 'Caótico/Bom', desc: 'CB' },
+                      { id: 'LN', name: 'Leal/Neutro', desc: 'LN' },
+                      { id: 'N', name: 'Neutro Abs.', desc: 'N' },
+                      { id: 'CN', name: 'Caótico/Neutro', desc: 'CN' },
+                      { id: 'LM', name: 'Leal/Mau', desc: 'LM' },
+                      { id: 'NM', name: 'Neutro/Mau', desc: 'NM' },
+                      { id: 'CM', name: 'Caótico/Mau', desc: 'CM' },
+                    ].map((al) => {
+                      const isSelected =
+                        charData.identity.alignment === al.id ||
+                        (!charData.identity.alignment && al.id === 'N');
+                      return (
+                        <button
+                          key={al.id}
+                          onClick={() => handleSetAlignment(al.id)}
+                          className={`flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all cursor-pointer select-none active:scale-95 ${
+                            isSelected
+                              ? 'bg-amber-900/40 border-amber-500 text-amber-400 shadow-md shadow-amber-950/30'
+                              : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-350'
+                          }`}
+                        >
+                          <strong
+                            className={
+                              'text-[9px] font-black uppercase tracking-tighter'
+                            }
+                          >
+                            {al.desc}
+                          </strong>
+                          <span
+                            className={
+                              'text-[7.5px] leading-tight mt-0.5 whitespace-nowrap block'
+                            }
+                          >
+                            {al.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div className={'flex flex-col flex-1 min-h-[140px]'}>
+                  <label
+                    className={
+                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2'
+                    }
+                  >
+                    {'Escolha um Retrato ou Insira uma URL'}
+                  </label>
+                  <div className={'grid grid-cols-6 gap-2 mb-3'}>
+                    {AVATARS.map((av) => (
+                      <button
+                        key={av.id}
+                        onClick={() => handleSetAvatar(av.url)}
+                        className={`relative rounded-lg overflow-hidden h-11 border-2 transition-all cursor-pointer ${
                           charData.identity.avatarUrl === av.url
                             ? 'border-amber-500 scale-105 shadow-md shadow-amber-950/40'
                             : 'border-slate-800 hover:border-slate-600'
-                        }`,
-                      },
-                      el('img', {
-                        src: av.url,
-                        className: 'w-full h-full object-cover',
-                      }),
-                      el(
-                        'span',
-                        {
-                          className:
-                            'absolute bottom-0 inset-x-0 bg-slate-950/80 text-[7px] text-slate-300 truncate text-center py-0.5',
-                        },
-                        av.name
-                      )
-                    )
-                  )
-                ),
-
-                el('input', {
-                  type: 'text',
-                  value: charData.identity.avatarUrl || '',
-                  onChange: (e) => handleSetAvatar(e.target.value),
-                  placeholder:
-                    'Ou cole uma URL personalizada de imagem aqui...',
-                  className:
-                    'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-[10px] text-slate-350 outline-none focus:border-amber-500',
-                })
-              )
-            ),
-
-            // Coluna Direita: Character Dossier Summary Card (50%)
-            el(
-              'div',
-              {
-                className:
-                  'ccw-col-half ccw-fixed-height w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative',
-              },
-
-              // Parchment seal aesthetic in the top corner
-              el(
-                'div',
-                {
-                  className:
-                    'absolute top-2 right-2 text-2xl select-none opacity-20',
-                },
-                '📜'
-              ),
-
-              // Header do dossiê
-              el(
-                'div',
-                {
-                  className:
-                    'flex gap-3 items-center border-b border-slate-800 pb-3 flex-shrink-0',
-                },
-                el(
-                  'div',
-                  {
-                    className:
-                      'w-12 h-12 rounded-full overflow-hidden border border-amber-500/80 bg-slate-950 flex-shrink-0 flex items-center justify-center',
-                  },
-                  charData.identity.avatarUrl
-                    ? el('img', {
-                        src: charData.identity.avatarUrl,
-                        className: 'w-full h-full object-cover',
-                      })
-                    : el('span', { className: 'text-xl' }, '🎭')
-                ),
-                el(
-                  'div',
-                  { className: 'flex-1 overflow-hidden' },
-                  el(
-                    'h4',
+                        }`}
+                      >
+                        <img
+                          src={av.url}
+                          className={'w-full h-full object-cover'}
+                        />
+                        <span
+                          className={
+                            'absolute bottom-0 inset-x-0 bg-slate-950/80 text-[7px] text-slate-300 truncate text-center py-0.5'
+                          }
+                        >
+                          {av.name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type={'text'}
+                    value={charData.identity.avatarUrl || ''}
+                    onChange={(e) => handleSetAvatar(e.target.value)}
+                    placeholder={
+                      'Ou cole uma URL personalizada de imagem aqui...'
+                    }
+                    className={
+                      'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-[10px] text-slate-350 outline-none focus:border-amber-500'
+                    }
+                  />
+                </div>
+              </div>
+              <div
+                className={
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative'
+                }
+              >
+                <div
+                  className={
+                    'absolute top-2 right-2 text-2xl select-none opacity-20'
+                  }
+                >
+                  {'📜'}
+                </div>
+                <div
+                  className={
+                    'flex gap-3 items-center border-b border-slate-800 pb-3 flex-shrink-0'
+                  }
+                >
+                  <div
+                    className={
+                      'w-12 h-12 rounded-full overflow-hidden border border-amber-500/80 bg-slate-950 flex-shrink-0 flex items-center justify-center'
+                    }
+                  >
+                    {charData.identity.avatarUrl ? (
+                      <img
+                        src={charData.identity.avatarUrl}
+                        className={'w-full h-full object-cover'}
+                      />
+                    ) : (
+                      <span className={'text-xl'}>{'🎭'}</span>
+                    )}
+                  </div>
+                  <div className={'flex-1 overflow-hidden'}>
+                    <h4
+                      className={
+                        'text-sm font-black text-amber-400 truncate leading-tight'
+                      }
+                    >
+                      {charData.identity.name || 'Herói Sem Nome'}
+                    </h4>
+                    <div
+                      className={'flex items-center gap-2 mt-1 leading-none'}
+                    >
+                      <span
+                        className={
+                          'text-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-400 px-1.5 py-0.5 rounded font-black uppercase tracking-wider'
+                        }
+                      >
+                        {ALIGNMENT_LABELS[charData.identity.alignment] ||
+                          'Neutro Absoluto'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className={
+                    'flex-1 overflow-y-auto py-2 custom-scrollbar space-y-2 text-xs'
+                  }
+                >
+                  <div className={'grid grid-cols-2 gap-2'}>
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold'
+                        }
+                      >
+                        {'Linhagem'}
+                      </span>
+                      <strong className={'text-slate-200'}>{raceName}</strong>
+                    </div>
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold'
+                        }
+                      >
+                        {'Classe & Nível'}
+                      </span>
+                      <strong
+                        className={'text-slate-200'}
+                      >{`${className} Nível ${charData.level}`}</strong>
+                    </div>
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold'
+                        }
+                      >
+                        {'Antecedente'}
+                      </span>
+                      <strong className={'text-slate-200'}>{bgName}</strong>
+                    </div>
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold'
+                        }
+                      >
+                        {'Pontos de Vida (HP)'}
+                      </span>
+                      <strong
+                        className={'text-slate-250 font-bold'}
+                      >{`${charData.hp} HP`}</strong>
+                    </div>
+                  </div>
+                  <div className={'border-t border-slate-850 pt-2'}>
+                    <span
+                      className={
+                        'text-[9px] text-slate-500 uppercase block font-bold mb-1.5'
+                      }
+                    >
+                      {'Valores de Atributos (Total c/ Bônus)'}
+                    </span>
+                    <div className={'grid grid-cols-6 gap-1'}>
+                      {Object.entries(charData.abilityScores).map(
+                        ([key, val]) => {
+                          const bonus = charData.abilityBonuses?.[key] || 0;
+                          const totalVal = val + bonus;
+                          const mod = Math.floor((totalVal - 10) / 2);
+                          return (
+                            <div
+                              key={key}
+                              className={`bg-slate-900 border ${bonus > 0 ? 'border-amber-500/50 shadow-sm shadow-amber-500/5' : 'border-slate-800'} rounded p-1 text-center`}
+                            >
+                              <span
+                                className={
+                                  'text-[7.5px] text-slate-500 font-bold block'
+                                }
+                              >
+                                {ATTR_LABELS[key] || key}
+                              </span>
+                              <strong
+                                className={'text-slate-200 text-[10px] block'}
+                              >
+                                {totalVal}
+                              </strong>
+                              <span
+                                className={`text-[8px] ${bonus > 0 ? 'text-amber-400 font-black' : 'text-slate-400'} block`}
+                              >{`${mod >= 0 ? '+' : ''}${mod}`}</span>
+                            </div>
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+                  <div
+                    className={
+                      'border-t border-slate-850 pt-2 grid grid-cols-2 gap-3'
+                    }
+                  >
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5'
+                        }
+                      >
+                        {'Perícias Treinadas'}
+                      </span>
+                      <div
+                        className={
+                          'text-[9.5px] text-slate-400 space-y-0.5 truncate max-h-[50px] overflow-hidden'
+                        }
+                      >
+                        {charData.skills.length === 0
+                          ? 'Nenhuma perícia.'
+                          : charData.skills
+                              .map((sk) => translateSkill(sk))
+                              .join(', ')}
+                      </div>
+                    </div>
+                    <div>
+                      <span
+                        className={
+                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5'
+                        }
+                      >
+                        {'Equipamento & Magias'}
+                      </span>
+                      <div
+                        className={'text-[9.5px] text-slate-400 leading-tight'}
+                      >
+                        <span className={'block truncate'}>
+                          {charData.equipmentChoice === 'pack'
+                            ? '🎒 Mochila Padrão'
+                            : `💰 Riqueza: ${charData.goldAmount || 0} PO`}
+                        </span>
+                        <span
+                          className={'block mt-0.5 text-amber-500/80 font-bold'}
+                        >{`🔮 ${charData.spells.length} magias preparadas`}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  className={
+                    'bg-slate-950/60 p-2.5 rounded-lg border border-slate-850 text-center flex-shrink-0'
+                  }
+                >
+                  <span
+                    className={'text-[9px] text-slate-400 leading-tight block'}
+                  >
                     {
-                      className:
-                        'text-sm font-black text-amber-400 truncate leading-tight',
-                    },
-                    charData.identity.name || 'Herói Sem Nome'
-                  ),
-                  el(
-                    'div',
-                    { className: 'flex items-center gap-2 mt-1 leading-none' },
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-400 px-1.5 py-0.5 rounded font-black uppercase tracking-wider',
-                      },
-                      ALIGNMENT_LABELS[charData.identity.alignment] ||
-                        'Neutro Absoluto'
-                    )
-                  )
-                )
-              ),
-
-              // Corpo do dossiê
-              el(
-                'div',
-                {
-                  className:
-                    'flex-1 overflow-y-auto py-2 custom-scrollbar space-y-2 text-xs',
-                },
-                el(
-                  'div',
-                  { className: 'grid grid-cols-2 gap-2' },
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold',
-                      },
-                      'Linhagem'
-                    ),
-                    el('strong', { className: 'text-slate-200' }, raceName)
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold',
-                      },
-                      'Classe & Nível'
-                    ),
-                    el(
-                      'strong',
-                      { className: 'text-slate-200' },
-                      `${className} Nível ${charData.level}`
-                    )
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold',
-                      },
-                      'Antecedente'
-                    ),
-                    el('strong', { className: 'text-slate-200' }, bgName)
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold',
-                      },
-                      'Pontos de Vida (HP)'
-                    ),
-                    el(
-                      'strong',
-                      { className: 'text-slate-250 font-bold' },
-                      `${charData.hp} HP`
-                    )
-                  )
-                ),
-
-                // Atributos Grid
-                el(
-                  'div',
-                  { className: 'border-t border-slate-850 pt-2' },
-                  el(
-                    'span',
-                    {
-                      className:
-                        'text-[9px] text-slate-500 uppercase block font-bold mb-1.5',
-                    },
-                    'Valores de Atributos (Total c/ Bônus)'
-                  ),
-                  el(
-                    'div',
-                    { className: 'grid grid-cols-6 gap-1' },
-                    Object.entries(charData.abilityScores).map(([key, val]) => {
-                      const bonus = charData.abilityBonuses?.[key] || 0;
-                      const totalVal = val + bonus;
-                      const mod = Math.floor((totalVal - 10) / 2);
-                      return el(
-                        'div',
-                        {
-                          key: key,
-                          className: `bg-slate-900 border ${bonus > 0 ? 'border-amber-500/50 shadow-sm shadow-amber-500/5' : 'border-slate-800'} rounded p-1 text-center`,
-                        },
-                        el(
-                          'span',
-                          {
-                            className:
-                              'text-[7.5px] text-slate-500 font-bold block',
-                          },
-                          ATTR_LABELS[key] || key
-                        ),
-                        el(
-                          'strong',
-                          { className: 'text-slate-200 text-[10px] block' },
-                          totalVal
-                        ),
-                        el(
-                          'span',
-                          {
-                            className: `text-[8px] ${bonus > 0 ? 'text-amber-400 font-black' : 'text-slate-400'} block`,
-                          },
-                          `${mod >= 0 ? '+' : ''}${mod}`
-                        )
-                      );
-                    })
-                  )
-                ),
-
-                // Perícias & Magias
-                el(
-                  'div',
-                  {
-                    className:
-                      'border-t border-slate-850 pt-2 grid grid-cols-2 gap-3',
-                  },
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5',
-                      },
-                      'Perícias Treinadas'
-                    ),
-                    el(
-                      'div',
-                      {
-                        className:
-                          'text-[9.5px] text-slate-400 space-y-0.5 truncate max-h-[50px] overflow-hidden',
-                      },
-                      charData.skills.length === 0
-                        ? 'Nenhuma perícia.'
-                        : charData.skills
-                            .map((sk) => translateSkill(sk))
-                            .join(', ')
-                    )
-                  ),
-                  el(
-                    'div',
-                    null,
-                    el(
-                      'span',
-                      {
-                        className:
-                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5',
-                      },
-                      'Equipamento & Magias'
-                    ),
-                    el(
-                      'div',
-                      {
-                        className: 'text-[9.5px] text-slate-400 leading-tight',
-                      },
-                      el(
-                        'span',
-                        { className: 'block truncate' },
-                        charData.equipmentChoice === 'pack'
-                          ? '🎒 Mochila Padrão'
-                          : `💰 Riqueza: ${charData.goldAmount || 0} PO`
-                      ),
-                      el(
-                        'span',
-                        {
-                          className: 'block mt-0.5 text-amber-500/80 font-bold',
-                        },
-                        `🔮 ${charData.spells.length} magias preparadas`
-                      )
-                    )
-                  )
-                )
-              ),
-
-              // Rodapé: Parabéns / Instruções
-              el(
-                'div',
-                {
-                  className:
-                    'bg-slate-950/60 p-2.5 rounded-lg border border-slate-850 text-center flex-shrink-0',
-                },
-                el(
-                  'span',
-                  {
-                    className: 'text-[9px] text-slate-400 leading-tight block',
-                  },
-                  'Tudo pronto! Clique no botão de forjar abaixo para materializar seu aventureiro na mesa de RPG.'
-                )
-              )
-            )
-          )
+                      'Tudo pronto! Clique no botão de forjar abaixo para materializar seu aventureiro na mesa de RPG.'
+                    }
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
         );
       }
       case 9: {
         const finalSheet = buildSheetData();
-        const reviewItem = (label, value) =>
-          el(
-            'div',
-            { key: label, className: 'ccw-review-item' },
-            el('span', null, label),
-            el('strong', null, value || '—')
-          );
-        const reviewCard = (title, content) =>
-          el(
-            'section',
-            { key: title, className: 'ccw-review-card' },
-            el('h4', null, title),
-            content
-          );
+        const reviewItem = (label, value) => (
+          <div key={label} className={'ccw-review-item'}>
+            <span>{label}</span>
+            <strong>{value || '—'}</strong>
+          </div>
+        );
+        const reviewCard = (title, content) => (
+          <section key={title} className={'ccw-review-card'}>
+            <h4>{title}</h4>
+            {content}
+          </section>
+        );
         const abilityItems = Object.entries(finalSheet.atributos).map(
           ([ability, score]) => {
             const modifier = Math.floor((Number(score) - 10) / 2);
-            return el(
-              'div',
-              { key: ability, className: 'ccw-review-ability' },
-              el('span', null, ability),
-              el('strong', null, score),
-              el('small', null, `${modifier >= 0 ? '+' : ''}${modifier}`)
+            return (
+              <div key={ability} className={'ccw-review-ability'}>
+                <span>{ability}</span>
+                <strong>{score}</strong>
+                <small>{`${modifier >= 0 ? '+' : ''}${modifier}`}</small>
+              </div>
             );
           }
         );
@@ -7010,105 +6501,133 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           ['Defeitos', charData.flaws],
         ];
 
-        return el('div', { className: 'ccw-review animate-fade-in' }, [
-          el('div', { className: 'ccw-review-hero', key: 'hero' }, [
-            el(
-              'div',
-              { className: 'ccw-review-avatar', key: 'avatar' },
-              charData.identity.avatarUrl
-                ? el('img', {
-                    src: charData.identity.avatarUrl,
-                    alt: `Retrato de ${charData.identity.name || 'personagem'}`,
-                  })
-                : '🎭'
-            ),
-            el('div', { className: 'min-w-0', key: 'identity' }, [
-              el('p', { className: 'ccw-review-eyebrow', key: 'eyebrow' }, [
-                'Revisão final',
-                el('span', { key: 'alignment' }, finalSheet.info.Alinhamento),
-              ]),
-              el(
-                'h3',
-                { className: 'ccw-review-name', key: 'name' },
-                finalSheet.info['Nome do Personagem']
-              ),
-              el(
-                'p',
-                { className: 'ccw-review-subtitle', key: 'subtitle' },
-                `${finalSheet.info.Classe} · ${finalSheet.info.Raça} · Nível ${finalSheet.info.Nivel}`
-              ),
-            ]),
-          ]),
-          el('div', { className: 'ccw-review-grid', key: 'grid' }, [
-            reviewCard(
-              'Identidade',
-              el('div', { className: 'ccw-review-items' }, [
-                reviewItem('Jogador', charData.identity.playerName),
-                reviewItem('Gênero', finalSheet.info.Gênero),
-                reviewItem('Cor da pele', finalSheet.info['Cor da pele']),
-                reviewItem('Antecedente', finalSheet.info.Antecedente),
-                reviewItem('Tendência', finalSheet.info.Alinhamento),
-                reviewItem('Deslocamento', finalSheet.info.Deslocamento),
-              ])
-            ),
-            reviewCard(
-              'Atributos',
-              el('div', { className: 'ccw-review-abilities' }, abilityItems)
-            ),
-            reviewCard(
-              'Combate',
-              el('div', { className: 'ccw-review-items' }, [
-                reviewItem(
-                  'Pontos de vida',
-                  `${finalSheet.recursos['PV Máximo']} PV`
-                ),
-                reviewItem('Classe de armadura', finalSheet.recursos.CA),
-                reviewItem('Iniciativa', finalSheet.recursos.Iniciativa),
-                reviewItem('Nível', finalSheet.info.Nivel),
-              ])
-            ),
-            reviewCard(
-              'Perícias treinadas',
-              el(
-                'p',
-                { className: 'ccw-review-copy' },
-                charData.skills.length
-                  ? charData.skills
-                      .map((skill) => translateSkill(skill))
-                      .join(', ')
-                  : 'Nenhuma perícia selecionada.'
-              )
-            ),
-            reviewCard(
-              'Equipamento e magias',
-              el('div', { className: 'ccw-review-items' }, [
-                reviewItem('Equipamento', finalSheet.outros.Equipamento),
-                reviewItem('Ouro', `${finalSheet.outros.PO} PO`),
-                reviewItem(
-                  'Magias',
-                  charData.spells.length
-                    ? charData.spells
-                        .map((spell) => spell.name || spell.id)
-                        .join(', ')
-                    : 'Nenhuma magia selecionada.'
-                ),
-              ])
-            ),
-            reviewCard(
-              'Personalidade',
-              el(
-                'div',
-                { className: 'ccw-review-items' },
-                characteristics.map(([label, value]) =>
-                  reviewItem(label, value?.trim())
-                )
-              )
-            ),
-          ]),
-        ]);
+        return (
+          <div className={'ccw-review animate-fade-in'}>
+            {[
+              <div className={'ccw-review-hero'} key={'hero'}>
+                {[
+                  <div className={'ccw-review-avatar'} key={'avatar'}>
+                    {charData.identity.avatarUrl ? (
+                      <img
+                        src={charData.identity.avatarUrl}
+                        alt={`Retrato de ${charData.identity.name || 'personagem'}`}
+                      />
+                    ) : (
+                      '🎭'
+                    )}
+                  </div>,
+                  <div className={'min-w-0'} key={'identity'}>
+                    {[
+                      <p className={'ccw-review-eyebrow'} key={'eyebrow'}>
+                        {[
+                          'Revisão final',
+                          <span key={'alignment'}>
+                            {finalSheet.info.Alinhamento}
+                          </span>,
+                        ]}
+                      </p>,
+                      <h3 className={'ccw-review-name'} key={'name'}>
+                        {finalSheet.info['Nome do Personagem']}
+                      </h3>,
+                      <p
+                        className={'ccw-review-subtitle'}
+                        key={'subtitle'}
+                      >{`${finalSheet.info.Classe} · ${finalSheet.info.Raça} · Nível ${finalSheet.info.Nivel}`}</p>,
+                    ]}
+                  </div>,
+                ]}
+              </div>,
+              <div className={'ccw-review-grid'} key={'grid'}>
+                {[
+                  reviewCard(
+                    'Identidade',
+                    <div className={'ccw-review-items'}>
+                      {[
+                        reviewItem('Jogador', charData.identity.playerName),
+                        reviewItem('Gênero', finalSheet.info.Gênero),
+                        reviewItem(
+                          'Cor da pele',
+                          finalSheet.info['Cor da pele']
+                        ),
+                        reviewItem('Antecedente', finalSheet.info.Antecedente),
+                        reviewItem('Tendência', finalSheet.info.Alinhamento),
+                        reviewItem(
+                          'Deslocamento',
+                          finalSheet.info.Deslocamento
+                        ),
+                      ]}
+                    </div>
+                  ),
+                  reviewCard(
+                    'Atributos',
+                    <div className={'ccw-review-abilities'}>{abilityItems}</div>
+                  ),
+                  reviewCard(
+                    'Combate',
+                    <div className={'ccw-review-items'}>
+                      {[
+                        reviewItem(
+                          'Pontos de vida',
+                          `${finalSheet.recursos['PV Máximo']} PV`
+                        ),
+                        reviewItem(
+                          'Classe de armadura',
+                          finalSheet.recursos.CA
+                        ),
+                        reviewItem(
+                          'Iniciativa',
+                          finalSheet.recursos.Iniciativa
+                        ),
+                        reviewItem('Nível', finalSheet.info.Nivel),
+                      ]}
+                    </div>
+                  ),
+                  reviewCard(
+                    'Perícias treinadas',
+                    <p className={'ccw-review-copy'}>
+                      {charData.skills.length
+                        ? charData.skills
+                            .map((skill) => translateSkill(skill))
+                            .join(', ')
+                        : 'Nenhuma perícia selecionada.'}
+                    </p>
+                  ),
+                  reviewCard(
+                    'Equipamento e magias',
+                    <div className={'ccw-review-items'}>
+                      {[
+                        reviewItem(
+                          'Equipamento',
+                          finalSheet.outros.Equipamento
+                        ),
+                        reviewItem('Ouro', `${finalSheet.outros.PO} PO`),
+                        reviewItem(
+                          'Magias',
+                          charData.spells.length
+                            ? charData.spells
+                                .map((spell) => spell.name || spell.id)
+                                .join(', ')
+                            : 'Nenhuma magia selecionada.'
+                        ),
+                      ]}
+                    </div>
+                  ),
+                  reviewCard(
+                    'Personalidade',
+                    <div className={'ccw-review-items'}>
+                      {characteristics.map(([label, value]) =>
+                        reviewItem(label, value?.trim())
+                      )}
+                    </div>
+                  ),
+                ]}
+              </div>,
+            ]}
+          </div>
+        );
       }
       default:
-        return el('div', null, 'Em construção...');
+        return <div>{'Em construção...'}</div>;
     }
   };
 
@@ -7136,354 +6655,323 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     ? activeSteps.length
     : activeSteps.findIndex((step) => step.id === currentStep) + 1;
 
-  return el(
-    'div',
-    {
-      className:
-        'vtt-modal-overlay ccw-modal-overlay bg-slate-950/95 backdrop-blur-xl animate-fade-in overflow-hidden',
-    },
-    el(
-      'div',
-      {
-        id: 'ccw-root',
-        role: 'dialog',
-        'aria-modal': true,
-        'aria-labelledby': 'ccw-title',
-        className: 'bg-slate-950 flex flex-col z-50 overflow-hidden w-full',
-      },
-      // Header
-      el(
-        'header',
-        {
-          id: 'ccw-header',
-          className:
-            'bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0',
-        },
-        el(
-          'div',
-          { className: 'max-w-6xl mx-auto flex flex-col gap-4' },
-          el(
-            'div',
-            { className: 'flex justify-between items-center' },
-            el('div', { className: 'min-w-0' }, [
-              el(
-                'h2',
-                {
-                  id: 'ccw-title',
-                  className:
-                    'text-xl md:text-2xl font-black text-white uppercase italic tracking-tighter',
-                },
-                'Charactermancer ',
-                el('span', { className: 'text-amber-500' }, '5e')
-              ),
-              el(
-                'p',
-                {
-                  className:
-                    'mt-1 text-xs md:text-sm text-slate-400 font-semibold',
-                },
-                isReviewStep
-                  ? `Revisão final · ${activeSteps.length} etapas concluídas`
-                  : `Passo ${currentStepPosition} de ${activeSteps.length} · ${currentStepInfo?.title || 'Criação'}`
-              ),
-            ]),
-            el(
-              'button',
-              {
-                onClick: onClose,
-                className:
-                  'ccw-close-button min-h-11 min-w-11 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors font-bold',
-              },
-              '✖ Fechar'
-            )
-          ),
-          // Progress bar
-          (() => {
-            const currentStepIndex = activeSteps.findIndex(
-              (step) => step.id === currentStep
-            );
-            const progressWidth = isReviewStep
-              ? '100%'
-              : currentStepIndex >= 0
-                ? `${(currentStepIndex / (activeSteps.length - 1)) * 100}%`
-                : '0%';
-
-            return el(
-              'div',
-              {
-                className:
-                  'ccw-progress flex justify-between items-center relative',
-              },
-              [
-                el('div', {
-                  key: 'bg-bar',
-                  className:
-                    'absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-800 rounded-full z-0',
-                }),
-                el('div', {
-                  key: 'progress-bar',
-                  className:
-                    'absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-amber-500 rounded-full z-0 transition-all duration-500',
-                  style: { width: progressWidth },
-                }),
-                activeSteps.map((step) =>
-                  el(
-                    'div',
-                    {
-                      key: step.id,
-                      className: `ccw-stepper-circle relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
-                        currentStep === step.id
-                          ? 'bg-amber-500 border-amber-300 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
-                          : currentStep > step.id
-                            ? 'bg-slate-700 border-amber-500 text-amber-500'
-                            : 'bg-slate-900 border-slate-700 text-slate-500'
-                      }`,
-                    },
-                    [
-                      el(
-                        'span',
-                        { key: 'icon', className: 'ccw-step-icon text-lg' },
-                        isReviewStep || currentStep > step.id ? '✓' : step.icon
-                      ),
-                      el(
-                        'span',
-                        {
-                          key: 'title',
-                          className: `ccw-stepper-label absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}`,
-                        },
-                        step.title
-                      ),
-                    ]
-                  )
-                ),
-              ]
-            );
-          })()
-        )
-      ),
-      // Main area
-      el(
-        'main',
-        {
-          id: 'ccw-main',
-          className:
-            'flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden',
-        },
-        // Full-body SVG preview
-        el(
-          'aside',
-          {
-            className: 'ccw-preview-panel',
-            'aria-label': 'Prévia visual do personagem',
-          },
-          el('div', { className: 'ccw-preview-heading' }, [
-            el('div', { key: 'title' }, [
-              el(
-                'span',
-                { className: 'ccw-preview-eyebrow', key: 'eyebrow' },
-                'Montagem em tempo real'
-              ),
-              el(
-                'h3',
-                { className: 'ccw-preview-title', key: 'heading' },
-                'Prévia do aventureiro'
-              ),
-            ]),
-            el(
-              'span',
-              { className: 'ccw-preview-live', key: 'live' },
-              'AO VIVO'
-            ),
-          ]),
-          el(
-            'div',
-            { className: 'ccw-preview-stage' },
-            el(CharacterPreviewSvg, {
-              gender: charData.gender,
-              raceId: charData.race,
-              skinColor: charData.skinColor,
-              classId: charData.className,
-            })
-          ),
-          el('div', { className: 'ccw-preview-caption' }, [
-            el(
-              'strong',
-              { key: 'name' },
-              charData.identity.name || 'Aventureiro'
-            ),
-            el(
-              'span',
-              { key: 'details' },
-              `${charData.gender === 'female' ? 'Mulher' : 'Homem'} · ${
-                charData.race
-                  ? charData.race === 'custom'
-                    ? charData.customRaceName || 'Raça personalizada'
-                    : SRD.races[charData.race]?.name || 'Raça'
-                  : 'Raça'
-              } · ${
-                charData.className
-                  ? charData.className === 'custom'
-                    ? charData.customClassName || 'Classe personalizada'
-                    : SRD.classes[charData.className]?.name || 'Classe'
-                  : 'Classe'
-              }`
-            ),
-          ])
-        ),
-        // Current step form
-        el(
-          'section',
-          {
-            id: 'ccw-section',
-            className:
-              'flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto',
-          },
-          el(
-            'div',
-            { key: currentStep, className: 'ccw-step-content' },
-            renderStepContent()
-          )
-        )
-      ),
-      // Footer navigation
-      el(
-        'footer',
-        {
-          id: 'ccw-footer',
-          className: 'bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0',
-        },
-        el(
-          'div',
-          {
-            className: 'max-w-6xl mx-auto flex justify-between items-center',
-          },
-          el(
-            'button',
+  return (
+    <div
+      className={
+        'vtt-modal-overlay ccw-modal-overlay bg-slate-950/95 backdrop-blur-xl animate-fade-in overflow-hidden'
+      }
+    >
+      <div
+        id={'ccw-root'}
+        role={'dialog'}
+        aria-modal={true}
+        aria-labelledby={'ccw-title'}
+        className={'bg-slate-950 flex flex-col z-50 overflow-hidden w-full'}
+      >
+        <header
+          id={'ccw-header'}
+          className={
+            'bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0'
+          }
+        >
+          <div className={'max-w-6xl mx-auto flex flex-col gap-4'}>
+            <div className={'flex justify-between items-center'}>
+              <div className={'min-w-0'}>
+                {[
+                  <h2
+                    id={'ccw-title'}
+                    className={
+                      'text-xl md:text-2xl font-black text-white uppercase italic tracking-tighter'
+                    }
+                  >
+                    {'Charactermancer '}
+                    <span className={'text-amber-500'}>{'5e'}</span>
+                  </h2>,
+                  <p
+                    className={
+                      'mt-1 text-xs md:text-sm text-slate-400 font-semibold'
+                    }
+                  >
+                    {isReviewStep
+                      ? `Revisão final · ${activeSteps.length} etapas concluídas`
+                      : `Passo ${currentStepPosition} de ${activeSteps.length} · ${currentStepInfo?.title || 'Criação'}`}
+                  </p>,
+                ]}
+              </div>
+              <button
+                onClick={onClose}
+                className={
+                  'ccw-close-button min-h-11 min-w-11 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors font-bold'
+                }
+              >
+                {'✖ Fechar'}
+              </button>
+            </div>
             {
-              onClick: handlePrev,
-              disabled: currentStep === 0,
-              className:
-                'ccw-back-button px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all',
-            },
-            '← Voltar'
-          ),
-          currentStep < STEPS.length
-            ? el(
-                'button',
-                {
-                  onClick: () => {
-                    if (canAdvance(currentStep)) handleNext();
-                  },
-                  disabled: !canAdvance(currentStep),
-                  className: `ccw-next-button px-8 py-3 bg-indigo-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-900/50 ${!canAdvance(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`,
-                },
-                'Avançar'
-              )
-            : el(
-                'button',
-                {
-                  onClick: () => {
-                    if (!charData.identity.name.trim())
-                      return alert('Dê um nome ao seu herói no Passo 8!');
-                    const finalSheet = buildSheetData();
-                    onCreate({
-                      name: charData.identity.name.trim(),
-                      imageUrl: charData.identity.avatarUrl || '',
-                      senda: finalSheet.info.Classe,
-                      sheetData: finalSheet,
-                    });
-                    setShowToast(true);
-                    setTimeout(() => setShowToast(false), 3000);
-                  },
-                  disabled: isCreating,
-                  className:
-                    'ccw-forge-button ' +
-                    'px-8 py-3 bg-amber-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-amber-500 transition-all shadow-[0_0_20px_rgba(217,119,6,0.5)]',
-                },
-                isCreating ? 'Forjando...' : '🔥 Forjar Personagem'
-              )
-        )
-      ),
-      // Toast notification
-      showToast &&
-        el(
-          'div',
-          {
-            className:
-              'fixed bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg z-[110]',
-          },
-          'Personagem criado!'
-        ),
+              // Progress bar
+              (() => {
+                const currentStepIndex = activeSteps.findIndex(
+                  (step) => step.id === currentStep
+                );
+                const progressWidth = isReviewStep
+                  ? '100%'
+                  : currentStepIndex >= 0
+                    ? `${(currentStepIndex / (activeSteps.length - 1)) * 100}%`
+                    : '0%';
 
-      // Modal de Detalhes Completos do Antecedente
-      bgDetailsOpen &&
-        charData.background &&
-        SRD.backgrounds[charData.background] &&
-        el(
-          'div',
-          {
-            className:
-              'fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in-fast',
-          },
-          el(
-            'div',
-            {
-              className:
-                'bg-slate-900 border border-slate-750 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up',
-            },
-            // Modal Header
-            el(
-              'header',
-              {
-                className:
-                  'bg-slate-850 border-b border-slate-750/80 px-6 py-4 flex justify-between items-center flex-shrink-0',
-              },
-              el(
-                'h3',
-                {
-                  className:
-                    'text-sm font-black text-amber-500 uppercase tracking-wider flex items-center gap-2',
-                },
-                el('span', { className: 'text-lg' }, '📖'),
-                `Detalhes: ${SRD.backgrounds[charData.background].name}`
-              ),
-              el(
-                'button',
-                {
-                  onClick: () => setBgDetailsOpen(false),
-                  className:
-                    'text-slate-400 hover:text-white transition-colors font-bold text-sm w-8 h-8 rounded-full hover:bg-slate-800 flex items-center justify-center cursor-pointer',
-                },
-                '✕'
-              )
-            ),
-            // Modal Body (Scrollable, beautifully styled using custom-scrollbar & bg-desc-details)
-            el('div', {
-              className:
-                'p-6 overflow-y-auto custom-scrollbar text-sm text-slate-300 leading-relaxed flex-1 bg-slate-900/60 bg-desc-details',
-              dangerouslySetInnerHTML: {
-                __html: SRD.backgrounds[charData.background].desc,
-              },
-            }),
-            // Modal Footer
-            el(
-              'footer',
-              {
-                className:
-                  'bg-slate-850 px-6 py-4 border-t border-slate-750/80 flex justify-end flex-shrink-0',
-              },
-              el(
-                'button',
-                {
-                  onClick: () => setBgDetailsOpen(false),
-                  className:
-                    'px-5 py-2.5 bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-xs tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-amber-500/10 active:scale-95 animate-pulse-soft',
-                },
-                'Entendido'
-              )
-            )
+                return (
+                  <div
+                    className={
+                      'ccw-progress flex justify-between items-center relative'
+                    }
+                  >
+                    {[
+                      <div
+                        key={'bg-bar'}
+                        className={
+                          'absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-800 rounded-full z-0'
+                        }
+                      />,
+                      <div
+                        key={'progress-bar'}
+                        className={
+                          'absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-amber-500 rounded-full z-0 transition-all duration-500'
+                        }
+                        style={{ width: progressWidth }}
+                      />,
+                      activeSteps.map((step) => (
+                        <div
+                          key={step.id}
+                          className={`ccw-stepper-circle relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
+                            currentStep === step.id
+                              ? 'bg-amber-500 border-amber-300 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
+                              : currentStep > step.id
+                                ? 'bg-slate-700 border-amber-500 text-amber-500'
+                                : 'bg-slate-900 border-slate-700 text-slate-500'
+                          }`}
+                        >
+                          {[
+                            <span
+                              key={'icon'}
+                              className={'ccw-step-icon text-lg'}
+                            >
+                              {isReviewStep || currentStep > step.id
+                                ? '✓'
+                                : step.icon}
+                            </span>,
+                            <span
+                              key={'title'}
+                              className={`ccw-stepper-label absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}`}
+                            >
+                              {step.title}
+                            </span>,
+                          ]}
+                        </div>
+                      )),
+                    ]}
+                  </div>
+                );
+              })()
+            }
+          </div>
+        </header>
+        <main
+          id={'ccw-main'}
+          className={
+            'flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden'
+          }
+        >
+          <aside
+            className={'ccw-preview-panel'}
+            aria-label={'Prévia visual do personagem'}
+          >
+            <div className={'ccw-preview-heading'}>
+              {[
+                <div key={'title'}>
+                  {[
+                    <span className={'ccw-preview-eyebrow'} key={'eyebrow'}>
+                      {'Montagem em tempo real'}
+                    </span>,
+                    <h3 className={'ccw-preview-title'} key={'heading'}>
+                      {'Prévia do aventureiro'}
+                    </h3>,
+                  ]}
+                </div>,
+                <span className={'ccw-preview-live'} key={'live'}>
+                  {'AO VIVO'}
+                </span>,
+              ]}
+            </div>
+            <div className={'ccw-preview-stage'}>
+              <CharacterPreviewSvg
+                gender={charData.gender}
+                raceId={charData.race}
+                skinColor={charData.skinColor}
+                classId={charData.className}
+              />
+            </div>
+            <div className={'ccw-preview-caption'}>
+              {[
+                <strong key={'name'}>
+                  {charData.identity.name || 'Aventureiro'}
+                </strong>,
+                <span
+                  key={'details'}
+                >{`${charData.gender === 'female' ? 'Mulher' : 'Homem'} · ${
+                  charData.race
+                    ? charData.race === 'custom'
+                      ? charData.customRaceName || 'Raça personalizada'
+                      : SRD.races[charData.race]?.name || 'Raça'
+                    : 'Raça'
+                } · ${
+                  charData.className
+                    ? charData.className === 'custom'
+                      ? charData.customClassName || 'Classe personalizada'
+                      : SRD.classes[charData.className]?.name || 'Classe'
+                    : 'Classe'
+                }`}</span>,
+              ]}
+            </div>
+          </aside>
+          <section
+            id={'ccw-section'}
+            className={
+              'flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto'
+            }
+          >
+            <div key={currentStep} className={'ccw-step-content'}>
+              {renderStepContent()}
+            </div>
+          </section>
+        </main>
+        <footer
+          id={'ccw-footer'}
+          className={'bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0'}
+        >
+          <div
+            className={'max-w-6xl mx-auto flex justify-between items-center'}
+          >
+            <button
+              onClick={handlePrev}
+              disabled={currentStep === 0}
+              className={
+                'ccw-back-button px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all'
+              }
+            >
+              {'← Voltar'}
+            </button>
+            {currentStep < STEPS.length ? (
+              <button
+                onClick={() => {
+                  if (canAdvance(currentStep)) handleNext();
+                }}
+                disabled={!canAdvance(currentStep)}
+                className={`ccw-next-button px-8 py-3 bg-indigo-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-900/50 ${!canAdvance(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`}
+              >
+                {'Avançar'}
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  if (!charData.identity.name.trim())
+                    return alert('Dê um nome ao seu herói no Passo 8!');
+                  const finalSheet = buildSheetData();
+                  onCreate({
+                    name: charData.identity.name.trim(),
+                    imageUrl: charData.identity.avatarUrl || '',
+                    senda: finalSheet.info.Classe,
+                    sheetData: finalSheet,
+                  });
+                  setShowToast(true);
+                  setTimeout(() => setShowToast(false), 3000);
+                }}
+                disabled={isCreating}
+                className={
+                  'ccw-forge-button ' +
+                  'px-8 py-3 bg-amber-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-amber-500 transition-all shadow-[0_0_20px_rgba(217,119,6,0.5)]'
+                }
+              >
+                {isCreating ? 'Forjando...' : '🔥 Forjar Personagem'}
+              </button>
+            )}
+          </div>
+        </footer>
+        {
+          // Toast notification
+          showToast && (
+            <div
+              className={
+                'fixed bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg z-[110]'
+              }
+            >
+              {'Personagem criado!'}
+            </div>
           )
-        )
-    )
+        }
+        {
+          // Modal de Detalhes Completos do Antecedente
+          bgDetailsOpen &&
+            charData.background &&
+            SRD.backgrounds[charData.background] && (
+              <div
+                className={
+                  'fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in-fast'
+                }
+              >
+                <div
+                  className={
+                    'bg-slate-900 border border-slate-750 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up'
+                  }
+                >
+                  <header
+                    className={
+                      'bg-slate-850 border-b border-slate-750/80 px-6 py-4 flex justify-between items-center flex-shrink-0'
+                    }
+                  >
+                    <h3
+                      className={
+                        'text-sm font-black text-amber-500 uppercase tracking-wider flex items-center gap-2'
+                      }
+                    >
+                      <span className={'text-lg'}>{'📖'}</span>
+                      {`Detalhes: ${SRD.backgrounds[charData.background].name}`}
+                    </h3>
+                    <button
+                      onClick={() => setBgDetailsOpen(false)}
+                      className={
+                        'text-slate-400 hover:text-white transition-colors font-bold text-sm w-8 h-8 rounded-full hover:bg-slate-800 flex items-center justify-center cursor-pointer'
+                      }
+                    >
+                      {'✕'}
+                    </button>
+                  </header>
+                  <div
+                    className={
+                      'p-6 overflow-y-auto custom-scrollbar text-sm text-slate-300 leading-relaxed flex-1 bg-slate-900/60 bg-desc-details'
+                    }
+                    dangerouslySetInnerHTML={{
+                      __html: SRD.backgrounds[charData.background].desc,
+                    }}
+                  />
+                  <footer
+                    className={
+                      'bg-slate-850 px-6 py-4 border-t border-slate-750/80 flex justify-end flex-shrink-0'
+                    }
+                  >
+                    <button
+                      onClick={() => setBgDetailsOpen(false)}
+                      className={
+                        'px-5 py-2.5 bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-xs tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-amber-500/10 active:scale-95 animate-pulse-soft'
+                      }
+                    >
+                      {'Entendido'}
+                    </button>
+                  </footer>
+                </div>
+              </div>
+            )
+        }
+      </div>
+    </div>
   );
 }

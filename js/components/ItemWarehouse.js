@@ -7,7 +7,6 @@ import { AudioManager } from '../AudioManager.js';
 import { parseImageUrl } from '../utils.js';
 
 const { useState, useEffect } = React;
-const el = React.createElement;
 
 const RARITY_COLORS = {
   comum: 'border-slate-700 text-slate-300 bg-slate-900/60',
@@ -328,698 +327,695 @@ export function ItemWarehouse({
     return matchesCategory && matchesSearch;
   });
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-[500] bg-slate-950 flex flex-col animate-fade-in text-white overflow-hidden',
-    },
-    [
-      // Top Header
-      el(
-        'header',
-        {
-          className:
-            'px-6 py-4 bg-slate-900/90 border-b border-amber-500/30 backdrop-blur-md flex flex-wrap items-center justify-between gap-4 shrink-0 shadow-2xl',
-        },
-        [
-          el('div', { className: 'flex items-center gap-4' }, [
-            el(
-              'button',
-              {
-                onClick: onBack,
-                className:
-                  'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs font-black uppercase flex items-center gap-1.5',
-              },
-              ['←', 'Voltar']
-            ),
-            el('div', { className: 'flex items-center gap-2.5' }, [
-              el('span', { className: 'text-2xl' }, '📦'),
-              el('div', null, [
-                el(
-                  'h2',
-                  {
-                    className:
-                      'text-base md:text-lg font-black uppercase tracking-tight text-white leading-tight',
-                  },
-                  'Armazém & Arsenal do Mestre'
-                ),
-                el(
-                  'p',
-                  {
-                    className:
-                      'text-[9px] text-amber-400 font-bold uppercase tracking-widest',
-                  },
-                  'Gerenciador de Itens, Imagens e Envio Direto aos Heróis'
-                ),
-              ]),
-            ]),
-          ]),
+  return (
+    <div
+      className={
+        'fixed inset-0 z-[500] bg-slate-950 flex flex-col animate-fade-in text-white overflow-hidden'
+      }
+    >
+      {[
+        <header
+          className={
+            'px-6 py-4 bg-slate-900/90 border-b border-amber-500/30 backdrop-blur-md flex flex-wrap items-center justify-between gap-4 shrink-0 shadow-2xl'
+          }
+        >
+          {[
+            <div className={'flex items-center gap-4'}>
+              {[
+                <button
+                  onClick={onBack}
+                  className={
+                    'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs font-black uppercase flex items-center gap-1.5'
+                  }
+                >
+                  {['←', 'Voltar']}
+                </button>,
+                <div className={'flex items-center gap-2.5'}>
+                  {[
+                    <span className={'text-2xl'}>{'📦'}</span>,
+                    <div>
+                      {[
+                        <h2
+                          className={
+                            'text-base md:text-lg font-black uppercase tracking-tight text-white leading-tight'
+                          }
+                        >
+                          {'Armazém & Arsenal do Mestre'}
+                        </h2>,
+                        <p
+                          className={
+                            'text-[9px] text-amber-400 font-bold uppercase tracking-widest'
+                          }
+                        >
+                          {
+                            'Gerenciador de Itens, Imagens e Envio Direto aos Heróis'
+                          }
+                        </p>,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
 
-          // Botão Criar Item
-          el('div', { className: 'flex items-center gap-3' }, [
-            el(
-              'button',
-              {
-                onClick: handleOpenCreate,
-                className:
-                  'px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95',
-              },
-              ['+ ', 'Criar Novo Item']
-            ),
-            el(
-              'button',
-              {
-                onClick: () => handleSaveItemsToDb(DEFAULT_WAREHOUSE_ITEMS),
-                className:
-                  'text-[9px] text-slate-500 hover:text-slate-300 uppercase font-bold',
-              },
-              'Padrões'
-            ),
-          ]),
-        ]
-      ),
+            <div className={'flex items-center gap-3'}>
+              {[
+                <button
+                  onClick={handleOpenCreate}
+                  className={
+                    'px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase rounded-xl shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95'
+                  }
+                >
+                  {['+ ', 'Criar Novo Item']}
+                </button>,
+                <button
+                  onClick={() => handleSaveItemsToDb(DEFAULT_WAREHOUSE_ITEMS)}
+                  className={
+                    'text-[9px] text-slate-500 hover:text-slate-300 uppercase font-bold'
+                  }
+                >
+                  {'Padrões'}
+                </button>,
+              ]}
+            </div>,
+          ]}
+        </header>,
 
-      // Barra de Filtros e Envio Rápido
-      el(
-        'div',
-        {
-          className:
-            'px-6 py-3 bg-slate-900/50 border-b border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0',
-        },
-        [
-          // Filtros de Categoria
-          el(
-            'div',
-            {
-              className:
-                'flex items-center gap-1.5 overflow-x-auto w-full md:w-auto custom-scrollbar pb-1 md:pb-0',
-            },
-            [
-              [
-                { id: 'todos', label: 'Todos', icon: '📦' },
-                { id: 'arma', label: 'Armas', icon: '⚔️' },
-                { id: 'armadura', label: 'Armaduras', icon: '🛡️' },
-                { id: 'pocao', label: 'Poções', icon: '🧪' },
-                { id: 'pergaminho', label: 'Pergaminhos', icon: '📜' },
-                { id: 'acessorio', label: 'Acessórios', icon: '💍' },
-                { id: 'ouro', label: 'Tesouro', icon: '💰' },
-              ].map((cat) =>
-                el(
-                  'button',
-                  {
-                    key: cat.id,
-                    onClick: () => setSelectedCategory(cat.id),
-                    className: `px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all flex items-center gap-1 shrink-0 ${
+        <div
+          className={
+            'px-6 py-3 bg-slate-900/50 border-b border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4 shrink-0'
+          }
+        >
+          {[
+            <div
+              className={
+                'flex items-center gap-1.5 overflow-x-auto w-full md:w-auto custom-scrollbar pb-1 md:pb-0'
+              }
+            >
+              {[
+                [
+                  { id: 'todos', label: 'Todos', icon: '📦' },
+                  { id: 'arma', label: 'Armas', icon: '⚔️' },
+                  { id: 'armadura', label: 'Armaduras', icon: '🛡️' },
+                  { id: 'pocao', label: 'Poções', icon: '🧪' },
+                  { id: 'pergaminho', label: 'Pergaminhos', icon: '📜' },
+                  { id: 'acessorio', label: 'Acessórios', icon: '💍' },
+                  { id: 'ouro', label: 'Tesouro', icon: '💰' },
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`px-3 py-1.5 rounded-xl text-[10px] font-black uppercase transition-all flex items-center gap-1 shrink-0 ${
                       selectedCategory === cat.id
                         ? 'bg-amber-500 text-slate-950 shadow-md'
                         : 'bg-slate-800/80 text-slate-400 hover:text-white border border-slate-700/50'
-                    }`,
-                  },
-                  [el('span', null, cat.icon), cat.label]
-                )
-              ),
-            ]
-          ),
+                    }`}
+                  >
+                    {[<span>{cat.icon}</span>, cat.label]}
+                  </button>
+                )),
+              ]}
+            </div>,
 
-          // Busca e Seletor Global de Herói Destino
-          el('div', { className: 'flex items-center gap-3 w-full md:w-auto' }, [
-            el('div', { className: 'relative flex-grow md:w-64' }, [
-              el(
-                'span',
-                { className: 'absolute left-3 top-2 text-xs text-slate-500' },
-                '🔍'
-              ),
-              el('input', {
-                type: 'text',
-                value: searchTerm,
-                onChange: (e) => setSearchTerm(e.target.value),
-                placeholder: 'Buscar no armazém...',
-                className:
-                  'w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-amber-500/50',
-              }),
-            ]),
-            el(
-              'div',
-              {
-                className:
-                  'flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1 shrink-0',
-              },
-              [
-                el(
-                  'span',
-                  {
-                    className:
-                      'text-[9px] font-black text-slate-400 uppercase tracking-wider',
-                  },
-                  'Destino:'
-                ),
-                el(
-                  'select',
-                  {
-                    value: targetHero,
-                    onChange: (e) => setTargetHero(e.target.value),
-                    className:
-                      'bg-transparent text-amber-400 text-xs font-black uppercase outline-none cursor-pointer',
-                  },
-                  [
-                    el(
-                      'option',
-                      { value: 'all', className: 'bg-slate-900 text-white' },
-                      '👥 Todos os Heróis'
-                    ),
-                    ...playerCharacters.map((c) =>
-                      el(
-                        'option',
+            <div className={'flex items-center gap-3 w-full md:w-auto'}>
+              {[
+                <div className={'relative flex-grow md:w-64'}>
+                  {[
+                    <span
+                      className={'absolute left-3 top-2 text-xs text-slate-500'}
+                    >
+                      {'🔍'}
+                    </span>,
+                    <input
+                      type={'text'}
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      placeholder={'Buscar no armazém...'}
+                      className={
+                        'w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white outline-none focus:border-amber-500/50'
+                      }
+                    />,
+                  ]}
+                </div>,
+                <div
+                  className={
+                    'flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1 shrink-0'
+                  }
+                >
+                  {[
+                    <span
+                      className={
+                        'text-[9px] font-black text-slate-400 uppercase tracking-wider'
+                      }
+                    >
+                      {'Destino:'}
+                    </span>,
+                    <select
+                      value={targetHero}
+                      onChange={(e) => setTargetHero(e.target.value)}
+                      className={
+                        'bg-transparent text-amber-400 text-xs font-black uppercase outline-none cursor-pointer'
+                      }
+                    >
+                      {[
+                        <option
+                          value={'all'}
+                          className={'bg-slate-900 text-white'}
+                        >
+                          {'👥 Todos os Heróis'}
+                        </option>,
+                        ...playerCharacters.map((c) => (
+                          <option
+                            key={c.name}
+                            value={c.name}
+                            className={'bg-slate-900 text-white'}
+                          >{`👤 ${c.name}`}</option>
+                        )),
+                      ]}
+                    </select>,
+                  ]}
+                </div>,
+              ]}
+            </div>,
+          ]}
+        </div>,
+
+        <main
+          className={
+            'flex-grow overflow-y-auto custom-scrollbar p-6 bg-slate-950'
+          }
+        >
+          {[
+            <div className={'max-w-7xl mx-auto'}>
+              {[
+                filteredItems.length === 0 ? (
+                  <div className={'text-center py-20 text-slate-600 space-y-2'}>
+                    {[
+                      <span className={'text-5xl'}>{'📦'}</span>,
+                      <p
+                        className={
+                          'text-sm font-bold uppercase tracking-widest text-slate-500'
+                        }
+                      >
+                        {'Nenhum item encontrado no armazém'}
+                      </p>,
+                      <p className={'text-xs text-slate-600'}>
                         {
-                          key: c.name,
-                          value: c.name,
-                          className: 'bg-slate-900 text-white',
-                        },
-                        `👤 ${c.name}`
-                      )
-                    ),
-                  ]
-                ),
-              ]
-            ),
-          ]),
-        ]
-      ),
+                          "Clique em '+ Criar Novo Item' para cadastrar armas, poções e tesouros."
+                        }
+                      </p>,
+                    ]}
+                  </div>
+                ) : (
+                  <div
+                    className={
+                      'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+                    }
+                  >
+                    {filteredItems.map((item) => {
+                      const rarityStyle =
+                        RARITY_COLORS[item.rarity] || RARITY_COLORS.comum;
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-3xl border p-4 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/60 shadow-xl relative group ${rarityStyle}`}
+                        >
+                          {[
+                            <div className={'space-y-3'}>
+                              {[
+                                <div className={'flex items-start gap-3'}>
+                                  {[
+                                    <div
+                                      onClick={() => handleOpenEdit(item)}
+                                      className={
+                                        'w-14 h-14 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-inner cursor-pointer relative group/img'
+                                      }
+                                    >
+                                      {[
+                                        item.imageUrl ? (
+                                          <img
+                                            src={parseImageUrl(item.imageUrl)}
+                                            className={
+                                              'w-full h-full object-cover group-hover/img:scale-110 transition-transform'
+                                            }
+                                          />
+                                        ) : (
+                                          <span className={'text-2xl'}>
+                                            {item.icon || '📦'}
+                                          </span>
+                                        ),
+                                        <div
+                                          className={
+                                            'absolute inset-0 bg-amber-500/30 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity'
+                                          }
+                                        >
+                                          {[
+                                            <span
+                                              className={
+                                                'text-[8px] font-black uppercase text-white'
+                                              }
+                                            >
+                                              {'Mudar'}
+                                            </span>,
+                                          ]}
+                                        </div>,
+                                      ]}
+                                    </div>,
 
-      // Grade de Itens do Armazém
-      el(
-        'main',
-        {
-          className:
-            'flex-grow overflow-y-auto custom-scrollbar p-6 bg-slate-950',
-        },
-        [
-          el('div', { className: 'max-w-7xl mx-auto' }, [
-            filteredItems.length === 0
-              ? el(
-                  'div',
-                  { className: 'text-center py-20 text-slate-600 space-y-2' },
-                  [
-                    el('span', { className: 'text-5xl' }, '📦'),
-                    el(
-                      'p',
-                      {
-                        className:
-                          'text-sm font-bold uppercase tracking-widest text-slate-500',
-                      },
-                      'Nenhum item encontrado no armazém'
-                    ),
-                    el(
-                      'p',
-                      { className: 'text-xs text-slate-600' },
-                      "Clique em '+ Criar Novo Item' para cadastrar armas, poções e tesouros."
-                    ),
-                  ]
-                )
-              : el(
-                  'div',
-                  {
-                    className:
-                      'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4',
-                  },
-                  filteredItems.map((item) => {
-                    const rarityStyle =
-                      RARITY_COLORS[item.rarity] || RARITY_COLORS.comum;
-                    return el(
-                      'div',
-                      {
-                        key: item.id,
-                        className: `rounded-3xl border p-4 flex flex-col justify-between transition-all duration-300 hover:scale-[1.02] hover:border-amber-500/60 shadow-xl relative group ${rarityStyle}`,
-                      },
-                      [
-                        el('div', { className: 'space-y-3' }, [
-                          // Topo do Card: Imagem / Ícone e Badges
-                          el('div', { className: 'flex items-start gap-3' }, [
-                            // Imagem do Item ou Emoji
-                            el(
-                              'div',
-                              {
-                                onClick: () => handleOpenEdit(item),
-                                className:
-                                  'w-14 h-14 rounded-2xl bg-slate-950 border border-white/10 flex items-center justify-center overflow-hidden shrink-0 shadow-inner cursor-pointer relative group/img',
-                              },
-                              [
-                                item.imageUrl
-                                  ? el('img', {
-                                      src: parseImageUrl(item.imageUrl),
-                                      className:
-                                        'w-full h-full object-cover group-hover/img:scale-110 transition-transform',
-                                    })
-                                  : el(
-                                      'span',
-                                      { className: 'text-2xl' },
-                                      item.icon || '📦'
-                                    ),
-                                el(
-                                  'div',
-                                  {
-                                    className:
-                                      'absolute inset-0 bg-amber-500/30 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity',
-                                  },
-                                  [
-                                    el(
-                                      'span',
-                                      {
-                                        className:
-                                          'text-[8px] font-black uppercase text-white',
-                                      },
-                                      'Mudar'
-                                    ),
-                                  ]
+                                    <div className={'min-w-0 flex-1'}>
+                                      {[
+                                        <div
+                                          className={
+                                            'flex items-center justify-between gap-1'
+                                          }
+                                        >
+                                          {[
+                                            <span
+                                              className={
+                                                'text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/40 border border-white/10'
+                                              }
+                                            >
+                                              {item.rarity}
+                                            </span>,
+                                            item.value && (
+                                              <span
+                                                className={
+                                                  'text-[9px] font-mono text-amber-400 font-bold'
+                                                }
+                                              >
+                                                {item.value}
+                                              </span>
+                                            ),
+                                          ]}
+                                        </div>,
+                                        <h3
+                                          className={
+                                            'text-sm font-black text-white uppercase tracking-tight line-clamp-1 mt-1'
+                                          }
+                                        >
+                                          {item.name}
+                                        </h3>,
+                                        item.weight && (
+                                          <p
+                                            className={
+                                              'text-[8px] text-slate-400 font-mono'
+                                            }
+                                          >{`Peso: ${item.weight}`}</p>
+                                        ),
+                                      ]}
+                                    </div>,
+                                  ]}
+                                </div>,
+
+                                // Descrição do Efeito
+                                item.description && (
+                                  <p
+                                    className={
+                                      'text-[11px] text-slate-300 leading-relaxed line-clamp-3 bg-black/20 p-2.5 rounded-xl border border-white/5'
+                                    }
+                                  >
+                                    {item.description}
+                                  </p>
                                 ),
-                              ]
-                            ),
+                              ]}
+                            </div>,
 
-                            // Info Básica
-                            el('div', { className: 'min-w-0 flex-1' }, [
-                              el(
-                                'div',
-                                {
-                                  className:
-                                    'flex items-center justify-between gap-1',
-                                },
-                                [
-                                  el(
-                                    'span',
-                                    {
-                                      className:
-                                        'text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/40 border border-white/10',
-                                    },
-                                    item.rarity
+                            <div
+                              className={
+                                'mt-4 pt-3 border-t border-white/10 flex flex-col gap-2'
+                              }
+                            >
+                              {[
+                                <button
+                                  onClick={() =>
+                                    handleSendItemToHero(item, targetHero)
+                                  }
+                                  className={
+                                    'w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 active:scale-95'
+                                  }
+                                >
+                                  {[
+                                    <span>
+                                      {targetHero === 'all' ? '🎉' : '🎁'}
+                                    </span>,
+                                    targetHero === 'all'
+                                      ? 'Enviar para Todos'
+                                      : `Enviar para ${targetHero}`,
+                                  ]}
+                                </button>,
+
+                                <div
+                                  className={
+                                    'flex items-center justify-between pt-1'
+                                  }
+                                >
+                                  {[
+                                    <button
+                                      onClick={() => handleOpenEdit(item)}
+                                      className={
+                                        'text-[9px] font-black uppercase text-amber-400 hover:text-amber-300 flex items-center gap-1'
+                                      }
+                                    >
+                                      {['✏️', 'Editar / Imagem']}
+                                    </button>,
+                                    <button
+                                      onClick={() => handleDeleteItem(item.id)}
+                                      className={
+                                        'text-slate-500 hover:text-red-400 text-xs p-1 transition-colors'
+                                      }
+                                      title={'Excluir item do armazém'}
+                                    >
+                                      {'🗑️'}
+                                    </button>,
+                                  ]}
+                                </div>,
+                              ]}
+                            </div>,
+                          ]}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ),
+              ]}
+            </div>,
+          ]}
+        </main>,
+
+        // Modal de Criação / Edição de Item com Troca de Imagem
+        isCreatingModal && (
+          <div
+            className={
+              'fixed inset-0 z-[600] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4'
+            }
+          >
+            {[
+              <div
+                className={
+                  'bg-slate-900 border border-slate-700 rounded-3xl p-6 md:p-8 w-full max-w-lg shadow-2xl flex flex-col space-y-4 max-h-[95vh] overflow-y-auto custom-scrollbar'
+                }
+              >
+                {[
+                  <div
+                    className={
+                      'flex justify-between items-center border-b border-slate-800 pb-3'
+                    }
+                  >
+                    {[
+                      <h3
+                        className={
+                          'text-base font-black uppercase text-white flex items-center gap-2'
+                        }
+                      >
+                        {[
+                          <span>{editingItem ? '✏️' : '✨'}</span>,
+                          editingItem
+                            ? 'Modificar Item e Imagem'
+                            : 'Criar Novo Item para o Armazém',
+                        ]}
+                      </h3>,
+                      <button
+                        onClick={() => setIsCreatingModal(false)}
+                        className={
+                          'text-slate-400 hover:text-white text-lg font-bold'
+                        }
+                      >
+                        {'✕'}
+                      </button>,
+                    ]}
+                  </div>,
+
+                  <div className={'space-y-3'}>
+                    {[
+                      <div className={'grid grid-cols-4 gap-2'}>
+                        {[
+                          <div className={'col-span-3 space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Nome do Item'}
+                              </label>,
+                              <input
+                                type={'text'}
+                                value={formName}
+                                onChange={(e) => setFormName(e.target.value)}
+                                placeholder={
+                                  'Ex: Poção do Gigante, Machado do Carrasco...'
+                                }
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none focus:border-amber-500'
+                                }
+                              />,
+                            ]}
+                          </div>,
+                          <div className={'space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Emoji'}
+                              </label>,
+                              <input
+                                type={'text'}
+                                value={formIcon}
+                                onChange={(e) => setFormIcon(e.target.value)}
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-white text-xs font-bold text-center outline-none focus:border-amber-500'
+                                }
+                              />,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
+
+                      <div
+                        className={
+                          'space-y-1 bg-slate-950/60 p-3 rounded-2xl border border-slate-800'
+                        }
+                      >
+                        {[
+                          <label
+                            className={
+                              'text-[9px] font-black uppercase text-amber-400 flex items-center gap-1'
+                            }
+                          >
+                            {[
+                              <span>{'🖼️'}</span>,
+                              'URL da Imagem do Item (Discord, Imgur, Pinterest, Web)',
+                            ]}
+                          </label>,
+                          <div className={'flex gap-2 items-center'}>
+                            {[
+                              <input
+                                type={'text'}
+                                value={formImageUrl}
+                                onChange={(e) =>
+                                  setFormImageUrl(e.target.value)
+                                }
+                                placeholder={
+                                  'https://exemplo.com/minha-pocao.png'
+                                }
+                                className={
+                                  'flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-amber-500'
+                                }
+                              />,
+                              <div
+                                className={
+                                  'w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0'
+                                }
+                              >
+                                {[
+                                  formImageUrl ? (
+                                    <img
+                                      src={parseImageUrl(formImageUrl)}
+                                      className={'w-full h-full object-cover'}
+                                    />
+                                  ) : (
+                                    <span>{formIcon || '📦'}</span>
                                   ),
-                                  item.value &&
-                                    el(
-                                      'span',
-                                      {
-                                        className:
-                                          'text-[9px] font-mono text-amber-400 font-bold',
-                                      },
-                                      item.value
-                                    ),
-                                ]
-                              ),
-                              el(
-                                'h3',
-                                {
-                                  className:
-                                    'text-sm font-black text-white uppercase tracking-tight line-clamp-1 mt-1',
-                                },
-                                item.name
-                              ),
-                              item.weight &&
-                                el(
-                                  'p',
-                                  {
-                                    className:
-                                      'text-[8px] text-slate-400 font-mono',
-                                  },
-                                  `Peso: ${item.weight}`
-                                ),
-                            ]),
-                          ]),
+                                ]}
+                              </div>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
 
-                          // Descrição do Efeito
-                          item.description &&
-                            el(
-                              'p',
-                              {
-                                className:
-                                  'text-[11px] text-slate-300 leading-relaxed line-clamp-3 bg-black/20 p-2.5 rounded-xl border border-white/5',
-                              },
-                              item.description
-                            ),
-                        ]),
+                      <div className={'grid grid-cols-2 gap-3'}>
+                        {[
+                          <div className={'space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Tipo de Item'}
+                              </label>,
+                              <select
+                                value={formType}
+                                onChange={(e) => setFormType(e.target.value)}
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none'
+                                }
+                              >
+                                {[
+                                  <option value={'arma'}>{'⚔️ Arma'}</option>,
+                                  <option value={'armadura'}>
+                                    {'🛡️ Armadura / Escudo'}
+                                  </option>,
+                                  <option value={'pocao'}>{'🧪 Poção'}</option>,
+                                  <option value={'pergaminho'}>
+                                    {'📜 Pergaminho'}
+                                  </option>,
+                                  <option value={'acessorio'}>
+                                    {'💍 Acessório'}
+                                  </option>,
+                                  <option value={'ouro'}>
+                                    {'💰 Tesouro / Ouro'}
+                                  </option>,
+                                  <option value={'outro'}>{'📦 Outro'}</option>,
+                                ]}
+                              </select>,
+                            ]}
+                          </div>,
+                          <div className={'space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Raridade'}
+                              </label>,
+                              <select
+                                value={formRarity}
+                                onChange={(e) => setFormRarity(e.target.value)}
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none'
+                                }
+                              >
+                                {[
+                                  <option value={'comum'}>{'⚪ Comum'}</option>,
+                                  <option value={'incomum'}>
+                                    {'🟢 Incomum'}
+                                  </option>,
+                                  <option value={'raro'}>{'🔵 Raro'}</option>,
+                                  <option value={'muito-raro'}>
+                                    {'🟣 Muito Raro'}
+                                  </option>,
+                                  <option value={'lendario'}>
+                                    {'🟡 Lendário'}
+                                  </option>,
+                                ]}
+                              </select>,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
 
-                        // Ações no Rodapé do Card
-                        el(
-                          'div',
-                          {
-                            className:
-                              'mt-4 pt-3 border-t border-white/10 flex flex-col gap-2',
-                          },
-                          [
-                            // Botão Enviar para Jogador Selecionado
-                            el(
-                              'button',
-                              {
-                                onClick: () =>
-                                  handleSendItemToHero(item, targetHero),
-                                className:
-                                  'w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-1.5 active:scale-95',
-                              },
-                              [
-                                el(
-                                  'span',
-                                  null,
-                                  targetHero === 'all' ? '🎉' : '🎁'
-                                ),
-                                targetHero === 'all'
-                                  ? 'Enviar para Todos'
-                                  : `Enviar para ${targetHero}`,
-                              ]
-                            ),
+                      <div className={'grid grid-cols-2 gap-3'}>
+                        {[
+                          <div className={'space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Preço / Valor'}
+                              </label>,
+                              <input
+                                type={'text'}
+                                value={formValue}
+                                onChange={(e) => setFormValue(e.target.value)}
+                                placeholder={'Ex: 100 PO'}
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none'
+                                }
+                              />,
+                            ]}
+                          </div>,
+                          <div className={'space-y-1'}>
+                            {[
+                              <label
+                                className={
+                                  'text-[9px] font-black uppercase text-slate-400'
+                                }
+                              >
+                                {'Peso'}
+                              </label>,
+                              <input
+                                type={'text'}
+                                value={formWeight}
+                                onChange={(e) => setFormWeight(e.target.value)}
+                                placeholder={'Ex: 2 lb'}
+                                className={
+                                  'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none'
+                                }
+                              />,
+                            ]}
+                          </div>,
+                        ]}
+                      </div>,
 
-                            // Ações de Edição e Exclusão
-                            el(
-                              'div',
-                              {
-                                className:
-                                  'flex items-center justify-between pt-1',
-                              },
-                              [
-                                el(
-                                  'button',
-                                  {
-                                    onClick: () => handleOpenEdit(item),
-                                    className:
-                                      'text-[9px] font-black uppercase text-amber-400 hover:text-amber-300 flex items-center gap-1',
-                                  },
-                                  ['✏️', 'Editar / Imagem']
-                                ),
-                                el(
-                                  'button',
-                                  {
-                                    onClick: () => handleDeleteItem(item.id),
-                                    className:
-                                      'text-slate-500 hover:text-red-400 text-xs p-1 transition-colors',
-                                    title: 'Excluir item do armazém',
-                                  },
-                                  '🗑️'
-                                ),
-                              ]
-                            ),
-                          ]
-                        ),
-                      ]
-                    );
-                  })
-                ),
-          ]),
-        ]
-      ),
+                      <div className={'space-y-1'}>
+                        {[
+                          <label
+                            className={
+                              'text-[9px] font-black uppercase text-slate-400'
+                            }
+                          >
+                            {'Descrição do Item e Efeitos'}
+                          </label>,
+                          <textarea
+                            rows={3}
+                            value={formDesc}
+                            onChange={(e) => setFormDesc(e.target.value)}
+                            placeholder={
+                              'Descreva o que o item faz em termos de regras, bônus e aparência...'
+                            }
+                            className={
+                              'w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-xs leading-relaxed outline-none focus:border-amber-500 custom-scrollbar'
+                            }
+                          />,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
 
-      // Modal de Criação / Edição de Item com Troca de Imagem
-      isCreatingModal &&
-        el(
-          'div',
-          {
-            className:
-              'fixed inset-0 z-[600] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4',
-          },
-          [
-            el(
-              'div',
-              {
-                className:
-                  'bg-slate-900 border border-slate-700 rounded-3xl p-6 md:p-8 w-full max-w-lg shadow-2xl flex flex-col space-y-4 max-h-[95vh] overflow-y-auto custom-scrollbar',
-              },
-              [
-                el(
-                  'div',
-                  {
-                    className:
-                      'flex justify-between items-center border-b border-slate-800 pb-3',
-                  },
-                  [
-                    el(
-                      'h3',
-                      {
-                        className:
-                          'text-base font-black uppercase text-white flex items-center gap-2',
-                      },
-                      [
-                        el('span', null, editingItem ? '✏️' : '✨'),
-                        editingItem
-                          ? 'Modificar Item e Imagem'
-                          : 'Criar Novo Item para o Armazém',
-                      ]
-                    ),
-                    el(
-                      'button',
-                      {
-                        onClick: () => setIsCreatingModal(false),
-                        className:
-                          'text-slate-400 hover:text-white text-lg font-bold',
-                      },
-                      '✕'
-                    ),
-                  ]
-                ),
-
-                // Formulário
-                el('div', { className: 'space-y-3' }, [
-                  // Nome e Ícone
-                  el('div', { className: 'grid grid-cols-4 gap-2' }, [
-                    el('div', { className: 'col-span-3 space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Nome do Item'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: formName,
-                        onChange: (e) => setFormName(e.target.value),
-                        placeholder:
-                          'Ex: Poção do Gigante, Machado do Carrasco...',
-                        className:
-                          'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none focus:border-amber-500',
-                      }),
-                    ]),
-                    el('div', { className: 'space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Emoji'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: formIcon,
-                        onChange: (e) => setFormIcon(e.target.value),
-                        className:
-                          'w-full bg-slate-950 border border-slate-700 rounded-xl px-2 py-2 text-white text-xs font-bold text-center outline-none focus:border-amber-500',
-                      }),
-                    ]),
-                  ]),
-
-                  // URL da Imagem do Item com Prévia ao Vivo
-                  el(
-                    'div',
-                    {
-                      className:
-                        'space-y-1 bg-slate-950/60 p-3 rounded-2xl border border-slate-800',
-                    },
-                    [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-amber-400 flex items-center gap-1',
-                        },
-                        [
-                          el('span', null, '🖼️'),
-                          'URL da Imagem do Item (Discord, Imgur, Pinterest, Web)',
-                        ]
-                      ),
-                      el('div', { className: 'flex gap-2 items-center' }, [
-                        el('input', {
-                          type: 'text',
-                          value: formImageUrl,
-                          onChange: (e) => setFormImageUrl(e.target.value),
-                          placeholder: 'https://exemplo.com/minha-pocao.png',
-                          className:
-                            'flex-grow bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-amber-500',
-                        }),
-                        el(
-                          'div',
-                          {
-                            className:
-                              'w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center overflow-hidden shrink-0',
-                          },
-                          [
-                            formImageUrl
-                              ? el('img', {
-                                  src: parseImageUrl(formImageUrl),
-                                  className: 'w-full h-full object-cover',
-                                })
-                              : el('span', null, formIcon || '📦'),
-                          ]
-                        ),
-                      ]),
-                    ]
-                  ),
-
-                  // Tipo e Raridade
-                  el('div', { className: 'grid grid-cols-2 gap-3' }, [
-                    el('div', { className: 'space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Tipo de Item'
-                      ),
-                      el(
-                        'select',
-                        {
-                          value: formType,
-                          onChange: (e) => setFormType(e.target.value),
-                          className:
-                            'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none',
-                        },
-                        [
-                          el('option', { value: 'arma' }, '⚔️ Arma'),
-                          el(
-                            'option',
-                            { value: 'armadura' },
-                            '🛡️ Armadura / Escudo'
-                          ),
-                          el('option', { value: 'pocao' }, '🧪 Poção'),
-                          el(
-                            'option',
-                            { value: 'pergaminho' },
-                            '📜 Pergaminho'
-                          ),
-                          el('option', { value: 'acessorio' }, '💍 Acessório'),
-                          el('option', { value: 'ouro' }, '💰 Tesouro / Ouro'),
-                          el('option', { value: 'outro' }, '📦 Outro'),
-                        ]
-                      ),
-                    ]),
-                    el('div', { className: 'space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Raridade'
-                      ),
-                      el(
-                        'select',
-                        {
-                          value: formRarity,
-                          onChange: (e) => setFormRarity(e.target.value),
-                          className:
-                            'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs font-bold outline-none',
-                        },
-                        [
-                          el('option', { value: 'comum' }, '⚪ Comum'),
-                          el('option', { value: 'incomum' }, '🟢 Incomum'),
-                          el('option', { value: 'raro' }, '🔵 Raro'),
-                          el(
-                            'option',
-                            { value: 'muito-raro' },
-                            '🟣 Muito Raro'
-                          ),
-                          el('option', { value: 'lendario' }, '🟡 Lendário'),
-                        ]
-                      ),
-                    ]),
-                  ]),
-
-                  // Preço e Peso
-                  el('div', { className: 'grid grid-cols-2 gap-3' }, [
-                    el('div', { className: 'space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Preço / Valor'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: formValue,
-                        onChange: (e) => setFormValue(e.target.value),
-                        placeholder: 'Ex: 100 PO',
-                        className:
-                          'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none',
-                      }),
-                    ]),
-                    el('div', { className: 'space-y-1' }, [
-                      el(
-                        'label',
-                        {
-                          className:
-                            'text-[9px] font-black uppercase text-slate-400',
-                        },
-                        'Peso'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: formWeight,
-                        onChange: (e) => setFormWeight(e.target.value),
-                        placeholder: 'Ex: 2 lb',
-                        className:
-                          'w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white text-xs outline-none',
-                      }),
-                    ]),
-                  ]),
-
-                  // Descrição / Regra
-                  el('div', { className: 'space-y-1' }, [
-                    el(
-                      'label',
-                      {
-                        className:
-                          'text-[9px] font-black uppercase text-slate-400',
-                      },
-                      'Descrição do Item e Efeitos'
-                    ),
-                    el('textarea', {
-                      rows: 3,
-                      value: formDesc,
-                      onChange: (e) => setFormDesc(e.target.value),
-                      placeholder:
-                        'Descreva o que o item faz em termos de regras, bônus e aparência...',
-                      className:
-                        'w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-white text-xs leading-relaxed outline-none focus:border-amber-500 custom-scrollbar',
-                    }),
-                  ]),
-                ]),
-
-                // Botões de Ação do Modal
-                el('div', { className: 'flex gap-2 pt-2' }, [
-                  el(
-                    'button',
-                    {
-                      onClick: handleSaveForm,
-                      className:
-                        'flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase rounded-xl transition-all shadow-md',
-                    },
-                    editingItem
-                      ? 'Salvar Alterações no Item'
-                      : '+ Adicionar ao Armazém'
-                  ),
-                  el(
-                    'button',
-                    {
-                      onClick: () => setIsCreatingModal(false),
-                      className:
-                        'px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs uppercase rounded-xl',
-                    },
-                    'Cancelar'
-                  ),
-                ]),
-              ]
-            ),
-          ]
+                  <div className={'flex gap-2 pt-2'}>
+                    {[
+                      <button
+                        onClick={handleSaveForm}
+                        className={
+                          'flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase rounded-xl transition-all shadow-md'
+                        }
+                      >
+                        {editingItem
+                          ? 'Salvar Alterações no Item'
+                          : '+ Adicionar ao Armazém'}
+                      </button>,
+                      <button
+                        onClick={() => setIsCreatingModal(false)}
+                        className={
+                          'px-4 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs uppercase rounded-xl'
+                        }
+                      >
+                        {'Cancelar'}
+                      </button>,
+                    ]}
+                  </div>,
+                ]}
+              </div>,
+            ]}
+          </div>
         ),
-    ]
+      ]}
+    </div>
   );
 }

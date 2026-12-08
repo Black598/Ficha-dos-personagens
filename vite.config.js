@@ -4,6 +4,22 @@ export default defineConfig({
   // Base path: '/' na Vercel e dev local, '/Ficha-dos-personagens/' no GitHub Pages
   base: process.env.GITHUB_PAGES ? '/Ficha-dos-personagens/' : '/',
 
+  esbuild: {
+    loader: 'jsx',
+    jsx: 'automatic',
+    include: /\.js$/,
+    exclude: [],
+  },
+
+  optimizeDeps: {
+    esbuildOptions: {
+      jsx: 'automatic',
+      loader: {
+        '.js': 'jsx',
+      },
+    },
+  },
+
   build: {
     outDir: 'dist',
     sourcemap: false, // Sem source maps em produção — impede leitura do código original

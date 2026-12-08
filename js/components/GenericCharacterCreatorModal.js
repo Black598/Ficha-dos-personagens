@@ -1,7 +1,6 @@
 import React from 'react';
 // js/components/GenericCharacterCreatorModal.js
 const { useState } = React;
-const el = React.createElement;
 
 export const PRESET_SYSTEMS = {
   generic: {
@@ -202,359 +201,349 @@ export function GenericCharacterCreatorModal({
     });
   };
 
-  return el(
-    'div',
-    {
-      className:
-        'fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in',
-      onClick: (e) => {
+  return (
+    <div
+      className={
+        'fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in'
+      }
+      onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
-      },
-    },
-    [
-      el(
-        'div',
-        {
-          className:
-            'bg-slate-900 border-2 border-indigo-500/40 rounded-[2.5rem] max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden animate-slide-up',
-        },
-        [
-          // Header do Modal
-          el(
-            'div',
-            {
-              className:
-                'px-6 py-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60 shrink-0',
-            },
-            [
-              el('div', { className: 'flex items-center gap-3' }, [
-                el(
-                  'div',
-                  {
-                    className:
-                      'w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl text-indigo-400',
-                  },
-                  '📜'
-                ),
-                el('div', null, [
-                  el(
-                    'h3',
-                    {
-                      className:
-                        'text-lg md:text-xl font-black text-white uppercase italic tracking-tight',
-                    },
-                    'Ficha para Outros Sistemas'
-                  ),
-                  el(
-                    'p',
-                    { className: 'text-xs text-slate-400 font-medium' },
-                    'Crie um personagem com regras livres (Ordem, Tormenta, Cthulhu ou Universal)'
-                  ),
-                ]),
-              ]),
-              el(
-                'button',
-                {
-                  onClick: onClose,
-                  className:
-                    'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all text-sm font-bold',
-                },
-                '✕'
-              ),
-            ]
-          ),
-
-          // Form Rolável
-          el(
-            'form',
-            {
-              onSubmit: handleCreate,
-              className:
-                'p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar text-slate-200',
-            },
-            [
-              // 1. Seletor de Sistema
-              el('div', { className: 'space-y-2.5' }, [
-                el(
-                  'label',
-                  {
-                    className:
-                      'text-[10px] font-black uppercase text-indigo-400 tracking-wider block',
-                  },
-                  '1. Escolha o Sistema de RPG'
-                ),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-2 sm:grid-cols-3 gap-2.5' },
-                  Object.entries(PRESET_SYSTEMS).map(([key, sys]) => {
-                    const isSelected = selectedSystem === key;
-                    return el(
-                      'button',
-                      {
-                        key: key,
-                        type: 'button',
-                        onClick: () => handleSystemChange(key),
-                        className: `p-3 rounded-2xl border text-left transition-all flex flex-col gap-1 ${
-                          isSelected
-                            ? 'bg-indigo-600/20 border-indigo-500 shadow-md text-white'
-                            : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
-                        }`,
-                      },
-                      [
-                        el('div', { className: 'flex items-center gap-2' }, [
-                          el('span', { className: 'text-lg' }, sys.icon),
-                          el(
-                            'span',
-                            {
-                              className:
-                                'text-xs font-black uppercase tracking-tight line-clamp-1',
-                            },
-                            sys.name
-                          ),
-                        ]),
-                        el(
-                          'p',
+      }}
+    >
+      {[
+        <div
+          className={
+            'bg-slate-900 border-2 border-indigo-500/40 rounded-[2.5rem] max-w-2xl w-full max-h-[90vh] flex flex-col shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden animate-slide-up'
+          }
+        >
+          {[
+            <div
+              className={
+                'px-6 py-5 border-b border-white/10 flex items-center justify-between bg-slate-950/60 shrink-0'
+              }
+            >
+              {[
+                <div className={'flex items-center gap-3'}>
+                  {[
+                    <div
+                      className={
+                        'w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl text-indigo-400'
+                      }
+                    >
+                      {'📜'}
+                    </div>,
+                    <div>
+                      {[
+                        <h3
+                          className={
+                            'text-lg md:text-xl font-black text-white uppercase italic tracking-tight'
+                          }
+                        >
+                          {'Ficha para Outros Sistemas'}
+                        </h3>,
+                        <p className={'text-xs text-slate-400 font-medium'}>
                           {
-                            className:
-                              'text-[9px] text-slate-400 leading-tight line-clamp-2',
-                          },
-                          sys.description
-                        ),
-                      ]
-                    );
-                  })
-                ),
-              ]),
+                            'Crie um personagem com regras livres (Ordem, Tormenta, Cthulhu ou Universal)'
+                          }
+                        </p>,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
+                <button
+                  onClick={onClose}
+                  className={
+                    'w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-all text-sm font-bold'
+                  }
+                >
+                  {'✕'}
+                </button>,
+              ]}
+            </div>,
 
-              // 2. Dados de Identidade
-              el('div', { className: 'space-y-3' }, [
-                el(
-                  'label',
-                  {
-                    className:
-                      'text-[10px] font-black uppercase text-indigo-400 tracking-wider block',
-                  },
-                  '2. Identidade do Personagem'
-                ),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
-                  [
-                    el('div', null, [
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 uppercase font-bold block mb-1',
-                        },
-                        'Nome do Herói / Investigador *'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        required: true,
-                        value: charName,
-                        onChange: (e) => setCharName(e.target.value),
-                        placeholder: 'Ex: Alex Mercer, John Constantine...',
-                        className:
-                          'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none',
-                      }),
-                    ]),
-                    el('div', null, [
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 uppercase font-bold block mb-1',
-                        },
-                        `${preset.defaultClassLabel}`
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: charClass,
-                        onChange: (e) => setCharClass(e.target.value),
-                        placeholder: 'Ex: Combatente, Ocultista, Mago...',
-                        className:
-                          'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none',
-                      }),
-                    ]),
-                  ]
-                ),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-1 sm:grid-cols-3 gap-3' },
-                  [
-                    el('div', null, [
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 uppercase font-bold block mb-1',
-                        },
-                        'Nível / NEX / Rank'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: charLevel,
-                        onChange: (e) => setCharLevel(e.target.value),
-                        placeholder: '1 ou 5%',
-                        className:
-                          'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none',
-                      }),
-                    ]),
-                    el('div', { className: 'sm:col-span-2' }, [
-                      el(
-                        'span',
-                        {
-                          className:
-                            'text-[9px] text-slate-400 uppercase font-bold block mb-1',
-                        },
-                        'URL da Foto / Avatar (Opcional)'
-                      ),
-                      el('input', {
-                        type: 'text',
-                        value: charAvatarUrl,
-                        onChange: (e) => setCharAvatarUrl(e.target.value),
-                        placeholder: 'https://...',
-                        className:
-                          'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none',
-                      }),
-                    ]),
-                  ]
-                ),
-              ]),
+            <form
+              onSubmit={handleCreate}
+              className={
+                'p-6 overflow-y-auto space-y-6 flex-1 custom-scrollbar text-slate-200'
+              }
+            >
+              {[
+                <div className={'space-y-2.5'}>
+                  {[
+                    <label
+                      className={
+                        'text-[10px] font-black uppercase text-indigo-400 tracking-wider block'
+                      }
+                    >
+                      {'1. Escolha o Sistema de RPG'}
+                    </label>,
+                    <div className={'grid grid-cols-2 sm:grid-cols-3 gap-2.5'}>
+                      {Object.entries(PRESET_SYSTEMS).map(([key, sys]) => {
+                        const isSelected = selectedSystem === key;
+                        return (
+                          <button
+                            key={key}
+                            type={'button'}
+                            onClick={() => handleSystemChange(key)}
+                            className={`p-3 rounded-2xl border text-left transition-all flex flex-col gap-1 ${
+                              isSelected
+                                ? 'bg-indigo-600/20 border-indigo-500 shadow-md text-white'
+                                : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                            }`}
+                          >
+                            {[
+                              <div className={'flex items-center gap-2'}>
+                                {[
+                                  <span className={'text-lg'}>{sys.icon}</span>,
+                                  <span
+                                    className={
+                                      'text-xs font-black uppercase tracking-tight line-clamp-1'
+                                    }
+                                  >
+                                    {sys.name}
+                                  </span>,
+                                ]}
+                              </div>,
+                              <p
+                                className={
+                                  'text-[9px] text-slate-400 leading-tight line-clamp-2'
+                                }
+                              >
+                                {sys.description}
+                              </p>,
+                            ]}
+                          </button>
+                        );
+                      })}
+                    </div>,
+                  ]}
+                </div>,
 
-              // 3. Atributos Iniciais
-              el('div', { className: 'space-y-3' }, [
-                el('div', { className: 'flex justify-between items-center' }, [
-                  el(
-                    'label',
-                    {
-                      className:
-                        'text-[10px] font-black uppercase text-indigo-400 tracking-wider',
-                    },
-                    '3. Atributos'
-                  ),
-                  el(
-                    'span',
-                    { className: 'text-[9px] text-slate-500 font-bold' },
-                    'Editáveis na ficha a qualquer momento'
-                  ),
-                ]),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-3 sm:grid-cols-6 gap-2.5' },
-                  preset.defaultAttributes.map((attr) =>
-                    el(
-                      'div',
-                      {
-                        key: attr.key,
-                        className:
-                          'bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl text-center',
-                      },
-                      [
-                        el(
-                          'p',
-                          {
-                            className:
-                              'text-[9px] font-black text-slate-400 uppercase truncate',
-                          },
-                          attr.key
-                        ),
-                        el('input', {
-                          type: 'text',
-                          value: attributes[attr.key] || '10',
-                          onChange: (e) =>
-                            setAttributes({
-                              ...attributes,
-                              [attr.key]: e.target.value,
-                            }),
-                          className:
-                            'w-full text-center bg-transparent text-amber-400 font-black text-sm outline-none mt-1',
-                        }),
-                      ]
-                    )
-                  )
-                ),
-              ]),
+                <div className={'space-y-3'}>
+                  {[
+                    <label
+                      className={
+                        'text-[10px] font-black uppercase text-indigo-400 tracking-wider block'
+                      }
+                    >
+                      {'2. Identidade do Personagem'}
+                    </label>,
+                    <div className={'grid grid-cols-1 sm:grid-cols-2 gap-3'}>
+                      {[
+                        <div>
+                          {[
+                            <span
+                              className={
+                                'text-[9px] text-slate-400 uppercase font-bold block mb-1'
+                              }
+                            >
+                              {'Nome do Herói / Investigador *'}
+                            </span>,
+                            <input
+                              type={'text'}
+                              required={true}
+                              value={charName}
+                              onChange={(e) => setCharName(e.target.value)}
+                              placeholder={
+                                'Ex: Alex Mercer, John Constantine...'
+                              }
+                              className={
+                                'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none'
+                              }
+                            />,
+                          ]}
+                        </div>,
+                        <div>
+                          {[
+                            <span
+                              className={
+                                'text-[9px] text-slate-400 uppercase font-bold block mb-1'
+                              }
+                            >{`${preset.defaultClassLabel}`}</span>,
+                            <input
+                              type={'text'}
+                              value={charClass}
+                              onChange={(e) => setCharClass(e.target.value)}
+                              placeholder={'Ex: Combatente, Ocultista, Mago...'}
+                              className={
+                                'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none'
+                              }
+                            />,
+                          ]}
+                        </div>,
+                      ]}
+                    </div>,
+                    <div className={'grid grid-cols-1 sm:grid-cols-3 gap-3'}>
+                      {[
+                        <div>
+                          {[
+                            <span
+                              className={
+                                'text-[9px] text-slate-400 uppercase font-bold block mb-1'
+                              }
+                            >
+                              {'Nível / NEX / Rank'}
+                            </span>,
+                            <input
+                              type={'text'}
+                              value={charLevel}
+                              onChange={(e) => setCharLevel(e.target.value)}
+                              placeholder={'1 ou 5%'}
+                              className={
+                                'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none'
+                              }
+                            />,
+                          ]}
+                        </div>,
+                        <div className={'sm:col-span-2'}>
+                          {[
+                            <span
+                              className={
+                                'text-[9px] text-slate-400 uppercase font-bold block mb-1'
+                              }
+                            >
+                              {'URL da Foto / Avatar (Opcional)'}
+                            </span>,
+                            <input
+                              type={'text'}
+                              value={charAvatarUrl}
+                              onChange={(e) => setCharAvatarUrl(e.target.value)}
+                              placeholder={'https://...'}
+                              className={
+                                'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white text-xs font-bold outline-none'
+                              }
+                            />,
+                          ]}
+                        </div>,
+                      ]}
+                    </div>,
+                  ]}
+                </div>,
 
-              // 4. Recursos (PV, Mana, Sanidade)
-              el('div', { className: 'space-y-3' }, [
-                el(
-                  'label',
-                  {
-                    className:
-                      'text-[10px] font-black uppercase text-indigo-400 tracking-wider block',
-                  },
-                  '4. Recursos Vitais'
-                ),
-                el(
-                  'div',
-                  { className: 'grid grid-cols-2 sm:grid-cols-4 gap-2.5' },
-                  preset.defaultResources.map((res) =>
-                    el(
-                      'div',
-                      {
-                        key: res.key,
-                        className:
-                          'bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl text-center',
-                      },
-                      [
-                        el(
-                          'p',
-                          {
-                            className:
-                              'text-[9px] font-black text-slate-400 uppercase truncate',
-                          },
-                          res.label
-                        ),
-                        el('input', {
-                          type: 'text',
-                          value: resources[res.key] || res.defaultVal,
-                          onChange: (e) =>
-                            setResources({
-                              ...resources,
-                              [res.key]: e.target.value,
-                            }),
-                          className:
-                            'w-full text-center bg-transparent text-emerald-400 font-black text-sm outline-none mt-1',
-                        }),
-                      ]
-                    )
-                  )
-                ),
-              ]),
+                <div className={'space-y-3'}>
+                  {[
+                    <div className={'flex justify-between items-center'}>
+                      {[
+                        <label
+                          className={
+                            'text-[10px] font-black uppercase text-indigo-400 tracking-wider'
+                          }
+                        >
+                          {'3. Atributos'}
+                        </label>,
+                        <span className={'text-[9px] text-slate-500 font-bold'}>
+                          {'Editáveis na ficha a qualquer momento'}
+                        </span>,
+                      ]}
+                    </div>,
+                    <div className={'grid grid-cols-3 sm:grid-cols-6 gap-2.5'}>
+                      {preset.defaultAttributes.map((attr) => (
+                        <div
+                          key={attr.key}
+                          className={
+                            'bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl text-center'
+                          }
+                        >
+                          {[
+                            <p
+                              className={
+                                'text-[9px] font-black text-slate-400 uppercase truncate'
+                              }
+                            >
+                              {attr.key}
+                            </p>,
+                            <input
+                              type={'text'}
+                              value={attributes[attr.key] || '10'}
+                              onChange={(e) =>
+                                setAttributes({
+                                  ...attributes,
+                                  [attr.key]: e.target.value,
+                                })
+                              }
+                              className={
+                                'w-full text-center bg-transparent text-amber-400 font-black text-sm outline-none mt-1'
+                              }
+                            />,
+                          ]}
+                        </div>
+                      ))}
+                    </div>,
+                  ]}
+                </div>,
 
-              // Footer de Ações
-              el(
-                'div',
-                { className: 'pt-4 border-t border-slate-800 flex gap-3' },
-                [
-                  el(
-                    'button',
-                    {
-                      type: 'button',
-                      onClick: onClose,
-                      className:
-                        'flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black uppercase text-xs rounded-xl transition-colors',
-                    },
-                    'Cancelar'
-                  ),
-                  el(
-                    'button',
-                    {
-                      type: 'submit',
-                      disabled: isCreating,
-                      className:
-                        'flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-xs rounded-xl shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02] active:scale-95',
-                    },
-                    isCreating ? 'Criando...' : '✨ Criar Ficha'
-                  ),
-                ]
-              ),
-            ]
-          ),
-        ]
-      ),
-    ]
+                <div className={'space-y-3'}>
+                  {[
+                    <label
+                      className={
+                        'text-[10px] font-black uppercase text-indigo-400 tracking-wider block'
+                      }
+                    >
+                      {'4. Recursos Vitais'}
+                    </label>,
+                    <div className={'grid grid-cols-2 sm:grid-cols-4 gap-2.5'}>
+                      {preset.defaultResources.map((res) => (
+                        <div
+                          key={res.key}
+                          className={
+                            'bg-slate-950/80 border border-slate-800 p-2.5 rounded-2xl text-center'
+                          }
+                        >
+                          {[
+                            <p
+                              className={
+                                'text-[9px] font-black text-slate-400 uppercase truncate'
+                              }
+                            >
+                              {res.label}
+                            </p>,
+                            <input
+                              type={'text'}
+                              value={resources[res.key] || res.defaultVal}
+                              onChange={(e) =>
+                                setResources({
+                                  ...resources,
+                                  [res.key]: e.target.value,
+                                })
+                              }
+                              className={
+                                'w-full text-center bg-transparent text-emerald-400 font-black text-sm outline-none mt-1'
+                              }
+                            />,
+                          ]}
+                        </div>
+                      ))}
+                    </div>,
+                  ]}
+                </div>,
+
+                <div className={'pt-4 border-t border-slate-800 flex gap-3'}>
+                  {[
+                    <button
+                      type={'button'}
+                      onClick={onClose}
+                      className={
+                        'flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-black uppercase text-xs rounded-xl transition-colors'
+                      }
+                    >
+                      {'Cancelar'}
+                    </button>,
+                    <button
+                      type={'submit'}
+                      disabled={isCreating}
+                      className={
+                        'flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-xs rounded-xl shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02] active:scale-95'
+                      }
+                    >
+                      {isCreating ? 'Criando...' : '✨ Criar Ficha'}
+                    </button>,
+                  ]}
+                </div>,
+              ]}
+            </form>,
+          ]}
+        </div>,
+      ]}
+    </div>
   );
 }

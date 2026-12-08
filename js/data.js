@@ -1,4 +1,3 @@
-import React from 'react';
 // js/data.js
 
 // --- CONFIGURAÇÃO FIREBASE ---
@@ -16,8 +15,7 @@ export const firebaseConfig = {
 export const DEFAULT_APP_ID = 'rpg-mega-trees-v7';
 
 // --- SISTEMA DE ÍCONES ---
-const makeIcon = (label) => (props) =>
-  React.createElement('span', props, label);
+const makeIcon = (label) => (props) => <span {...props}>{label}</span>;
 export const iconMap = {
   Shield: makeIcon('🛡️'),
   Sword: makeIcon('⚔️'),
