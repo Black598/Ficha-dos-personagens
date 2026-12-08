@@ -1,3 +1,4 @@
+import React from 'react';
 const { useState, useRef, useEffect } = React;
 const el = React.createElement;
 import { parseImageUrl } from '../utils.js';

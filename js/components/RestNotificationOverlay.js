@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/RestNotificationOverlay.js
 const { useState, useEffect, useRef } = React;
 const el = React.createElement;

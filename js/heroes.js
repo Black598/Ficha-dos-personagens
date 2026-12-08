@@ -1,3 +1,7 @@
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/auth';
+import 'firebase/compat/firestore';
+
 export const onApproveClaim = async (char, { db, currentAppId, campaigns }) => {
   if (!char.claimRequest) return;
   const req = char.claimRequest;

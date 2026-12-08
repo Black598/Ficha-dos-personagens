@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/CharacterCreationModal.js
 
 const { useState } = React;

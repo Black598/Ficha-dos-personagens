@@ -1,3 +1,5 @@
+import React from 'react';
+import Chart from 'chart.js/auto';
 // js/components/SoulGrimoire.js
 const { useState, useEffect, useRef } = React;
 

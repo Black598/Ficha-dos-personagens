@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/LootManager.js
 import { LOOT_RARITY } from '../data/LootTables.js';
 

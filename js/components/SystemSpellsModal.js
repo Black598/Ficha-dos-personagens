@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/SystemSpellsModal.js
 import {
   ALL_SYSTEM_SPELLS,

@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/CommandPalette.js
 import { ALL_SYSTEM_SPELLS, SPELL_SCHOOLS } from '../data/allSpells.js';
 

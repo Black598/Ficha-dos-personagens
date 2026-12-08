@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/MasterTutorialPopup.js
 const { useState, useEffect } = React;
 const el = React.createElement;

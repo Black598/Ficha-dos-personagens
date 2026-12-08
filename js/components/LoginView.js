@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/LoginView.js
 import { CharacterCreatorWizard } from './CharacterCreatorWizard.js';
 import { GenericCharacterCreatorModal } from './GenericCharacterCreatorModal.js';

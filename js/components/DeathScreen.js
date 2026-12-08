@@ -1,3 +1,4 @@
+import React from 'react';
 // DeathScreen.js — usa React global (padrão UMD da app, com imports locais do AudioManager)
 import { AudioManager } from '../AudioManager.js';
 

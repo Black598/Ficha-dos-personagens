@@ -1,3 +1,4 @@
+import React from 'react';
 export const CHARACTER_SKIN_TONES = [
   { id: 'porcelain', label: 'Porcelana', color: '#f4d5c0' },
   { id: 'light', label: 'Clara', color: '#e9b995' },

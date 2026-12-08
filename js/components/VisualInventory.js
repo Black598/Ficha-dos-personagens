@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/VisualInventory.js
 import { AudioManager } from '../AudioManager.js';
 

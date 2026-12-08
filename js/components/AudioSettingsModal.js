@@ -1,3 +1,4 @@
+import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 
 export function AudioSettingsModal({ onClose }) {

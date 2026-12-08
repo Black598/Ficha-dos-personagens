@@ -1,3 +1,4 @@
+import React from 'react';
 const DEBUG = true;
 
 // Helper para parse seguro de JSON (evita quebra por double-stringification ou dados corrompidos)

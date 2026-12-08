@@ -1,3 +1,4 @@
+import React from 'react';
 import { SRD2014 } from '../data/srd2014.js';
 import { SRD2024 } from '../data/srd2024.js';
 import {

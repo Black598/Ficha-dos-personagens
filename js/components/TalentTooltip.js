@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/TalentTooltip.js
 const el = React.createElement;
 

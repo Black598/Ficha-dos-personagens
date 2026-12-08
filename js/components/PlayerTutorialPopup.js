@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/PlayerTutorialPopup.js
 const { useState, useEffect } = React;
 const el = React.createElement;

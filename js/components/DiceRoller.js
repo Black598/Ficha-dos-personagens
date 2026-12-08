@@ -1,3 +1,5 @@
+import React from 'react';
+import * as THREE from 'three';
 export function DiceRoller({
   rollDice,
   recentRolls,

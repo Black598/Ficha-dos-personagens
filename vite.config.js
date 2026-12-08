@@ -25,8 +25,6 @@ export default defineConfig({
     },
     rollupOptions: {
       input: 'index.html',
-      // Declarar globais CDN como externos para o Rollup não tentar resolver
-      external: [],
       output: {
         // Nomes de arquivo com hash para cache busting e ofuscação de estrutura
         entryFileNames: 'assets/[hash].js',

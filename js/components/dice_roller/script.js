@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+
 document.addEventListener('DOMContentLoaded', () => {
   const diceButtons = document.querySelectorAll('.dice-btn');
   const diceLabel = document.getElementById('diceLabel');

@@ -1,3 +1,4 @@
+import React from 'react';
 import { loadPlayerList, parseImageUrl } from './utils.js';
 
 const { useEffect } = React;

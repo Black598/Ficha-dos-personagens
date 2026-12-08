@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/LootChest.js
 import { LOOT_RARITY } from '../data/LootTables.js';
 import { AudioManager } from '../AudioManager.js';

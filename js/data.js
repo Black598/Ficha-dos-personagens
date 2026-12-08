@@ -1,3 +1,4 @@
+import React from 'react';
 // js/data.js
 
 // --- CONFIGURAÇÃO FIREBASE ---

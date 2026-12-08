@@ -1,3 +1,4 @@
+import React from 'react';
 import { parseImageUrl } from '../utils.js';
 
 const { useState } = React;

@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/LoadingScreen.js
 const el = React.createElement;
 

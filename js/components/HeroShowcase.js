@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/HeroShowcase.js
 // Página inicial do VTT — Carrossel de features + CTA de login
 

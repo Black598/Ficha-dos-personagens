@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/GenericCharacterCreatorModal.js
 const { useState } = React;
 const el = React.createElement;

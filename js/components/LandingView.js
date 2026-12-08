@@ -1,3 +1,4 @@
+import React from 'react';
 // js/components/LandingView.js
 import { OnboardingModal } from './OnboardingModal.js';
 import { parseImageUrl } from '../utils.js';

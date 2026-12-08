@@ -1,3 +1,4 @@
+import React from 'react';
 import { DiceRoller } from './components/DiceRoller.js';
 import { CreationMentor } from './components/CreationMentor.js';
 import { LibraryView } from './components/LibraryView.js';

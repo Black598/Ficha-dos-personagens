@@ -1,3 +1,4 @@
+import React from 'react';
 export function TreeView({
   TALENT_TREES,
   characterData,
