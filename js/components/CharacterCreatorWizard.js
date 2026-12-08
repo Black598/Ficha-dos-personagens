@@ -1,7 +1,14 @@
 import { SRD2014 } from '../data/srd2014.js';
 import { SRD2024 } from '../data/srd2024.js';
-import { GENERIC_CHARACTERISTICS, CHARACTERISTICS_DB } from '../data/backgroundCharacteristics.js';
+import {
+  GENERIC_CHARACTERISTICS,
+  CHARACTERISTICS_DB,
+} from '../data/backgroundCharacteristics.js';
 import { AudioManager } from '../AudioManager.js';
+import {
+  CHARACTER_SKIN_TONES,
+  CharacterPreviewSvg,
+} from './CharacterPreviewSvg.js';
 
 const { useState, useEffect } = React;
 
@@ -19,6 +26,8 @@ if (typeof document !== 'undefined') {
       #ccw-root {
         display: flex !important;
         flex-direction: column !important;
+        width: 100% !important;
+        min-width: 0 !important;
         height: 100vh !important;
         height: 100dvh !important;  /* dynamic viewport height */
         overflow: hidden !important;
@@ -73,22 +82,24 @@ if (typeof document !== 'undefined') {
 
         /* Main rola verticalmente no mobile para empilhar conteúdo e sumário */
         #ccw-main {
-          overflow-y: auto !important;
+          overflow: hidden !important;
           -webkit-overflow-scrolling: touch !important;
           padding: 0.75rem !important;
           gap: 0.75rem !important;
           flex-direction: column !important;
-          padding-bottom: 6rem !important; /* Margem de segurança para o conteúdo rolar acima dos botões */
+          padding-bottom: 0 !important;
         }
 
-        /* Section se expande no mobile para rolar com o main e tem padding resetado */
+        /* Mantém a prévia visível e limita a rolagem ao formulário */
         #ccw-section {
-          flex: 0 0 auto !important;
+          flex: 1 1 0% !important;
           overflow: visible !important;
           padding: 1rem !important;
           border-radius: 1.5rem !important;
           height: auto !important;
-          padding-bottom: 1rem !important;
+          min-height: 0 !important;
+          overflow-y: auto !important;
+          padding-bottom: 6rem !important;
         }
 
         #ccw-footer {
@@ -192,10 +203,24 @@ if (typeof document !== 'undefined') {
 export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   const el = React.createElement;
 
+  useEffect(() => {
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose?.();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
+
   // Main wizard state
   const [currentStep, setCurrentStep] = useState(0);
   const [charData, setCharData] = useState({
     ruleset: '2014', // 2014 | 2024
+    gender: 'male',
+    skinColor: CHARACTER_SKIN_TONES[2].color,
     race: null,
     subrace: null,
     className: null,
@@ -215,8 +240,15 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     ideals: '',
     bonds: '',
     flaws: '',
-    identity: { name: '', playerName: '', avatarUrl: '', alignment: 'N' }
+    identity: { name: '', playerName: '', avatarUrl: '', alignment: 'N' },
   });
+
+  useEffect(() => {
+    const main = document.getElementById('ccw-main');
+    const section = document.getElementById('ccw-section');
+    if (main) main.scrollTop = 0;
+    if (section) section.scrollTop = 0;
+  }, [currentStep]);
 
   const [showToast, setShowToast] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -232,116 +264,236 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   const [spellScope, setSpellScope] = useState('class');
   const [translatedTraits, setTranslatedTraits] = useState({});
   const [isTranslatingTraits, setIsTranslatingTraits] = useState(false);
-  const [translatedBg, setTranslatedBg] = useState({ id: null, traits: [], ideals: [], bonds: [], flaws: [] });
+  const [translatedBg, setTranslatedBg] = useState({
+    id: null,
+    traits: [],
+    ideals: [],
+    bonds: [],
+    flaws: [],
+  });
   const [isTranslatingBg, setIsTranslatingBg] = useState(false);
   const [translatedClassFeatures, setTranslatedClassFeatures] = useState({});
-  const [isTranslatingClassFeatures, setIsTranslatingClassFeatures] = useState(false);
+  const [isTranslatingClassFeatures, setIsTranslatingClassFeatures] =
+    useState(false);
 
   const SUBCLASSES_DETAILS_PT = {
     berserker: [
-      { level: 3, name: "Frenesi (Frenzy)", desc: "Ao entrar em fúria, você pode fazer um ataque adicional como ação bônus em cada um de seus turnos." },
-      { level: 6, name: "Fúria Sem Mente (Mindless Rage)", desc: "Você se torna imune a ser enfeitiçado ou amedrontado enquanto estiver em fúria." },
-      { level: 10, name: "Presença Intimidadora (Intimidating Presence)", desc: "Você pode usar sua ação para amedrontar uma criatura a até 9 metros de você." },
-      { level: 14, name: "Retaliação (Retaliation)", desc: "Quando sofrer dano de uma criatura a até 1,5 metro de você, pode usar sua reação para atacá-la." }
+      {
+        level: 3,
+        name: 'Frenesi (Frenzy)',
+        desc: 'Ao entrar em fúria, você pode fazer um ataque adicional como ação bônus em cada um de seus turnos.',
+      },
+      {
+        level: 6,
+        name: 'Fúria Sem Mente (Mindless Rage)',
+        desc: 'Você se torna imune a ser enfeitiçado ou amedrontado enquanto estiver em fúria.',
+      },
+      {
+        level: 10,
+        name: 'Presença Intimidadora (Intimidating Presence)',
+        desc: 'Você pode usar sua ação para amedrontar uma criatura a até 9 metros de você.',
+      },
+      {
+        level: 14,
+        name: 'Retaliação (Retaliation)',
+        desc: 'Quando sofrer dano de uma criatura a até 1,5 metro de você, pode usar sua reação para atacá-la.',
+      },
     ],
     life: [
-      { level: 1, name: "Discípulo da Vida (Disciple of Life)", desc: "Seus feitiços de cura restauram 2 + nível do feitiço PVs adicionais." },
-      { level: 2, name: "Canalizar Divindade: Preservar a Vida (Channel Divinity: Preserve Life)", desc: "Você cura aliados caídos em uma explosão de energia divina." },
-      { level: 6, name: "Cura Abençoada (Blessed Healer)", desc: "Quando você conjura um feitiço de cura em outra criatura, você também recupera PVs." },
-      { level: 8, name: "Golpe Divino (Divine Strike)", desc: "Uma vez em cada um de seus turnos, você pode causar dano radiante adicional com um ataque físico." },
-      { level: 17, name: "Cura Suprema (Supreme Healing)", desc: "Ao rolar dados para feitiços de cura, use o valor máximo possível de cada dado." }
+      {
+        level: 1,
+        name: 'Discípulo da Vida (Disciple of Life)',
+        desc: 'Seus feitiços de cura restauram 2 + nível do feitiço PVs adicionais.',
+      },
+      {
+        level: 2,
+        name: 'Canalizar Divindade: Preservar a Vida (Channel Divinity: Preserve Life)',
+        desc: 'Você cura aliados caídos em uma explosão de energia divina.',
+      },
+      {
+        level: 6,
+        name: 'Cura Abençoada (Blessed Healer)',
+        desc: 'Quando você conjura um feitiço de cura em outra criatura, você também recupera PVs.',
+      },
+      {
+        level: 8,
+        name: 'Golpe Divino (Divine Strike)',
+        desc: 'Uma vez em cada um de seus turnos, você pode causar dano radiante adicional com um ataque físico.',
+      },
+      {
+        level: 17,
+        name: 'Cura Suprema (Supreme Healing)',
+        desc: 'Ao rolar dados para feitiços de cura, use o valor máximo possível de cada dado.',
+      },
     ],
     champion: [
-      { level: 3, name: "Crítico Aprimorado (Improved Critical)", desc: "Seus ataques com armas causam acertos críticos com rolagens de 19 ou 20." },
-      { level: 7, name: "Atleta Extraordinário (Remarkable Athlete)", desc: "Adicione metade do seu bônus de proficiência a testes físicos que não usem sua proficiência." },
-      { level: 10, name: "Estilo de Combate Adicional (Additional Fighting Style)", desc: "Você pode escolher um segundo Estilo de Combate da classe Guerreiro." },
-      { level: 15, name: "Crítico Superior (Superior Critical)", desc: "Seus ataques com armas causam acertos críticos com rolagens de 18, 19 ou 20." },
-      { level: 18, name: "Sobrevivente (Survivor)", desc: "No início de cada um de seus turnos, você recupera PVs se tiver menos da metade de seus PV máximos." }
+      {
+        level: 3,
+        name: 'Crítico Aprimorado (Improved Critical)',
+        desc: 'Seus ataques com armas causam acertos críticos com rolagens de 19 ou 20.',
+      },
+      {
+        level: 7,
+        name: 'Atleta Extraordinário (Remarkable Athlete)',
+        desc: 'Adicione metade do seu bônus de proficiência a testes físicos que não usem sua proficiência.',
+      },
+      {
+        level: 10,
+        name: 'Estilo de Combate Adicional (Additional Fighting Style)',
+        desc: 'Você pode escolher um segundo Estilo de Combate da classe Guerreiro.',
+      },
+      {
+        level: 15,
+        name: 'Crítico Superior (Superior Critical)',
+        desc: 'Seus ataques com armas causam acertos críticos com rolagens de 18, 19 ou 20.',
+      },
+      {
+        level: 18,
+        name: 'Sobrevivente (Survivor)',
+        desc: 'No início de cada um de seus turnos, você recupera PVs se tiver menos da metade de seus PV máximos.',
+      },
     ],
     thief: [
-      { level: 3, name: "Mãos Rápidas (Fast Hands)", desc: "Você pode usar a ação bônus concedida por sua Ação Ardilosa para fazer um teste de Destreza (Prestidigitação), usar suas ferramentas para abrir trancas ou desarmar armadilhas, ou usar um objeto." },
-      { level: 3, name: "Trabalho em Telhados (Second-Story Work)", desc: "Subir não custa movimento adicional para você e você salta distâncias maiores." },
-      { level: 9, name: "Furtividade Suprema (Supreme Sneak)", desc: "Você tem vantagem em testes de Destreza (Furtividade) se mover-se no máximo metade do seu deslocamento." },
-      { level: 13, name: "Usar Dispositivo Mágico (Use Magic Device)", desc: "Você ignora todos os requisitos de classe, raça e nível para o uso de itens mágicos." },
-      { level: 17, name: "Reflexos de Ladrão (Thief's Reflexes)", desc: "Você pode realizar dois turnos durante a primeira rodada de qualquer combate." }
+      {
+        level: 3,
+        name: 'Mãos Rápidas (Fast Hands)',
+        desc: 'Você pode usar a ação bônus concedida por sua Ação Ardilosa para fazer um teste de Destreza (Prestidigitação), usar suas ferramentas para abrir trancas ou desarmar armadilhas, ou usar um objeto.',
+      },
+      {
+        level: 3,
+        name: 'Trabalho em Telhados (Second-Story Work)',
+        desc: 'Subir não custa movimento adicional para você e você salta distâncias maiores.',
+      },
+      {
+        level: 9,
+        name: 'Furtividade Suprema (Supreme Sneak)',
+        desc: 'Você tem vantagem em testes de Destreza (Furtividade) se mover-se no máximo metade do seu deslocamento.',
+      },
+      {
+        level: 13,
+        name: 'Usar Dispositivo Mágico (Use Magic Device)',
+        desc: 'Você ignora todos os requisitos de classe, raça e nível para o uso de itens mágicos.',
+      },
+      {
+        level: 17,
+        name: "Reflexos de Ladrão (Thief's Reflexes)",
+        desc: 'Você pode realizar dois turnos durante a primeira rodada de qualquer combate.',
+      },
     ],
     evocation: [
-      { level: 2, name: "Esculpir Feitiços (Sculpt Spells)", desc: "Você cria bolsões de segurança relativos para seus aliados contra suas magias de área nocivas." },
-      { level: 2, name: "Truque Potente (Potent Cantrip)", desc: "Seus truques causam metade do dano mesmo se a criatura passar no teste de salvaguarda." },
-      { level: 6, name: "Evocação Potente (Empowered Evocation)", desc: "Adicione seu modificador de Inteligência ao dano de qualquer magia de evocação que você conjurar." },
-      { level: 10, name: "Sobrecarga (Overchannel)", desc: "Você pode maximizar o dano de magias de 1º a 5º nível de mago, sofrendo dano necrótico nas utilizações subsequentes." }
-    ]
+      {
+        level: 2,
+        name: 'Esculpir Feitiços (Sculpt Spells)',
+        desc: 'Você cria bolsões de segurança relativos para seus aliados contra suas magias de área nocivas.',
+      },
+      {
+        level: 2,
+        name: 'Truque Potente (Potent Cantrip)',
+        desc: 'Seus truques causam metade do dano mesmo se a criatura passar no teste de salvaguarda.',
+      },
+      {
+        level: 6,
+        name: 'Evocação Potente (Empowered Evocation)',
+        desc: 'Adicione seu modificador de Inteligência ao dano de qualquer magia de evocação que você conjurar.',
+      },
+      {
+        level: 10,
+        name: 'Sobrecarga (Overchannel)',
+        desc: 'Você pode maximizar o dano de magias de 1º a 5º nível de mago, sofrendo dano necrótico nas utilizações subsequentes.',
+      },
+    ],
   };
 
   const COMMON_TRAIT_NAMES_PT = {
-    "Age": "Idade",
-    "Size": "Tamanho",
-    "Darkvision": "Visão no Escuro",
-    "Languages": "Idiomas",
-    "Creature Type": "Tipo de Criatura",
-    "Speed": "Deslocamento",
-    "Flight": "Voo",
-    "Talons": "Garras",
-    "Skills": "Perícias",
-    "Senses": "Sentidos"
+    Age: 'Idade',
+    Size: 'Tamanho',
+    Darkvision: 'Visão no Escuro',
+    Languages: 'Idiomas',
+    'Creature Type': 'Tipo de Criatura',
+    Speed: 'Deslocamento',
+    Flight: 'Voo',
+    Talons: 'Garras',
+    Skills: 'Perícias',
+    Senses: 'Sentidos',
   };
 
   useEffect(() => {
     if (charData.race && charData.race !== 'custom') {
-       const SRD = charData.ruleset === '2024' ? SRD2024 : SRD2014;
-       const activeRace = getEnrichedRace(charData.race, SRD.races[charData.race]);
-       if (activeRace && activeRace.traits) {
-          const toTranslate = activeRace.traits.filter(t => {
-             if (typeof t !== 'object' || !t.desc) return false;
-             const cacheKey = `${charData.race}_${t.name}`;
-             return !TRAITS_PT[t.name] && !translatedTraits[cacheKey];
-          });
-          
-          if (toTranslate.length > 0) {
-             setIsTranslatingTraits(true);
-             Promise.all(toTranslate.map(async (t) => {
-                try {
-                   // Traduzir o Nome do Traço (se não for comum)
-                   let ptName = COMMON_TRAIT_NAMES_PT[t.name];
-                   if (!ptName) {
-                      const nameUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(t.name)}`;
-                      const nameRes = await fetch(nameUrl);
-                      const nameData = await nameRes.json();
-                      ptName = nameData[0].map(item => item[0]).join('');
-                   }
+      const SRD = charData.ruleset === '2024' ? SRD2024 : SRD2014;
+      const activeRace = getEnrichedRace(
+        charData.race,
+        SRD.races[charData.race]
+      );
+      if (activeRace && activeRace.traits) {
+        const toTranslate = activeRace.traits.filter((t) => {
+          if (typeof t !== 'object' || !t.desc) return false;
+          const cacheKey = `${charData.race}_${t.name}`;
+          return !TRAITS_PT[t.name] && !translatedTraits[cacheKey];
+        });
 
-                   // Traduzir a Descrição
-                   const descUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(t.desc)}`;
-                   const descRes = await fetch(descUrl);
-                   const descData = await descRes.json();
-                   const ptDesc = descData[0].map(item => item[0]).join('');
-
-                   return { cacheKey: `${charData.race}_${t.name}`, ptName, ptDesc };
-                } catch(e) {
-                   return null;
+        if (toTranslate.length > 0) {
+          setIsTranslatingTraits(true);
+          Promise.all(
+            toTranslate.map(async (t) => {
+              try {
+                // Traduzir o Nome do Traço (se não for comum)
+                let ptName = COMMON_TRAIT_NAMES_PT[t.name];
+                if (!ptName) {
+                  const nameUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(t.name)}`;
+                  const nameRes = await fetch(nameUrl);
+                  const nameData = await nameRes.json();
+                  ptName = nameData[0].map((item) => item[0]).join('');
                 }
-             })).then(results => {
-                const newDict = { ...translatedTraits };
-                results.forEach(r => {
-                   if (r) newDict[r.cacheKey] = { name: r.ptName, desc: r.ptDesc };
-                });
-                setTranslatedTraits(newDict);
-                setIsTranslatingTraits(false);
-             });
-          }
-       }
+
+                // Traduzir a Descrição
+                const descUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(t.desc)}`;
+                const descRes = await fetch(descUrl);
+                const descData = await descRes.json();
+                const ptDesc = descData[0].map((item) => item[0]).join('');
+
+                return {
+                  cacheKey: `${charData.race}_${t.name}`,
+                  ptName,
+                  ptDesc,
+                };
+              } catch (e) {
+                return null;
+              }
+            })
+          ).then((results) => {
+            const newDict = { ...translatedTraits };
+            results.forEach((r) => {
+              if (r) newDict[r.cacheKey] = { name: r.ptName, desc: r.ptDesc };
+            });
+            setTranslatedTraits(newDict);
+            setIsTranslatingTraits(false);
+          });
+        }
+      }
     }
   }, [charData.race, charData.ruleset]);
 
   // Tradução automática on-the-fly de características de antecedente (Background)
   useEffect(() => {
     if (!charData.background || charData.background === 'custom') {
-      setTranslatedBg({ id: null, traits: [], ideals: [], bonds: [], flaws: [] });
+      setTranslatedBg({
+        id: null,
+        traits: [],
+        ideals: [],
+        bonds: [],
+        flaws: [],
+      });
       return;
     }
 
     if (charLanguage !== 'pt') {
-      setTranslatedBg({ id: null, traits: [], ideals: [], bonds: [], flaws: [] });
+      setTranslatedBg({
+        id: null,
+        traits: [],
+        ideals: [],
+        bonds: [],
+        flaws: [],
+      });
       return;
     }
 
@@ -362,7 +514,8 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     else if (bgId.includes('sailor')) mappedId = 'sailor';
     else if (bgId.includes('scribe')) mappedId = 'scribe';
     else if (bgId.includes('soldier')) mappedId = 'soldier';
-    else if (bgId.includes('wayfarer') || bgId.includes('urchin')) mappedId = 'wayfarer';
+    else if (bgId.includes('wayfarer') || bgId.includes('urchin'))
+      mappedId = 'wayfarer';
     else if (bgId.includes('sage')) mappedId = 'sage';
 
     const dbMatch = CHARACTERISTICS_DB[mappedId];
@@ -374,7 +527,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     // Se caímos aqui, precisamos puxar as características em inglês do SRD e traduzir!
     const SRD = charData.ruleset === '2024' ? SRD2024 : SRD2014;
     const activeBg = SRD.backgrounds[charData.background];
-    
+
     let rawTraits = [];
     let rawIdeals = [];
     let rawBonds = [];
@@ -393,9 +546,12 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       rawFlaws = activeBg.characteristics.flaws || [];
     } else {
       const alternateSRD = charData.ruleset === '2024' ? SRD2014 : SRD2024;
-      const altBg = alternateSRD.backgrounds[charData.background] || 
-                    Object.values(alternateSRD.backgrounds).find(b => b.name.toLowerCase() === charData.background.toLowerCase());
-      
+      const altBg =
+        alternateSRD.backgrounds[charData.background] ||
+        Object.values(alternateSRD.backgrounds).find(
+          (b) => b.name.toLowerCase() === charData.background.toLowerCase()
+        );
+
       const parsedAlt = parseCharacteristicsFromHtml(altBg?.desc);
       if (parsedAlt) {
         rawTraits = parsedAlt.traits || [];
@@ -410,36 +566,43 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       }
     }
 
-    if (rawTraits.length > 0 || rawIdeals.length > 0 || rawBonds.length > 0 || rawFlaws.length > 0) {
+    if (
+      rawTraits.length > 0 ||
+      rawIdeals.length > 0 ||
+      rawBonds.length > 0 ||
+      rawFlaws.length > 0
+    ) {
       if (translatedBg.id === charData.background) return;
 
       setIsTranslatingBg(true);
 
       const translateArray = async (arr) => {
-        return Promise.all(arr.map(async (str) => {
-          try {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(str)}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            return data[0].map(item => item[0]).join('');
-          } catch (e) {
-            return str;
-          }
-        }));
+        return Promise.all(
+          arr.map(async (str) => {
+            try {
+              const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=${encodeURIComponent(str)}`;
+              const res = await fetch(url);
+              const data = await res.json();
+              return data[0].map((item) => item[0]).join('');
+            } catch (e) {
+              return str;
+            }
+          })
+        );
       };
 
       Promise.all([
         translateArray(rawTraits),
         translateArray(rawIdeals),
         translateArray(rawBonds),
-        translateArray(rawFlaws)
+        translateArray(rawFlaws),
       ]).then(([ptTraits, ptIdeals, ptBonds, ptFlaws]) => {
         setTranslatedBg({
           id: charData.background,
           traits: ptTraits,
           ideals: ptIdeals,
           bonds: ptBonds,
-          flaws: ptFlaws
+          flaws: ptFlaws,
         });
         setIsTranslatingBg(false);
       });
@@ -448,74 +611,94 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
   // Enrichment data for races
   const RACE_IMAGES = {
-    "aarakocra": "https://5e.tools/img/races/MPMM/Aarakocra.webp",
-    "aasimar": "https://5e.tools/img/races/XPHB/Aasimar.webp",
-    "dragonborn": "https://5e.tools/img/races/XPHB/Dragonborn.webp",
-    "dwarf": "https://5e.tools/img/races/XPHB/Dwarf.webp",
-    "elf": "https://5e.tools/img/races/XPHB/Elf.webp",
-    "gnome": "https://5e.tools/img/races/XPHB/Gnome.webp",
-    "half-elf": "https://5e.tools/img/races/PHB/Half-Elf.webp",
-    "half-orc": "https://5e.tools/img/races/PHB/Half-Orc.webp",
-    "halfling": "https://5e.tools/img/races/XPHB/Halfling.webp",
-    "human": "https://5e.tools/img/races/XPHB/Human.webp",
-    "tiefling": "https://5e.tools/img/races/XPHB/Tiefling.webp",
-    "orc": "https://5e.tools/img/races/XPHB/Orc.webp",
-    "tabaxi": "https://5e.tools/img/races/MPMM/Tabaxi.webp",
-    "goliath": "https://5e.tools/img/races/XPHB/Goliath.webp"
+    aarakocra: 'https://5e.tools/img/races/MPMM/Aarakocra.webp',
+    aasimar: 'https://5e.tools/img/races/XPHB/Aasimar.webp',
+    dragonborn: 'https://5e.tools/img/races/XPHB/Dragonborn.webp',
+    dwarf: 'https://5e.tools/img/races/XPHB/Dwarf.webp',
+    elf: 'https://5e.tools/img/races/XPHB/Elf.webp',
+    gnome: 'https://5e.tools/img/races/XPHB/Gnome.webp',
+    'half-elf': 'https://5e.tools/img/races/PHB/Half-Elf.webp',
+    'half-orc': 'https://5e.tools/img/races/PHB/Half-Orc.webp',
+    halfling: 'https://5e.tools/img/races/XPHB/Halfling.webp',
+    human: 'https://5e.tools/img/races/XPHB/Human.webp',
+    tiefling: 'https://5e.tools/img/races/XPHB/Tiefling.webp',
+    orc: 'https://5e.tools/img/races/XPHB/Orc.webp',
+    tabaxi: 'https://5e.tools/img/races/MPMM/Tabaxi.webp',
+    goliath: 'https://5e.tools/img/races/XPHB/Goliath.webp',
   };
 
   const TRAITS_PT = {
-    "Darkvision": "Você pode enxergar na penumbra a até 18 metros como se fosse luz plena, e no escuro como se fosse penumbra.",
-    "Fey Ancestry": "Você tem vantagem nos testes de resistência para não ser enfeitiçado e magias não podem colocá-lo para dormir.",
-    "Trance": "Elfos não precisam dormir. Em vez disso, meditam profundamente por 4 horas.",
-    "Keen Senses": "Você tem proficiência na perícia Percepção.",
-    "Dwarven Resilience": "Você tem vantagem em testes contra veneno e resistência a dano de veneno.",
-    "Dwarven Combat Training": "Você tem proficiência com machados de batalha, machadinhas, martelos leves e de guerra.",
-    "Tool Proficiency": "Você ganha proficiência com as ferramentas de artesão de sua escolha.",
-    "Stonecunning": "O dobro do bônus de proficiência em testes de História relacionados a trabalhos em pedra.",
-    "Lucky": "Quando rolar 1 no d20 (ataque, teste ou resistência), pode rolar novamente.",
-    "Brave": "Vantagem em testes de resistência contra ficar apavorado.",
-    "Halfling Nimbleness": "Pode passar pelo espaço de criaturas maiores que você.",
-    "Draconic Ancestry": "Ancestralidade dracônica define sua arma de sopro e resistência.",
-    "Breath Weapon": "Exala energia destrutiva (Dano e área dependem da ancestralidade).",
-    "Damage Resistance": "Resistência ao dano associado à ancestralidade.",
-    "Hellish Resistance": "Resistência a dano de fogo.",
-    "Infernal Legacy": "Truque Taumaturgia. Acesso a Repreensão Infernal (nv 3) e Escuridão (nv 5).",
-    "Relentless Endurance": "Ao cair a 0 PV (não morte instantânea), cai para 1 PV (1/descanso longo).",
-    "Savage Attacks": "Em acertos críticos com ataques corpo a corpo, rola um dado extra de dano.",
-    "Flight": "Deslocamento de voo igual ao de caminhada (não utilizável com armadura pesada ou média).",
-    "Talons": "Ataque desarmado causa 1d6 + For de dano cortante.",
-    "Wind Caller": "Lufada de Vento no nv 3 (1/descanso longo).",
-    "Celestial Resistance": "Resistência a dano necrótico e radiante.",
-    "Healing Hands": "Ação: toca a criatura e cura PV igual ao seu nível (1/descanso longo).",
-    "Light Bearer": "Truque Luz."
+    Darkvision:
+      'Você pode enxergar na penumbra a até 18 metros como se fosse luz plena, e no escuro como se fosse penumbra.',
+    'Fey Ancestry':
+      'Você tem vantagem nos testes de resistência para não ser enfeitiçado e magias não podem colocá-lo para dormir.',
+    Trance:
+      'Elfos não precisam dormir. Em vez disso, meditam profundamente por 4 horas.',
+    'Keen Senses': 'Você tem proficiência na perícia Percepção.',
+    'Dwarven Resilience':
+      'Você tem vantagem em testes contra veneno e resistência a dano de veneno.',
+    'Dwarven Combat Training':
+      'Você tem proficiência com machados de batalha, machadinhas, martelos leves e de guerra.',
+    'Tool Proficiency':
+      'Você ganha proficiência com as ferramentas de artesão de sua escolha.',
+    Stonecunning:
+      'O dobro do bônus de proficiência em testes de História relacionados a trabalhos em pedra.',
+    Lucky:
+      'Quando rolar 1 no d20 (ataque, teste ou resistência), pode rolar novamente.',
+    Brave: 'Vantagem em testes de resistência contra ficar apavorado.',
+    'Halfling Nimbleness':
+      'Pode passar pelo espaço de criaturas maiores que você.',
+    'Draconic Ancestry':
+      'Ancestralidade dracônica define sua arma de sopro e resistência.',
+    'Breath Weapon':
+      'Exala energia destrutiva (Dano e área dependem da ancestralidade).',
+    'Damage Resistance': 'Resistência ao dano associado à ancestralidade.',
+    'Hellish Resistance': 'Resistência a dano de fogo.',
+    'Infernal Legacy':
+      'Truque Taumaturgia. Acesso a Repreensão Infernal (nv 3) e Escuridão (nv 5).',
+    'Relentless Endurance':
+      'Ao cair a 0 PV (não morte instantânea), cai para 1 PV (1/descanso longo).',
+    'Savage Attacks':
+      'Em acertos críticos com ataques corpo a corpo, rola um dado extra de dano.',
+    Flight:
+      'Deslocamento de voo igual ao de caminhada (não utilizável com armadura pesada ou média).',
+    Talons: 'Ataque desarmado causa 1d6 + For de dano cortante.',
+    'Wind Caller': 'Lufada de Vento no nv 3 (1/descanso longo).',
+    'Celestial Resistance': 'Resistência a dano necrótico e radiante.',
+    'Healing Hands':
+      'Ação: toca a criatura e cura PV igual ao seu nível (1/descanso longo).',
+    'Light Bearer': 'Truque Luz.',
   };
 
   const getEnrichedRace = (raceId, baseRace) => {
     if (!baseRace) return null;
     const enriched = { ...baseRace };
-    
+
     // Limpa o nome para a URL (ex: "Astral Elf" -> "Astral%20Elf") e garante Capitalização
     const cleanName = baseRace.name
       .split(' ')
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join('%20');
-    
+
     // Tenta pegar a imagem predefinida. Se não tiver, usa a URL padrão do XPHB
-    enriched.imageUrl = RACE_IMAGES[raceId] || `https://5e.tools/img/races/XPHB/${cleanName}.webp`;
+    enriched.imageUrl =
+      RACE_IMAGES[raceId] ||
+      `https://5e.tools/img/races/XPHB/${cleanName}.webp`;
     enriched.cleanName = cleanName; // Guarda para o fallback
-    
+
     if (enriched.traits) {
-      enriched.traits = enriched.traits.map(t => {
+      enriched.traits = enriched.traits.map((t) => {
         if (typeof t === 'string') {
           return {
             name: t,
-            desc: TRAITS_PT[t] || "A tradução completa deste talento será adicionada em breve à base de dados."
+            desc:
+              TRAITS_PT[t] ||
+              'A tradução completa deste talento será adicionada em breve à base de dados.',
           };
         }
         return {
-           name: t.name,
-           desc: TRAITS_PT[t.name] || t.desc
+          name: t.name,
+          desc: TRAITS_PT[t.name] || t.desc,
         };
       });
     }
@@ -528,37 +711,50 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     const lower = className.toLowerCase();
     // Classes que NÃO possuem conjuração de magias por padrão no D&D 5e:
     const nonSpellcasters = [
-      'barbarian', 'fighter', 'rogue', 'monk',
-      'bárbaro', 'guerreiro', 'ladino', 'monge'
+      'barbarian',
+      'fighter',
+      'rogue',
+      'monk',
+      'bárbaro',
+      'guerreiro',
+      'ladino',
+      'monge',
     ];
     return !nonSpellcasters.includes(lower);
   };
 
   const SKILL_TRANSLATIONS = {
-    'acrobatics': 'Acrobacia',
+    acrobatics: 'Acrobacia',
     'animal handling': 'Adestrar Animais',
-    'arcana': 'Arcanismo',
-    'athletics': 'Atletismo',
-    'deception': 'Enganação',
-    'history': 'História',
-    'insight': 'Intuição',
-    'intimidation': 'Intimidação',
-    'investigation': 'Investigação',
-    'medicine': 'Medicina',
-    'nature': 'Natureza',
-    'perception': 'Percepção',
-    'performance': 'Atuação',
-    'persuasion': 'Persuasão',
-    'religion': 'Religião',
+    arcana: 'Arcanismo',
+    athletics: 'Atletismo',
+    deception: 'Enganação',
+    history: 'História',
+    insight: 'Intuição',
+    intimidation: 'Intimidação',
+    investigation: 'Investigação',
+    medicine: 'Medicina',
+    nature: 'Natureza',
+    perception: 'Percepção',
+    performance: 'Atuação',
+    persuasion: 'Persuasão',
+    religion: 'Religião',
     'sleight of hand': 'Prestidigitação',
-    'stealth': 'Furtividade',
-    'survival': 'Sobrevivência'
+    stealth: 'Furtividade',
+    survival: 'Sobrevivência',
   };
 
   const translateSkill = (skillStr) => {
     if (!skillStr) return '';
-    const cleaned = skillStr.replace(/Skill:\s*/i, '').replace(/Perícia:\s*/i, '').trim().toLowerCase();
-    return SKILL_TRANSLATIONS[cleaned] || cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    const cleaned = skillStr
+      .replace(/Skill:\s*/i, '')
+      .replace(/Perícia:\s*/i, '')
+      .trim()
+      .toLowerCase();
+    return (
+      SKILL_TRANSLATIONS[cleaned] ||
+      cleaned.charAt(0).toUpperCase() + cleaned.slice(1)
+    );
   };
 
   const getClassEquipment = (className) => {
@@ -570,7 +766,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Machadinha de Arremesso {E}',
           'Machadinha de Arremesso',
           'Pacote de Explorador',
-          'Azagaia', 'Azagaia', 'Azagaia', 'Azagaia'
+          'Azagaia',
+          'Azagaia',
+          'Azagaia',
+          'Azagaia',
         ];
       case 'bard':
         return [
@@ -578,7 +777,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Instrumento Musical (Alaúde) {E}',
           'Armadura de Couro (CA:11) {E}',
           'Adaga',
-          'Pacote de Artista'
+          'Pacote de Artista',
         ];
       case 'cleric':
         return [
@@ -587,7 +786,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Besta Leve',
           'Escudo (CA:+2) {E}',
           'Símbolo Sagrado {E}',
-          'Pacote de Sacerdote'
+          'Pacote de Sacerdote',
         ];
       case 'druid':
         return [
@@ -595,7 +794,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Escudo (CA:+2) {E}',
           'Armadura de Couro (CA:11) {E}',
           'Foco Druídico {E}',
-          'Pacote de Explorador'
+          'Pacote de Explorador',
         ];
       case 'fighter':
         return [
@@ -603,22 +802,22 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Espada Longa {E}',
           'Escudo (CA:+2) {E}',
           'Besta Leve',
-          'Pacote de Masmorra'
+          'Pacote de Masmorra',
         ];
       case 'monk':
-        return [
-          'Espada Curta {E}',
-          'Pacote de Explorador',
-          '10x Dardos'
-        ];
+        return ['Espada Curta {E}', 'Pacote de Explorador', '10x Dardos'];
       case 'paladin':
         return [
           'Espada Longa {E}',
           'Escudo (CA:+2) {E}',
-          'Azagaia', 'Azagaia', 'Azagaia', 'Azagaia', 'Azagaia',
+          'Azagaia',
+          'Azagaia',
+          'Azagaia',
+          'Azagaia',
+          'Azagaia',
           'Pacote de Explorador',
           'Cota de Malha (CA:16) {E}',
-          'Símbolo Sagrado'
+          'Símbolo Sagrado',
         ];
       case 'ranger':
         return [
@@ -626,7 +825,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Espada Curta {E}',
           'Espada Curta',
           'Pacote de Explorador',
-          'Arco Longo {E}'
+          'Arco Longo {E}',
         ];
       case 'rogue':
         return [
@@ -634,15 +833,17 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Arco Curto {E}',
           'Pacote de Explorador',
           'Armadura de Couro (CA:11) {E}',
-          'Adaga {E}', 'Adaga',
-          'Ferramentas de Ladrão'
+          'Adaga {E}',
+          'Adaga',
+          'Ferramentas de Ladrão',
         ];
       case 'sorcerer':
         return [
           'Besta Leve',
           'Foco Arcano {E}',
           'Pacote de Explorador',
-          'Adaga {E}', 'Adaga'
+          'Adaga {E}',
+          'Adaga',
         ];
       case 'warlock':
         return [
@@ -650,40 +851,85 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           'Foco Arcano {E}',
           'Pacote de Masmorra',
           'Armadura de Couro (CA:11) {E}',
-          'Adaga {E}', 'Adaga'
+          'Adaga {E}',
+          'Adaga',
         ];
       case 'wizard':
         return [
           'Bordão {E}',
           'Foco Arcano {E}',
           'Pacote de Estudioso',
-          'Grimório'
+          'Grimório',
         ];
       default:
-        return [
-          'Roupas comuns {E}',
-          'Algumas moedas'
-        ];
+        return ['Roupas comuns {E}', 'Algumas moedas'];
     }
   };
 
   const getBackgroundEquipmentText = (backgroundId, SRD) => {
-    if (!backgroundId || backgroundId === 'custom') return ['Kit de ferramentas, roupas e itens de lore.'];
+    if (!backgroundId || backgroundId === 'custom')
+      return ['Kit de ferramentas, roupas e itens de lore.'];
     const bg = SRD.backgrounds[backgroundId];
     if (!bg) return [];
-    
+
     const translations = {
-      acolyte: ['Símbolo Sagrado', 'Livro de Preces', '5x Varetas de Incenso', 'Vestes de Vestuário', '15 PO'],
+      acolyte: [
+        'Símbolo Sagrado',
+        'Livro de Preces',
+        '5x Varetas de Incenso',
+        'Vestes de Vestuário',
+        '15 PO',
+      ],
       criminal: ['Pé de Cabra', 'Roupas Comuns Escuras', 'Algibeira com 15 PO'],
-      entertainer: ['Instrumento Musical', 'Favor de Admirador', 'Roupas de Artista', '15 PO'],
-      folk_hero: ['Ferramentas de Artesão', 'Pá de Ferro', 'Vaso de Argila', 'Roupas Comuns', '10 PO'],
-      noble: ['Anel de Sinete', 'Pergaminho de Linhagem', 'Roupas Finas', 'Algibeira com 25 PO'],
-      sage: ['Tinteiro', 'Pena', 'Faca Pequena', 'Carta de Colega', 'Roupas Comuns', '10 PO'],
-      soldier: ['Insígnia de Patente', 'Troféu de Inimigo', 'Jogo de Cartas (ou Dados)', 'Roupas Comuns', '10 PO'],
-      urchin: ['Faca Pequena', 'Mapa da Cidade Natal', 'Rato de Estimação', 'Roupas Comuns', '10 PO']
+      entertainer: [
+        'Instrumento Musical',
+        'Favor de Admirador',
+        'Roupas de Artista',
+        '15 PO',
+      ],
+      folk_hero: [
+        'Ferramentas de Artesão',
+        'Pá de Ferro',
+        'Vaso de Argila',
+        'Roupas Comuns',
+        '10 PO',
+      ],
+      noble: [
+        'Anel de Sinete',
+        'Pergaminho de Linhagem',
+        'Roupas Finas',
+        'Algibeira com 25 PO',
+      ],
+      sage: [
+        'Tinteiro',
+        'Pena',
+        'Faca Pequena',
+        'Carta de Colega',
+        'Roupas Comuns',
+        '10 PO',
+      ],
+      soldier: [
+        'Insígnia de Patente',
+        'Troféu de Inimigo',
+        'Jogo de Cartas (ou Dados)',
+        'Roupas Comuns',
+        '10 PO',
+      ],
+      urchin: [
+        'Faca Pequena',
+        'Mapa da Cidade Natal',
+        'Rato de Estimação',
+        'Roupas Comuns',
+        '10 PO',
+      ],
     };
-    
-    return translations[backgroundId.toLowerCase()] || ['Itens iniciais e vestes do antecedente', 'Algibeira com 10 PO'];
+
+    return (
+      translations[backgroundId.toLowerCase()] || [
+        'Itens iniciais e vestes do antecedente',
+        'Algibeira com 10 PO',
+      ]
+    );
   };
 
   const SIMPLE_WEAPONS = [
@@ -691,33 +937,66 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     { value: 'Azagaia', label: '🔱 Azagaia (1d6 perfurante, arremesso)' },
     { value: 'Besta Leve', label: '🏹 Besta Leve (1d8 perfurante, duas mãos)' },
     { value: 'Bordão', label: '🪵 Bordão (1d6 concussivo, versátil)' },
-    { value: 'Clava Grande', label: '🏏 Clava Grande (1d8 concussivo, duas mãos)' },
+    {
+      value: 'Clava Grande',
+      label: '🏏 Clava Grande (1d8 concussivo, duas mãos)',
+    },
     { value: 'Dardo', label: '🎯 Dardo (1d4 perfurante, arremesso)' },
     { value: 'Lança', label: '🔱 Lança (1d6 perfurante, versátil)' },
-    { value: 'Machadinha', label: '🪓 Machadinha (1d6 cortante, leve, arremesso)' },
-    { value: 'Martelo Leve', label: '🔨 Martelo Leve (1d4 concussivo, leve, arremesso)' },
+    {
+      value: 'Machadinha',
+      label: '🪓 Machadinha (1d6 cortante, leve, arremesso)',
+    },
+    {
+      value: 'Martelo Leve',
+      label: '🔨 Martelo Leve (1d4 concussivo, leve, arremesso)',
+    },
     { value: 'Maça', label: '🛡️ Maça (1d6 concussivo)' },
     { value: 'Arco Curto', label: '🏹 Arco Curto (1d6 perfurante, duas mãos)' },
     { value: 'Foice', label: '🌙 Foice (1d4 cortante, leve)' },
-    { value: 'Funda', label: '🪨 Funda (1d4 concussivo)' }
+    { value: 'Funda', label: '🪨 Funda (1d4 concussivo)' },
   ];
 
   const MARTIAL_WEAPONS = [
-    { value: 'Espada Longa', label: '⚔️ Espada Longa (1d8 cortante, versátil)' },
+    {
+      value: 'Espada Longa',
+      label: '⚔️ Espada Longa (1d8 cortante, versátil)',
+    },
     { value: 'Rapieira', label: '🗡️ Rapieira (1d8 perfurante, acuidade)' },
-    { value: 'Espada Grande', label: '⚔️ Espada Grande (2d6 cortante, duas mãos)' },
-    { value: 'Machado de Batalha', label: '🪓 Machado de Batalha (1d8 cortante, versátil)' },
-    { value: 'Martelo de Guerra', label: '🔨 Martelo de Guerra (1d8 concussivo, versátil)' },
-    { value: 'Alabarda', label: '🔱 Alabarda (1d10 cortante, alcance, duas mãos)' },
-    { value: 'Cimitarra', label: '🗡️ Cimitarra (1d6 cortante, leve, acuidade)' },
+    {
+      value: 'Espada Grande',
+      label: '⚔️ Espada Grande (2d6 cortante, duas mãos)',
+    },
+    {
+      value: 'Machado de Batalha',
+      label: '🪓 Machado de Batalha (1d8 cortante, versátil)',
+    },
+    {
+      value: 'Martelo de Guerra',
+      label: '🔨 Martelo de Guerra (1d8 concussivo, versátil)',
+    },
+    {
+      value: 'Alabarda',
+      label: '🔱 Alabarda (1d10 cortante, alcance, duas mãos)',
+    },
+    {
+      value: 'Cimitarra',
+      label: '🗡️ Cimitarra (1d6 cortante, leve, acuidade)',
+    },
     { value: 'Chicote', label: '🎗️ Chicote (1d4 cortante, alcance, acuidade)' },
     { value: 'Glaive', label: '🔱 Glaive (1d10 cortante, alcance, duas mãos)' },
-    { value: 'Tridente', label: '🔱 Tridente (1d6 perfurante, arremesso, versátil)' },
+    {
+      value: 'Tridente',
+      label: '🔱 Tridente (1d6 perfurante, arremesso, versátil)',
+    },
     { value: 'Mangual', label: '🛡️ Mangual (1d8 concussivo)' },
     { value: 'Maça Estrela', label: '🛡️ Maça Estrela (1d8 perfurante)' },
     { value: 'Arco Longo', label: '🏹 Arco Longo (1d8 perfurante, duas mãos)' },
     { value: 'Besta de Mão', label: '🏹 Besta de Mão (1d6 perfurante, leve)' },
-    { value: 'Besta Pesada', label: '🏹 Besta Pesada (1d10 perfurante, duas mãos)' }
+    {
+      value: 'Besta Pesada',
+      label: '🏹 Besta Pesada (1d10 perfurante, duas mãos)',
+    },
   ];
 
   const MUSICAL_INSTRUMENTS = [
@@ -727,115 +1006,233 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     { value: 'Tambor', label: '🥁 Tambor' },
     { value: 'Trombeta', label: '🎺 Trombeta' },
     { value: 'Violino', label: '🎻 Violino' },
-    { value: 'Gaita de Foles', label: '💨 Gaita de Foles' }
+    { value: 'Gaita de Foles', label: '💨 Gaita de Foles' },
   ];
 
   const ARTISAN_TOOLS = [
     { value: 'Ferramentas de Ferreiro', label: '🔨 Ferramentas de Ferreiro' },
-    { value: 'Ferramentas de Marceneiro', label: '🪓 Ferramentas de Marceneiro' },
+    {
+      value: 'Ferramentas de Marceneiro',
+      label: '🪓 Ferramentas de Marceneiro',
+    },
     { value: 'Ferramentas de Alfaiate', label: '🧵 Ferramentas de Alfaiate' },
-    { value: 'Ferramentas de Alquimista', label: '🧪 Ferramentas de Alquimista' },
+    {
+      value: 'Ferramentas de Alquimista',
+      label: '🧪 Ferramentas de Alquimista',
+    },
     { value: 'Ferramentas de Pedreiro', label: '🧱 Ferramentas de Pedreiro' },
     { value: 'Ferramentas de Oleiro', label: '🏺 Ferramentas de Oleiro' },
     { value: 'Utensílios de Calígrafo', label: '📜 Utensílios de Calígrafo' },
     { value: 'Utensílios de Cozinheiro', label: '🍳 Utensílios de Cozinheiro' },
-    { value: 'Ferramentas de Coureiro', label: '🛡️ Ferramentas de Coureiro' }
+    { value: 'Ferramentas de Coureiro', label: '🛡️ Ferramentas de Coureiro' },
   ];
 
   const renderInteractiveEquipmentItem = (eq, uniqueKey) => {
     const currentChoice = charData.selectedEquips?.[uniqueKey] || '';
-    
+
     const handleSelectEquip = (key, val) => {
-      setCharData(prev => ({
+      setCharData((prev) => ({
         ...prev,
         selectedEquips: {
           ...(prev.selectedEquips || {}),
-          [key]: val
-        }
+          [key]: val,
+        },
       }));
     };
 
     if (eq.includes('Arma Simples')) {
-      return el('li', { key: uniqueKey, className: "flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in" },
-        el('span', { className: "text-slate-400 text-[10px] font-bold uppercase tracking-wider" }, "⚔️ " + eq),
-        el('select', {
-          value: currentChoice,
-          onChange: e => handleSelectEquip(uniqueKey, e.target.value),
-          className: "bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium"
+      return el(
+        'li',
+        {
+          key: uniqueKey,
+          className:
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
         },
-          el('option', { key: 'default-simple', value: '' }, '-- Escolha uma Arma Simples --'),
-          SIMPLE_WEAPONS.map(w => el('option', { key: w.value, value: w.value }, w.label))
+        el(
+          'span',
+          {
+            className:
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
+          },
+          '⚔️ ' + eq
+        ),
+        el(
+          'select',
+          {
+            value: currentChoice,
+            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
+            className:
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
+          },
+          el(
+            'option',
+            { key: 'default-simple', value: '' },
+            '-- Escolha uma Arma Simples --'
+          ),
+          SIMPLE_WEAPONS.map((w) =>
+            el('option', { key: w.value, value: w.value }, w.label)
+          )
         )
       );
     }
-    
+
     if (eq.includes('Arma Marcial')) {
-      return el('li', { key: uniqueKey, className: "flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in" },
-        el('span', { className: "text-slate-400 text-[10px] font-bold uppercase tracking-wider" }, "⚔️ " + eq),
-        el('select', {
-          value: currentChoice,
-          onChange: e => handleSelectEquip(uniqueKey, e.target.value),
-          className: "bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium"
+      return el(
+        'li',
+        {
+          key: uniqueKey,
+          className:
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
         },
-          el('option', { key: 'default-martial', value: '' }, '-- Escolha uma Arma Marcial --'),
-          MARTIAL_WEAPONS.map(w => el('option', { key: w.value, value: w.value }, w.label))
+        el(
+          'span',
+          {
+            className:
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
+          },
+          '⚔️ ' + eq
+        ),
+        el(
+          'select',
+          {
+            value: currentChoice,
+            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
+            className:
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
+          },
+          el(
+            'option',
+            { key: 'default-martial', value: '' },
+            '-- Escolha uma Arma Marcial --'
+          ),
+          MARTIAL_WEAPONS.map((w) =>
+            el('option', { key: w.value, value: w.value }, w.label)
+          )
         )
       );
     }
-    
+
     if (eq.includes('Instrumento Musical')) {
-      return el('li', { key: uniqueKey, className: "flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in" },
-        el('span', { className: "text-slate-400 text-[10px] font-bold uppercase tracking-wider" }, "🪕 " + eq),
-        el('select', {
-          value: currentChoice,
-          onChange: e => handleSelectEquip(uniqueKey, e.target.value),
-          className: "bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium"
+      return el(
+        'li',
+        {
+          key: uniqueKey,
+          className:
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
         },
-          el('option', { key: 'default-music', value: '' }, '-- Escolha um Instrumento --'),
-          MUSICAL_INSTRUMENTS.map(ins => el('option', { key: ins.value, value: ins.value }, ins.label))
+        el(
+          'span',
+          {
+            className:
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
+          },
+          '🪕 ' + eq
+        ),
+        el(
+          'select',
+          {
+            value: currentChoice,
+            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
+            className:
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
+          },
+          el(
+            'option',
+            { key: 'default-music', value: '' },
+            '-- Escolha um Instrumento --'
+          ),
+          MUSICAL_INSTRUMENTS.map((ins) =>
+            el('option', { key: ins.value, value: ins.value }, ins.label)
+          )
         )
       );
     }
-    
+
     if (eq.includes('Ferramentas de Artesão')) {
-      return el('li', { key: uniqueKey, className: "flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in" },
-        el('span', { className: "text-slate-400 text-[10px] font-bold uppercase tracking-wider" }, "🔨 " + eq),
-        el('select', {
-          value: currentChoice,
-          onChange: e => handleSelectEquip(uniqueKey, e.target.value),
-          className: "bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium"
+      return el(
+        'li',
+        {
+          key: uniqueKey,
+          className:
+            'flex flex-col gap-1.5 bg-slate-900/60 p-2.5 rounded-lg border border-slate-800 animate-fade-in',
         },
-          el('option', { key: 'default-artisan', value: '' }, '-- Escolha uma Ferramenta --'),
-          ARTISAN_TOOLS.map(t => el('option', { key: t.value, value: t.value }, t.label))
+        el(
+          'span',
+          {
+            className:
+              'text-slate-400 text-[10px] font-bold uppercase tracking-wider',
+          },
+          '🔨 ' + eq
+        ),
+        el(
+          'select',
+          {
+            value: currentChoice,
+            onChange: (e) => handleSelectEquip(uniqueKey, e.target.value),
+            className:
+              'bg-slate-950 border border-slate-800 rounded p-1.5 text-white text-xs outline-none focus:border-amber-500 w-full font-medium',
+          },
+          el(
+            'option',
+            { key: 'default-artisan', value: '' },
+            '-- Escolha uma Ferramenta --'
+          ),
+          ARTISAN_TOOLS.map((t) =>
+            el('option', { key: t.value, value: t.value }, t.label)
+          )
         )
       );
     }
-    
-    return el('li', { key: uniqueKey, className: "flex items-start gap-1.5 py-0.5 text-slate-300" },
-      el('span', { className: "text-amber-500 mt-1 select-none" }, "•"),
+
+    return el(
+      'li',
+      {
+        key: uniqueKey,
+        className: 'flex items-start gap-1.5 py-0.5 text-slate-300',
+      },
+      el('span', { className: 'text-amber-500 mt-1 select-none' }, '•'),
       el('span', null, eq)
     );
   };
 
   const buildSheetData = () => {
     const SRD = charData.ruleset === '2024' ? SRD2024 : SRD2014;
-    
+
     // Safely retrieve custom / SRD objects to prevent homebrew options crashes
-    const raceObj = charData.race && charData.race !== 'custom' ? SRD.races[charData.race] : { name: charData.customRaceName || 'Raça Personalizada', speed: '9m', traits: [] };
-    const classObj = charData.className && charData.className !== 'custom' ? SRD.classes[charData.className] : {
-      id: 'custom',
-      name: charData.customClassName || 'Classe Personalizada',
-      hitDice: charData.customClassHitDice || 'd8',
-      savingThrows: ["FOR", "DES"],
-      features: []
-    };
-    const bgObj = charData.background && charData.background !== 'custom' ? SRD.backgrounds[charData.background] : { name: charData.customBackgroundName || 'Antecedente Personalizado' };
+    const raceObj =
+      charData.race && charData.race !== 'custom'
+        ? SRD.races[charData.race]
+        : {
+            name: charData.customRaceName || 'Raça Personalizada',
+            speed: '9m',
+            traits: [],
+          };
+    const classObj =
+      charData.className && charData.className !== 'custom'
+        ? SRD.classes[charData.className]
+        : {
+            id: 'custom',
+            name: charData.customClassName || 'Classe Personalizada',
+            hitDice: charData.customClassHitDice || 'd8',
+            savingThrows: ['FOR', 'DES'],
+            features: [],
+          };
+    const bgObj =
+      charData.background && charData.background !== 'custom'
+        ? SRD.backgrounds[charData.background]
+        : {
+            name: charData.customBackgroundName || 'Antecedente Personalizado',
+          };
 
     const raceName = raceObj.name || 'Sem raça';
     const className = classObj.name || 'Sem classe';
-    const subclassName = charData.subclass ? (charData.subclass === 'custom' ? (charData.customSubclassName || 'Subclasse Personalizada') : (classObj.subclasses?.[charData.subclass]?.name || '---')) : '---';
+    const subclassName = charData.subclass
+      ? charData.subclass === 'custom'
+        ? charData.customSubclassName || 'Subclasse Personalizada'
+        : classObj.subclasses?.[charData.subclass]?.name || '---'
+      : '---';
     const backgroundName = bgObj.name || 'Sem antecedente';
-    
+
     // Atributos - Sum of ability scores + origin ability bonuses
     const getAttrVal = (attr) => {
       const base = charData.abilityScores[attr] || 10;
@@ -849,7 +1246,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       CON: getAttrVal('CON'),
       INT: getAttrVal('INT'),
       SAB: getAttrVal('SAB'),
-      CAR: getAttrVal('CAR')
+      CAR: getAttrVal('CAR'),
     };
 
     // Iniciativa based on total DES modifier
@@ -881,47 +1278,62 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
     // Perícias
     const defaultPericias = {
-      'Acrobacia': { val: '+0', prof: false },
-      'Arcanismo': { val: '+0', prof: false },
-      'Atletismo': { val: '+0', prof: false },
-      'Atuação': { val: '+0', prof: false },
-      'Enganação': { val: '+0', prof: false },
-      'Furtividade': { val: '+0', prof: false },
-      'História': { val: '+0', prof: false },
-      'Intimidação': { val: '+0', prof: false },
-      'Intuição': { val: '+0', prof: false },
-      'Investigação': { val: '+0', prof: false },
+      Acrobacia: { val: '+0', prof: false },
+      Arcanismo: { val: '+0', prof: false },
+      Atletismo: { val: '+0', prof: false },
+      Atuação: { val: '+0', prof: false },
+      Enganação: { val: '+0', prof: false },
+      Furtividade: { val: '+0', prof: false },
+      História: { val: '+0', prof: false },
+      Intimidação: { val: '+0', prof: false },
+      Intuição: { val: '+0', prof: false },
+      Investigação: { val: '+0', prof: false },
       'Lidar com Animais': { val: '+0', prof: false },
-      'Medicina': { val: '+0', prof: false },
-      'Natureza': { val: '+0', prof: false },
-      'Percepção': { val: '+0', prof: false },
-      'Persuasão': { val: '+0', prof: false },
-      'Prestidigitação': { val: '+0', prof: false },
-      'Religião': { val: '+0', prof: false },
-      'Sobrevivência': { val: '+0', prof: false }
+      Medicina: { val: '+0', prof: false },
+      Natureza: { val: '+0', prof: false },
+      Percepção: { val: '+0', prof: false },
+      Persuasão: { val: '+0', prof: false },
+      Prestidigitação: { val: '+0', prof: false },
+      Religião: { val: '+0', prof: false },
+      Sobrevivência: { val: '+0', prof: false },
     };
 
     const attrMap = {
-      'Acrobacia': 'DES', 'Arcanismo': 'INT', 'Atletismo': 'FOR', 'Atuação': 'CAR',
-      'Enganação': 'CAR', 'Furtividade': 'DES', 'História': 'INT', 'Intimidação': 'CAR',
-      'Intuição': 'SAB', 'Investigação': 'INT', 'Lidar com Animais': 'SAB', 'Medicina': 'SAB',
-      'Natureza': 'INT', 'Percepção': 'SAB', 'Persuasão': 'CAR', 'Prestidigitação': 'DES',
-      'Religião': 'INT', 'Sobrevivência': 'SAB'
+      Acrobacia: 'DES',
+      Arcanismo: 'INT',
+      Atletismo: 'FOR',
+      Atuação: 'CAR',
+      Enganação: 'CAR',
+      Furtividade: 'DES',
+      História: 'INT',
+      Intimidação: 'CAR',
+      Intuição: 'SAB',
+      Investigação: 'INT',
+      'Lidar com Animais': 'SAB',
+      Medicina: 'SAB',
+      Natureza: 'INT',
+      Percepção: 'SAB',
+      Persuasão: 'CAR',
+      Prestidigitação: 'DES',
+      Religião: 'INT',
+      Sobrevivência: 'SAB',
     };
 
     const resolvedPericias = { ...defaultPericias };
-    Object.keys(resolvedPericias).forEach(skillName => {
+    Object.keys(resolvedPericias).forEach((skillName) => {
       const attr = attrMap[skillName] || 'FOR';
       const score = parseInt(atributos[attr]) || 10;
       const mod = Math.floor((score - 10) / 2);
-      
-      const isTrained = charData.skills.some(s => translateSkill(s) === skillName);
+
+      const isTrained = charData.skills.some(
+        (s) => translateSkill(s) === skillName
+      );
       const pb = isTrained ? 2 : 0;
       const total = mod + pb;
-      
+
       resolvedPericias[skillName] = {
         val: (total >= 0 ? '+' : '') + total,
-        prof: isTrained
+        prof: isTrained,
       };
     });
 
@@ -942,18 +1354,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     }
 
     // Magias
-    const spellsList = (charData.spells || []).map(sp => ({
+    const spellsList = (charData.spells || []).map((sp) => ({
       name: sp.name || sp.id,
       level: sp.level === 'cantrip' ? 0 : parseInt(sp.level) || 0,
-      prepared: true
+      prepared: true,
     }));
 
     const spellSlots = {
       level_1: { max: 0, used: 0 },
       level_2: { max: 0, used: 0 },
-      level_3: { max: 0, used: 0 }
+      level_3: { max: 0, used: 0 },
     };
-    
+
     if (['wizard', 'cleric', 'bard', 'druid', 'sorcerer'].includes(clLower)) {
       spellSlots.level_1.max = 2;
     } else if (clLower === 'warlock') {
@@ -961,26 +1373,27 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     }
 
     const ALIGNMENT_LABELS = {
-      'LB': 'Leal e Bom',
-      'NB': 'Neutro e Bom',
-      'CB': 'Caótico e Bom',
-      'LN': 'Leal e Neutro',
-      'N': 'Neutro Absoluto',
-      'CN': 'Caótico e Neutro',
-      'LM': 'Leal e Mau',
-      'NM': 'Neutro e Mau',
-      'CM': 'Caótico e Mau'
+      LB: 'Leal e Bom',
+      NB: 'Neutro e Bom',
+      CB: 'Caótico e Bom',
+      LN: 'Leal e Neutro',
+      N: 'Neutro Absoluto',
+      CN: 'Caótico e Neutro',
+      LM: 'Leal e Mau',
+      NM: 'Neutro e Mau',
+      CM: 'Caótico e Mau',
     };
-    const alignmentName = ALIGNMENT_LABELS[charData.identity.alignment] || 'Neutro Absoluto';
+    const alignmentName =
+      ALIGNMENT_LABELS[charData.identity.alignment] || 'Neutro Absoluto';
 
     // Magias
     const spellsByCircle = {};
-    (charData.spells || []).forEach(sp => {
+    (charData.spells || []).forEach((sp) => {
       let lvl = sp.level;
       if (lvl === 'cantrip') lvl = 0;
       lvl = parseInt(lvl) || 0;
-      
-      const circleName = lvl === 0 ? "Círculo 0 (Truques)" : `Círculo ${lvl}`;
+
+      const circleName = lvl === 0 ? 'Círculo 0 (Truques)' : `Círculo ${lvl}`;
       if (!spellsByCircle[circleName]) {
         spellsByCircle[circleName] = [];
       }
@@ -990,35 +1403,40 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     const finalMagias = {
       temMagia: (charData.spells || []).length > 0,
       slots: {
-        "Círculo 1": { max: 0, used: 0 },
-        "Círculo 2": { max: 0, used: 0 },
-        "Círculo 3": { max: 0, used: 0 }
-      }
+        'Círculo 1': { max: 0, used: 0 },
+        'Círculo 2': { max: 0, used: 0 },
+        'Círculo 3': { max: 0, used: 0 },
+      },
     };
 
-    if (['wizard', 'cleric', 'bard', 'druid', 'sorcerer'].includes(clLower) || ['mago', 'clérigo', 'bardo', 'druida', 'feiticeiro'].includes(clLower)) {
-      finalMagias.slots["Círculo 1"] = { max: 2, used: 0 };
+    if (
+      ['wizard', 'cleric', 'bard', 'druid', 'sorcerer'].includes(clLower) ||
+      ['mago', 'clérigo', 'bardo', 'druida', 'feiticeiro'].includes(clLower)
+    ) {
+      finalMagias.slots['Círculo 1'] = { max: 2, used: 0 };
     } else if (clLower === 'warlock' || clLower === 'bruxo') {
-      finalMagias.slots["Círculo 1"] = { max: 1, used: 0 };
+      finalMagias.slots['Círculo 1'] = { max: 1, used: 0 };
     }
 
-    Object.keys(spellsByCircle).forEach(circleName => {
-      const spellNames = spellsByCircle[circleName].map(sp => sp.name);
+    Object.keys(spellsByCircle).forEach((circleName) => {
+      const spellNames = spellsByCircle[circleName].map((sp) => sp.name);
       while (spellNames.length < 4) {
-        spellNames.push("");
+        spellNames.push('');
       }
       finalMagias[circleName] = spellNames;
     });
 
     const descricoesMagias = {};
-    Object.keys(spellsByCircle).forEach(circleName => {
+    Object.keys(spellsByCircle).forEach((circleName) => {
       spellsByCircle[circleName].forEach((sp, idx) => {
-        descricoesMagias[`spell_desc_${circleName}_${idx}`] = `${sp.desc || sp.description || ""}\n\nConjur.: ${sp.castTime || 'Ação'} | Alcance: ${sp.range || '18m'} | Dur.: ${sp.duration || 'Inst.'}`;
+        descricoesMagias[`spell_desc_${circleName}_${idx}`] =
+          `${sp.desc || sp.description || ''}\n\nConjur.: ${sp.castTime || 'Ação'} | Alcance: ${sp.range || '18m'} | Dur.: ${sp.duration || 'Inst.'}`;
         if (sp.damage) {
           descricoesMagias[`spell_damage_${circleName}_${idx}`] = sp.damage;
         }
         if (sp.range || sp.target) {
-          descricoesMagias[`spell_format_${circleName}_${idx}`] = sp.target || sp.range || 'Alvo Único';
+          descricoesMagias[`spell_format_${circleName}_${idx}`] =
+            sp.target || sp.range || 'Alvo Único';
         }
       });
     });
@@ -1026,68 +1444,116 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     // Compilation and translation of racial, class, subclass and background features
     const enrichedRace = getEnrichedRace(charData.race, raceObj);
     const racialTraits = enrichedRace?.traits || [];
-    
+
     const classTraits = [];
     if (classObj.features) {
-       classObj.features.forEach(f => {
-         if (f.level <= (charData.level || 1)) classTraits.push(f);
-       });
+      classObj.features.forEach((f) => {
+        if (f.level <= (charData.level || 1)) classTraits.push(f);
+      });
     }
 
     const subclassTraits = [];
     if (charData.subclass && SUBCLASSES_DETAILS_PT[charData.subclass]) {
-      SUBCLASSES_DETAILS_PT[charData.subclass].forEach(feat => {
+      SUBCLASSES_DETAILS_PT[charData.subclass].forEach((feat) => {
         if (feat.level <= (charData.level || 1)) {
           subclassTraits.push({
             name: feat.name,
-            desc: feat.desc
+            desc: feat.desc,
           });
         }
       });
     }
 
-    const allTraits = [...racialTraits, ...classTraits, ...subclassTraits, charData.background ? { name: `Antecedente: ${backgroundName}`, desc: `Bônus e características herdadas de seu antecedente ${backgroundName}.` } : null].filter(Boolean);
+    const allTraits = [
+      ...racialTraits,
+      ...classTraits,
+      ...subclassTraits,
+      charData.background
+        ? {
+            name: `Antecedente: ${backgroundName}`,
+            desc: `Bônus e características herdadas de seu antecedente ${backgroundName}.`,
+          }
+        : null,
+    ].filter(Boolean);
     const speed = raceObj.speed || '9m';
 
     const translatedTalentsList = [];
     allTraits.forEach((trait, idx) => {
-       const rawName = typeof trait === 'string' ? trait : trait.name;
-       const rawDesc = typeof trait === 'object' ? (trait.desc || trait.description || "Habilidade.") : "Habilidade.";
-       
-       // Clean SRD prefixes for accurate translation dictionary matches
-       const cleanNameKey = rawName.replace('Race: ', '').replace('Class: ', '').trim();
-       const translatedName = TRAITS_PT[cleanNameKey] || COMMON_TRAIT_NAMES_PT[cleanNameKey] || cleanNameKey;
-       const translatedDesc = TRAITS_PT[cleanNameKey + "_desc"] || rawDesc;
+      const rawName = typeof trait === 'string' ? trait : trait.name;
+      const rawDesc =
+        typeof trait === 'object'
+          ? trait.desc || trait.description || 'Habilidade.'
+          : 'Habilidade.';
 
-       translatedTalentsList.push(translatedName);
-       descricoesMagias[`desc_talento_${idx}`] = translatedDesc;
+      // Clean SRD prefixes for accurate translation dictionary matches
+      const cleanNameKey = rawName
+        .replace('Race: ', '')
+        .replace('Class: ', '')
+        .trim();
+      const translatedName =
+        TRAITS_PT[cleanNameKey] ||
+        COMMON_TRAIT_NAMES_PT[cleanNameKey] ||
+        cleanNameKey;
+      const translatedDesc = TRAITS_PT[cleanNameKey + '_desc'] || rawDesc;
+
+      translatedTalentsList.push(translatedName);
+      descricoesMagias[`desc_talento_${idx}`] = translatedDesc;
     });
 
     // Make weapons attack list
     const weaponAttacks = [];
     if (charData.equipmentChoice === 'pack' && charData.className) {
       const items = getClassEquipment(charData.className);
-      items.forEach(item => {
+      items.forEach((item) => {
         if (item.includes('{E}')) {
           const lowerName = item.toLowerCase();
-          if (lowerName.includes('espada') || lowerName.includes('machado') || lowerName.includes('arco') || lowerName.includes('besta') || lowerName.includes('adaga') || lowerName.includes('rapier') || lowerName.includes('maça') || lowerName.includes('cimitarra') || lowerName.includes('bordão') || lowerName.includes('azagaia') || lowerName.includes('rapieira')) {
-             const cleanName = item.replace('{E}', '').trim();
-             weaponAttacks.push({
-                nome: cleanName,
-                bonus: iniciativaStr,
-                dano: lowerName.includes('espada longa') || lowerName.includes('machado de batalha') ? "1d8" : (lowerName.includes('adaga') ? "1d4" : "1d6"),
-                tipo: lowerName.includes('machado') ? "Corte" : (lowerName.includes('adaga') || lowerName.includes('arco') || lowerName.includes('besta') ? "Perfuração" : "Golpe")
-             });
+          if (
+            lowerName.includes('espada') ||
+            lowerName.includes('machado') ||
+            lowerName.includes('arco') ||
+            lowerName.includes('besta') ||
+            lowerName.includes('adaga') ||
+            lowerName.includes('rapier') ||
+            lowerName.includes('maça') ||
+            lowerName.includes('cimitarra') ||
+            lowerName.includes('bordão') ||
+            lowerName.includes('azagaia') ||
+            lowerName.includes('rapieira')
+          ) {
+            const cleanName = item.replace('{E}', '').trim();
+            weaponAttacks.push({
+              nome: cleanName,
+              bonus: iniciativaStr,
+              dano:
+                lowerName.includes('espada longa') ||
+                lowerName.includes('machado de batalha')
+                  ? '1d8'
+                  : lowerName.includes('adaga')
+                    ? '1d4'
+                    : '1d6',
+              tipo: lowerName.includes('machado')
+                ? 'Corte'
+                : lowerName.includes('adaga') ||
+                    lowerName.includes('arco') ||
+                    lowerName.includes('besta')
+                  ? 'Perfuração'
+                  : 'Golpe',
+            });
           }
         }
       });
     }
 
     const resolvedSalvaguardas = {
-      'FOR': false, 'DES': false, 'CON': false, 'INT': false, 'SAB': false, 'CAR': false
+      FOR: false,
+      DES: false,
+      CON: false,
+      INT: false,
+      SAB: false,
+      CAR: false,
     };
     if (classObj && classObj.savingThrows) {
-      classObj.savingThrows.forEach(attr => {
+      classObj.savingThrows.forEach((attr) => {
         if (resolvedSalvaguardas[attr] !== undefined) {
           resolvedSalvaguardas[attr] = true;
         }
@@ -1098,41 +1564,52 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       allowEditing: true,
       info: {
         'Nome do Personagem': charData.identity.name.trim() || 'Herói Sem Nome',
-        'Jogador': charData.identity.playerName?.trim() || '',
-        'Classe': className,
-        'Subclasse': subclassName,
-        'Raça': raceName,
-        'Antecedente': backgroundName,
-        'Nivel': (charData.level || 1).toString(),
-        'XP': '0',
-        'Alinhamento': alignmentName,
-        'Deslocamento': speed
+        Jogador: charData.identity.playerName?.trim() || '',
+        Classe: className,
+        Subclasse: subclassName,
+        Raça: raceName,
+        Gênero: charData.gender === 'female' ? 'Mulher' : 'Homem',
+        'Cor da pele':
+          CHARACTER_SKIN_TONES.find((tone) => tone.color === charData.skinColor)
+            ?.label || 'Personalizada',
+        Antecedente: backgroundName,
+        Nivel: (charData.level || 1).toString(),
+        XP: '0',
+        Alinhamento: alignmentName,
+        Deslocamento: speed,
       },
       atributos,
       recursos: {
-        'CA': caVal.toString(),
-        'Iniciativa': iniciativaStr,
+        CA: caVal.toString(),
+        Iniciativa: iniciativaStr,
         'PV Máximo': hpVal,
         'PV Atual': hpVal,
         'PV Temporário': '0',
         'PV Perdido': '0',
-        'Deslocamento': speed
+        Deslocamento: speed,
       },
       ataques: weaponAttacks,
       outros: {
         Talentos: translatedTalentsList,
         PO: finalPO,
         Equipamento: equipList,
-        ...descricoesMagias
+        ...descricoesMagias,
+      },
+      appearance: {
+        gender: charData.gender,
+        skinColor: charData.skinColor,
       },
       pericias: resolvedPericias,
       magias: finalMagias,
-      salvaguardas: resolvedSalvaguardas
+      salvaguardas: resolvedSalvaguardas,
     };
   };
 
   const roll4d6DropLowest = () => {
-    const rolls = Array.from({ length: 4 }, () => Math.floor(Math.random() * 6) + 1);
+    const rolls = Array.from(
+      { length: 4 },
+      () => Math.floor(Math.random() * 6) + 1
+    );
     rolls.sort((a, b) => a - b);
     // drop the lowest
     return rolls.slice(1).reduce((s, r) => s + r, 0);
@@ -1143,29 +1620,31 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     try {
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = html;
-      
+
       const tables = tempDiv.querySelectorAll('table');
       const characteristics = { traits: [], ideals: [], bonds: [], flaws: [] };
       let foundAny = false;
-      
-      tables.forEach(table => {
-        const headers = Array.from(table.querySelectorAll('th')).map(th => th.textContent.toLowerCase());
-        const isTrait = headers.some(h => h.includes('trait'));
-        const isIdeal = headers.some(h => h.includes('ideal'));
-        const isBond = headers.some(h => h.includes('bond'));
-        const isFlaw = headers.some(h => h.includes('flaw'));
-        
+
+      tables.forEach((table) => {
+        const headers = Array.from(table.querySelectorAll('th')).map((th) =>
+          th.textContent.toLowerCase()
+        );
+        const isTrait = headers.some((h) => h.includes('trait'));
+        const isIdeal = headers.some((h) => h.includes('ideal'));
+        const isBond = headers.some((h) => h.includes('bond'));
+        const isFlaw = headers.some((h) => h.includes('flaw'));
+
         if (isTrait || isIdeal || isBond || isFlaw) {
           const rows = table.querySelectorAll('tbody tr');
           const items = [];
-          rows.forEach(row => {
+          rows.forEach((row) => {
             const cells = row.querySelectorAll('td');
             if (cells.length >= 2) {
               const text = cells[1].textContent.trim();
               if (text) items.push(text);
             }
           });
-          
+
           if (items.length > 0) {
             foundAny = true;
             if (isTrait) characteristics.traits = items;
@@ -1175,54 +1654,95 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           }
         }
       });
-      
+
       return foundAny ? characteristics : null;
     } catch (e) {
-      console.error("Error parsing characteristics HTML:", e);
+      console.error('Error parsing characteristics HTML:', e);
       return null;
     }
   };
 
   const SRD = charData.ruleset === '2024' ? SRD2024 : SRD2014;
 
-  const currentClass = charData.className ? (charData.className === 'custom' ? {
-    id: 'custom',
-    name: charData.customClassName || 'Classe Personalizada',
-    skillsChoices: 2,
-    skillsList: ["Skill: acrobatics", "Skill: arcana", "Skill: athletics", "Skill: performance", "Skill: deception", "Skill: stealth", "Skill: history", "Skill: intimidation", "Skill: insight", "Skill: investigation", "Skill: animal handling", "Skill: medicine", "Skill: nature", "Skill: perception", "Skill: persuasion", "Skill: sleight of hand", "Skill: religion", "Skill: survival"],
-    hpBase: charData.customClassHitDice === 'd6' ? 6 : charData.customClassHitDice === 'd10' ? 10 : charData.customClassHitDice === 'd12' ? 12 : 8,
-    subclassLevel: 3,
-    subclasses: { 'custom-subclass': { id: 'custom-subclass', name: '+ Subclasse Personalizada' } }
-  } : SRD.classes[charData.className]) : null;
+  const currentClass = charData.className
+    ? charData.className === 'custom'
+      ? {
+          id: 'custom',
+          name: charData.customClassName || 'Classe Personalizada',
+          skillsChoices: 2,
+          skillsList: [
+            'Skill: acrobatics',
+            'Skill: arcana',
+            'Skill: athletics',
+            'Skill: performance',
+            'Skill: deception',
+            'Skill: stealth',
+            'Skill: history',
+            'Skill: intimidation',
+            'Skill: insight',
+            'Skill: investigation',
+            'Skill: animal handling',
+            'Skill: medicine',
+            'Skill: nature',
+            'Skill: perception',
+            'Skill: persuasion',
+            'Skill: sleight of hand',
+            'Skill: religion',
+            'Skill: survival',
+          ],
+          hpBase:
+            charData.customClassHitDice === 'd6'
+              ? 6
+              : charData.customClassHitDice === 'd10'
+                ? 10
+                : charData.customClassHitDice === 'd12'
+                  ? 12
+                  : 8,
+          subclassLevel: 3,
+          subclasses: {
+            'custom-subclass': {
+              id: 'custom-subclass',
+              name: '+ Subclasse Personalizada',
+            },
+          },
+        }
+      : SRD.classes[charData.className]
+    : null;
 
   // Auto-calculate HP based on level, ruleset and class rules
   useEffect(() => {
     if (!charData.className) return;
-    
+
     const conModifier = Math.floor((charData.abilityScores.CON - 10) / 2);
     const hpBase = currentClass?.hpBase || 8;
     const level = charData.level || 1;
-    
+
     if (charData.hpMethod === 'average') {
       const averageGain = Math.floor(hpBase / 2) + 1;
-      const totalAverageHp = hpBase + conModifier + (level - 1) * (averageGain + conModifier);
-      
+      const totalAverageHp =
+        hpBase + conModifier + (level - 1) * (averageGain + conModifier);
+
       if (charData.hp !== totalAverageHp) {
-        setCharData(prev => ({ ...prev, hp: totalAverageHp }));
+        setCharData((prev) => ({ ...prev, hp: totalAverageHp }));
       }
     } else if (charData.hpMethod === 'rolled') {
       // If we don't have enough rolled elements, pre-fill them so it doesn't stay 0
       if (hitDiceRolls.length !== level - 1) {
-        const newRolls = Array.from({ length: level - 1 }, () => Math.floor(hpBase / 2) + 1);
+        const newRolls = Array.from(
+          { length: level - 1 },
+          () => Math.floor(hpBase / 2) + 1
+        );
         setHitDiceRolls(newRolls);
         const sumRolls = newRolls.reduce((sum, r) => sum + r, 0);
-        const totalRolledHp = hpBase + conModifier + sumRolls + (level - 1) * conModifier;
-        setCharData(prev => ({ ...prev, hp: totalRolledHp }));
+        const totalRolledHp =
+          hpBase + conModifier + sumRolls + (level - 1) * conModifier;
+        setCharData((prev) => ({ ...prev, hp: totalRolledHp }));
       } else {
         const sumRolls = hitDiceRolls.reduce((sum, r) => sum + r, 0);
-        const totalRolledHp = hpBase + conModifier + sumRolls + (level - 1) * conModifier;
+        const totalRolledHp =
+          hpBase + conModifier + sumRolls + (level - 1) * conModifier;
         if (charData.hp !== totalRolledHp) {
-          setCharData(prev => ({ ...prev, hp: totalRolledHp }));
+          setCharData((prev) => ({ ...prev, hp: totalRolledHp }));
         }
       }
     }
@@ -1232,7 +1752,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     charData.level,
     charData.abilityScores.CON,
     hitDiceRolls,
-    currentClass?.hpBase
+    currentClass?.hpBase,
   ]);
 
   const canAdvance = (step) => {
@@ -1242,9 +1762,15 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       case 2:
         return !!charData.className;
       case 4:
-        return !!charData.background && charData.skills.length >= (currentClass?.skillsChoices || 0);
+        return (
+          !!charData.background &&
+          charData.skills.length >= (currentClass?.skillsChoices || 0)
+        );
       case 5:
-        return charData.hpMethod === 'average' || (charData.hpMethod === 'rolled' && typeof charData.hp === 'number');
+        return (
+          charData.hpMethod === 'average' ||
+          (charData.hpMethod === 'rolled' && typeof charData.hp === 'number')
+        );
       case 8:
         return !!charData.identity.name.trim();
       default:
@@ -1278,272 +1804,1037 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   const renderStepContent = () => {
     switch (currentStep) {
       case 0:
-        return el('div', { className: "text-slate-300 animate-fade-in" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "0. Livro de Regras"),
-          el('p', { className: "mb-6" }, "Escolha qual edição das regras você deseja usar para este personagem. Isso mudará raças, classes, magias e mecânicas disponíveis."),
-          el('div', { className: "flex gap-4" },
-            el('button', {
-              onClick: () => setCharData({ ...charData, ruleset: '2014', race: null, className: null, background: null, spells: [] }),
-              className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2014' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-            }, 
-              el('strong', { className: "text-white text-lg block mb-2" }, "Legado (2014)"), 
-              el('span', { className: "text-sm text-slate-400" }, "Regras base clássicas da 5ª Edição.")
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in' },
+          el(
+            'h3',
+            { className: 'text-xl font-black text-amber-500 mb-4' },
+            '0. Livro de Regras'
+          ),
+          el(
+            'p',
+            { className: 'mb-6' },
+            'Escolha qual edição das regras você deseja usar para este personagem. Isso mudará raças, classes, magias e mecânicas disponíveis.'
+          ),
+          el(
+            'div',
+            { className: 'flex gap-4' },
+            el(
+              'button',
+              {
+                onClick: () =>
+                  setCharData({
+                    ...charData,
+                    ruleset: '2014',
+                    race: null,
+                    className: null,
+                    background: null,
+                    spells: [],
+                  }),
+                className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2014' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+              },
+              el(
+                'strong',
+                { className: 'text-white text-lg block mb-2' },
+                'Legado (2014)'
+              ),
+              el(
+                'span',
+                { className: 'text-sm text-slate-400' },
+                'Regras base clássicas da 5ª Edição.'
+              )
             ),
-            el('button', {
-              onClick: () => setCharData({ ...charData, ruleset: '2024', race: null, className: null, background: null, spells: [] }),
-              className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2024' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-            }, 
-              el('strong', { className: "text-white text-lg block mb-2" }, "Atualizado (2024)"), 
-              el('span', { className: "text-sm text-slate-400" }, "Regras expandidas e balanceadas (One D&D).")
+            el(
+              'button',
+              {
+                onClick: () =>
+                  setCharData({
+                    ...charData,
+                    ruleset: '2024',
+                    race: null,
+                    className: null,
+                    background: null,
+                    spells: [],
+                  }),
+                className: `p-6 flex-1 border-2 rounded-xl transition-all ${charData.ruleset === '2024' ? 'bg-amber-900/50 border-amber-500 shadow-lg shadow-amber-900/20' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+              },
+              el(
+                'strong',
+                { className: 'text-white text-lg block mb-2' },
+                'Atualizado (2024)'
+              ),
+              el(
+                'span',
+                { className: 'text-sm text-slate-400' },
+                'Regras expandidas e balanceadas (One D&D).'
+              )
             )
           )
         );
       case 1:
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "1. Escolha sua Raça"),
-          el('div', { className: "ccw-step-cols flex gap-6 h-[500px]" },
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            { className: 'text-xl font-black text-amber-500 mb-4' },
+            '1. Escolha sua Raça'
+          ),
+          el(
+            'section',
+            {
+              className: 'ccw-appearance-control',
+              'aria-label': 'Gênero do personagem',
+            },
+            [
+              el(
+                'p',
+                { className: 'ccw-appearance-label', key: 'label' },
+                'Gênero do corpo'
+              ),
+              el(
+                'div',
+                {
+                  className: 'ccw-gender-options',
+                  role: 'radiogroup',
+                  'aria-label': 'Gênero do corpo',
+                  key: 'options',
+                },
+                [
+                  { id: 'male', label: 'Homem' },
+                  { id: 'female', label: 'Mulher' },
+                ].map((option) =>
+                  el(
+                    'button',
+                    {
+                      key: option.id,
+                      type: 'button',
+                      role: 'radio',
+                      'aria-checked': charData.gender === option.id,
+                      className: `ccw-gender-option ${charData.gender === option.id ? 'is-selected' : ''}`,
+                      onClick: () =>
+                        setCharData((prev) => ({
+                          ...prev,
+                          gender: option.id,
+                        })),
+                    },
+                    option.label
+                  )
+                )
+              ),
+            ]
+          ),
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[500px]' },
             // Left Column
-            el('div', { className: "ccw-col-half w-1/2 flex flex-col" },
+            el(
+              'div',
+              { className: 'ccw-col-half w-1/2 flex flex-col' },
               el('input', {
-                type: "text",
-                placeholder: "Buscar raça...",
+                type: 'text',
+                placeholder: 'Buscar raça...',
                 value: searchQuery,
-                onChange: e => setSearchQuery(e.target.value),
-                className: "mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500"
+                onChange: (e) => setSearchQuery(e.target.value),
+                className:
+                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500',
               }),
-              el('div', { className: "ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
+              el(
+                'div',
+                {
+                  className:
+                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4',
+                },
                 Object.values(SRD.races)
-                  .filter(r => r.name.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map(race =>
-                    el('button', {
-                      key: race.id,
-                      onClick: () => setCharData({ ...charData, race: race.id }),
-                      className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === race.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                    }, el('strong', { className: "text-white block truncate" }, race.name))
+                  .filter((r) =>
+                    r.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((race) =>
+                    el(
+                      'button',
+                      {
+                        key: race.id,
+                        onClick: () =>
+                          setCharData({ ...charData, race: race.id }),
+                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === race.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+                      },
+                      el(
+                        'strong',
+                        { className: 'text-white block truncate' },
+                        race.name
+                      )
+                    )
                   ),
-                el('button', {
-                  onClick: () => setCharData({ ...charData, race: 'custom' }),
-                  className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                }, el('strong', { className: "text-white block" }, "+ Personalizado"))
+                el(
+                  'button',
+                  {
+                    onClick: () => setCharData({ ...charData, race: 'custom' }),
+                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.race === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+                  },
+                  el(
+                    'strong',
+                    { className: 'text-white block' },
+                    '+ Personalizado'
+                  )
+                )
               )
             ),
             // Right Column
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar" },
-              charData.race === 'custom' ? el('div', { className: "animate-fade-in" },
-                el('label', { className: "block text-sm text-slate-400 mb-2" }, "Nome da Raça Personalizada:"),
-                el('input', {
-                  type: "text",
-                  value: charData.customRaceName || '',
-                  onChange: e => setCharData({ ...charData, customRaceName: e.target.value }),
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500",
-                  placeholder: "Ex: Meio-Dragão"
-                })
-              ) : charData.race ? (() => {
-                const activeRace = getEnrichedRace(charData.race, SRD.races[charData.race]);
-                return el('div', { className: "animate-fade-in" },
-                el('div', { className: "flex justify-between items-start" }, 
-                  el('h4', { className: "text-2xl font-bold text-amber-500 mb-2" }, activeRace.name),
-                  activeRace.imageUrl && el('img', { 
-                    src: activeRace.imageUrl, 
-                    onError: (e) => {
-                      if (e.target.dataset.fallback === 'true') {
-                          e.target.style.display = 'none';
-                          return;
-                      }
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar',
+              },
+              charData.race === 'custom'
+                ? el(
+                    'div',
+                    { className: 'animate-fade-in' },
+                    el(
+                      'label',
+                      { className: 'block text-sm text-slate-400 mb-2' },
+                      'Nome da Raça Personalizada:'
+                    ),
+                    el('input', {
+                      type: 'text',
+                      value: charData.customRaceName || '',
+                      onChange: (e) =>
+                        setCharData({
+                          ...charData,
+                          customRaceName: e.target.value,
+                        }),
+                      className:
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500',
+                      placeholder: 'Ex: Meio-Dragão',
+                    })
+                  )
+                : charData.race
+                  ? (() => {
+                      const activeRace = getEnrichedRace(
+                        charData.race,
+                        SRD.races[charData.race]
+                      );
+                      return el(
+                        'div',
+                        { className: 'animate-fade-in' },
+                        el(
+                          'div',
+                          { className: 'flex justify-between items-start' },
+                          el(
+                            'h4',
+                            {
+                              className:
+                                'text-2xl font-bold text-amber-500 mb-2',
+                            },
+                            activeRace.name
+                          ),
+                          activeRace.imageUrl &&
+                            el('img', {
+                              src: activeRace.imageUrl,
+                              onError: (e) => {
+                                if (e.target.dataset.fallback === 'true') {
+                                  e.target.style.display = 'none';
+                                  return;
+                                }
 
-                      if (!RACE_IMAGES[charData.race]) {
-                         const attempts = parseInt(e.target.dataset.attempts || '0');
-                         const sources = ['MPMM', 'PHB', 'TCE', 'VRGR', 'EGW', 'AAG', 'LFL', 'SCAG', 'FTD'];
-                         if (attempts < sources.length) {
-                            e.target.dataset.attempts = (attempts + 1).toString();
-                            e.target.src = `https://5e.tools/img/races/${sources[attempts]}/${activeRace.cleanName}.webp`;
-                         } else {
-                            e.target.dataset.fallback = 'true';
-                            e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${activeRace.cleanName}%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
-                         }
-                      } else {
-                         e.target.dataset.fallback = 'true';
-                         e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${activeRace.cleanName}%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
-                      }
-                    },
-                    className: "w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50" 
-                  })
-                ),
-                el('p', { className: "text-slate-400 mb-4" }, `Deslocamento: ${activeRace.speed}`),
-                el('h5', { className: "font-bold text-slate-300 mb-2 flex items-center justify-between" }, 
-                   "Características:",
-                   isTranslatingTraits && el('span', { className: "text-[10px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse flex items-center gap-1" }, "✨ Traduzindo IA...")
-                ),
-                el('ul', { className: "list-disc pl-5 text-sm space-y-1 text-slate-300" },
-                  (activeRace.traits || []).map(t => {
-                    const tName = typeof t === 'string' ? t : t.name;
-                    const originalDesc = typeof t === 'object' && t.desc ? t.desc : null;
-                    const cacheKey = `${charData.race}_${tName}`;
-                    
-                    const translatedObj = translatedTraits[cacheKey] || {};
-                    const finalName = COMMON_TRAIT_NAMES_PT[tName] || translatedObj.name || tName;
-                    const finalDesc = translatedObj.desc || originalDesc;
+                                if (!RACE_IMAGES[charData.race]) {
+                                  const attempts = parseInt(
+                                    e.target.dataset.attempts || '0'
+                                  );
+                                  const sources = [
+                                    'MPMM',
+                                    'PHB',
+                                    'TCE',
+                                    'VRGR',
+                                    'EGW',
+                                    'AAG',
+                                    'LFL',
+                                    'SCAG',
+                                    'FTD',
+                                  ];
+                                  if (attempts < sources.length) {
+                                    e.target.dataset.attempts = (
+                                      attempts + 1
+                                    ).toString();
+                                    e.target.src = `https://5e.tools/img/races/${sources[attempts]}/${activeRace.cleanName}.webp`;
+                                  } else {
+                                    e.target.dataset.fallback = 'true';
+                                    e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${activeRace.cleanName}%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
+                                  }
+                                } else {
+                                  e.target.dataset.fallback = 'true';
+                                  e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${activeRace.cleanName}%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
+                                }
+                              },
+                              className:
+                                'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50',
+                            })
+                        ),
+                        el(
+                          'p',
+                          { className: 'text-slate-400 mb-4' },
+                          `Deslocamento: ${activeRace.speed}`
+                        ),
+                        el(
+                          'h5',
+                          {
+                            className:
+                              'font-bold text-slate-300 mb-2 flex items-center justify-between',
+                          },
+                          'Características:',
+                          isTranslatingTraits &&
+                            el(
+                              'span',
+                              {
+                                className:
+                                  'text-[10px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse flex items-center gap-1',
+                              },
+                              '✨ Traduzindo IA...'
+                            )
+                        ),
+                        el(
+                          'ul',
+                          {
+                            className:
+                              'list-disc pl-5 text-sm space-y-1 text-slate-300',
+                          },
+                          (activeRace.traits || []).map((t) => {
+                            const tName = typeof t === 'string' ? t : t.name;
+                            const originalDesc =
+                              typeof t === 'object' && t.desc ? t.desc : null;
+                            const cacheKey = `${charData.race}_${tName}`;
 
-                    return el('li', { key: tName }, 
-                      el('strong', { className: "text-amber-400" }, finalName),
-                      finalDesc ? el('div', { 
-                          className: "text-xs text-slate-400 mt-1 mb-2 leading-relaxed",
-                          dangerouslySetInnerHTML: { __html: finalDesc }
-                      }) : null
-                    );
-                  })
-                )
-              )})() : el('div', { className: "flex items-center justify-center h-full text-slate-500 text-center p-4" }, "Selecione uma raça na lista para ver seus detalhes e habilidades.")
+                            const translatedObj =
+                              translatedTraits[cacheKey] || {};
+                            const finalName =
+                              COMMON_TRAIT_NAMES_PT[tName] ||
+                              translatedObj.name ||
+                              tName;
+                            const finalDesc =
+                              translatedObj.desc || originalDesc;
+
+                            return el(
+                              'li',
+                              { key: tName },
+                              el(
+                                'strong',
+                                { className: 'text-amber-400' },
+                                finalName
+                              ),
+                              finalDesc
+                                ? el('div', {
+                                    className:
+                                      'text-xs text-slate-400 mt-1 mb-2 leading-relaxed',
+                                    dangerouslySetInnerHTML: {
+                                      __html: finalDesc,
+                                    },
+                                  })
+                                : null
+                            );
+                          })
+                        )
+                      );
+                    })()
+                  : el(
+                      'div',
+                      {
+                        className:
+                          'flex items-center justify-center h-full text-slate-500 text-center p-4',
+                      },
+                      'Selecione uma raça na lista para ver seus detalhes e habilidades.'
+                    )
             )
+          ),
+          el(
+            'section',
+            {
+              className: 'ccw-skin-control',
+              'aria-label': 'Cor da pele do personagem',
+            },
+            [
+              el('div', { className: 'ccw-skin-heading', key: 'heading' }, [
+                el(
+                  'p',
+                  { className: 'ccw-appearance-label', key: 'label' },
+                  'Cor da pele'
+                ),
+                el(
+                  'span',
+                  { className: 'ccw-skin-current', key: 'current' },
+                  CHARACTER_SKIN_TONES.find(
+                    (tone) => tone.color === charData.skinColor
+                  )?.label || 'Personalizada'
+                ),
+              ]),
+              el(
+                'div',
+                {
+                  className: 'ccw-skin-palette',
+                  role: 'radiogroup',
+                  'aria-label': 'Paleta de cores da pele',
+                  key: 'palette',
+                },
+                CHARACTER_SKIN_TONES.map((tone) =>
+                  el(
+                    'button',
+                    {
+                      key: tone.id,
+                      type: 'button',
+                      role: 'radio',
+                      'aria-label': `Tom de pele ${tone.label}`,
+                      'aria-checked': charData.skinColor === tone.color,
+                      title: tone.label,
+                      className: `ccw-skin-swatch ${charData.skinColor === tone.color ? 'is-selected' : ''}`,
+                      onClick: () =>
+                        setCharData((prev) => ({
+                          ...prev,
+                          skinColor: tone.color,
+                        })),
+                    },
+                    el('span', {
+                      className: 'ccw-skin-swatch-color',
+                      style: { backgroundColor: tone.color },
+                    }),
+                    el(
+                      'span',
+                      { className: 'ccw-skin-swatch-label' },
+                      tone.label
+                    )
+                  )
+                )
+              ),
+            ]
           )
         );
       case 2: {
-        const currentClass = charData.className ? (charData.className === 'custom' ? {
-          id: 'custom',
-          name: charData.customClassName || 'Classe Personalizada',
-          skillsChoices: 2,
-          skillsList: ["Skill: acrobatics", "Skill: arcana", "Skill: athletics", "Skill: performance", "Skill: deception", "Skill: stealth", "Skill: history", "Skill: intimidation", "Skill: insight", "Skill: investigation", "Skill: animal handling", "Skill: medicine", "Skill: nature", "Skill: perception", "Skill: persuasion", "Skill: sleight of hand", "Skill: religion", "Skill: survival"],
-          hpBase: charData.customClassHitDice === 'd6' ? 6 : charData.customClassHitDice === 'd10' ? 10 : charData.customClassHitDice === 'd12' ? 12 : 8,
-          savingThrows: ["FOR", "DES"]
-        } : SRD.classes[charData.className]) : null;
+        const currentClass = charData.className
+          ? charData.className === 'custom'
+            ? {
+                id: 'custom',
+                name: charData.customClassName || 'Classe Personalizada',
+                skillsChoices: 2,
+                skillsList: [
+                  'Skill: acrobatics',
+                  'Skill: arcana',
+                  'Skill: athletics',
+                  'Skill: performance',
+                  'Skill: deception',
+                  'Skill: stealth',
+                  'Skill: history',
+                  'Skill: intimidation',
+                  'Skill: insight',
+                  'Skill: investigation',
+                  'Skill: animal handling',
+                  'Skill: medicine',
+                  'Skill: nature',
+                  'Skill: perception',
+                  'Skill: persuasion',
+                  'Skill: sleight of hand',
+                  'Skill: religion',
+                  'Skill: survival',
+                ],
+                hpBase:
+                  charData.customClassHitDice === 'd6'
+                    ? 6
+                    : charData.customClassHitDice === 'd10'
+                      ? 10
+                      : charData.customClassHitDice === 'd12'
+                        ? 12
+                        : 8,
+                savingThrows: ['FOR', 'DES'],
+              }
+            : SRD.classes[charData.className]
+          : null;
+        const level = Math.min(20, Math.max(1, Number(charData.level) || 1));
+        const hpBase = currentClass?.hpBase || 8;
+        const conModifier = Math.floor((charData.abilityScores.CON - 10) / 2);
+        const averageHpGain = Math.floor(hpBase / 2) + 1;
+        const estimatedHp =
+          hpBase + conModifier + (level - 1) * (averageHpGain + conModifier);
+        const proficiencyBonus = Math.floor((level - 1) / 4) + 2;
+        const levelFeatures = (currentClass?.features || []).filter(
+          (feature) => Number(feature.level ?? feature.lvl) === level
+        );
+        const levelUnlocks = levelFeatures.map((feature) => {
+          const description =
+            TRAITS_PT[`${feature.name}_desc`] || feature.desc || '';
+          const cleanDescription =
+            typeof description === 'string'
+              ? description
+                  .replace(/<[^>]*>/g, ' ')
+                  .replace(/&[^;\s]+;/g, ' ')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+              : '';
 
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "2. Classe e Nível"),
-          el('div', { className: "ccw-step-cols flex gap-6 h-[500px]" },
+          return {
+            name: TRAITS_PT[feature.name] || feature.name,
+            description:
+              cleanDescription.length > 140
+                ? `${cleanDescription.slice(0, 137)}...`
+                : cleanDescription,
+          };
+        });
+        const hasSubclassFeature = levelFeatures.some((feature) =>
+          /subclass|subclasse/i.test(feature.name || '')
+        );
+        const subclassLevelByClass = {
+          cleric: 1,
+          druid: 2,
+          sorcerer: 1,
+          warlock: 1,
+          wizard: 2,
+        };
+        const subclassLevel =
+          currentClass?.subclassLevel ||
+          (charData.ruleset === '2014'
+            ? subclassLevelByClass[charData.className] || 3
+            : 3);
+        const hasSubclasses =
+          Object.keys(currentClass?.subclasses || {}).length > 0;
+        if (hasSubclasses && level === subclassLevel && !hasSubclassFeature) {
+          levelUnlocks.push({
+            name: 'Escolha de subclasse disponível',
+            description:
+              'Desbloqueia a escolha de uma especialização da classe.',
+          });
+        }
+        const hasAbilityScoreImprovement = levelFeatures.some((feature) =>
+          /ability score improvement/i.test(feature.name || '')
+        );
+        const abilityScoreImprovementLevels = [4, 8, 12, 16, 19];
+        const extraAbilityScoreLevels =
+          charData.className === 'fighter'
+            ? [6, 14]
+            : charData.className === 'rogue'
+              ? [10]
+              : [];
+        if (
+          charData.ruleset === '2014' &&
+          (abilityScoreImprovementLevels.includes(level) ||
+            extraAbilityScoreLevels.includes(level)) &&
+          !hasAbilityScoreImprovement
+        ) {
+          levelUnlocks.push({
+            name: 'Aumento no Valor de Habilidade ou Talento',
+            description: 'Aprimore um atributo ou escolha um talento.',
+          });
+        }
+        if (
+          level === 1 &&
+          levelUnlocks.length === 0 &&
+          charData.ruleset === '2014'
+        ) {
+          levelUnlocks.push({
+            name: 'Características iniciais da classe',
+            description: 'Recursos iniciais descritos para esta classe.',
+          });
+        }
+        const updateLevel = (value) => {
+          const nextLevel = Math.min(20, Math.max(1, Number(value) || 1));
+          if (nextLevel === level) return;
+          AudioManager.play('click');
+          setCharData((prev) => ({ ...prev, level: nextLevel }));
+        };
+
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            { className: 'text-xl font-black text-amber-500 mb-4' },
+            '2. Classe e Nível'
+          ),
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[500px]' },
             // Left Column
-            el('div', { className: "ccw-col-half w-1/2 flex flex-col" },
+            el(
+              'div',
+              { className: 'ccw-col-half w-1/2 flex flex-col' },
               el('input', {
-                type: "text",
-                placeholder: "Buscar classe...",
+                type: 'text',
+                placeholder: 'Buscar classe...',
                 value: searchQuery,
-                onChange: e => setSearchQuery(e.target.value),
-                className: "mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500"
+                onChange: (e) => setSearchQuery(e.target.value),
+                className:
+                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500',
               }),
-              el('div', { className: "ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4" },
+              el(
+                'div',
+                {
+                  className:
+                    'ccw-select-grid overflow-y-auto pr-2 grid grid-cols-2 gap-3 pb-4',
+                },
                 Object.values(SRD.classes)
-                  .filter(c => c.name.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map(cls =>
-                    el('button', {
-                      key: cls.id,
-                      onClick: () => {
-                        AudioManager.play('click');
-                        setCharData({ ...charData, className: cls.id, level: charData.level || 1 });
+                  .filter((c) =>
+                    c.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((cls) =>
+                    el(
+                      'button',
+                      {
+                        key: cls.id,
+                        onClick: () => {
+                          AudioManager.play('click');
+                          setCharData({
+                            ...charData,
+                            className: cls.id,
+                            level: charData.level || 1,
+                          });
+                        },
+                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === cls.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
                       },
-                      className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === cls.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                    }, el('strong', { className: "text-white block truncate" }, cls.name))
+                      el(
+                        'strong',
+                        { className: 'text-white block truncate' },
+                        cls.name
+                      )
+                    )
                   ),
-                el('button', {
-                  onClick: () => {
-                    AudioManager.play('click');
-                    setCharData({ ...charData, className: 'custom', level: charData.level || 1 });
+                el(
+                  'button',
+                  {
+                    onClick: () => {
+                      AudioManager.play('click');
+                      setCharData({
+                        ...charData,
+                        className: 'custom',
+                        level: charData.level || 1,
+                      });
+                    },
+                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
                   },
-                  className: `p-3 border-2 rounded-xl text-left transition-all ${charData.className === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                }, el('strong', { className: "text-white block" }, "+ Personalizado"))
+                  el(
+                    'strong',
+                    { className: 'text-white block' },
+                    '+ Personalizado'
+                  )
+                )
               ),
-              charData.className && el('div', { className: "mt-4 pt-4 border-t border-slate-700 flex items-center" },
-                el('label', { className: "text-sm text-slate-300 mr-4 font-bold" }, "Nível Inicial:"),
-                el('input', {
-                  type: "number",
-                  min: 1,
-                  max: 20,
-                  value: charData.level,
-                  onChange: e => {
-                    AudioManager.play('click');
-                    setCharData({ ...charData, level: Math.max(1, Math.min(20, parseInt(e.target.value) || 1)) });
+              charData.className &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'ccw-level-picker mt-4 pt-4 border-t border-slate-700',
                   },
-                  className: "w-20 bg-slate-900 border-2 border-slate-700 rounded-xl p-2 text-white text-center font-bold outline-none focus:border-amber-500"
-                })
-              )
+                  [
+                    el('div', { className: 'ccw-level-picker-heading' }, [
+                      el('div', null, [
+                        el(
+                          'span',
+                          { className: 'ccw-level-eyebrow' },
+                          'Progressão do personagem'
+                        ),
+                        el(
+                          'p',
+                          { className: 'ccw-level-helper' },
+                          'Arraste, clique ou use as setas do teclado'
+                        ),
+                      ]),
+                      el('span', { className: 'ccw-level-cap' }, 'NÍVEL 1–20'),
+                    ]),
+                    el('div', { className: 'ccw-level-readout' }, [
+                      el(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'ccw-level-neighbor',
+                          disabled: level <= 1,
+                          'aria-label':
+                            level > 1
+                              ? `Selecionar nível ${level - 1}`
+                              : 'Nível mínimo',
+                          onClick: () => updateLevel(level - 1),
+                        },
+                        [
+                          el('span', null, 'ANTERIOR'),
+                          el('strong', null, level > 1 ? level - 1 : '—'),
+                        ]
+                      ),
+                      el(
+                        'div',
+                        {
+                          className: 'ccw-level-current',
+                          'aria-live': 'polite',
+                        },
+                        [
+                          el('span', null, 'NÍVEL ATUAL'),
+                          el('strong', null, level),
+                          el('small', null, 'de 20'),
+                        ]
+                      ),
+                      el(
+                        'button',
+                        {
+                          type: 'button',
+                          className: 'ccw-level-neighbor',
+                          disabled: level >= 20,
+                          'aria-label':
+                            level < 20
+                              ? `Selecionar nível ${level + 1}`
+                              : 'Nível máximo',
+                          onClick: () => updateLevel(level + 1),
+                        },
+                        [
+                          el('span', null, 'PRÓXIMO'),
+                          el('strong', null, level < 20 ? level + 1 : '—'),
+                        ]
+                      ),
+                    ]),
+                    el('input', {
+                      type: 'range',
+                      min: 1,
+                      max: 20,
+                      step: 1,
+                      value: level,
+                      'aria-label': 'Nível do personagem',
+                      'aria-valuetext': `Nível ${level} de 20`,
+                      className: 'ccw-level-range',
+                      style: {
+                        '--ccw-level-progress': `${((level - 1) / 19) * 100}%`,
+                      },
+                      onChange: (event) => updateLevel(event.target.value),
+                    }),
+                    el(
+                      'div',
+                      {
+                        className: 'ccw-level-ticks',
+                        'aria-hidden': 'true',
+                      },
+                      [1, 5, 10, 15, 20].map((milestone) =>
+                        el(
+                          'span',
+                          {
+                            key: milestone,
+                            className:
+                              level >= milestone ? 'is-reached' : undefined,
+                          },
+                          milestone
+                        )
+                      )
+                    ),
+                    el('div', { className: 'ccw-level-impact' }, [
+                      el('div', { className: 'ccw-level-stat' }, [
+                        el('span', null, 'PONTOS DE VIDA'),
+                        el('strong', null, `${estimatedHp} HP`),
+                        el('small', null, 'estimativa pela média'),
+                      ]),
+                      el('div', { className: 'ccw-level-stat' }, [
+                        el('span', null, 'PROFICIÊNCIA'),
+                        el('strong', null, `+${proficiencyBonus}`),
+                        el('small', null, 'bônus do personagem'),
+                      ]),
+                    ]),
+                    el(
+                      'div',
+                      {
+                        className: 'ccw-level-unlocks',
+                        'aria-live': 'polite',
+                      },
+                      [
+                        el(
+                          'span',
+                          { className: 'ccw-level-unlocks-label' },
+                          `DESTAQUES DO NÍVEL ${level}`
+                        ),
+                        levelUnlocks.length > 0
+                          ? el(
+                              'ul',
+                              null,
+                              levelUnlocks
+                                .slice(0, 3)
+                                .map((unlock, index) =>
+                                  el('li', { key: `${unlock.name}-${index}` }, [
+                                    el('strong', null, unlock.name),
+                                    unlock.description &&
+                                      el('small', null, unlock.description),
+                                  ])
+                                )
+                            )
+                          : el(
+                              'p',
+                              null,
+                              'Nenhuma característica específica deste nível está detalhada para esta classe.'
+                            ),
+                      ]
+                    ),
+                  ]
+                )
             ),
             // Right Column
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between" },
-              charData.className === 'custom' ? el('div', { className: "animate-fade-in" },
-                el('label', { className: "block text-sm text-slate-400 mb-2" }, "Nome da Classe Personalizada:"),
-                el('input', {
-                  type: "text",
-                  value: charData.customClassName || '',
-                  onChange: e => setCharData({ ...charData, customClassName: e.target.value }),
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-4 outline-none focus:border-indigo-500",
-                  placeholder: "Ex: Invocador Místico"
-                }),
-                el('label', { className: "block text-sm text-slate-400 mb-2" }, "Dado de Vida (Hit Dice):"),
-                el('select', {
-                  value: charData.customClassHitDice || 'd8',
-                  onChange: e => setCharData({ ...charData, customClassHitDice: e.target.value }),
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500"
-                }, 
-                  ['d6', 'd8', 'd10', 'd12'].map(hd => el('option', { key: hd, value: hd }, hd))
-                )
-              ) : currentClass ? el('div', { className: "animate-fade-in flex flex-col justify-between h-full" }, [
-                el('div', {}, [
-                  el('div', { className: "flex justify-between items-start" },
-                    el('h4', { className: "text-2xl font-bold text-amber-500 mb-2" }, currentClass.name),
-                    currentClass.imageUrl && el('img', { 
-                      src: currentClass.imageUrl, 
-                      onError: (e) => {
-                        if (e.target.dataset.fallback === 'true') {
-                            e.target.style.display = 'none';
-                            return;
-                        }
-                        e.target.dataset.fallback = 'true';
-                        const cleanName = currentClass.name.split(' ').join('%20');
-                        e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${cleanName}%20class%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex flex-col justify-between',
+              },
+              charData.className === 'custom'
+                ? el(
+                    'div',
+                    { className: 'animate-fade-in' },
+                    el(
+                      'label',
+                      { className: 'block text-sm text-slate-400 mb-2' },
+                      'Nome da Classe Personalizada:'
+                    ),
+                    el('input', {
+                      type: 'text',
+                      value: charData.customClassName || '',
+                      onChange: (e) =>
+                        setCharData({
+                          ...charData,
+                          customClassName: e.target.value,
+                        }),
+                      className:
+                        'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white mb-4 outline-none focus:border-indigo-500',
+                      placeholder: 'Ex: Invocador Místico',
+                    }),
+                    el(
+                      'label',
+                      { className: 'block text-sm text-slate-400 mb-2' },
+                      'Dado de Vida (Hit Dice):'
+                    ),
+                    el(
+                      'select',
+                      {
+                        value: charData.customClassHitDice || 'd8',
+                        onChange: (e) =>
+                          setCharData({
+                            ...charData,
+                            customClassHitDice: e.target.value,
+                          }),
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500',
                       },
-                      className: "w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50" 
-                    })
-                  ),
-                  el('p', { className: "text-slate-400 mb-4" }, `Dado de Vida: ${currentClass.hitDice || `d${currentClass.hpBase}`}`),
-                  el('h5', { className: "font-bold text-slate-300 mb-1" }, "Salvaguardas:"),
-                  el('p', { className: "text-sm text-slate-400 mb-4" }, (currentClass.savingThrows || []).join(', ')),
-                  el('h5', { className: "font-bold text-slate-300 mb-1" }, `Perícias (${currentClass.skillsChoices || 2}):`),
-                  el('ul', { className: "list-disc pl-5 text-sm text-slate-400 space-y-1" },
-                    (currentClass.skillsList || []).map(sk => el('li', { key: sk }, sk.replace('Skill: ', '')))
+                      ['d6', 'd8', 'd10', 'd12'].map((hd) =>
+                        el('option', { key: hd, value: hd }, hd)
+                      )
+                    )
                   )
-                ]),
-                currentClass.features && el('div', { className: "mt-4 pt-4 border-t border-slate-700/60" }, [
-                  el('h5', { className: "font-black text-amber-500 text-xs uppercase tracking-widest mb-3 flex items-center justify-between" }, [
-                    el('span', null, "✨ Progressão de Características (Nível 1 a 20)"),
-                    el('span', { className: "text-[10px] text-slate-500 font-bold" }, "Arraste para o lado ↔️")
-                  ]),
-                  el('div', { className: "flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar scroll-smooth" },
-                    Array.from({ length: 20 }, (_, i) => {
-                      const lvl = i + 1;
-                      const lvlFeats = (currentClass.features || []).filter(f => f.level === lvl || f.lvl === lvl);
-                      const isCurrentLvl = charData.level === lvl;
-                      
-                      return el('div', {
-                        key: lvl,
-                        className: `flex-shrink-0 w-[200px] p-3 rounded-xl border-2 transition-all flex flex-col justify-between ${
-                          isCurrentLvl 
-                            ? 'bg-amber-900/35 border-amber-500 shadow-md shadow-amber-950/40' 
-                            : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
-                        }`
-                      }, [
-                        el('div', { className: "flex justify-between items-center border-b border-slate-800 pb-1.5 mb-2" }, [
-                          el('span', { className: `text-[10px] font-black uppercase tracking-wider ${isCurrentLvl ? 'text-amber-400' : 'text-slate-500'}` }, `Nível ${lvl}`),
-                          isCurrentLvl && el('span', { className: "text-[8px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full font-black uppercase" }, "Ativo")
+                : currentClass
+                  ? el(
+                      'div',
+                      {
+                        className:
+                          'animate-fade-in flex flex-col justify-between h-full',
+                      },
+                      [
+                        el('div', {}, [
+                          el(
+                            'div',
+                            { className: 'flex justify-between items-start' },
+                            el(
+                              'h4',
+                              {
+                                className:
+                                  'text-2xl font-bold text-amber-500 mb-2',
+                              },
+                              currentClass.name
+                            ),
+                            currentClass.imageUrl &&
+                              el('img', {
+                                src: currentClass.imageUrl,
+                                onError: (e) => {
+                                  if (e.target.dataset.fallback === 'true') {
+                                    e.target.style.display = 'none';
+                                    return;
+                                  }
+                                  e.target.dataset.fallback = 'true';
+                                  const cleanName = currentClass.name
+                                    .split(' ')
+                                    .join('%20');
+                                  e.target.src = `https://image.pollinations.ai/prompt/Dungeons%20and%20Dragons%20${cleanName}%20class%20character%20portrait%20rpg?width=400&height=400&nologo=true`;
+                                },
+                                className:
+                                  'w-24 h-24 object-cover rounded-xl border border-slate-700 bg-slate-900/50',
+                              })
+                          ),
+                          el(
+                            'p',
+                            { className: 'text-slate-400 mb-4' },
+                            `Dado de Vida: ${currentClass.hitDice || `d${currentClass.hpBase}`}`
+                          ),
+                          el(
+                            'h5',
+                            { className: 'font-bold text-slate-300 mb-1' },
+                            'Salvaguardas:'
+                          ),
+                          el(
+                            'p',
+                            { className: 'text-sm text-slate-400 mb-4' },
+                            (currentClass.savingThrows || []).join(', ')
+                          ),
+                          el(
+                            'h5',
+                            { className: 'font-bold text-slate-300 mb-1' },
+                            `Perícias (${currentClass.skillsChoices || 2}):`
+                          ),
+                          el(
+                            'ul',
+                            {
+                              className:
+                                'list-disc pl-5 text-sm text-slate-400 space-y-1',
+                            },
+                            (currentClass.skillsList || []).map((sk) =>
+                              el('li', { key: sk }, sk.replace('Skill: ', ''))
+                            )
+                          ),
                         ]),
-                        el('div', { className: "space-y-2 flex-1 overflow-y-auto max-h-[100px] custom-scrollbar pr-1 text-left" },
-                          lvlFeats.length === 0 ? el('span', { className: "text-[10px] text-slate-600 italic block py-4" }, "Sem novas características") :
-                          lvlFeats.map(f => {
-                            const translatedName = TRAITS_PT[f.name] || f.name;
-                            const translatedDesc = TRAITS_PT[f.name + "_desc"] || f.desc || "Habilidade de classe.";
-                            return el('div', { key: f.name, className: "group/feat relative" }, [
-                              el('strong', { className: "text-slate-200 text-[10.5px] block font-bold leading-tight" }, translatedName),
-                              el('p', { className: "text-[9.5px] text-slate-450 leading-relaxed mt-0.5" }, translatedDesc)
-                            ]);
-                          })
-                        )
-                      ]);
-                    })
-                  )
-                ])
-              ]) : el('div', { className: "flex items-center justify-center h-full text-slate-500 text-center p-4" }, "Selecione uma classe para ver suas características base.")
+                        currentClass.features &&
+                          el(
+                            'div',
+                            {
+                              className:
+                                'mt-4 pt-4 border-t border-slate-700/60',
+                            },
+                            [
+                              el(
+                                'h5',
+                                {
+                                  className:
+                                    'font-black text-amber-500 text-xs uppercase tracking-widest mb-3 flex items-center justify-between',
+                                },
+                                [
+                                  el(
+                                    'span',
+                                    null,
+                                    '✨ Progressão de Características (Nível 1 a 20)'
+                                  ),
+                                  el(
+                                    'span',
+                                    {
+                                      className:
+                                        'text-[10px] text-slate-500 font-bold',
+                                    },
+                                    'Arraste para o lado ↔️'
+                                  ),
+                                ]
+                              ),
+                              el(
+                                'div',
+                                {
+                                  className:
+                                    'flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar scroll-smooth',
+                                },
+                                Array.from({ length: 20 }, (_, i) => {
+                                  const lvl = i + 1;
+                                  const lvlFeats = (
+                                    currentClass.features || []
+                                  ).filter(
+                                    (f) => f.level === lvl || f.lvl === lvl
+                                  );
+                                  const isCurrentLvl = charData.level === lvl;
+
+                                  return el(
+                                    'div',
+                                    {
+                                      key: lvl,
+                                      className: `flex-shrink-0 w-[200px] p-3 rounded-xl border-2 transition-all flex flex-col justify-between ${
+                                        isCurrentLvl
+                                          ? 'bg-amber-900/35 border-amber-500 shadow-md shadow-amber-950/40'
+                                          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700'
+                                      }`,
+                                    },
+                                    [
+                                      el(
+                                        'div',
+                                        {
+                                          className:
+                                            'flex justify-between items-center border-b border-slate-800 pb-1.5 mb-2',
+                                        },
+                                        [
+                                          el(
+                                            'span',
+                                            {
+                                              className: `text-[10px] font-black uppercase tracking-wider ${isCurrentLvl ? 'text-amber-400' : 'text-slate-500'}`,
+                                            },
+                                            `Nível ${lvl}`
+                                          ),
+                                          isCurrentLvl &&
+                                            el(
+                                              'span',
+                                              {
+                                                className:
+                                                  'text-[8px] bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded-full font-black uppercase',
+                                              },
+                                              'Ativo'
+                                            ),
+                                        ]
+                                      ),
+                                      el(
+                                        'div',
+                                        {
+                                          className:
+                                            'space-y-2 flex-1 overflow-y-auto max-h-[100px] custom-scrollbar pr-1 text-left',
+                                        },
+                                        lvlFeats.length === 0
+                                          ? el(
+                                              'span',
+                                              {
+                                                className:
+                                                  'text-[10px] text-slate-600 italic block py-4',
+                                              },
+                                              'Sem novas características'
+                                            )
+                                          : lvlFeats.map((f) => {
+                                              const translatedName =
+                                                TRAITS_PT[f.name] || f.name;
+                                              const translatedDesc =
+                                                TRAITS_PT[f.name + '_desc'] ||
+                                                f.desc ||
+                                                'Habilidade de classe.';
+                                              return el(
+                                                'div',
+                                                {
+                                                  key: f.name,
+                                                  className:
+                                                    'group/feat relative',
+                                                },
+                                                [
+                                                  el(
+                                                    'strong',
+                                                    {
+                                                      className:
+                                                        'text-slate-200 text-[10.5px] block font-bold leading-tight',
+                                                    },
+                                                    translatedName
+                                                  ),
+                                                  el(
+                                                    'p',
+                                                    {
+                                                      className:
+                                                        'text-[9.5px] text-slate-450 leading-relaxed mt-0.5',
+                                                    },
+                                                    translatedDesc
+                                                  ),
+                                                ]
+                                              );
+                                            })
+                                      ),
+                                    ]
+                                  );
+                                })
+                              ),
+                            ]
+                          ),
+                      ]
+                    )
+                  : el(
+                      'div',
+                      {
+                        className:
+                          'flex items-center justify-center h-full text-slate-500 text-center p-4',
+                      },
+                      'Selecione uma classe para ver suas características base.'
+                    )
             )
           )
         );
       }
-      case 3:
+      case 3: {
         const getPointBuyCost = (score) => {
           if (score <= 8) return 0;
           if (score === 9) return 1;
@@ -1555,7 +2846,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           if (score >= 15) return 9;
           return 0;
         };
-        const totalPointsSpent = Object.values(charData.abilityScores).reduce((acc, val) => acc + getPointBuyCost(val), 0);
+        const totalPointsSpent = Object.values(charData.abilityScores).reduce(
+          (acc, val) => acc + getPointBuyCost(val),
+          0
+        );
         const pointsRemaining = 27 - totalPointsSpent;
 
         const handleRollAll = () => {
@@ -1578,9 +2872,16 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         };
 
         const setupDnd = (values) => {
-          const items = values.map((v, i) => ({ id: `dnd-${i}`, val: v, location: 'pool' }));
+          const items = values.map((v, i) => ({
+            id: `dnd-${i}`,
+            val: v,
+            location: 'pool',
+          }));
           setDndItems(items);
-          setCharData(prev => ({ ...prev, abilityScores: { FOR: 8, DES: 8, CON: 8, INT: 8, SAB: 8, CAR: 8 } }));
+          setCharData((prev) => ({
+            ...prev,
+            abilityScores: { FOR: 8, DES: 8, CON: 8, INT: 8, SAB: 8, CAR: 8 },
+          }));
         };
 
         const handleDragStart = (e, id) => {
@@ -1595,751 +2896,1831 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         const handleDrop = (e, targetLocation) => {
           e.preventDefault();
           const draggedId = e.dataTransfer.getData('text/plain');
-          const draggedItem = dndItems.find(i => i.id === draggedId);
+          const draggedItem = dndItems.find((i) => i.id === draggedId);
           if (!draggedItem) return;
 
-          const targetItem = dndItems.find(i => i.location === targetLocation);
-          
-          const newDndItems = dndItems.map(item => {
-            if (item.id === draggedId) return { ...item, location: targetLocation };
-            if (targetItem && item.id === targetItem.id) return { ...item, location: draggedItem.location };
+          const targetItem = dndItems.find(
+            (i) => i.location === targetLocation
+          );
+
+          const newDndItems = dndItems.map((item) => {
+            if (item.id === draggedId)
+              return { ...item, location: targetLocation };
+            if (targetItem && item.id === targetItem.id)
+              return { ...item, location: draggedItem.location };
             return item;
           });
-          
+
           setDndItems(newDndItems);
 
           // Sincronizar com charData
           const newScores = { FOR: 8, DES: 8, CON: 8, INT: 8, SAB: 8, CAR: 8 };
-          newDndItems.forEach(item => {
+          newDndItems.forEach((item) => {
             if (item.location !== 'pool') {
               newScores[item.location] = item.val;
             }
           });
-          setCharData(prev => ({ ...prev, abilityScores: newScores }));
+          setCharData((prev) => ({ ...prev, abilityScores: newScores }));
         };
 
         const handleDragOver = (e) => {
           e.preventDefault();
         };
 
-        const ATTR_NAMES = { FOR: "Força", DES: "Destreza", CON: "Constituição", INT: "Inteligência", SAB: "Sabedoria", CAR: "Carisma" };
+        const ATTR_NAMES = {
+          FOR: 'Força',
+          DES: 'Destreza',
+          CON: 'Constituição',
+          INT: 'Inteligência',
+          SAB: 'Sabedoria',
+          CAR: 'Carisma',
+        };
 
-        return el('div', { className: "text-slate-300 animate-fade-in flex flex-col" },
-          el('h3', { className: "ccw-step-title text-xl font-black text-amber-500 mb-4" }, "3. Valores de Habilidade"),
-          el('div', { className: "ccw-method-btns flex gap-4 mb-6" },
-            el('button', {
-              onClick: () => {
-                setCharData({ ...charData, abilityMethod: 'pointbuy', abilityScores: { FOR: 8, DES: 8, CON: 8, INT: 8, SAB: 8, CAR: 8 } });
-                setRollPool([]);
-                setDndItems([]);
-              },
-              className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'pointbuy' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`
-            }, "Compra de Pontos"),
-            el('button', {
-              onClick: () => {
-                handleStandardArray();
-              },
-              className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'standard' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`
-            }, "Valores Padrão"),
-            el('button', {
-              onClick: () => {
-                setCharData({ ...charData, abilityMethod: 'roll' });
-                if (rollPool.length === 0) handleRollAll();
-              },
-              className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'roll' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`
-            }, "Rolar Dados")
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in flex flex-col' },
+          el(
+            'h3',
+            {
+              className:
+                'ccw-step-title text-xl font-black text-amber-500 mb-4',
+            },
+            '3. Valores de Habilidade'
           ),
-          
-          el('div', { className: "ccw-step-cols flex gap-8" },
+          el(
+            'div',
+            { className: 'ccw-method-btns flex gap-4 mb-6' },
+            el(
+              'button',
+              {
+                onClick: () => {
+                  setCharData({
+                    ...charData,
+                    abilityMethod: 'pointbuy',
+                    abilityScores: {
+                      FOR: 8,
+                      DES: 8,
+                      CON: 8,
+                      INT: 8,
+                      SAB: 8,
+                      CAR: 8,
+                    },
+                  });
+                  setRollPool([]);
+                  setDndItems([]);
+                },
+                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'pointbuy' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
+              },
+              'Compra de Pontos'
+            ),
+            el(
+              'button',
+              {
+                onClick: () => {
+                  handleStandardArray();
+                },
+                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'standard' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
+              },
+              'Valores Padrão'
+            ),
+            el(
+              'button',
+              {
+                onClick: () => {
+                  setCharData({ ...charData, abilityMethod: 'roll' });
+                  if (rollPool.length === 0) handleRollAll();
+                },
+                className: `flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'roll' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`,
+              },
+              'Rolar Dados'
+            )
+          ),
+
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-8' },
             // Controles de Atributos
-            el('div', { className: "ccw-attrs-grid flex-1 grid grid-cols-2 gap-4" },
-              Object.keys(charData.abilityScores).map(attr => {
-                const assignedItem = dndItems.find(i => i.location === attr);
-                const isDndMode = charData.abilityMethod === 'roll' || charData.abilityMethod === 'standard';
+            el(
+              'div',
+              { className: 'ccw-attrs-grid flex-1 grid grid-cols-2 gap-4' },
+              Object.keys(charData.abilityScores).map((attr) => {
+                const assignedItem = dndItems.find((i) => i.location === attr);
+                const isDndMode =
+                  charData.abilityMethod === 'roll' ||
+                  charData.abilityMethod === 'standard';
                 const bonus = charData.abilityBonuses?.[attr] || 0;
                 const totalScore = charData.abilityScores[attr] + bonus;
 
-                return el('div', { 
-                    key: attr, 
+                return el(
+                  'div',
+                  {
+                    key: attr,
                     className: `bg-slate-800/50 border-2 ${isDndMode && !assignedItem ? 'border-dashed border-slate-600 bg-slate-800/30' : 'border-slate-700'} rounded-xl p-4 flex flex-col items-center justify-center relative overflow-hidden transition-all`,
                     onDrop: isDndMode ? (e) => handleDrop(e, attr) : undefined,
-                    onDragOver: isDndMode ? handleDragOver : undefined
+                    onDragOver: isDndMode ? handleDragOver : undefined,
                   },
-                  el('span', { className: "text-xs font-black text-slate-500 uppercase tracking-widest mb-1.5 pointer-events-none" }, ATTR_NAMES[attr]),
-                  
-                  // Display Origin Bonus badge if any
-                  bonus > 0 && el('span', { className: "absolute top-1 left-2 text-[8px] bg-amber-500 text-slate-950 font-black px-1 py-0.2 rounded-full uppercase" }, `+${bonus} Origem`),
-                  
-                  // Remove button for DnD mode
-                  isDndMode && assignedItem && el('button', {
-                    onClick: () => {
-                      AudioManager.play('click');
-                      const newItems = dndItems.map(i => i.location === attr ? { ...i, location: 'pool' } : i);
-                      setDndItems(newItems);
-                      const newScores = { ...charData.abilityScores };
-                      newScores[attr] = 8;
-                      setCharData(prev => ({ ...prev, abilityScores: newScores }));
+                  el(
+                    'span',
+                    {
+                      className:
+                        'text-xs font-black text-slate-500 uppercase tracking-widest mb-1.5 pointer-events-none',
                     },
-                    className: "absolute top-1 right-1 text-[8.5px] text-slate-400 hover:text-red-400 bg-slate-900 hover:bg-slate-800 h-4 w-4 rounded-full flex items-center justify-center font-bold"
-                  }, "✕"),
+                    ATTR_NAMES[attr]
+                  ),
 
-                  el('div', { className: "flex flex-col items-center gap-1.5" },
-                    el('div', { className: "flex items-center gap-3" },
-                      charData.abilityMethod === 'pointbuy' && el('button', {
+                  // Display Origin Bonus badge if any
+                  bonus > 0 &&
+                    el(
+                      'span',
+                      {
+                        className:
+                          'absolute top-1 left-2 text-[8px] bg-amber-500 text-slate-950 font-black px-1 py-0.2 rounded-full uppercase',
+                      },
+                      `+${bonus} Origem`
+                    ),
+
+                  // Remove button for DnD mode
+                  isDndMode &&
+                    assignedItem &&
+                    el(
+                      'button',
+                      {
                         onClick: () => {
                           AudioManager.play('click');
-                          const current = charData.abilityScores[attr];
-                          if (current > 8) setCharData({ ...charData, abilityScores: { ...charData.abilityScores, [attr]: current - 1 } });
+                          const newItems = dndItems.map((i) =>
+                            i.location === attr ? { ...i, location: 'pool' } : i
+                          );
+                          setDndItems(newItems);
+                          const newScores = { ...charData.abilityScores };
+                          newScores[attr] = 8;
+                          setCharData((prev) => ({
+                            ...prev,
+                            abilityScores: newScores,
+                          }));
                         },
-                        className: "w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold"
-                      }, "-"),
-                      
-                      isDndMode ? 
-                        // DnD Assigned Block
-                        (assignedItem ? el('div', {
-                          draggable: true,
-                          onDragStart: (e) => handleDragStart(e, assignedItem.id),
-                          onDragEnd: handleDragEnd,
-                          className: "w-16 h-16 bg-amber-500 border-2 border-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-grab active:cursor-grabbing transition-transform hover:scale-105"
-                        }, assignedItem.val) : el('div', { className: "w-16 h-16 rounded-2xl border-2 border-dashed border-slate-600 flex items-center justify-center text-slate-600 text-sm font-bold" }, "Solte"))
-                      : 
-                        // Point Buy Input
-                        el('input', {
-                          type: "number",
-                          min: 8,
-                          max: 15,
-                          value: charData.abilityScores[attr],
-                          onChange: e => {
-                            let val = parseInt(e.target.value) || 0;
-                            val = Math.max(8, Math.min(15, val));
-                            setCharData({ ...charData, abilityScores: { ...charData.abilityScores, [attr]: val } });
+                        className:
+                          'absolute top-1 right-1 text-[8.5px] text-slate-400 hover:text-red-400 bg-slate-900 hover:bg-slate-800 h-4 w-4 rounded-full flex items-center justify-center font-bold',
+                      },
+                      '✕'
+                    ),
+
+                  el(
+                    'div',
+                    { className: 'flex flex-col items-center gap-1.5' },
+                    el(
+                      'div',
+                      { className: 'flex items-center gap-3' },
+                      charData.abilityMethod === 'pointbuy' &&
+                        el(
+                          'button',
+                          {
+                            onClick: () => {
+                              AudioManager.play('click');
+                              const current = charData.abilityScores[attr];
+                              if (current > 8)
+                                setCharData({
+                                  ...charData,
+                                  abilityScores: {
+                                    ...charData.abilityScores,
+                                    [attr]: current - 1,
+                                  },
+                                });
+                            },
+                            className:
+                              'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold',
                           },
-                          className: "w-16 h-16 bg-slate-900 border-2 border-slate-700 rounded-2xl text-center text-2xl font-black text-white outline-none focus:border-amber-500 transition-colors"
-                        }),
-                      
-                      charData.abilityMethod === 'pointbuy' && el('button', {
-                        onClick: () => {
-                          AudioManager.play('click');
-                          const current = charData.abilityScores[attr];
-                          if (current < 15 && pointsRemaining >= getPointBuyCost(current + 1) - getPointBuyCost(current)) {
-                            setCharData({ ...charData, abilityScores: { ...charData.abilityScores, [attr]: current + 1 } });
-                          }
-                        },
-                        className: "w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold"
-                      }, "+")
+                          '-'
+                        ),
+
+                      isDndMode
+                        ? // DnD Assigned Block
+                          assignedItem
+                          ? el(
+                              'div',
+                              {
+                                draggable: true,
+                                onDragStart: (e) =>
+                                  handleDragStart(e, assignedItem.id),
+                                onDragEnd: handleDragEnd,
+                                className:
+                                  'w-16 h-16 bg-amber-500 border-2 border-amber-300 rounded-2xl flex items-center justify-center text-2xl font-black text-slate-900 shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-grab active:cursor-grabbing transition-transform hover:scale-105',
+                              },
+                              assignedItem.val
+                            )
+                          : el(
+                              'div',
+                              {
+                                className:
+                                  'w-16 h-16 rounded-2xl border-2 border-dashed border-slate-600 flex items-center justify-center text-slate-600 text-sm font-bold',
+                              },
+                              'Solte'
+                            )
+                        : // Point Buy Input
+                          el('input', {
+                            type: 'number',
+                            min: 8,
+                            max: 15,
+                            value: charData.abilityScores[attr],
+                            onChange: (e) => {
+                              let val = parseInt(e.target.value) || 0;
+                              val = Math.max(8, Math.min(15, val));
+                              setCharData({
+                                ...charData,
+                                abilityScores: {
+                                  ...charData.abilityScores,
+                                  [attr]: val,
+                                },
+                              });
+                            },
+                            className:
+                              'w-16 h-16 bg-slate-900 border-2 border-slate-700 rounded-2xl text-center text-2xl font-black text-white outline-none focus:border-amber-500 transition-colors',
+                          }),
+
+                      charData.abilityMethod === 'pointbuy' &&
+                        el(
+                          'button',
+                          {
+                            onClick: () => {
+                              AudioManager.play('click');
+                              const current = charData.abilityScores[attr];
+                              if (
+                                current < 15 &&
+                                pointsRemaining >=
+                                  getPointBuyCost(current + 1) -
+                                    getPointBuyCost(current)
+                              ) {
+                                setCharData({
+                                  ...charData,
+                                  abilityScores: {
+                                    ...charData.abilityScores,
+                                    [attr]: current + 1,
+                                  },
+                                });
+                              }
+                            },
+                            className:
+                              'w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center text-white hover:bg-slate-600 transition-colors font-bold',
+                          },
+                          '+'
+                        )
                     ),
 
                     // Quick-assign dropdown for Dnd Mode on mobile
-                    isDndMode && !assignedItem && dndItems.filter(i => i.location === 'pool').length > 0 && el('select', {
-                      value: '',
-                      onChange: e => {
-                        AudioManager.play('click');
-                        const itemId = e.target.value;
-                        if (itemId) {
-                          const newItems = dndItems.map(i => i.id === itemId ? { ...i, location: attr } : i);
-                          setDndItems(newItems);
-                          const newScores = { ...charData.abilityScores };
-                          newScores[attr] = dndItems.find(i => i.id === itemId).val;
-                          setCharData(prev => ({ ...prev, abilityScores: newScores }));
-                        }
-                      },
-                      className: "bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[9px] text-indigo-300 outline-none cursor-pointer w-20 text-center"
-                    }, [
-                      el('option', { value: "" }, "Selecionar"),
-                      ...dndItems.filter(i => i.location === 'pool').map(item => 
-                        el('option', { key: item.id, value: item.id }, `${item.val}`)
+                    isDndMode &&
+                      !assignedItem &&
+                      dndItems.filter((i) => i.location === 'pool').length >
+                        0 &&
+                      el(
+                        'select',
+                        {
+                          value: '',
+                          onChange: (e) => {
+                            AudioManager.play('click');
+                            const itemId = e.target.value;
+                            if (itemId) {
+                              const newItems = dndItems.map((i) =>
+                                i.id === itemId ? { ...i, location: attr } : i
+                              );
+                              setDndItems(newItems);
+                              const newScores = { ...charData.abilityScores };
+                              newScores[attr] = dndItems.find(
+                                (i) => i.id === itemId
+                              ).val;
+                              setCharData((prev) => ({
+                                ...prev,
+                                abilityScores: newScores,
+                              }));
+                            }
+                          },
+                          className:
+                            'bg-slate-900 border border-slate-700 rounded px-1 py-0.5 text-[9px] text-indigo-300 outline-none cursor-pointer w-20 text-center',
+                        },
+                        [
+                          el('option', { value: '' }, 'Selecionar'),
+                          ...dndItems
+                            .filter((i) => i.location === 'pool')
+                            .map((item) =>
+                              el(
+                                'option',
+                                { key: item.id, value: item.id },
+                                `${item.val}`
+                              )
+                            ),
+                        ]
                       )
-                    ])
                   ),
-                  
+
                   // Final Modifier with Bonuses included!
-                  el('div', { className: "absolute bottom-0 w-full text-center bg-slate-950/80 py-0.5 text-[10px] font-bold text-amber-500 pointer-events-none" }, 
+                  el(
+                    'div',
+                    {
+                      className:
+                        'absolute bottom-0 w-full text-center bg-slate-950/80 py-0.5 text-[10px] font-bold text-amber-500 pointer-events-none',
+                    },
                     `Total: ${totalScore} (${Math.floor((totalScore - 10) / 2) >= 0 ? '+' : ''}${Math.floor((totalScore - 10) / 2)})`
                   )
-                )
+                );
               })
             ),
-            
+
             // Painel Auxiliar
-            el('div', { className: "ccw-side-panel w-1/3 flex flex-col gap-4" },
-              charData.abilityMethod === 'pointbuy' && el('div', { className: "bg-slate-800/80 border border-slate-700 rounded-xl p-6 text-center" },
-                el('h4', { className: "text-slate-400 font-bold mb-2 uppercase text-sm tracking-wider" }, "Pontos Restantes"),
-                el('div', { className: `text-5xl font-black ${pointsRemaining === 0 ? 'text-emerald-500' : pointsRemaining < 0 ? 'text-red-500' : 'text-amber-500'}` }, pointsRemaining),
-                el('p', { className: "text-xs text-slate-500 mt-4" }, "Todos os atributos começam em 8. Máximo de 15 antes de modificadores raciais.")
-              ),
-              
-              (charData.abilityMethod === 'roll' || charData.abilityMethod === 'standard') && el('div', { 
-                  className: "bg-slate-800/80 border border-slate-700 rounded-xl p-6 flex flex-col items-center min-h-[200px]",
-                  onDrop: (e) => handleDrop(e, 'pool'),
-                  onDragOver: handleDragOver
-                },
-                el('h4', { className: "text-slate-400 font-bold mb-4 uppercase text-sm tracking-wider" }, charData.abilityMethod === 'roll' ? "Valores Rolados" : "Conjunto Padrão"),
-                el('div', { className: "flex flex-wrap gap-3 justify-center mb-6 min-h-[50px] w-full bg-slate-900/50 p-3 rounded-xl border border-slate-700/50" },
-                  dndItems.filter(i => i.location === 'pool').length === 0 ? 
-                    el('span', { className: "text-slate-600 text-sm flex items-center" }, "Todos os valores distribuídos!") :
-                    dndItems.filter(i => i.location === 'pool').map(item => 
-                      el('div', { 
-                        key: item.id, 
-                        draggable: true,
-                        onDragStart: (e) => handleDragStart(e, item.id),
-                        onDragEnd: handleDragEnd,
-                        className: "w-12 h-12 bg-slate-800 border-2 border-indigo-500/50 hover:border-indigo-400 rounded-xl flex items-center justify-center font-black text-indigo-300 shadow-lg cursor-grab active:cursor-grabbing hover:scale-110 transition-transform" 
-                      }, item.val)
-                    )
-                ),
-                charData.abilityMethod === 'roll' && el('button', {
-                  onClick: handleRollAll,
-                  className: "w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors uppercase tracking-widest text-sm"
-                }, "Rolar Novamente (4d6)"),
-                el('p', { className: "text-xs text-slate-500 mt-4 text-center pointer-events-none" }, "Arraste e solte os valores acima para os espaços de atributos à esquerda.")
-              ),
-
-              el('div', { className: "bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3" }, [
-                el('h4', { className: "text-amber-500 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5" }, "⚡ Bônus de Origem (+2 / +1)"),
-                el('p', { className: "text-[10px] text-slate-400 leading-normal" }, "Escolha onde aplicar seus bônus de criação (+2 em um atributo e +1 em outro) para o cálculo final."),
-                
-                el('div', { className: "grid grid-cols-2 gap-3" }, [
-                  el('div', null, [
-                    el('label', { className: "block text-[9px] text-slate-500 font-black uppercase mb-1" }, "Aplicar +2 em:"),
-                    el('select', {
-                      value: Object.entries(charData.abilityBonuses || {}).find(([k, v]) => v === 2)?.[0] || '',
-                      onChange: e => {
-                        AudioManager.play('click');
-                        const targetAttr = e.target.value;
-                        const newBonuses = { ...charData.abilityBonuses };
-                        // Clear old +2
-                        Object.keys(newBonuses).forEach(k => {
-                          if (newBonuses[k] === 2) newBonuses[k] = 0;
-                        });
-                        if (targetAttr) {
-                          if (newBonuses[targetAttr] === 1) newBonuses[targetAttr] = 0;
-                          newBonuses[targetAttr] = 2;
-                        }
-                        setCharData(prev => ({ ...prev, abilityBonuses: newBonuses }));
-                      },
-                      className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer"
-                    }, [
-                      el('option', { value: "" }, "Nenhum"),
-                      ...Object.keys(charData.abilityScores).map(k => el('option', { key: k, value: k }, `${ATTR_NAMES[k]} (${k})`))
-                    ])
-                  ]),
-                  el('div', null, [
-                    el('label', { className: "block text-[9px] text-slate-500 font-black uppercase mb-1" }, "Aplicar +1 em:"),
-                    el('select', {
-                      value: Object.entries(charData.abilityBonuses || {}).find(([k, v]) => v === 1)?.[0] || '',
-                      onChange: e => {
-                        AudioManager.play('click');
-                        const targetAttr = e.target.value;
-                        const newBonuses = { ...charData.abilityBonuses };
-                        // Clear old +1
-                        Object.keys(newBonuses).forEach(k => {
-                          if (newBonuses[k] === 1) newBonuses[k] = 0;
-                        });
-                        if (targetAttr) {
-                          if (newBonuses[targetAttr] === 2) newBonuses[targetAttr] = 0;
-                          newBonuses[targetAttr] = 1;
-                        }
-                        setCharData(prev => ({ ...prev, abilityBonuses: newBonuses }));
-                      },
-                      className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer"
-                    }, [
-                      el('option', { value: "" }, "Nenhum"),
-                      ...Object.keys(charData.abilityScores).map(k => el('option', { key: k, value: k }, `${ATTR_NAMES[k]} (${k})`))
-                    ])
-                  ])
-                ]),
-
-                charData.race && el('div', { className: "mt-2 pt-2 border-t border-slate-700/50" }, [
-                  el('button', {
-                    onClick: () => {
-                      AudioManager.play('click');
-                      const bonuses = SRD.races[charData.race]?.bonuses || {};
-                      const newScores = { ...charData.abilityScores };
-                      let applied = false;
-                      Object.entries(bonuses).forEach(([k, v]) => {
-                        if (newScores[k] !== undefined) {
-                          newScores[k] = newScores[k] + v;
-                          applied = true;
-                        }
-                      });
-                      if(applied) setCharData({ ...charData, abilityScores: newScores });
-                      else alert("Esta raça não tem bônus predefinidos nesta versão das regras. Adicione manualmente.");
+            el(
+              'div',
+              { className: 'ccw-side-panel w-1/3 flex flex-col gap-4' },
+              charData.abilityMethod === 'pointbuy' &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 text-center',
+                  },
+                  el(
+                    'h4',
+                    {
+                      className:
+                        'text-slate-400 font-bold mb-2 uppercase text-sm tracking-wider',
                     },
-                    className: "w-full py-1.5 bg-amber-600/80 hover:bg-amber-500 text-white rounded-lg font-bold transition-colors text-[10px] uppercase tracking-wider"
-                  }, "Aplicar Bônus Raciais Legados")
-                ])
-              ])
+                    'Pontos Restantes'
+                  ),
+                  el(
+                    'div',
+                    {
+                      className: `text-5xl font-black ${pointsRemaining === 0 ? 'text-emerald-500' : pointsRemaining < 0 ? 'text-red-500' : 'text-amber-500'}`,
+                    },
+                    pointsRemaining
+                  ),
+                  el(
+                    'p',
+                    { className: 'text-xs text-slate-500 mt-4' },
+                    'Todos os atributos começam em 8. Máximo de 15 antes de modificadores raciais.'
+                  )
+                ),
+
+              (charData.abilityMethod === 'roll' ||
+                charData.abilityMethod === 'standard') &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'bg-slate-800/80 border border-slate-700 rounded-xl p-6 flex flex-col items-center min-h-[200px]',
+                    onDrop: (e) => handleDrop(e, 'pool'),
+                    onDragOver: handleDragOver,
+                  },
+                  el(
+                    'h4',
+                    {
+                      className:
+                        'text-slate-400 font-bold mb-4 uppercase text-sm tracking-wider',
+                    },
+                    charData.abilityMethod === 'roll'
+                      ? 'Valores Rolados'
+                      : 'Conjunto Padrão'
+                  ),
+                  el(
+                    'div',
+                    {
+                      className:
+                        'flex flex-wrap gap-3 justify-center mb-6 min-h-[50px] w-full bg-slate-900/50 p-3 rounded-xl border border-slate-700/50',
+                    },
+                    dndItems.filter((i) => i.location === 'pool').length === 0
+                      ? el(
+                          'span',
+                          {
+                            className:
+                              'text-slate-600 text-sm flex items-center',
+                          },
+                          'Todos os valores distribuídos!'
+                        )
+                      : dndItems
+                          .filter((i) => i.location === 'pool')
+                          .map((item) =>
+                            el(
+                              'div',
+                              {
+                                key: item.id,
+                                draggable: true,
+                                onDragStart: (e) => handleDragStart(e, item.id),
+                                onDragEnd: handleDragEnd,
+                                className:
+                                  'w-12 h-12 bg-slate-800 border-2 border-indigo-500/50 hover:border-indigo-400 rounded-xl flex items-center justify-center font-black text-indigo-300 shadow-lg cursor-grab active:cursor-grabbing hover:scale-110 transition-transform',
+                              },
+                              item.val
+                            )
+                          )
+                  ),
+                  charData.abilityMethod === 'roll' &&
+                    el(
+                      'button',
+                      {
+                        onClick: handleRollAll,
+                        className:
+                          'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg font-bold transition-colors uppercase tracking-widest text-sm',
+                      },
+                      'Rolar Novamente (4d6)'
+                    ),
+                  el(
+                    'p',
+                    {
+                      className:
+                        'text-xs text-slate-500 mt-4 text-center pointer-events-none',
+                    },
+                    'Arraste e solte os valores acima para os espaços de atributos à esquerda.'
+                  )
+                ),
+
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3',
+                },
+                [
+                  el(
+                    'h4',
+                    {
+                      className:
+                        'text-amber-500 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5',
+                    },
+                    '⚡ Bônus de Origem (+2 / +1)'
+                  ),
+                  el(
+                    'p',
+                    { className: 'text-[10px] text-slate-400 leading-normal' },
+                    'Escolha onde aplicar seus bônus de criação (+2 em um atributo e +1 em outro) para o cálculo final.'
+                  ),
+
+                  el('div', { className: 'grid grid-cols-2 gap-3' }, [
+                    el('div', null, [
+                      el(
+                        'label',
+                        {
+                          className:
+                            'block text-[9px] text-slate-500 font-black uppercase mb-1',
+                        },
+                        'Aplicar +2 em:'
+                      ),
+                      el(
+                        'select',
+                        {
+                          value:
+                            Object.entries(charData.abilityBonuses || {}).find(
+                              ([k, v]) => v === 2
+                            )?.[0] || '',
+                          onChange: (e) => {
+                            AudioManager.play('click');
+                            const targetAttr = e.target.value;
+                            const newBonuses = { ...charData.abilityBonuses };
+                            // Clear old +2
+                            Object.keys(newBonuses).forEach((k) => {
+                              if (newBonuses[k] === 2) newBonuses[k] = 0;
+                            });
+                            if (targetAttr) {
+                              if (newBonuses[targetAttr] === 1)
+                                newBonuses[targetAttr] = 0;
+                              newBonuses[targetAttr] = 2;
+                            }
+                            setCharData((prev) => ({
+                              ...prev,
+                              abilityBonuses: newBonuses,
+                            }));
+                          },
+                          className:
+                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer',
+                        },
+                        [
+                          el('option', { value: '' }, 'Nenhum'),
+                          ...Object.keys(charData.abilityScores).map((k) =>
+                            el(
+                              'option',
+                              { key: k, value: k },
+                              `${ATTR_NAMES[k]} (${k})`
+                            )
+                          ),
+                        ]
+                      ),
+                    ]),
+                    el('div', null, [
+                      el(
+                        'label',
+                        {
+                          className:
+                            'block text-[9px] text-slate-500 font-black uppercase mb-1',
+                        },
+                        'Aplicar +1 em:'
+                      ),
+                      el(
+                        'select',
+                        {
+                          value:
+                            Object.entries(charData.abilityBonuses || {}).find(
+                              ([k, v]) => v === 1
+                            )?.[0] || '',
+                          onChange: (e) => {
+                            AudioManager.play('click');
+                            const targetAttr = e.target.value;
+                            const newBonuses = { ...charData.abilityBonuses };
+                            // Clear old +1
+                            Object.keys(newBonuses).forEach((k) => {
+                              if (newBonuses[k] === 1) newBonuses[k] = 0;
+                            });
+                            if (targetAttr) {
+                              if (newBonuses[targetAttr] === 2)
+                                newBonuses[targetAttr] = 0;
+                              newBonuses[targetAttr] = 1;
+                            }
+                            setCharData((prev) => ({
+                              ...prev,
+                              abilityBonuses: newBonuses,
+                            }));
+                          },
+                          className:
+                            'w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-xs text-white outline-none focus:border-amber-500 cursor-pointer',
+                        },
+                        [
+                          el('option', { value: '' }, 'Nenhum'),
+                          ...Object.keys(charData.abilityScores).map((k) =>
+                            el(
+                              'option',
+                              { key: k, value: k },
+                              `${ATTR_NAMES[k]} (${k})`
+                            )
+                          ),
+                        ]
+                      ),
+                    ]),
+                  ]),
+
+                  charData.race &&
+                    el(
+                      'div',
+                      { className: 'mt-2 pt-2 border-t border-slate-700/50' },
+                      [
+                        el(
+                          'button',
+                          {
+                            onClick: () => {
+                              AudioManager.play('click');
+                              const bonuses =
+                                SRD.races[charData.race]?.bonuses || {};
+                              const newScores = { ...charData.abilityScores };
+                              let applied = false;
+                              Object.entries(bonuses).forEach(([k, v]) => {
+                                if (newScores[k] !== undefined) {
+                                  newScores[k] = newScores[k] + v;
+                                  applied = true;
+                                }
+                              });
+                              if (applied)
+                                setCharData({
+                                  ...charData,
+                                  abilityScores: newScores,
+                                });
+                              else
+                                alert(
+                                  'Esta raça não tem bônus predefinidos nesta versão das regras. Adicione manualmente.'
+                                );
+                            },
+                            className:
+                              'w-full py-1.5 bg-amber-600/80 hover:bg-amber-500 text-white rounded-lg font-bold transition-colors text-[10px] uppercase tracking-wider',
+                          },
+                          'Aplicar Bônus Raciais Legados'
+                        ),
+                      ]
+                    ),
+                ]
+              )
             )
           )
         );
-      case 4:
+      }
+      case 4: {
         // Puxa as características com base no idioma e antecedente selecionados
-        let bgCharacteristics = { traits: [], ideals: [], bonds: [], flaws: [] };
+        let bgCharacteristics = {
+          traits: [],
+          ideals: [],
+          bonds: [],
+          flaws: [],
+        };
         if (charData.background && charData.background !== 'custom') {
-          if (charLanguage === 'pt' && translatedBg.id === charData.background) {
+          if (
+            charLanguage === 'pt' &&
+            translatedBg.id === charData.background
+          ) {
             bgCharacteristics = translatedBg;
           } else {
             const bgId = charData.background.toLowerCase();
             let mappedId = bgId;
-          if (bgId.includes('acolyte')) mappedId = 'acolyte';
-          else if (bgId.includes('artisan')) mappedId = 'artisan';
-          else if (bgId.includes('charlatan')) mappedId = 'charlatan';
-          else if (bgId.includes('criminal')) mappedId = 'criminal';
-          else if (bgId.includes('entertainer')) mappedId = 'entertainer';
-          else if (bgId.includes('farmer')) mappedId = 'farmer';
-          else if (bgId.includes('guard')) mappedId = 'guard';
-          else if (bgId.includes('guide')) mappedId = 'guide';
-          else if (bgId.includes('hermit')) mappedId = 'hermit';
-          else if (bgId.includes('merchant')) mappedId = 'merchant';
-          else if (bgId.includes('noble')) mappedId = 'noble';
-          else if (bgId.includes('sailor')) mappedId = 'sailor';
-          else if (bgId.includes('scribe')) mappedId = 'scribe';
-          else if (bgId.includes('soldier')) mappedId = 'soldier';
-          else if (bgId.includes('wayfarer') || bgId.includes('urchin')) mappedId = 'wayfarer';
-          else if (bgId.includes('sage')) mappedId = 'sage';
-          
-          const dbMatch = CHARACTERISTICS_DB[mappedId];
-          if (dbMatch) {
-            bgCharacteristics = {
-              traits: dbMatch.traits[charLanguage] || dbMatch.traits.en,
-              ideals: dbMatch.ideals[charLanguage] || dbMatch.ideals.en,
-              bonds: dbMatch.bonds[charLanguage] || dbMatch.bonds.en,
-              flaws: dbMatch.flaws[charLanguage] || dbMatch.flaws.en
-            };
-          } else {
-            // Tenta achar no SRD ativo e extrair de lá (pelo characteristics ou pela descrição HTML)
-            const activeBg = SRD.backgrounds[charData.background];
-            const parsedCharacteristics = parseCharacteristicsFromHtml(activeBg?.desc);
-            
-            if (parsedCharacteristics) {
-              bgCharacteristics = parsedCharacteristics;
-            } else if (activeBg?.characteristics) {
+            if (bgId.includes('acolyte')) mappedId = 'acolyte';
+            else if (bgId.includes('artisan')) mappedId = 'artisan';
+            else if (bgId.includes('charlatan')) mappedId = 'charlatan';
+            else if (bgId.includes('criminal')) mappedId = 'criminal';
+            else if (bgId.includes('entertainer')) mappedId = 'entertainer';
+            else if (bgId.includes('farmer')) mappedId = 'farmer';
+            else if (bgId.includes('guard')) mappedId = 'guard';
+            else if (bgId.includes('guide')) mappedId = 'guide';
+            else if (bgId.includes('hermit')) mappedId = 'hermit';
+            else if (bgId.includes('merchant')) mappedId = 'merchant';
+            else if (bgId.includes('noble')) mappedId = 'noble';
+            else if (bgId.includes('sailor')) mappedId = 'sailor';
+            else if (bgId.includes('scribe')) mappedId = 'scribe';
+            else if (bgId.includes('soldier')) mappedId = 'soldier';
+            else if (bgId.includes('wayfarer') || bgId.includes('urchin'))
+              mappedId = 'wayfarer';
+            else if (bgId.includes('sage')) mappedId = 'sage';
+
+            const dbMatch = CHARACTERISTICS_DB[mappedId];
+            if (dbMatch) {
               bgCharacteristics = {
-                traits: activeBg.characteristics.traits || [],
-                ideals: activeBg.characteristics.ideals || [],
-                bonds: activeBg.characteristics.bonds || [],
-                flaws: activeBg.characteristics.flaws || []
+                traits: dbMatch.traits[charLanguage] || dbMatch.traits.en,
+                ideals: dbMatch.ideals[charLanguage] || dbMatch.ideals.en,
+                bonds: dbMatch.bonds[charLanguage] || dbMatch.bonds.en,
+                flaws: dbMatch.flaws[charLanguage] || dbMatch.flaws.en,
               };
             } else {
-              // Tenta achar no SRD alternativo e extrair
-              const alternateSRD = charData.ruleset === '2024' ? SRD2014 : SRD2024;
-              const altBg = alternateSRD.backgrounds[charData.background] || 
-                            Object.values(alternateSRD.backgrounds).find(b => b.name.toLowerCase() === charData.background.toLowerCase());
-              
-              const parsedAltCharacteristics = parseCharacteristicsFromHtml(altBg?.desc);
-              if (parsedAltCharacteristics) {
-                bgCharacteristics = parsedAltCharacteristics;
-              } else if (altBg?.characteristics) {
+              // Tenta achar no SRD ativo e extrair de lá (pelo characteristics ou pela descrição HTML)
+              const activeBg = SRD.backgrounds[charData.background];
+              const parsedCharacteristics = parseCharacteristicsFromHtml(
+                activeBg?.desc
+              );
+
+              if (parsedCharacteristics) {
+                bgCharacteristics = parsedCharacteristics;
+              } else if (activeBg?.characteristics) {
                 bgCharacteristics = {
-                  traits: altBg.characteristics.traits || [],
-                  ideals: altBg.characteristics.ideals || [],
-                  bonds: altBg.characteristics.bonds || [],
-                  flaws: altBg.characteristics.flaws || []
+                  traits: activeBg.characteristics.traits || [],
+                  ideals: activeBg.characteristics.ideals || [],
+                  bonds: activeBg.characteristics.bonds || [],
+                  flaws: activeBg.characteristics.flaws || [],
                 };
+              } else {
+                // Tenta achar no SRD alternativo e extrair
+                const alternateSRD =
+                  charData.ruleset === '2024' ? SRD2014 : SRD2024;
+                const altBg =
+                  alternateSRD.backgrounds[charData.background] ||
+                  Object.values(alternateSRD.backgrounds).find(
+                    (b) =>
+                      b.name.toLowerCase() === charData.background.toLowerCase()
+                  );
+
+                const parsedAltCharacteristics = parseCharacteristicsFromHtml(
+                  altBg?.desc
+                );
+                if (parsedAltCharacteristics) {
+                  bgCharacteristics = parsedAltCharacteristics;
+                } else if (altBg?.characteristics) {
+                  bgCharacteristics = {
+                    traits: altBg.characteristics.traits || [],
+                    ideals: altBg.characteristics.ideals || [],
+                    bonds: altBg.characteristics.bonds || [],
+                    flaws: altBg.characteristics.flaws || [],
+                  };
+                }
               }
             }
           }
         }
-      }
-        
+
         // Fallback genérico se não tiver preenchido
-        if (!bgCharacteristics.traits || bgCharacteristics.traits.length === 0) {
+        if (
+          !bgCharacteristics.traits ||
+          bgCharacteristics.traits.length === 0
+        ) {
           bgCharacteristics = {
             traits: GENERIC_CHARACTERISTICS.traits[charLanguage],
             ideals: GENERIC_CHARACTERISTICS.ideals[charLanguage],
             bonds: GENERIC_CHARACTERISTICS.bonds[charLanguage],
-            flaws: GENERIC_CHARACTERISTICS.flaws[charLanguage]
+            flaws: GENERIC_CHARACTERISTICS.flaws[charLanguage],
           };
         }
 
         const generateBackgroundCharacteristics = () => {
-          const pick = (arr) => arr && arr.length > 0 ? arr[Math.floor(Math.random() * arr.length)] : "";
-          setCharData(prev => ({
+          const pick = (arr) =>
+            arr && arr.length > 0
+              ? arr[Math.floor(Math.random() * arr.length)]
+              : '';
+          setCharData((prev) => ({
             ...prev,
             personalityTraits: pick(bgCharacteristics.traits),
             ideals: pick(bgCharacteristics.ideals),
             bonds: pick(bgCharacteristics.bonds),
-            flaws: pick(bgCharacteristics.flaws)
+            flaws: pick(bgCharacteristics.flaws),
           }));
         };
 
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4" }, "4. Antecedente, Perícias & Personalidade"),
-          el('div', { className: "ccw-step-cols flex gap-6 h-[520px]" },
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            { className: 'text-xl font-black text-amber-500 mb-4' },
+            '4. Antecedente, Perícias & Personalidade'
+          ),
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[520px]' },
             // Coluna 1: Lista de Antecedentes (28%)
-            el('div', { className: "ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4" },
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4',
+              },
               el('input', {
-                type: "text",
-                placeholder: "Buscar antecedente...",
+                type: 'text',
+                placeholder: 'Buscar antecedente...',
                 value: searchQuery,
-                onChange: e => setSearchQuery(e.target.value),
-                className: "mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500 text-sm"
+                onChange: (e) => setSearchQuery(e.target.value),
+                className:
+                  'mb-4 p-2 bg-slate-800 border border-slate-700 rounded-lg text-white outline-none focus:border-amber-500 text-sm',
               }),
-              el('div', { className: "overflow-y-auto pr-2 flex flex-col gap-3 pb-4 custom-scrollbar" },
+              el(
+                'div',
+                {
+                  className:
+                    'overflow-y-auto pr-2 flex flex-col gap-3 pb-4 custom-scrollbar',
+                },
                 Object.values(SRD.backgrounds)
-                  .filter(b => b.name.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map(bg =>
-                    el('button', {
-                      key: bg.id,
-                      onClick: () => setCharData({ ...charData, background: bg.id, skills: [] }),
-                      className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === bg.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                    }, el('strong', { className: "text-white block truncate text-sm" }, bg.name))
-                  ),
-                el('button', {
-                  onClick: () => setCharData({ ...charData, background: 'custom', skills: [] }),
-                  className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`
-                }, el('strong', { className: "text-white block text-sm" }, "+ Personalizado"))
-              )
-            ),
-            
-            // Coluna 2: Perícias (32%)
-            el('div', { className: "ccw-col-third w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full" },
-              // Card superior: Resumo do Antecedente
-              el('div', { className: "bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex-none" },
-                charData.background === 'custom' ? el('div', { className: "animate-fade-in" },
-                  el('label', { className: "block text-xs text-slate-400 mb-2" }, "Nome do Antecedente:"),
-                  el('input', {
-                    type: "text",
-                    value: charData.customBackgroundName || '',
-                    onChange: e => setCharData({ ...charData, customBackgroundName: e.target.value }),
-                    className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500 text-sm",
-                    placeholder: "Ex: Viajante"
-                  })
-                ) : charData.background ? el('div', { className: "animate-fade-in flex flex-col gap-2.5" },
-                  el('h4', { className: "text-lg font-bold text-amber-500" }, SRD.backgrounds[charData.background].name),
-                  (SRD.backgrounds[charData.background].skills && SRD.backgrounds[charData.background].skills.length > 0) && el('div', {},
-                    el('h5', { className: "font-bold text-slate-350 text-xs mb-1" }, "Perícias Concedidas:"),
-                    el('ul', { className: "list-disc pl-5 text-xs space-y-1 text-slate-400" },
-                      SRD.backgrounds[charData.background].skills.map(s => el('li', { key: s }, translateSkill(s)))
+                  .filter((b) =>
+                    b.name.toLowerCase().includes(searchQuery.toLowerCase())
+                  )
+                  .map((bg) =>
+                    el(
+                      'button',
+                      {
+                        key: bg.id,
+                        onClick: () =>
+                          setCharData({
+                            ...charData,
+                            background: bg.id,
+                            skills: [],
+                          }),
+                        className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === bg.id ? 'bg-amber-900/50 border-amber-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+                      },
+                      el(
+                        'strong',
+                        { className: 'text-white block truncate text-sm' },
+                        bg.name
+                      )
                     )
                   ),
-                  SRD.backgrounds[charData.background].desc && el('div', { className: "border-t border-slate-700/50 pt-2 flex flex-col gap-2" },
-                    el('button', {
-                      onClick: () => setBgDetailsOpen(true),
-                      className: "w-full bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-[10px] tracking-wider py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95"
-                    }, "📖 Ver Detalhes & Tabelas"),
-                    el('p', { className: "text-[10px] text-slate-400 text-center leading-normal" }, "Clique para ver todas as características, equipamentos, idiomas e tabelas de lore detalhadas em tela cheia.")
-                  )
-                ) : el('div', { className: "flex items-center justify-center p-4 text-slate-500 text-center text-xs" }, "Selecione um antecedente para ver detalhes.")
-              ),
-              
-              // Card inferior: Perícias de Classe (Vertical List - NO TRUNCATION!)
-              (charData.className && currentClass) && el('div', { className: "bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col flex-1 overflow-hidden" },
-                el('p', { className: "font-bold text-amber-500 mb-2.5 text-xs flex-shrink-0" }, `Perícias de Classe (${charData.skills.length}/${currentClass.skillsChoices}):`),
-                el('div', { className: "overflow-y-auto pr-2 custom-scrollbar flex-1" },
-                  el('div', { className: "flex flex-col gap-2.5 w-full" },
-                    (() => {
-                      const bgSkills = (charData.background && SRD.backgrounds[charData.background]?.skills) || [];
-                      const cleanSkillName = (s) => s.replace(/Skill:\s*/i, '').replace(/Perícia:\s*/i, '').trim().toLowerCase();
-                      const isSkillGrantedByBg = (skillStr) => {
-                        const cleaned = cleanSkillName(skillStr);
-                        return bgSkills.some(bgS => cleanSkillName(bgS) === cleaned);
-                      };
-                      
-                      return currentClass.skillsList.map(skill => {
-                        const isGranted = isSkillGrantedByBg(skill);
-                        return el('label', { 
-                          key: skill, 
-                          className: `flex items-center p-1.5 rounded-lg transition-colors w-full border ${isGranted ? 'bg-amber-950/10 border-amber-500/15 cursor-not-allowed opacity-90' : 'cursor-pointer hover:bg-slate-800/30 border-transparent'}` 
-                        },
-                          el('input', {
-                            type: "checkbox",
-                            checked: isGranted || charData.skills.includes(skill),
-                            disabled: isGranted || (!charData.skills.includes(skill) && charData.skills.length >= currentClass.skillsChoices),
-                            onChange: e => {
-                              if (isGranted) return;
-                              const newSkills = e.target.checked ? [...charData.skills, skill] : charData.skills.filter(s => s !== skill);
-                              setCharData({ ...charData, skills: newSkills });
-                            },
-                            className: "mr-3 accent-amber-500 cursor-pointer flex-shrink-0 w-4 h-4"
-                          }),
-                          el('span', { className: `text-xs font-medium leading-none ${isGranted || charData.skills.includes(skill) ? 'text-amber-400 font-bold' : 'text-slate-350'}` }, translateSkill(skill)),
-                          isGranted && el('span', { className: "text-[9px] bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold px-1.5 py-0.5 rounded-md ml-auto" }, "Antecedente")
-                        );
-                      });
-                    })()
+                el(
+                  'button',
+                  {
+                    onClick: () =>
+                      setCharData({
+                        ...charData,
+                        background: 'custom',
+                        skills: [],
+                      }),
+                    className: `p-3 border-2 rounded-xl text-left transition-all ${charData.background === 'custom' ? 'bg-indigo-900/50 border-indigo-500' : 'bg-slate-800 border-slate-700 hover:border-slate-500'}`,
+                  },
+                  el(
+                    'strong',
+                    { className: 'text-white block text-sm' },
+                    '+ Personalizado'
                   )
                 )
               )
             ),
-            
+
+            // Coluna 2: Perícias (32%)
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-third w-[32%] flex flex-col gap-4 border-r border-slate-700 pr-4 h-full',
+              },
+              // Card superior: Resumo do Antecedente
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-800/50 rounded-xl p-4 border border-slate-700 overflow-y-auto custom-scrollbar flex-none',
+                },
+                charData.background === 'custom'
+                  ? el(
+                      'div',
+                      { className: 'animate-fade-in' },
+                      el(
+                        'label',
+                        { className: 'block text-xs text-slate-400 mb-2' },
+                        'Nome do Antecedente:'
+                      ),
+                      el('input', {
+                        type: 'text',
+                        value: charData.customBackgroundName || '',
+                        onChange: (e) =>
+                          setCharData({
+                            ...charData,
+                            customBackgroundName: e.target.value,
+                          }),
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-white outline-none focus:border-indigo-500 text-sm',
+                        placeholder: 'Ex: Viajante',
+                      })
+                    )
+                  : charData.background
+                    ? el(
+                        'div',
+                        { className: 'animate-fade-in flex flex-col gap-2.5' },
+                        el(
+                          'h4',
+                          { className: 'text-lg font-bold text-amber-500' },
+                          SRD.backgrounds[charData.background].name
+                        ),
+                        SRD.backgrounds[charData.background].skills &&
+                          SRD.backgrounds[charData.background].skills.length >
+                            0 &&
+                          el(
+                            'div',
+                            {},
+                            el(
+                              'h5',
+                              {
+                                className:
+                                  'font-bold text-slate-350 text-xs mb-1',
+                              },
+                              'Perícias Concedidas:'
+                            ),
+                            el(
+                              'ul',
+                              {
+                                className:
+                                  'list-disc pl-5 text-xs space-y-1 text-slate-400',
+                              },
+                              SRD.backgrounds[charData.background].skills.map(
+                                (s) => el('li', { key: s }, translateSkill(s))
+                              )
+                            )
+                          ),
+                        SRD.backgrounds[charData.background].desc &&
+                          el(
+                            'div',
+                            {
+                              className:
+                                'border-t border-slate-700/50 pt-2 flex flex-col gap-2',
+                            },
+                            el(
+                              'button',
+                              {
+                                onClick: () => setBgDetailsOpen(true),
+                                className:
+                                  'w-full bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-[10px] tracking-wider py-2.5 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/10 active:scale-95',
+                              },
+                              '📖 Ver Detalhes & Tabelas'
+                            ),
+                            el(
+                              'p',
+                              {
+                                className:
+                                  'text-[10px] text-slate-400 text-center leading-normal',
+                              },
+                              'Clique para ver todas as características, equipamentos, idiomas e tabelas de lore detalhadas em tela cheia.'
+                            )
+                          )
+                      )
+                    : el(
+                        'div',
+                        {
+                          className:
+                            'flex items-center justify-center p-4 text-slate-500 text-center text-xs',
+                        },
+                        'Selecione um antecedente para ver detalhes.'
+                      )
+              ),
+
+              // Card inferior: Perícias de Classe (Vertical List - NO TRUNCATION!)
+              charData.className &&
+                currentClass &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col flex-1 overflow-hidden',
+                  },
+                  el(
+                    'p',
+                    {
+                      className:
+                        'font-bold text-amber-500 mb-2.5 text-xs flex-shrink-0',
+                    },
+                    `Perícias de Classe (${charData.skills.length}/${currentClass.skillsChoices}):`
+                  ),
+                  el(
+                    'div',
+                    {
+                      className: 'overflow-y-auto pr-2 custom-scrollbar flex-1',
+                    },
+                    el(
+                      'div',
+                      { className: 'flex flex-col gap-2.5 w-full' },
+                      (() => {
+                        const bgSkills =
+                          (charData.background &&
+                            SRD.backgrounds[charData.background]?.skills) ||
+                          [];
+                        const cleanSkillName = (s) =>
+                          s
+                            .replace(/Skill:\s*/i, '')
+                            .replace(/Perícia:\s*/i, '')
+                            .trim()
+                            .toLowerCase();
+                        const isSkillGrantedByBg = (skillStr) => {
+                          const cleaned = cleanSkillName(skillStr);
+                          return bgSkills.some(
+                            (bgS) => cleanSkillName(bgS) === cleaned
+                          );
+                        };
+
+                        return currentClass.skillsList.map((skill) => {
+                          const isGranted = isSkillGrantedByBg(skill);
+                          return el(
+                            'label',
+                            {
+                              key: skill,
+                              className: `flex items-center p-1.5 rounded-lg transition-colors w-full border ${isGranted ? 'bg-amber-950/10 border-amber-500/15 cursor-not-allowed opacity-90' : 'cursor-pointer hover:bg-slate-800/30 border-transparent'}`,
+                            },
+                            el('input', {
+                              type: 'checkbox',
+                              checked:
+                                isGranted || charData.skills.includes(skill),
+                              disabled:
+                                isGranted ||
+                                (!charData.skills.includes(skill) &&
+                                  charData.skills.length >=
+                                    currentClass.skillsChoices),
+                              onChange: (e) => {
+                                if (isGranted) return;
+                                const newSkills = e.target.checked
+                                  ? [...charData.skills, skill]
+                                  : charData.skills.filter((s) => s !== skill);
+                                setCharData({ ...charData, skills: newSkills });
+                              },
+                              className:
+                                'mr-3 accent-amber-500 cursor-pointer flex-shrink-0 w-4 h-4',
+                            }),
+                            el(
+                              'span',
+                              {
+                                className: `text-xs font-medium leading-none ${isGranted || charData.skills.includes(skill) ? 'text-amber-400 font-bold' : 'text-slate-350'}`,
+                              },
+                              translateSkill(skill)
+                            ),
+                            isGranted &&
+                              el(
+                                'span',
+                                {
+                                  className:
+                                    'text-[9px] bg-amber-500/10 border border-amber-500/20 text-amber-500 font-bold px-1.5 py-0.5 rounded-md ml-auto',
+                                },
+                                'Antecedente'
+                              )
+                          );
+                        });
+                      })()
+                    )
+                  )
+                )
+            ),
+
             // Coluna 3: Traços, Ideais, Vínculos, Defeitos (Abas Premium 40%)
-            el('div', { className: "ccw-col-third w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden" },
-              el('div', { className: "flex justify-between items-center mb-3 flex-shrink-0" },
-                el('h4', { className: "font-black text-amber-500 uppercase tracking-wider text-sm flex items-center gap-1.5" }, 
-                  "📜 Personalidade",
-                  isTranslatingBg && el('span', { className: "text-[9px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse ml-2" }, "Traduzindo...")
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-third w-[40%] flex flex-col bg-slate-800/30 rounded-xl p-4 border border-slate-700 h-full overflow-hidden',
+              },
+              el(
+                'div',
+                {
+                  className:
+                    'flex justify-between items-center mb-3 flex-shrink-0',
+                },
+                el(
+                  'h4',
+                  {
+                    className:
+                      'font-black text-amber-500 uppercase tracking-wider text-sm flex items-center gap-1.5',
+                  },
+                  '📜 Personalidade',
+                  isTranslatingBg &&
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-indigo-400 font-bold uppercase tracking-widest animate-pulse ml-2',
+                      },
+                      'Traduzindo...'
+                    )
                 ),
-                el('div', { className: "flex gap-1.5 items-center" },
-                  el('button', {
-                    onClick: () => setCharLanguage(charLanguage === 'pt' ? 'en' : 'pt'),
-                    title: "Alternar idioma das sugestões (PT-BR / EN)",
-                    className: "text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-500 px-2 py-1 rounded font-bold border border-slate-700 transition-colors cursor-pointer"
-                  }, charLanguage === 'pt' ? 'PT' : 'EN'),
-                  el('button', {
-                    onClick: generateBackgroundCharacteristics,
-                    className: "text-[10px] bg-indigo-650 hover:bg-indigo-550 text-white px-2.5 py-1 rounded font-bold transition-colors cursor-pointer"
-                  }, "🎲 Rolar")
+                el(
+                  'div',
+                  { className: 'flex gap-1.5 items-center' },
+                  el(
+                    'button',
+                    {
+                      onClick: () =>
+                        setCharLanguage(charLanguage === 'pt' ? 'en' : 'pt'),
+                      title: 'Alternar idioma das sugestões (PT-BR / EN)',
+                      className:
+                        'text-[10px] bg-slate-800 hover:bg-slate-700 text-amber-500 px-2 py-1 rounded font-bold border border-slate-700 transition-colors cursor-pointer',
+                    },
+                    charLanguage === 'pt' ? 'PT' : 'EN'
+                  ),
+                  el(
+                    'button',
+                    {
+                      onClick: generateBackgroundCharacteristics,
+                      className:
+                        'text-[10px] bg-indigo-650 hover:bg-indigo-550 text-white px-2.5 py-1 rounded font-bold transition-colors cursor-pointer',
+                    },
+                    '🎲 Rolar'
+                  )
                 )
               ),
-              
+
               // Seletor de Abas (Segmented Control Premium)
-              el('div', { className: "flex bg-slate-900/60 p-1 rounded-xl mb-4 border border-slate-750/50 w-full flex-shrink-0" },
+              el(
+                'div',
+                {
+                  className:
+                    'flex bg-slate-900/60 p-1 rounded-xl mb-4 border border-slate-750/50 w-full flex-shrink-0',
+                },
                 [
                   { id: 'traits', name: 'Traços' },
                   { id: 'ideals', name: 'Ideais' },
                   { id: 'bonds', name: 'Vínculos' },
-                  { id: 'flaws', name: 'Defeitos' }
-                ].map(tab => el('button', {
-                  key: tab.id,
-                  onClick: () => setActiveCharTab(tab.id),
-                  className: `flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer text-center ${activeCharTab === tab.id ? 'bg-amber-500 text-slate-950 font-extrabold shadow-md' : 'text-slate-400 hover:text-white'}`
-                }, tab.name))
+                  { id: 'flaws', name: 'Defeitos' },
+                ].map((tab) =>
+                  el(
+                    'button',
+                    {
+                      key: tab.id,
+                      onClick: () => setActiveCharTab(tab.id),
+                      className: `flex-1 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer text-center ${activeCharTab === tab.id ? 'bg-amber-500 text-slate-950 font-extrabold shadow-md' : 'text-slate-400 hover:text-white'}`,
+                    },
+                    tab.name
+                  )
+                )
               ),
-              
+
               // Conteúdo da Aba Ativa
-              activeCharTab === 'traits' && el('div', { className: "flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full" },
-                el('label', { className: "text-[11px] text-slate-400 uppercase font-black tracking-wider" }, "Traços de Personalidade"),
-                (bgCharacteristics.traits && bgCharacteristics.traits.length > 0) && el('select', {
-                  onChange: e => {
-                    if (e.target.value) setCharData({ ...charData, personalityTraits: e.target.value });
+              activeCharTab === 'traits' &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
                   },
-                  value: bgCharacteristics.traits.includes(charData.personalityTraits) ? charData.personalityTraits : "",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors"
-                }, [
-                  el('option', { key: 'default-trait', value: "", disabled: true }, "-- Selecionar Traço Sugerido --"),
-                  ...bgCharacteristics.traits.map((t, idx) => el('option', { key: idx, value: t }, `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`))
-                ]),
-                el('textarea', {
-                  value: charData.personalityTraits || '',
-                  onChange: e => setCharData({ ...charData, personalityTraits: e.target.value }),
-                  placeholder: "Escreva ou selecione os traços de personalidade do seu personagem...",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]"
-                })
-              ),
+                  el(
+                    'label',
+                    {
+                      className:
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
+                    },
+                    'Traços de Personalidade'
+                  ),
+                  bgCharacteristics.traits &&
+                    bgCharacteristics.traits.length > 0 &&
+                    el(
+                      'select',
+                      {
+                        onChange: (e) => {
+                          if (e.target.value)
+                            setCharData({
+                              ...charData,
+                              personalityTraits: e.target.value,
+                            });
+                        },
+                        value: bgCharacteristics.traits.includes(
+                          charData.personalityTraits
+                        )
+                          ? charData.personalityTraits
+                          : '',
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
+                      },
+                      [
+                        el(
+                          'option',
+                          { key: 'default-trait', value: '', disabled: true },
+                          '-- Selecionar Traço Sugerido --'
+                        ),
+                        ...bgCharacteristics.traits.map((t, idx) =>
+                          el(
+                            'option',
+                            { key: idx, value: t },
+                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
+                          )
+                        ),
+                      ]
+                    ),
+                  el('textarea', {
+                    value: charData.personalityTraits || '',
+                    onChange: (e) =>
+                      setCharData({
+                        ...charData,
+                        personalityTraits: e.target.value,
+                      }),
+                    placeholder:
+                      'Escreva ou selecione os traços de personalidade do seu personagem...',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
+                  })
+                ),
 
-              activeCharTab === 'ideals' && el('div', { className: "flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full" },
-                el('label', { className: "text-[11px] text-slate-400 uppercase font-black tracking-wider" }, "Ideais"),
-                (bgCharacteristics.ideals && bgCharacteristics.ideals.length > 0) && el('select', {
-                  onChange: e => {
-                    if (e.target.value) setCharData({ ...charData, ideals: e.target.value });
+              activeCharTab === 'ideals' &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
                   },
-                  value: bgCharacteristics.ideals.includes(charData.ideals) ? charData.ideals : "",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors"
-                }, [
-                  el('option', { key: 'default-ideal', value: "", disabled: true }, "-- Selecionar Ideal Sugerido --"),
-                  ...bgCharacteristics.ideals.map((t, idx) => el('option', { key: idx, value: t }, `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`))
-                ]),
-                el('textarea', {
-                  value: charData.ideals || '',
-                  onChange: e => setCharData({ ...charData, ideals: e.target.value }),
-                  placeholder: "Escreva ou selecione os ideais do seu personagem...",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]"
-                })
-              ),
+                  el(
+                    'label',
+                    {
+                      className:
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
+                    },
+                    'Ideais'
+                  ),
+                  bgCharacteristics.ideals &&
+                    bgCharacteristics.ideals.length > 0 &&
+                    el(
+                      'select',
+                      {
+                        onChange: (e) => {
+                          if (e.target.value)
+                            setCharData({
+                              ...charData,
+                              ideals: e.target.value,
+                            });
+                        },
+                        value: bgCharacteristics.ideals.includes(
+                          charData.ideals
+                        )
+                          ? charData.ideals
+                          : '',
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
+                      },
+                      [
+                        el(
+                          'option',
+                          { key: 'default-ideal', value: '', disabled: true },
+                          '-- Selecionar Ideal Sugerido --'
+                        ),
+                        ...bgCharacteristics.ideals.map((t, idx) =>
+                          el(
+                            'option',
+                            { key: idx, value: t },
+                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
+                          )
+                        ),
+                      ]
+                    ),
+                  el('textarea', {
+                    value: charData.ideals || '',
+                    onChange: (e) =>
+                      setCharData({ ...charData, ideals: e.target.value }),
+                    placeholder:
+                      'Escreva ou selecione os ideais do seu personagem...',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
+                  })
+                ),
 
-              activeCharTab === 'bonds' && el('div', { className: "flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full" },
-                el('label', { className: "text-[11px] text-slate-400 uppercase font-black tracking-wider" }, "Vínculos"),
-                (bgCharacteristics.bonds && bgCharacteristics.bonds.length > 0) && el('select', {
-                  onChange: e => {
-                    if (e.target.value) setCharData({ ...charData, bonds: e.target.value });
+              activeCharTab === 'bonds' &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
                   },
-                  value: bgCharacteristics.bonds.includes(charData.bonds) ? charData.bonds : "",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors"
-                }, [
-                  el('option', { key: 'default-bond', value: "", disabled: true }, "-- Selecionar Vínculo Sugerido --"),
-                  ...bgCharacteristics.bonds.map((t, idx) => el('option', { key: idx, value: t }, `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`))
-                ]),
-                el('textarea', {
-                  value: charData.bonds || '',
-                  onChange: e => setCharData({ ...charData, bonds: e.target.value }),
-                  placeholder: "Escreva ou selecione os vínculos do seu personagem...",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]"
-                })
-              ),
+                  el(
+                    'label',
+                    {
+                      className:
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
+                    },
+                    'Vínculos'
+                  ),
+                  bgCharacteristics.bonds &&
+                    bgCharacteristics.bonds.length > 0 &&
+                    el(
+                      'select',
+                      {
+                        onChange: (e) => {
+                          if (e.target.value)
+                            setCharData({ ...charData, bonds: e.target.value });
+                        },
+                        value: bgCharacteristics.bonds.includes(charData.bonds)
+                          ? charData.bonds
+                          : '',
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
+                      },
+                      [
+                        el(
+                          'option',
+                          { key: 'default-bond', value: '', disabled: true },
+                          '-- Selecionar Vínculo Sugerido --'
+                        ),
+                        ...bgCharacteristics.bonds.map((t, idx) =>
+                          el(
+                            'option',
+                            { key: idx, value: t },
+                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
+                          )
+                        ),
+                      ]
+                    ),
+                  el('textarea', {
+                    value: charData.bonds || '',
+                    onChange: (e) =>
+                      setCharData({ ...charData, bonds: e.target.value }),
+                    placeholder:
+                      'Escreva ou selecione os vínculos do seu personagem...',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
+                  })
+                ),
 
-              activeCharTab === 'flaws' && el('div', { className: "flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full" },
-                el('label', { className: "text-[11px] text-slate-400 uppercase font-black tracking-wider" }, "Defeitos"),
-                (bgCharacteristics.flaws && bgCharacteristics.flaws.length > 0) && el('select', {
-                  onChange: e => {
-                    if (e.target.value) setCharData({ ...charData, flaws: e.target.value });
+              activeCharTab === 'flaws' &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex flex-col gap-2 animate-fade-in flex-1 overflow-hidden h-full',
                   },
-                  value: bgCharacteristics.flaws.includes(charData.flaws) ? charData.flaws : "",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors"
-                }, [
-                  el('option', { key: 'default-flaw', value: "", disabled: true }, "-- Selecionar Defeito Sugerido --"),
-                  ...bgCharacteristics.flaws.map((t, idx) => el('option', { key: idx, value: t }, `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`))
-                ]),
-                el('textarea', {
-                  value: charData.flaws || '',
-                  onChange: e => setCharData({ ...charData, flaws: e.target.value }),
-                  placeholder: "Escreva ou selecione os defeitos do seu personagem...",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]"
-                })
-              )
+                  el(
+                    'label',
+                    {
+                      className:
+                        'text-[11px] text-slate-400 uppercase font-black tracking-wider',
+                    },
+                    'Defeitos'
+                  ),
+                  bgCharacteristics.flaws &&
+                    bgCharacteristics.flaws.length > 0 &&
+                    el(
+                      'select',
+                      {
+                        onChange: (e) => {
+                          if (e.target.value)
+                            setCharData({ ...charData, flaws: e.target.value });
+                        },
+                        value: bgCharacteristics.flaws.includes(charData.flaws)
+                          ? charData.flaws
+                          : '',
+                        className:
+                          'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-slate-300 outline-none focus:border-amber-500 transition-colors',
+                      },
+                      [
+                        el(
+                          'option',
+                          { key: 'default-flaw', value: '', disabled: true },
+                          '-- Selecionar Defeito Sugerido --'
+                        ),
+                        ...bgCharacteristics.flaws.map((t, idx) =>
+                          el(
+                            'option',
+                            { key: idx, value: t },
+                            `${idx + 1}. ${t.substring(0, 50)}${t.length > 50 ? '...' : ''}`
+                          )
+                        ),
+                      ]
+                    ),
+                  el('textarea', {
+                    value: charData.flaws || '',
+                    onChange: (e) =>
+                      setCharData({ ...charData, flaws: e.target.value }),
+                    placeholder:
+                      'Escreva ou selecione os defeitos do seu personagem...',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white outline-none focus:border-amber-500 resize-none flex-1 mt-1 custom-scrollbar min-h-[160px]',
+                  })
+                )
             )
           )
         );
+      }
       case 5: {
         const conModifier = Math.floor((charData.abilityScores.CON - 10) / 2);
         const hpBase = currentClass?.hpBase || 8;
         const level = charData.level || 1;
-        const conModifierText = conModifier >= 0 ? `+${conModifier}` : `${conModifier}`;
-        
+        const conModifierText =
+          conModifier >= 0 ? `+${conModifier}` : `${conModifier}`;
+
         // Calculate average HP
         const averageGain = Math.floor(hpBase / 2) + 1;
-        
+
         // Action to roll hit dice
         const handleRollHitDice = () => {
           if (level <= 1) return;
           AudioManager.play('dice');
           // Roll (level - 1) times 1d[hpBase]
-          const rolls = Array.from({ length: level - 1 }, () => Math.floor(Math.random() * hpBase) + 1);
+          const rolls = Array.from(
+            { length: level - 1 },
+            () => Math.floor(Math.random() * hpBase) + 1
+          );
           setHitDiceRolls(rolls);
         };
-        
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "5. HP & Subclasse"),
-          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
-            
+
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            {
+              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
+            },
+            '5. HP & Subclasse'
+          ),
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
+
             // Coluna Esquerda: HP (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
-              el('div', {},
-                el('h4', { className: "text-base font-bold text-amber-400 mb-1" }, "Cálculo de Pontos de Vida (HP)"),
-                el('p', { className: "text-xs text-slate-400" }, `Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`)
-              ),
-              
-              // Seletor de método de HP
-              el('div', { className: "bg-slate-900/60 p-3 rounded-lg border border-slate-800" },
-                el('label', { className: "block text-xs font-bold text-slate-350 mb-2 uppercase tracking-wider" }, "Método de Cálculo:"),
-                el('div', { className: "flex gap-3" },
-                  el('button', {
-                    onClick: () => setCharData({ ...charData, hpMethod: 'average' }),
-                    className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
-                      charData.hpMethod === 'average' ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20' : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
-                    }`
-                  }, "🏆 Média Fixa"),
-                  el('button', {
-                    onClick: () => setCharData({ ...charData, hpMethod: 'rolled' }),
-                    className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
-                      charData.hpMethod === 'rolled' ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20' : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
-                    }`
-                  }, "🎲 Rolar Dados")
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4',
+              },
+              el(
+                'div',
+                {},
+                el(
+                  'h4',
+                  { className: 'text-base font-bold text-amber-400 mb-1' },
+                  'Cálculo de Pontos de Vida (HP)'
+                ),
+                el(
+                  'p',
+                  { className: 'text-xs text-slate-400' },
+                  `Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`
                 )
               ),
-              
+
+              // Seletor de método de HP
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-900/60 p-3 rounded-lg border border-slate-800',
+                },
+                el(
+                  'label',
+                  {
+                    className:
+                      'block text-xs font-bold text-slate-350 mb-2 uppercase tracking-wider',
+                  },
+                  'Método de Cálculo:'
+                ),
+                el(
+                  'div',
+                  { className: 'flex gap-3' },
+                  el(
+                    'button',
+                    {
+                      onClick: () =>
+                        setCharData({ ...charData, hpMethod: 'average' }),
+                      className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                        charData.hpMethod === 'average'
+                          ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20'
+                          : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
+                      }`,
+                    },
+                    '🏆 Média Fixa'
+                  ),
+                  el(
+                    'button',
+                    {
+                      onClick: () =>
+                        setCharData({ ...charData, hpMethod: 'rolled' }),
+                      className: `flex-1 py-2 px-3 border-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                        charData.hpMethod === 'rolled'
+                          ? 'bg-amber-900/50 border-amber-500 text-amber-400 shadow-md shadow-amber-900/20'
+                          : 'bg-slate-900 border-slate-850 text-slate-400 hover:border-slate-700'
+                      }`,
+                    },
+                    '🎲 Rolar Dados'
+                  )
+                )
+              ),
+
               // Detalhamento matemático de HP
-              el('div', { className: "flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-between gap-3 min-h-[140px]" },
-                charData.hpMethod === 'average' ? el('div', { className: "animate-fade-in text-xs flex flex-col gap-2.5 w-full" },
-                  el('div', { className: "flex justify-between items-center border-b border-slate-800 pb-1.5" },
-                    el('span', { className: "text-slate-400" }, "Nível 1 (Máximo do Dado):"),
-                    el('strong', { className: "text-white" }, `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`)
-                  ),
-                  level > 1 && el('div', { className: "flex justify-between items-center border-b border-slate-800 pb-1.5" },
-                    el('span', { className: "text-slate-400" }, `Níveis 2 a ${level} (${level - 1} níveis):`),
-                    el('strong', { className: "text-white" }, `${level - 1} x (Média ${averageGain} + ${conModifierText}) = ${(level - 1) * (averageGain + conModifier)} HP`)
-                  ),
-                  el('div', { className: "flex justify-between items-center pt-1" },
-                    el('span', { className: "text-amber-500 font-bold" }, "Total por Média:"),
-                    el('strong', { className: "text-amber-400 text-base" }, `${charData.hp} HP`)
-                  ))
-                : el('div', { className: "animate-fade-in text-xs flex flex-col gap-2.5 h-full justify-between w-full" },
-                  el('div', { className: "flex flex-col gap-2" },
-                    el('div', { className: "flex justify-between items-center border-b border-slate-800 pb-1.5" },
-                      el('span', { className: "text-slate-400" }, "Nível 1 (Fixo):"),
-                      el('strong', { className: "text-white" }, `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`)
-                    ),
-                    level > 1 && el('div', { className: "flex flex-col gap-1.5" },
-                      el('div', { className: "flex justify-between items-center" },
-                        el('span', { className: "text-slate-400" }, `Rolagens para lvls 2 a ${level} (${level - 1}d${hpBase}):`),
-                        el('strong', { className: "text-white" }, `[ ${hitDiceRolls.join(', ')} ] = ${hitDiceRolls.reduce((sum, r) => sum + r, 0)}`)
+              el(
+                'div',
+                {
+                  className:
+                    'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-between gap-3 min-h-[140px]',
+                },
+                charData.hpMethod === 'average'
+                  ? el(
+                      'div',
+                      {
+                        className:
+                          'animate-fade-in text-xs flex flex-col gap-2.5 w-full',
+                      },
+                      el(
+                        'div',
+                        {
+                          className:
+                            'flex justify-between items-center border-b border-slate-800 pb-1.5',
+                        },
+                        el(
+                          'span',
+                          { className: 'text-slate-400' },
+                          'Nível 1 (Máximo do Dado):'
+                        ),
+                        el(
+                          'strong',
+                          { className: 'text-white' },
+                          `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`
+                        )
                       ),
-                      el('div', { className: "flex justify-between items-center border-b border-slate-800 pb-1.5" },
-                        el('span', { className: "text-slate-400" }, "Mod. CON acumulado:"),
-                        el('strong', { className: "text-white" }, `${level - 1} x ${conModifierText} = ${(level - 1) * conModifier}`)
+                      level > 1 &&
+                        el(
+                          'div',
+                          {
+                            className:
+                              'flex justify-between items-center border-b border-slate-800 pb-1.5',
+                          },
+                          el(
+                            'span',
+                            { className: 'text-slate-400' },
+                            `Níveis 2 a ${level} (${level - 1} níveis):`
+                          ),
+                          el(
+                            'strong',
+                            { className: 'text-white' },
+                            `${level - 1} x (Média ${averageGain} + ${conModifierText}) = ${(level - 1) * (averageGain + conModifier)} HP`
+                          )
+                        ),
+                      el(
+                        'div',
+                        { className: 'flex justify-between items-center pt-1' },
+                        el(
+                          'span',
+                          { className: 'text-amber-500 font-bold' },
+                          'Total por Média:'
+                        ),
+                        el(
+                          'strong',
+                          { className: 'text-amber-400 text-base' },
+                          `${charData.hp} HP`
+                        )
                       )
                     )
-                  ),
-                  level > 1 && el('button', {
-                    onClick: handleRollHitDice,
-                    className: "w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-900/20 active:scale-95 flex items-center justify-center gap-1.5 mt-2"
-                  }, "🎲 Rolar Novos Dados de Vida"),
-                  el('div', { className: "flex justify-between items-center pt-2 border-t border-slate-800" },
-                    el('span', { className: "text-amber-500 font-bold" }, "Total Rolado:"),
-                    el('strong', { className: "text-amber-400 text-base" }, `${charData.hp} HP`)
-                  )
-                )
+                  : el(
+                      'div',
+                      {
+                        className:
+                          'animate-fade-in text-xs flex flex-col gap-2.5 h-full justify-between w-full',
+                      },
+                      el(
+                        'div',
+                        { className: 'flex flex-col gap-2' },
+                        el(
+                          'div',
+                          {
+                            className:
+                              'flex justify-between items-center border-b border-slate-800 pb-1.5',
+                          },
+                          el(
+                            'span',
+                            { className: 'text-slate-400' },
+                            'Nível 1 (Fixo):'
+                          ),
+                          el(
+                            'strong',
+                            { className: 'text-white' },
+                            `${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`
+                          )
+                        ),
+                        level > 1 &&
+                          el(
+                            'div',
+                            { className: 'flex flex-col gap-1.5' },
+                            el(
+                              'div',
+                              {
+                                className: 'flex justify-between items-center',
+                              },
+                              el(
+                                'span',
+                                { className: 'text-slate-400' },
+                                `Rolagens para lvls 2 a ${level} (${level - 1}d${hpBase}):`
+                              ),
+                              el(
+                                'strong',
+                                { className: 'text-white' },
+                                `[ ${hitDiceRolls.join(', ')} ] = ${hitDiceRolls.reduce((sum, r) => sum + r, 0)}`
+                              )
+                            ),
+                            el(
+                              'div',
+                              {
+                                className:
+                                  'flex justify-between items-center border-b border-slate-800 pb-1.5',
+                              },
+                              el(
+                                'span',
+                                { className: 'text-slate-400' },
+                                'Mod. CON acumulado:'
+                              ),
+                              el(
+                                'strong',
+                                { className: 'text-white' },
+                                `${level - 1} x ${conModifierText} = ${(level - 1) * conModifier}`
+                              )
+                            )
+                          )
+                      ),
+                      level > 1 &&
+                        el(
+                          'button',
+                          {
+                            onClick: handleRollHitDice,
+                            className:
+                              'w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-900/20 active:scale-95 flex items-center justify-center gap-1.5 mt-2',
+                          },
+                          '🎲 Rolar Novos Dados de Vida'
+                        ),
+                      el(
+                        'div',
+                        {
+                          className:
+                            'flex justify-between items-center pt-2 border-t border-slate-800',
+                        },
+                        el(
+                          'span',
+                          { className: 'text-amber-500 font-bold' },
+                          'Total Rolado:'
+                        ),
+                        el(
+                          'strong',
+                          { className: 'text-amber-400 text-base' },
+                          `${charData.hp} HP`
+                        )
+                      )
+                    )
               )
             ),
-            
+
             // Coluna Direita: Subclasse (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4" },
-              el('div', {},
-                el('h4', { className: "text-base font-bold text-amber-400 mb-1" }, "Especialização de Subclasse"),
-                el('p', { className: "text-xs text-slate-400" }, charData.ruleset === '2024' ? "No D&D 2024, todas as classes escolhem sua subclasse no nível 3 para manter o equilíbrio." : "Sua subclasse define suas habilidades de arquétipo especializado.")
-              ),
-              
-              // Se tiver nível suficiente
-              charData.className && level >= (currentClass?.subclassLevel || 3) ? el('div', { className: "flex flex-col gap-3 flex-1 w-full" }, [
-                el('label', { className: "block text-xs font-bold text-slate-350 uppercase tracking-wider" }, "Escolha sua Subclasse:"),
-                el('div', { className: "grid grid-cols-1 gap-2.5" },
-                  Object.values(currentClass?.subclasses || {}).map(sc =>
-                    el('button', {
-                      key: sc.id,
-                      onClick: () => {
-                        AudioManager.play('click');
-                        setCharData({ ...charData, subclass: sc.id });
-                      },
-                      className: `p-3.5 border-2 rounded-xl text-left transition-all cursor-pointer flex flex-col ${
-                        charData.subclass === sc.id ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10' : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                      }`
-                    },
-                      el('strong', { className: `text-sm font-bold ${charData.subclass === sc.id ? 'text-amber-400' : 'text-white'}` }, sc.name),
-                      el('span', { className: "text-[10px] text-slate-400 mt-1 leading-normal" }, sc.id === 'custom-subclass' ? "Adicione uma subclasse customizada com suas próprias regras." : "Especialização oficial de regras da D&D Beyond.")
-                    )
-                  )
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col overflow-y-auto custom-scrollbar h-full gap-4',
+              },
+              el(
+                'div',
+                {},
+                el(
+                  'h4',
+                  { className: 'text-base font-bold text-amber-400 mb-1' },
+                  'Especialização de Subclasse'
                 ),
-                charData.subclass === 'custom-subclass' && el('div', { className: "mt-2 p-3.5 bg-slate-900 border border-slate-800 rounded-xl animate-fade-in flex flex-col gap-2" },
-                  el('label', { className: "block text-xs font-bold text-slate-400" }, "Nome da Subclasse Personalizada:"),
-                  el('input', {
-                    type: "text",
-                    value: charData.customSubclassName || '',
-                    onChange: e => setCharData({ ...charData, customSubclassName: e.target.value }),
-                    className: "w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white outline-none text-xs focus:border-indigo-500",
-                    placeholder: "Ex: Domínio do Tempo"
-                  })
-                ),
-                charData.subclass && SUBCLASSES_DETAILS_PT[charData.subclass] && el('div', { className: "mt-4 p-3 bg-slate-900/80 border border-slate-800 rounded-xl space-y-3" }, [
-                  el('span', { className: "block text-[10px] font-black text-amber-500 uppercase tracking-widest border-b border-slate-800 pb-1" }, "✨ Linha do Tempo da Subclasse"),
-                  el('div', { className: "space-y-2 max-h-[140px] overflow-y-auto custom-scrollbar pr-1" },
-                    SUBCLASSES_DETAILS_PT[charData.subclass].map(feat => el('div', { key: feat.name, className: "flex gap-2 text-xs border-l-2 border-indigo-500/50 pl-2 py-0.5" }, [
-                      el('div', { className: "flex flex-col flex-1" }, [
-                        el('div', { className: "flex justify-between items-center" }, [
-                          el('strong', { className: "text-slate-200 text-[11px]" }, feat.name),
-                          el('span', { className: "text-[9px] font-bold text-indigo-400 bg-indigo-950/65 px-1.5 py-0.2 rounded-full" }, `Nível ${feat.level}`)
-                        ]),
-                        el('p', { className: "text-[10px] text-slate-400 leading-normal mt-0.5" }, feat.desc)
-                      ])
-                    ]))
-                  )
-                ])
-              ]) : el('div', { className: "flex-1 bg-slate-950/20 p-5 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center text-center gap-3 w-full" },
-                el('span', { className: "text-3xl filter grayscale opacity-70" }, "🔒"),
-                el('h5', { className: "font-black text-slate-300 text-sm uppercase tracking-wide" }, `Subclasse Bloqueada (Nível ${level})`),
-                el('p', { className: "text-xs text-slate-400 max-w-xs leading-relaxed" }, 
-                  `Seu personagem é Nível ${level}. No D&D, classes selecionam suas subclasses apenas no `, 
-                  el('strong', { className: "text-amber-400" }, `Nível ${currentClass?.subclassLevel || 3}`), 
-                  `. Avance o nível no passo "Classe" para liberar esta escolha!`
-                ),
-                currentClass?.subclasses && el('div', { className: "w-full mt-2 pt-3 border-t border-slate-800/80 text-left" },
-                  el('span', { className: "block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5" }, "Subclasses Disponíveis Futuramente:"),
-                  el('div', { className: "flex flex-wrap gap-1.5" },
-                    Object.values(currentClass.subclasses).map(sc => 
-                      el('span', { key: sc.id, className: "text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/60" }, sc.name)
-                    )
-                  )
+                el(
+                  'p',
+                  { className: 'text-xs text-slate-400' },
+                  charData.ruleset === '2024'
+                    ? 'No D&D 2024, todas as classes escolhem sua subclasse no nível 3 para manter o equilíbrio.'
+                    : 'Sua subclasse define suas habilidades de arquétipo especializado.'
                 )
-              )
+              ),
+
+              // Se tiver nível suficiente
+              charData.className && level >= (currentClass?.subclassLevel || 3)
+                ? el(
+                    'div',
+                    { className: 'flex flex-col gap-3 flex-1 w-full' },
+                    [
+                      el(
+                        'label',
+                        {
+                          className:
+                            'block text-xs font-bold text-slate-350 uppercase tracking-wider',
+                        },
+                        'Escolha sua Subclasse:'
+                      ),
+                      el(
+                        'div',
+                        { className: 'grid grid-cols-1 gap-2.5' },
+                        Object.values(currentClass?.subclasses || {}).map(
+                          (sc) =>
+                            el(
+                              'button',
+                              {
+                                key: sc.id,
+                                onClick: () => {
+                                  AudioManager.play('click');
+                                  setCharData({ ...charData, subclass: sc.id });
+                                },
+                                className: `p-3.5 border-2 rounded-xl text-left transition-all cursor-pointer flex flex-col ${
+                                  charData.subclass === sc.id
+                                    ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
+                                    : 'bg-slate-900 border-slate-850 hover:border-slate-700'
+                                }`,
+                              },
+                              el(
+                                'strong',
+                                {
+                                  className: `text-sm font-bold ${charData.subclass === sc.id ? 'text-amber-400' : 'text-white'}`,
+                                },
+                                sc.name
+                              ),
+                              el(
+                                'span',
+                                {
+                                  className:
+                                    'text-[10px] text-slate-400 mt-1 leading-normal',
+                                },
+                                sc.id === 'custom-subclass'
+                                  ? 'Adicione uma subclasse customizada com suas próprias regras.'
+                                  : 'Especialização oficial de regras da D&D Beyond.'
+                              )
+                            )
+                        )
+                      ),
+                      charData.subclass === 'custom-subclass' &&
+                        el(
+                          'div',
+                          {
+                            className:
+                              'mt-2 p-3.5 bg-slate-900 border border-slate-800 rounded-xl animate-fade-in flex flex-col gap-2',
+                          },
+                          el(
+                            'label',
+                            {
+                              className:
+                                'block text-xs font-bold text-slate-400',
+                            },
+                            'Nome da Subclasse Personalizada:'
+                          ),
+                          el('input', {
+                            type: 'text',
+                            value: charData.customSubclassName || '',
+                            onChange: (e) =>
+                              setCharData({
+                                ...charData,
+                                customSubclassName: e.target.value,
+                              }),
+                            className:
+                              'w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-white outline-none text-xs focus:border-indigo-500',
+                            placeholder: 'Ex: Domínio do Tempo',
+                          })
+                        ),
+                      charData.subclass &&
+                        SUBCLASSES_DETAILS_PT[charData.subclass] &&
+                        el(
+                          'div',
+                          {
+                            className:
+                              'mt-4 p-3 bg-slate-900/80 border border-slate-800 rounded-xl space-y-3',
+                          },
+                          [
+                            el(
+                              'span',
+                              {
+                                className:
+                                  'block text-[10px] font-black text-amber-500 uppercase tracking-widest border-b border-slate-800 pb-1',
+                              },
+                              '✨ Linha do Tempo da Subclasse'
+                            ),
+                            el(
+                              'div',
+                              {
+                                className:
+                                  'space-y-2 max-h-[140px] overflow-y-auto custom-scrollbar pr-1',
+                              },
+                              SUBCLASSES_DETAILS_PT[charData.subclass].map(
+                                (feat) =>
+                                  el(
+                                    'div',
+                                    {
+                                      key: feat.name,
+                                      className:
+                                        'flex gap-2 text-xs border-l-2 border-indigo-500/50 pl-2 py-0.5',
+                                    },
+                                    [
+                                      el(
+                                        'div',
+                                        { className: 'flex flex-col flex-1' },
+                                        [
+                                          el(
+                                            'div',
+                                            {
+                                              className:
+                                                'flex justify-between items-center',
+                                            },
+                                            [
+                                              el(
+                                                'strong',
+                                                {
+                                                  className:
+                                                    'text-slate-200 text-[11px]',
+                                                },
+                                                feat.name
+                                              ),
+                                              el(
+                                                'span',
+                                                {
+                                                  className:
+                                                    'text-[9px] font-bold text-indigo-400 bg-indigo-950/65 px-1.5 py-0.2 rounded-full',
+                                                },
+                                                `Nível ${feat.level}`
+                                              ),
+                                            ]
+                                          ),
+                                          el(
+                                            'p',
+                                            {
+                                              className:
+                                                'text-[10px] text-slate-400 leading-normal mt-0.5',
+                                            },
+                                            feat.desc
+                                          ),
+                                        ]
+                                      ),
+                                    ]
+                                  )
+                              )
+                            ),
+                          ]
+                        ),
+                    ]
+                  )
+                : el(
+                    'div',
+                    {
+                      className:
+                        'flex-1 bg-slate-950/20 p-5 rounded-xl border border-slate-800/60 flex flex-col items-center justify-center text-center gap-3 w-full',
+                    },
+                    el(
+                      'span',
+                      { className: 'text-3xl filter grayscale opacity-70' },
+                      '🔒'
+                    ),
+                    el(
+                      'h5',
+                      {
+                        className:
+                          'font-black text-slate-300 text-sm uppercase tracking-wide',
+                      },
+                      `Subclasse Bloqueada (Nível ${level})`
+                    ),
+                    el(
+                      'p',
+                      {
+                        className:
+                          'text-xs text-slate-400 max-w-xs leading-relaxed',
+                      },
+                      `Seu personagem é Nível ${level}. No D&D, classes selecionam suas subclasses apenas no `,
+                      el(
+                        'strong',
+                        { className: 'text-amber-400' },
+                        `Nível ${currentClass?.subclassLevel || 3}`
+                      ),
+                      `. Avance o nível no passo "Classe" para liberar esta escolha!`
+                    ),
+                    currentClass?.subclasses &&
+                      el(
+                        'div',
+                        {
+                          className:
+                            'w-full mt-2 pt-3 border-t border-slate-800/80 text-left',
+                        },
+                        el(
+                          'span',
+                          {
+                            className:
+                              'block text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5',
+                          },
+                          'Subclasses Disponíveis Futuramente:'
+                        ),
+                        el(
+                          'div',
+                          { className: 'flex flex-wrap gap-1.5' },
+                          Object.values(currentClass.subclasses).map((sc) =>
+                            el(
+                              'span',
+                              {
+                                key: sc.id,
+                                className:
+                                  'text-[9px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full border border-slate-700/60',
+                              },
+                              sc.name
+                            )
+                          )
+                        )
+                      )
+                  )
             )
           )
         );
@@ -2347,8 +4728,11 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
       case 6: {
         const className = charData.className || 'Fighter';
         const classTitle = currentClass?.name || 'Classe';
-        const bgTitle = charData.background === 'custom' ? (charData.customBackgroundName || 'Antecedente') : (SRD.backgrounds[charData.background]?.name || 'Antecedente');
-        
+        const bgTitle =
+          charData.background === 'custom'
+            ? charData.customBackgroundName || 'Antecedente'
+            : SRD.backgrounds[charData.background]?.name || 'Antecedente';
+
         // Define gold formulas per class
         const CLASS_GOLD_FORMULAS = {
           barbarian: { dice: '2d4', mult: 10, pt: '2d4 x 10 PO (20 - 80 PO)' },
@@ -2362,402 +4746,709 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           rogue: { dice: '4d4', mult: 10, pt: '4d4 x 10 PO (40 - 160 PO)' },
           sorcerer: { dice: '3d4', mult: 10, pt: '3d4 x 10 PO (30 - 120 PO)' },
           warlock: { dice: '4d4', mult: 10, pt: '4d4 x 10 PO (40 - 160 PO)' },
-          wizard: { dice: '4d4', mult: 10, pt: '4d4 x 10 PO (40 - 160 PO)' }
+          wizard: { dice: '4d4', mult: 10, pt: '4d4 x 10 PO (40 - 160 PO)' },
         };
-        
-        const formulaObj = CLASS_GOLD_FORMULAS[className.toLowerCase()] || { dice: '4d4', mult: 10, pt: '4d4 x 10 PO' };
-        
+
+        const formulaObj = CLASS_GOLD_FORMULAS[className.toLowerCase()] || {
+          dice: '4d4',
+          mult: 10,
+          pt: '4d4 x 10 PO',
+        };
+
         const handleRollGold = () => {
           const [num, sides] = formulaObj.dice.split('d').map(Number);
-          const rolls = Array.from({ length: num }, () => Math.floor(Math.random() * sides) + 1);
+          const rolls = Array.from(
+            { length: num },
+            () => Math.floor(Math.random() * sides) + 1
+          );
           const sum = rolls.reduce((a, b) => a + b, 0);
           const total = sum * formulaObj.mult;
-          
-          setCharData(prev => ({
+
+          setCharData((prev) => ({
             ...prev,
             goldAmount: total,
-            goldRollDetails: `[ ${rolls.join(' + ')} ] x ${formulaObj.mult}`
+            goldRollDetails: `[ ${rolls.join(' + ')} ] x ${formulaObj.mult}`,
           }));
         };
-        
+
         // Compile standard class equipment preview
         const classEquips = getClassEquipment(className);
-        
+
         // Compile standard background equipment preview
         const bgEquips = getBackgroundEquipmentText(charData.background, SRD);
-        
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "6. Equipamento & Mochila"),
-          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
-            
+
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            {
+              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
+            },
+            '6. Equipamento & Mochila'
+          ),
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
+
             // Coluna Esquerda: Escolha de Método (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4" },
-              el('div', { className: "flex flex-col gap-2" },
-                el('h4', { className: "text-base font-bold text-amber-400" }, "Como deseja obter seu equipamento inicial?"),
-                el('p', { className: "text-xs text-slate-400 leading-relaxed" }, 
-                  "Escolha entre carregar a mochila oficial pré-fabricada de sua classe ou rolar riqueza para comprar suas peças individualmente."
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col justify-between h-full gap-4',
+              },
+              el(
+                'div',
+                { className: 'flex flex-col gap-2' },
+                el(
+                  'h4',
+                  { className: 'text-base font-bold text-amber-400' },
+                  'Como deseja obter seu equipamento inicial?'
+                ),
+                el(
+                  'p',
+                  { className: 'text-xs text-slate-400 leading-relaxed' },
+                  'Escolha entre carregar a mochila oficial pré-fabricada de sua classe ou rolar riqueza para comprar suas peças individualmente.'
                 )
               ),
-              
+
               // Cards de Seleção
-              el('div', { className: "flex flex-col gap-3 flex-1 justify-center" },
-                el('button', {
-                  onClick: () => setCharData(prev => ({ ...prev, equipmentChoice: 'pack' })),
-                  className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
-                    charData.equipmentChoice === 'pack' ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10' : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                  }`
-                },
-                  el('span', { className: "text-3xl" }, "🎒"),
-                  el('div', { className: "flex flex-col" },
-                    el('strong', { className: `text-sm font-bold ${charData.equipmentChoice === 'pack' ? 'text-amber-400' : 'text-white'}` }, "Mochila Completa de Aventuras"),
-                    el('span', { className: "text-[10px] text-slate-400 mt-0.5 leading-normal" }, `Receba armas, armaduras e o kit padrão da classe ${classTitle}.`)
+              el(
+                'div',
+                { className: 'flex flex-col gap-3 flex-1 justify-center' },
+                el(
+                  'button',
+                  {
+                    onClick: () =>
+                      setCharData((prev) => ({
+                        ...prev,
+                        equipmentChoice: 'pack',
+                      })),
+                    className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
+                      charData.equipmentChoice === 'pack'
+                        ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
+                        : 'bg-slate-900 border-slate-850 hover:border-slate-700'
+                    }`,
+                  },
+                  el('span', { className: 'text-3xl' }, '🎒'),
+                  el(
+                    'div',
+                    { className: 'flex flex-col' },
+                    el(
+                      'strong',
+                      {
+                        className: `text-sm font-bold ${charData.equipmentChoice === 'pack' ? 'text-amber-400' : 'text-white'}`,
+                      },
+                      'Mochila Completa de Aventuras'
+                    ),
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[10px] text-slate-400 mt-0.5 leading-normal',
+                      },
+                      `Receba armas, armaduras e o kit padrão da classe ${classTitle}.`
+                    )
                   )
                 ),
-                
-                el('button', {
-                  onClick: () => {
-                    setCharData(prev => ({ ...prev, equipmentChoice: 'gold' }));
-                    if (!charData.goldAmount) handleRollGold();
+
+                el(
+                  'button',
+                  {
+                    onClick: () => {
+                      setCharData((prev) => ({
+                        ...prev,
+                        equipmentChoice: 'gold',
+                      }));
+                      if (!charData.goldAmount) handleRollGold();
+                    },
+                    className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
+                      charData.equipmentChoice === 'gold'
+                        ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10'
+                        : 'bg-slate-900 border-slate-850 hover:border-slate-700'
+                    }`,
                   },
-                  className: `p-4 border-2 rounded-xl text-left transition-all cursor-pointer flex items-center gap-4 ${
-                    charData.equipmentChoice === 'gold' ? 'bg-amber-900/50 border-amber-500 shadow-md shadow-amber-900/10' : 'bg-slate-900 border-slate-850 hover:border-slate-700'
-                  }`
-                },
-                  el('span', { className: "text-3xl" }, "💰"),
-                  el('div', { className: "flex flex-col" },
-                    el('strong', { className: `text-sm font-bold ${charData.equipmentChoice === 'gold' ? 'text-amber-400' : 'text-white'}` }, "Riqueza / Ouro Inicial"),
-                    el('span', { className: "text-[10px] text-slate-400 mt-0.5 leading-normal" }, `Role dados de riqueza para iniciar com moedas de ouro e comprar suas coisas.`)
+                  el('span', { className: 'text-3xl' }, '💰'),
+                  el(
+                    'div',
+                    { className: 'flex flex-col' },
+                    el(
+                      'strong',
+                      {
+                        className: `text-sm font-bold ${charData.equipmentChoice === 'gold' ? 'text-amber-400' : 'text-white'}`,
+                      },
+                      'Riqueza / Ouro Inicial'
+                    ),
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[10px] text-slate-400 mt-0.5 leading-normal',
+                      },
+                      `Role dados de riqueza para iniciar com moedas de ouro e comprar suas coisas.`
+                    )
                   )
                 )
               ),
-              
-              el('div', { className: "text-[10px] text-slate-500 italic text-center" }, 
-                "Nota: Os equipamentos selecionados serão carregados diretamente na sua ficha final."
+
+              el(
+                'div',
+                { className: 'text-[10px] text-slate-500 italic text-center' },
+                'Nota: Os equipamentos selecionados serão carregados diretamente na sua ficha final.'
               )
             ),
-            
+
             // Coluna Direita: Detalhes e Visualização (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden" },
-              charData.equipmentChoice === 'pack' ? el('div', { className: "flex flex-col h-full overflow-hidden animate-fade-in gap-3" },
-                el('div', {},
-                  el('h4', { className: "text-sm font-bold text-amber-400 mb-0.5" }, "🎒 Conteúdo da Sua Mochila"),
-                  el('p', { className: "text-[10px] text-slate-400" }, `Itens automáticos que você carrega ao iniciar a campanha como ${classTitle}:`)
-                ),
-                
-                // Backpack List Area
-                el('div', { className: "flex-1 overflow-y-auto pr-1.5 custom-scrollbar flex flex-col gap-3" },
-                  el('div', { className: "bg-slate-900/60 p-3 rounded-lg border border-slate-850" },
-                    el('span', { className: "block text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5" }, `⚔️ Equipamentos de Classe (${classTitle})`),
-                    el('ul', { className: "flex flex-col gap-2 pl-1" },
-                      classEquips.map((eq, i) => renderInteractiveEquipmentItem(eq, `class-eq-${i}`))
-                    )
-                  ),
-                  
-                  el('div', { className: "bg-slate-900/60 p-3 rounded-lg border border-slate-850" },
-                    el('span', { className: "block text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5" }, `📜 Equipamentos de Antecedente (${bgTitle})`),
-                    el('ul', { className: "flex flex-col gap-2 pl-1" },
-                      bgEquips.map((eq, i) => renderInteractiveEquipmentItem(eq, `bg-eq-${i}`))
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-slate-800/50 rounded-xl p-4 border border-slate-700 flex flex-col h-full overflow-hidden',
+              },
+              charData.equipmentChoice === 'pack'
+                ? el(
+                    'div',
+                    {
+                      className:
+                        'flex flex-col h-full overflow-hidden animate-fade-in gap-3',
+                    },
+                    el(
+                      'div',
+                      {},
+                      el(
+                        'h4',
+                        {
+                          className: 'text-sm font-bold text-amber-400 mb-0.5',
+                        },
+                        '🎒 Conteúdo da Sua Mochila'
+                      ),
+                      el(
+                        'p',
+                        { className: 'text-[10px] text-slate-400' },
+                        `Itens automáticos que você carrega ao iniciar a campanha como ${classTitle}:`
+                      )
+                    ),
+
+                    // Backpack List Area
+                    el(
+                      'div',
+                      {
+                        className:
+                          'flex-1 overflow-y-auto pr-1.5 custom-scrollbar flex flex-col gap-3',
+                      },
+                      el(
+                        'div',
+                        {
+                          className:
+                            'bg-slate-900/60 p-3 rounded-lg border border-slate-850',
+                        },
+                        el(
+                          'span',
+                          {
+                            className:
+                              'block text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5',
+                          },
+                          `⚔️ Equipamentos de Classe (${classTitle})`
+                        ),
+                        el(
+                          'ul',
+                          { className: 'flex flex-col gap-2 pl-1' },
+                          classEquips.map((eq, i) =>
+                            renderInteractiveEquipmentItem(eq, `class-eq-${i}`)
+                          )
+                        )
+                      ),
+
+                      el(
+                        'div',
+                        {
+                          className:
+                            'bg-slate-900/60 p-3 rounded-lg border border-slate-850',
+                        },
+                        el(
+                          'span',
+                          {
+                            className:
+                              'block text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5',
+                          },
+                          `📜 Equipamentos de Antecedente (${bgTitle})`
+                        ),
+                        el(
+                          'ul',
+                          { className: 'flex flex-col gap-2 pl-1' },
+                          bgEquips.map((eq, i) =>
+                            renderInteractiveEquipmentItem(eq, `bg-eq-${i}`)
+                          )
+                        )
+                      )
                     )
                   )
-                )
-              ) : el('div', { className: "flex flex-col h-full justify-between animate-fade-in gap-4" },
-                el('div', {},
-                  el('h4', { className: "text-sm font-bold text-amber-400 mb-0.5" }, "💰 Rolar Fortuna Inicial"),
-                  el('p', { className: "text-[10px] text-slate-400" }, `Sua classe de prestígio (${classTitle}) possui a seguinte fórmula de riqueza:`)
-                ),
-                
-                // Gold roll interface
-                el('div', { className: "flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-center items-center text-center gap-3.5 min-h-[160px]" },
-                  el('span', { className: "text-xs font-bold text-slate-455 uppercase tracking-wider" }, "Fórmula de Classe:"),
-                  el('strong', { className: "text-lg text-indigo-400 font-black" }, formulaObj.pt),
-                  
-                  charData.goldRollDetails && el('div', { className: "animate-scale-in text-[10px] text-slate-400 bg-slate-900 border border-slate-850 py-1.5 px-3 rounded-lg font-mono" },
-                    `Dados: ${charData.goldRollDetails}`
-                  ),
-                  
-                  el('div', { className: "flex flex-col items-center gap-1.5 mt-1" },
-                    el('span', { className: "text-amber-400 text-3xl font-black font-mono tracking-wide" }, `${charData.goldAmount || 0} PO`),
-                    el('span', { className: "text-[9px] text-slate-500 uppercase tracking-widest" }, "Peças de Ouro (GP)")
-                  ),
-                  
-                  el('button', {
-                    onClick: handleRollGold,
-                    className: "py-2 px-5 bg-indigo-650 hover:bg-indigo-600 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-950/30 active:scale-95 flex items-center justify-center gap-1.5"
-                  }, "🎲 Rolar Riqueza da Classe")
-                ),
-                
-                // Manual modifier
-                el('div', { className: "bg-slate-900/60 p-3 rounded-lg border border-slate-850 flex items-center justify-between" },
-                  el('label', { className: "text-xs font-bold text-slate-400" }, "Ajustar Ouro Manualmente:"),
-                  el('input', {
-                    type: "number",
-                    min: 0,
-                    value: charData.goldAmount || 0,
-                    onChange: e => setCharData(prev => ({ ...prev, goldAmount: parseInt(e.target.value) || 0 })),
-                    className: "w-24 bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-center text-white outline-none text-xs font-bold focus:border-indigo-500"
-                  })
-                )
-              )
+                : el(
+                    'div',
+                    {
+                      className:
+                        'flex flex-col h-full justify-between animate-fade-in gap-4',
+                    },
+                    el(
+                      'div',
+                      {},
+                      el(
+                        'h4',
+                        {
+                          className: 'text-sm font-bold text-amber-400 mb-0.5',
+                        },
+                        '💰 Rolar Fortuna Inicial'
+                      ),
+                      el(
+                        'p',
+                        { className: 'text-[10px] text-slate-400' },
+                        `Sua classe de prestígio (${classTitle}) possui a seguinte fórmula de riqueza:`
+                      )
+                    ),
+
+                    // Gold roll interface
+                    el(
+                      'div',
+                      {
+                        className:
+                          'flex-1 bg-slate-950/40 p-4 rounded-xl border border-slate-800/80 flex flex-col justify-center items-center text-center gap-3.5 min-h-[160px]',
+                      },
+                      el(
+                        'span',
+                        {
+                          className:
+                            'text-xs font-bold text-slate-455 uppercase tracking-wider',
+                        },
+                        'Fórmula de Classe:'
+                      ),
+                      el(
+                        'strong',
+                        { className: 'text-lg text-indigo-400 font-black' },
+                        formulaObj.pt
+                      ),
+
+                      charData.goldRollDetails &&
+                        el(
+                          'div',
+                          {
+                            className:
+                              'animate-scale-in text-[10px] text-slate-400 bg-slate-900 border border-slate-850 py-1.5 px-3 rounded-lg font-mono',
+                          },
+                          `Dados: ${charData.goldRollDetails}`
+                        ),
+
+                      el(
+                        'div',
+                        {
+                          className: 'flex flex-col items-center gap-1.5 mt-1',
+                        },
+                        el(
+                          'span',
+                          {
+                            className:
+                              'text-amber-400 text-3xl font-black font-mono tracking-wide',
+                          },
+                          `${charData.goldAmount || 0} PO`
+                        ),
+                        el(
+                          'span',
+                          {
+                            className:
+                              'text-[9px] text-slate-500 uppercase tracking-widest',
+                          },
+                          'Peças de Ouro (GP)'
+                        )
+                      ),
+
+                      el(
+                        'button',
+                        {
+                          onClick: handleRollGold,
+                          className:
+                            'py-2 px-5 bg-indigo-650 hover:bg-indigo-600 text-white font-black uppercase text-[10px] tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-indigo-950/30 active:scale-95 flex items-center justify-center gap-1.5',
+                        },
+                        '🎲 Rolar Riqueza da Classe'
+                      )
+                    ),
+
+                    // Manual modifier
+                    el(
+                      'div',
+                      {
+                        className:
+                          'bg-slate-900/60 p-3 rounded-lg border border-slate-850 flex items-center justify-between',
+                      },
+                      el(
+                        'label',
+                        { className: 'text-xs font-bold text-slate-400' },
+                        'Ajustar Ouro Manualmente:'
+                      ),
+                      el('input', {
+                        type: 'number',
+                        min: 0,
+                        value: charData.goldAmount || 0,
+                        onChange: (e) =>
+                          setCharData((prev) => ({
+                            ...prev,
+                            goldAmount: parseInt(e.target.value) || 0,
+                          })),
+                        className:
+                          'w-24 bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-center text-white outline-none text-xs font-bold focus:border-indigo-500',
+                      })
+                    )
+                  )
             )
           )
         );
       }
       case 7: {
         const SPELL_TRANSLATIONS = {
-          "acid-splash": "Esguicho Ácido",
-          "chill-touch": "Toque Gelado",
-          "dancing-lights": "Luzes Dançantes",
-          "fire-bolt": "Raio de Fogo",
-          "light": "Luz",
-          "mage-hand": "Mãos Mágicas",
-          "mending": "Consertar",
-          "message": "Mensagem",
-          "minor-illusion": "Ilusão Menor",
-          "poison-spray": "Borrifada de Veneno",
-          "prestidigitation": "Prestidigitação",
-          "ray-of-frost": "Raio de Gelo",
-          "shocking-grasp": "Toque Chocante",
-          "true-strike": "Golpe Certeiro",
-          "guidance": "Orientação",
-          "resistance": "Resistência",
-          "sacred-flame": "Chama Sagrada",
-          "spare-the-dying": "Poupar os Moribundos",
-          "thaumaturgy": "Taumaturgia",
-          "vicious-mockery": "Zombaria Viciosa",
-          "eldritch-blast": "Rajada Mística",
-          "blade-ward": "Proteção contra Lâminas",
-          "friends": "Amigos",
-          "druidcraft": "Artifício Druídico",
-          "produce-flame": "Produzir Chama",
-          "shillelagh": "Bordão Mágico",
-          "thorn-whip": "Chicote de Espinhos",
-          "magic-missile": "Mísseis Mágicos",
-          "cure-wounds": "Curar Ferimentos",
-          "healing-word": "Palavra Curativa",
-          "shield": "Escudo Mágico",
-          "thunderwave": "Onda de Trovão",
-          "sleep": "Sono",
-          "identify": "Identificar",
-          "detect-magic": "Detectar Magia",
-          "burning-hands": "Mãos Ardentes",
-          "charm-person": "Enfeitiçar Pessoa",
-          "disguise-self": "Disfarçar-se",
-          "feather-fall": "Queda Suave",
-          "fog-cloud": "Nuvem de Névoa",
-          "grease": "Área Escorregadia",
-          "inflict-wounds": "Infligir Ferimentos",
-          "bless": "Bênção",
-          "command": "Comando",
-          "divine-favor": "Favor Divino",
-          "heroism": "Heroísmo",
-          "searing-smite": "Punição Ardente",
-          "wrathful-smite": "Punição Irada",
-          "entangle": "Emaranhar",
-          "goodberry": "Fruta de Bom Fruto",
-          "hunter-s-mark": "Marca do Caçador",
-          "faerie-fire": "Fogo Feérico",
-          "compelled-duel": "Duelo Compelido",
-          "sanctuary": "Santuário",
-          "silent-image": "Imagem Silenciosa",
-          "unseen-servant": "Servo Invisível",
-          "expeditious-retreat": "Recuo Acelerado",
-          "false-life": "Vida Falsa",
-          "mage-armor": "Armadura Arcana",
-          "shatter": "Despedaçar",
-          "scorching-ray": "Raio Ardente",
-          "misty-step": "Passo Nevoado",
-          "hold-person": "Imobilizar Pessoa",
-          "invisibility": "Invisibilidade",
-          "lesser-restoration": "Restauração Menor",
-          "web": "Teia",
-          "mirror-image": "Reflexos",
-          "suggestion": "Sugestão",
-          "spiritual-weapon": "Arma Espiritual",
-          "aid": "Ajuda",
-          "darkness": "Escuridão",
-          "find-steed": "Encontrar Montaria",
-          "heat-metal": "Aquecer Metal",
-          "pass-without-trace": "Passos Sem Pegadas",
-          "levitate": "Levitação",
-          "knock": "Arrombar",
-          "detect-thoughts": "Detectar Pensamentos",
-          "fireball": "Bola de Fogo",
-          "lightning-bolt": "Relâmpago",
-          "fly": "Voo",
-          "counterspell": "Contramagia",
-          "dispel-magic": "Dissipar Magia",
-          "revivify": "Reviver",
-          "haste": "Velocidade",
-          "slow": "Lentidão",
-          "spirit-guardians": "Guardiões Espirituais",
-          "mass-healing-word": "Palavra Curativa em Massa",
-          "tongues": "Idiomas",
-          "water-breathing": "Respirar na Água",
-          "major-image": "Imagem Maior",
-          "fear": "Medo",
-          "hypnotic-pattern": "Padrão Hipnótico"
+          'acid-splash': 'Esguicho Ácido',
+          'chill-touch': 'Toque Gelado',
+          'dancing-lights': 'Luzes Dançantes',
+          'fire-bolt': 'Raio de Fogo',
+          light: 'Luz',
+          'mage-hand': 'Mãos Mágicas',
+          mending: 'Consertar',
+          message: 'Mensagem',
+          'minor-illusion': 'Ilusão Menor',
+          'poison-spray': 'Borrifada de Veneno',
+          prestidigitation: 'Prestidigitação',
+          'ray-of-frost': 'Raio de Gelo',
+          'shocking-grasp': 'Toque Chocante',
+          'true-strike': 'Golpe Certeiro',
+          guidance: 'Orientação',
+          resistance: 'Resistência',
+          'sacred-flame': 'Chama Sagrada',
+          'spare-the-dying': 'Poupar os Moribundos',
+          thaumaturgy: 'Taumaturgia',
+          'vicious-mockery': 'Zombaria Viciosa',
+          'eldritch-blast': 'Rajada Mística',
+          'blade-ward': 'Proteção contra Lâminas',
+          friends: 'Amigos',
+          druidcraft: 'Artifício Druídico',
+          'produce-flame': 'Produzir Chama',
+          shillelagh: 'Bordão Mágico',
+          'thorn-whip': 'Chicote de Espinhos',
+          'magic-missile': 'Mísseis Mágicos',
+          'cure-wounds': 'Curar Ferimentos',
+          'healing-word': 'Palavra Curativa',
+          shield: 'Escudo Mágico',
+          thunderwave: 'Onda de Trovão',
+          sleep: 'Sono',
+          identify: 'Identificar',
+          'detect-magic': 'Detectar Magia',
+          'burning-hands': 'Mãos Ardentes',
+          'charm-person': 'Enfeitiçar Pessoa',
+          'disguise-self': 'Disfarçar-se',
+          'feather-fall': 'Queda Suave',
+          'fog-cloud': 'Nuvem de Névoa',
+          grease: 'Área Escorregadia',
+          'inflict-wounds': 'Infligir Ferimentos',
+          bless: 'Bênção',
+          command: 'Comando',
+          'divine-favor': 'Favor Divino',
+          heroism: 'Heroísmo',
+          'searing-smite': 'Punição Ardente',
+          'wrathful-smite': 'Punição Irada',
+          entangle: 'Emaranhar',
+          goodberry: 'Fruta de Bom Fruto',
+          'hunter-s-mark': 'Marca do Caçador',
+          'faerie-fire': 'Fogo Feérico',
+          'compelled-duel': 'Duelo Compelido',
+          sanctuary: 'Santuário',
+          'silent-image': 'Imagem Silenciosa',
+          'unseen-servant': 'Servo Invisível',
+          'expeditious-retreat': 'Recuo Acelerado',
+          'false-life': 'Vida Falsa',
+          'mage-armor': 'Armadura Arcana',
+          shatter: 'Despedaçar',
+          'scorching-ray': 'Raio Ardente',
+          'misty-step': 'Passo Nevoado',
+          'hold-person': 'Imobilizar Pessoa',
+          invisibility: 'Invisibilidade',
+          'lesser-restoration': 'Restauração Menor',
+          web: 'Teia',
+          'mirror-image': 'Reflexos',
+          suggestion: 'Sugestão',
+          'spiritual-weapon': 'Arma Espiritual',
+          aid: 'Ajuda',
+          darkness: 'Escuridão',
+          'find-steed': 'Encontrar Montaria',
+          'heat-metal': 'Aquecer Metal',
+          'pass-without-trace': 'Passos Sem Pegadas',
+          levitate: 'Levitação',
+          knock: 'Arrombar',
+          'detect-thoughts': 'Detectar Pensamentos',
+          fireball: 'Bola de Fogo',
+          'lightning-bolt': 'Relâmpago',
+          fly: 'Voo',
+          counterspell: 'Contramagia',
+          'dispel-magic': 'Dissipar Magia',
+          revivify: 'Reviver',
+          haste: 'Velocidade',
+          slow: 'Lentidão',
+          'spirit-guardians': 'Guardiões Espirituais',
+          'mass-healing-word': 'Palavra Curativa em Massa',
+          tongues: 'Idiomas',
+          'water-breathing': 'Respirar na Água',
+          'major-image': 'Imagem Maior',
+          fear: 'Medo',
+          'hypnotic-pattern': 'Padrão Hipnótico',
         };
 
         const SCHOOL_TRANSLATIONS = {
-          "Abjuration": "Abjuração",
-          "Conjuration": "Conjuração",
-          "Divination": "Adivinhação",
-          "Enchantment": "Encantamento",
-          "Evocation": "Evocação",
-          "Illusion": "Ilusão",
-          "Necromancy": "Necromancia",
-          "Transmutation": "Transmutação"
+          Abjuration: 'Abjuração',
+          Conjuration: 'Conjuração',
+          Divination: 'Adivinhação',
+          Enchantment: 'Encantamento',
+          Evocation: 'Evocação',
+          Illusion: 'Ilusão',
+          Necromancy: 'Necromancia',
+          Transmutation: 'Transmutação',
         };
 
         const getSpellcastingDetails = (className) => {
           if (!className) return null;
           const lower = className.toLowerCase();
           const CASTING_DETAILS = {
-            wizard: { ability: 'INT', abilityName: 'Inteligência', label: 'Mago' },
-            mago: { ability: 'INT', abilityName: 'Inteligência', label: 'Mago' },
-            cleric: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Clérigo' },
-            clerigo: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Clérigo' },
-            druid: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Druida' },
-            druida: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Druida' },
+            wizard: {
+              ability: 'INT',
+              abilityName: 'Inteligência',
+              label: 'Mago',
+            },
+            mago: {
+              ability: 'INT',
+              abilityName: 'Inteligência',
+              label: 'Mago',
+            },
+            cleric: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Clérigo',
+            },
+            clerigo: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Clérigo',
+            },
+            druid: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Druida',
+            },
+            druida: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Druida',
+            },
             bard: { ability: 'CAR', abilityName: 'Carisma', label: 'Bardo' },
             bardo: { ability: 'CAR', abilityName: 'Carisma', label: 'Bardo' },
-            sorcerer: { ability: 'CAR', abilityName: 'Carisma', label: 'Feiticeiro' },
-            feiticeiro: { ability: 'CAR', abilityName: 'Carisma', label: 'Feiticeiro' },
+            sorcerer: {
+              ability: 'CAR',
+              abilityName: 'Carisma',
+              label: 'Feiticeiro',
+            },
+            feiticeiro: {
+              ability: 'CAR',
+              abilityName: 'Carisma',
+              label: 'Feiticeiro',
+            },
             warlock: { ability: 'CAR', abilityName: 'Carisma', label: 'Bruxo' },
             bruxo: { ability: 'CAR', abilityName: 'Carisma', label: 'Bruxo' },
-            paladin: { ability: 'CAR', abilityName: 'Carisma', label: 'Paladino' },
-            paladino: { ability: 'CAR', abilityName: 'Carisma', label: 'Paladino' },
-            ranger: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Patrulheiro' },
-            patrulheiro: { ability: 'SAB', abilityName: 'Sabedoria', label: 'Patrulheiro' },
-            artificer: { ability: 'INT', abilityName: 'Inteligência', label: 'Artífice' },
-            artifice: { ability: 'INT', abilityName: 'Inteligência', label: 'Artífice' }
+            paladin: {
+              ability: 'CAR',
+              abilityName: 'Carisma',
+              label: 'Paladino',
+            },
+            paladino: {
+              ability: 'CAR',
+              abilityName: 'Carisma',
+              label: 'Paladino',
+            },
+            ranger: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Patrulheiro',
+            },
+            patrulheiro: {
+              ability: 'SAB',
+              abilityName: 'Sabedoria',
+              label: 'Patrulheiro',
+            },
+            artificer: {
+              ability: 'INT',
+              abilityName: 'Inteligência',
+              label: 'Artífice',
+            },
+            artifice: {
+              ability: 'INT',
+              abilityName: 'Inteligência',
+              label: 'Artífice',
+            },
           };
           return CASTING_DETAILS[lower] || null;
         };
 
-        const getSpellcastingLimits = (className, level, abilityScores, ruleset) => {
-          if (!className) return { maxCantrips: 0, maxSpells: 0, isCaster: false };
+        const getSpellcastingLimits = (
+          className,
+          level,
+          abilityScores,
+          ruleset
+        ) => {
+          if (!className)
+            return { maxCantrips: 0, maxSpells: 0, isCaster: false };
           const lower = className.toLowerCase();
-          
+
           const getMod = (ability) => {
             const score = abilityScores?.[ability] || 10;
             return Math.floor((score - 10) / 2);
           };
-          
+
           const intMod = getMod('INT');
           const wisMod = getMod('SAB');
           const chaMod = getMod('CAR');
-          
+
           let maxCantrips = 0;
           let maxSpells = 0;
           let isCaster = true;
-          
+
           if (['wizard', 'mago'].includes(lower)) {
             if (level >= 10) maxCantrips = 5;
             else if (level >= 4) maxCantrips = 4;
             else maxCantrips = 3;
-            
+
             if (ruleset === '2024') {
-              const table = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22];
+              const table = [
+                4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19,
+                20, 21, 22,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 4;
             } else {
               maxSpells = Math.max(1, intMod + level);
             }
-          } 
-          else if (['cleric', 'clerigo'].includes(lower)) {
+          } else if (['cleric', 'clerigo'].includes(lower)) {
             if (level >= 10) maxCantrips = 5;
             else if (level >= 4) maxCantrips = 4;
             else maxCantrips = 3;
-            
+
             if (ruleset === '2024') {
-              const table = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22];
+              const table = [
+                4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19,
+                20, 21, 22,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 4;
             } else {
               maxSpells = Math.max(1, wisMod + level);
             }
-          } 
-          else if (['druid', 'druida'].includes(lower)) {
+          } else if (['druid', 'druida'].includes(lower)) {
             if (level >= 10) maxCantrips = 4;
             else if (level >= 4) maxCantrips = 3;
             else maxCantrips = 2;
-            
+
             if (ruleset === '2024') {
-              const table = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22];
+              const table = [
+                4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19,
+                20, 21, 22,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 4;
             } else {
               maxSpells = Math.max(1, wisMod + level);
             }
-          } 
-          else if (['bard', 'bardo'].includes(lower)) {
+          } else if (['bard', 'bardo'].includes(lower)) {
             if (level >= 10) maxCantrips = 4;
             else if (level >= 4) maxCantrips = 3;
             else maxCantrips = 2;
-            
-            const table = [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22];
+
+            const table = [
+              4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22,
+              22, 22,
+            ];
             maxSpells = table[Math.min(level, 20) - 1] || 4;
-          } 
-          else if (['sorcerer', 'feiticeiro'].includes(lower)) {
+          } else if (['sorcerer', 'feiticeiro'].includes(lower)) {
             if (level >= 10) maxCantrips = 6;
             else if (level >= 4) maxCantrips = 5;
             else maxCantrips = 4;
-            
+
             if (ruleset === '2024') {
-              const table = [4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19, 20, 21, 22];
+              const table = [
+                4, 5, 6, 7, 9, 10, 11, 12, 14, 15, 16, 16, 17, 17, 18, 18, 19,
+                20, 21, 22,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 4;
             } else {
-              const table = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15];
+              const table = [
+                2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15,
+                15, 15,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 2;
             }
-          } 
-          else if (['warlock', 'bruxo'].includes(lower)) {
+          } else if (['warlock', 'bruxo'].includes(lower)) {
             if (level >= 10) maxCantrips = 4;
             else if (level >= 4) maxCantrips = 3;
             else maxCantrips = 2;
-            
-            const table = [2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15];
+
+            const table = [
+              2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14,
+              15, 15,
+            ];
             maxSpells = table[Math.min(level, 20) - 1] || 2;
-          } 
-          else if (['paladin', 'paladino'].includes(lower)) {
+          } else if (['paladin', 'paladino'].includes(lower)) {
             maxCantrips = ruleset === '2024' ? 2 : 0;
             if (level < 2) {
               maxSpells = 0;
             } else if (ruleset === '2024') {
-              const table = [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11];
+              const table = [
+                0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 2;
             } else {
               maxSpells = Math.max(1, chaMod + Math.floor(level / 2));
             }
-          } 
-          else if (['ranger', 'patrulheiro'].includes(lower)) {
+          } else if (['ranger', 'patrulheiro'].includes(lower)) {
             maxCantrips = ruleset === '2024' ? 2 : 0;
             if (level < 2) {
               maxSpells = 0;
             } else {
-              const table = [0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11];
+              const table = [
+                0, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11,
+              ];
               maxSpells = table[Math.min(level, 20) - 1] || 2;
             }
-          } 
-          else if (['artificer', 'artifice'].includes(lower)) {
+          } else if (['artificer', 'artifice'].includes(lower)) {
             if (level >= 14) maxCantrips = 4;
             else if (level >= 10) maxCantrips = 3;
             else maxCantrips = 2;
-            
+
             maxSpells = Math.max(1, intMod + Math.floor(level / 2));
-          } 
-          else {
+          } else {
             isCaster = false;
             maxCantrips = 0;
             maxSpells = 0;
           }
-          
+
           return { maxCantrips, maxSpells, isCaster };
         };
 
         const getMaxSpellLevel = (className, level) => {
           if (!className) return 0;
           const lower = className.toLowerCase();
-          
-          if (['wizard', 'mago', 'sorcerer', 'feiticeiro', 'cleric', 'clerigo', 'druid', 'druida', 'bard', 'bardo'].includes(lower)) {
+
+          if (
+            [
+              'wizard',
+              'mago',
+              'sorcerer',
+              'feiticeiro',
+              'cleric',
+              'clerigo',
+              'druid',
+              'druida',
+              'bard',
+              'bardo',
+            ].includes(lower)
+          ) {
             if (level >= 17) return 9;
             if (level >= 15) return 8;
             if (level >= 13) return 7;
@@ -2768,7 +5459,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             if (level >= 3) return 2;
             return 1;
           }
-          
+
           if (['warlock', 'bruxo'].includes(lower)) {
             if (level >= 9) return 5;
             if (level >= 7) return 4;
@@ -2776,8 +5467,17 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             if (level >= 3) return 2;
             return 1;
           }
-          
-          if (['paladin', 'paladino', 'ranger', 'patrulheiro', 'artificer', 'artifice'].includes(lower)) {
+
+          if (
+            [
+              'paladin',
+              'paladino',
+              'ranger',
+              'patrulheiro',
+              'artificer',
+              'artifice',
+            ].includes(lower)
+          ) {
             if (level >= 17) return 5;
             if (level >= 13) return 4;
             if (level >= 9) return 3;
@@ -2793,7 +5493,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           if (SRD.spellsByClass) {
             for (const classSpells of Object.values(SRD.spellsByClass)) {
               for (const [lvl, list] of Object.entries(classSpells || {})) {
-                if (Array.isArray(list) && list.some(s => s.id === spellId)) {
+                if (Array.isArray(list) && list.some((s) => s.id === spellId)) {
                   return lvl === 'cantrip' ? 0 : parseInt(lvl) || 0;
                 }
               }
@@ -2802,7 +5502,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           if (SRD2014.spellsByClass) {
             for (const classSpells of Object.values(SRD2014.spellsByClass)) {
               for (const [lvl, list] of Object.entries(classSpells || {})) {
-                if (Array.isArray(list) && list.some(s => s.id === spellId)) {
+                if (Array.isArray(list) && list.some((s) => s.id === spellId)) {
                   return lvl === 'cantrip' ? 0 : parseInt(lvl) || 0;
                 }
               }
@@ -2821,37 +5521,60 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           return findSpellLevel(s.id);
         };
 
-        const activeClassKey = charData.className ? charData.className.toLowerCase() : '';
+        const activeClassKey = charData.className
+          ? charData.className.toLowerCase()
+          : '';
         const casterInfo = getSpellcastingDetails(charData.className);
-        const maxSpellLevel = getMaxSpellLevel(charData.className, charData.level || 1);
+        const maxSpellLevel = getMaxSpellLevel(
+          charData.className,
+          charData.level || 1
+        );
         const profBonus = Math.floor(((charData.level || 1) - 1) / 4) + 2;
 
-        const limits = getSpellcastingLimits(charData.className, charData.level || 1, charData.abilityScores, charData.ruleset);
-        
+        const limits = getSpellcastingLimits(
+          charData.className,
+          charData.level || 1,
+          charData.abilityScores,
+          charData.ruleset
+        );
+
         // Categorize selected spells
-        const selectedCantrips = charData.spells.filter(s => getSpellLevel(s) === 0);
-        const selectedLevelSpells = charData.spells.filter(s => getSpellLevel(s) > 0);
+        const selectedCantrips = charData.spells.filter(
+          (s) => getSpellLevel(s) === 0
+        );
+        const selectedLevelSpells = charData.spells.filter(
+          (s) => getSpellLevel(s) > 0
+        );
 
         let classSpellsObj = SRD.spellsByClass?.[activeClassKey];
-        if (!classSpellsObj || Object.values(classSpellsObj).every(arr => !arr || arr.length === 0)) {
+        if (
+          !classSpellsObj ||
+          Object.values(classSpellsObj).every((arr) => !arr || arr.length === 0)
+        ) {
           classSpellsObj = SRD2014.spellsByClass?.[activeClassKey] || null;
         }
 
         // Fix cantrips for classes that might not have them natively but are allowed to pick them
         if (classSpellsObj && limits.maxCantrips > 0) {
-          if (!classSpellsObj['cantrip'] || classSpellsObj['cantrip'].length === 0) {
-            classSpellsObj['cantrip'] = (SRD.spellsByClass?.cleric?.cantrip || SRD2014.spellsByClass?.cleric?.cantrip || []);
+          if (
+            !classSpellsObj['cantrip'] ||
+            classSpellsObj['cantrip'].length === 0
+          ) {
+            classSpellsObj['cantrip'] =
+              SRD.spellsByClass?.cleric?.cantrip ||
+              SRD2014.spellsByClass?.cleric?.cantrip ||
+              [];
           }
         }
 
         const getGlobalSpellsList = () => {
           const sourceSpells = SRD2014.spellsByClass;
           const compiled = {};
-          Object.values(sourceSpells || {}).forEach(classSpells => {
+          Object.values(sourceSpells || {}).forEach((classSpells) => {
             Object.entries(classSpells || {}).forEach(([lvl, list]) => {
               if (!compiled[lvl]) compiled[lvl] = [];
-              list.forEach(sp => {
-                if (!compiled[lvl].some(s => s.id === sp.id)) {
+              list.forEach((sp) => {
+                if (!compiled[lvl].some((s) => s.id === sp.id)) {
                   compiled[lvl].push(sp);
                 }
               });
@@ -2861,10 +5584,10 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         };
 
         const globalSpells = getGlobalSpellsList();
-        
+
         let availableSpells = [];
         const currentTabKey = spellLevelTab;
-        
+
         if (spellScope === 'class' && classSpellsObj) {
           availableSpells = classSpellsObj[currentTabKey] || [];
         } else {
@@ -2872,10 +5595,12 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         }
 
         // Apply search query
-        const filteredSpells = availableSpells.filter(sp => {
+        const filteredSpells = availableSpells.filter((sp) => {
           const ptName = SPELL_TRANSLATIONS[sp.id] || sp.name;
-          return ptName.toLowerCase().includes(spellSearch.toLowerCase()) || 
-                 sp.name.toLowerCase().includes(spellSearch.toLowerCase());
+          return (
+            ptName.toLowerCase().includes(spellSearch.toLowerCase()) ||
+            sp.name.toLowerCase().includes(spellSearch.toLowerCase())
+          );
         });
 
         // Stats calculation
@@ -2889,50 +5614,67 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         const spellAttackMod = profBonus + abilityModifier;
 
         const getSchoolColor = (school) => {
-          switch(school) {
-            case 'Evocation': return 'bg-red-950/40 text-red-400 border-red-800/60';
-            case 'Abjuration': return 'bg-blue-950/40 text-blue-400 border-blue-800/60';
-            case 'Conjuration': return 'bg-emerald-950/40 text-emerald-400 border-emerald-800/60';
-            case 'Necromancy': return 'bg-purple-950/40 text-purple-400 border-purple-800/60';
-            case 'Enchantment': return 'bg-pink-950/40 text-pink-400 border-pink-800/60';
-            case 'Divination': return 'bg-amber-950/40 text-amber-400 border-amber-800/60';
-            case 'Illusion': return 'bg-indigo-950/40 text-indigo-400 border-indigo-800/60';
-            case 'Transmutation': return 'bg-cyan-950/40 text-cyan-400 border-cyan-800/60';
-            default: return 'bg-slate-900 text-slate-400 border-slate-700/60';
+          switch (school) {
+            case 'Evocation':
+              return 'bg-red-950/40 text-red-400 border-red-800/60';
+            case 'Abjuration':
+              return 'bg-blue-950/40 text-blue-400 border-blue-800/60';
+            case 'Conjuration':
+              return 'bg-emerald-950/40 text-emerald-400 border-emerald-800/60';
+            case 'Necromancy':
+              return 'bg-purple-950/40 text-purple-400 border-purple-800/60';
+            case 'Enchantment':
+              return 'bg-pink-950/40 text-pink-400 border-pink-800/60';
+            case 'Divination':
+              return 'bg-amber-950/40 text-amber-400 border-amber-800/60';
+            case 'Illusion':
+              return 'bg-indigo-950/40 text-indigo-400 border-indigo-800/60';
+            case 'Transmutation':
+              return 'bg-cyan-950/40 text-cyan-400 border-cyan-800/60';
+            default:
+              return 'bg-slate-900 text-slate-400 border-slate-700/60';
           }
         };
 
-        const tabsToRender = [
-          { id: 'cantrip', label: 'Truques' }
-        ];
+        const tabsToRender = [{ id: 'cantrip', label: 'Truques' }];
         for (let i = 1; i <= Math.max(1, maxSpellLevel); i++) {
           tabsToRender.push({ id: String(i), label: `${i}º Círculo` });
         }
 
         // Toggle spell selection with strict limit checks
         const handleSpellToggle = (sp) => {
-          const isChecked = charData.spells.some(s => s.id === sp.id);
+          const isChecked = charData.spells.some((s) => s.id === sp.id);
           const spellLvl = getSpellLevel(sp);
           const spWithLevel = { ...sp, level: spellLvl };
           const isCantrip = spellLvl === 0;
 
           if (isChecked) {
-            const updated = charData.spells.filter(s => s.id !== sp.id);
-            setCharData(prev => ({ ...prev, spells: updated }));
+            const updated = charData.spells.filter((s) => s.id !== sp.id);
+            setCharData((prev) => ({ ...prev, spells: updated }));
           } else {
             if (isCantrip) {
-              if (limits.isCaster && selectedCantrips.length >= limits.maxCantrips) {
-                alert(`Limite Atingido! Você já conhece o máximo de Truques (${limits.maxCantrips}) permitidos para um ${casterInfo?.label || 'conjurador'} de Nível ${charData.level}.`);
+              if (
+                limits.isCaster &&
+                selectedCantrips.length >= limits.maxCantrips
+              ) {
+                alert(
+                  `Limite Atingido! Você já conhece o máximo de Truques (${limits.maxCantrips}) permitidos para um ${casterInfo?.label || 'conjurador'} de Nível ${charData.level}.`
+                );
                 return;
               }
             } else {
-              if (limits.isCaster && selectedLevelSpells.length >= limits.maxSpells) {
-                alert(`Limite Atingido! Você já preparou o máximo de Magias (${limits.maxSpells}) permitidas para um ${casterInfo?.label || 'conjurador'} de Nível ${charData.level}.`);
+              if (
+                limits.isCaster &&
+                selectedLevelSpells.length >= limits.maxSpells
+              ) {
+                alert(
+                  `Limite Atingido! Você já preparou o máximo de Magias (${limits.maxSpells}) permitidas para um ${casterInfo?.label || 'conjurador'} de Nível ${charData.level}.`
+                );
                 return;
               }
             }
             const updated = [...charData.spells, spWithLevel];
-            setCharData(prev => ({ ...prev, spells: updated }));
+            setCharData((prev) => ({ ...prev, spells: updated }));
           }
         };
 
@@ -2941,20 +5683,30 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
           e.preventDefault();
           const nameInput = document.getElementById('customSpellName');
           const circleSelect = document.getElementById('customSpellCircle');
-          
+
           const name = nameInput?.value?.trim();
           const levelVal = circleSelect?.value || 'cantrip';
           const isCantrip = levelVal === 'cantrip';
-          
+
           if (name) {
             if (isCantrip) {
-              if (limits.isCaster && selectedCantrips.length >= limits.maxCantrips) {
-                alert(`Limite Atingido! Você já conhece o máximo de Truques (${limits.maxCantrips}) permitidos.`);
+              if (
+                limits.isCaster &&
+                selectedCantrips.length >= limits.maxCantrips
+              ) {
+                alert(
+                  `Limite Atingido! Você já conhece o máximo de Truques (${limits.maxCantrips}) permitidos.`
+                );
                 return;
               }
             } else {
-              if (limits.isCaster && selectedLevelSpells.length >= limits.maxSpells) {
-                alert(`Limite Atingido! Você já preparou o máximo de Magias (${limits.maxSpells}) permitidas.`);
+              if (
+                limits.isCaster &&
+                selectedLevelSpells.length >= limits.maxSpells
+              ) {
+                alert(
+                  `Limite Atingido! Você já preparou o máximo de Magias (${limits.maxSpells}) permitidas.`
+                );
                 return;
               }
             }
@@ -2968,346 +5720,886 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               castTime: '1 Ação',
               range: 'Pessoal',
               duration: 'Instantânea',
-              desc: 'Esta é uma magia personalizada (Homebrew) adicionada manualmente.'
+              desc: 'Esta é uma magia personalizada (Homebrew) adicionada manualmente.',
             };
-            setCharData(prev => ({ ...prev, spells: [...prev.spells, newSpell] }));
+            setCharData((prev) => ({
+              ...prev,
+              spells: [...prev.spells, newSpell],
+            }));
             nameInput.value = '';
           }
         };
 
         // Calculate progress bars width
-        const cantripPct = limits.maxCantrips > 0 ? (selectedCantrips.length / limits.maxCantrips) * 100 : 0;
-        const spellsPct = limits.maxSpells > 0 ? (selectedLevelSpells.length / limits.maxSpells) * 100 : 0;
+        const cantripPct =
+          limits.maxCantrips > 0
+            ? (selectedCantrips.length / limits.maxCantrips) * 100
+            : 0;
+        const spellsPct =
+          limits.maxSpells > 0
+            ? (selectedLevelSpells.length / limits.maxSpells) * 100
+            : 0;
 
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "7. Grimório de Magias"),
-          
-          el('div', { className: "ccw-step-cols flex gap-6 h-[460px] overflow-hidden" },
-            
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            {
+              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
+            },
+            '7. Grimório de Magias'
+          ),
+
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[460px] overflow-hidden' },
+
             // Coluna Esquerda: Listagem e Filtros (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between" },
-              
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-hidden justify-between',
+              },
+
               // Tabs de Nível
-              el('div', { className: "flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar" },
-                tabsToRender.map(t => el('button', {
-                  key: t.id,
-                  onClick: () => setSpellLevelTab(t.id),
-                  className: `px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
-                    spellLevelTab === t.id ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold' : 'text-slate-400 hover:text-slate-200'
-                  }`
-                }, t.label))
+              el(
+                'div',
+                {
+                  className:
+                    'flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar',
+                },
+                tabsToRender.map((t) =>
+                  el(
+                    'button',
+                    {
+                      key: t.id,
+                      onClick: () => setSpellLevelTab(t.id),
+                      className: `px-3 py-1.5 rounded-md text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer ${
+                        spellLevelTab === t.id
+                          ? 'bg-amber-500 text-slate-950 shadow-md font-extrabold'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`,
+                    },
+                    t.label
+                  )
+                )
               ),
 
               // Campo de Busca & Filtro de Escopo
-              el('div', { className: "flex-shrink-0 flex gap-2 mb-3" },
+              el(
+                'div',
+                { className: 'flex-shrink-0 flex gap-2 mb-3' },
                 el('input', {
-                  type: "text",
-                  placeholder: "🔎 Buscar magia pelo nome...",
+                  type: 'text',
+                  placeholder: '🔎 Buscar magia pelo nome...',
                   value: spellSearch,
-                  onChange: e => setSpellSearch(e.target.value),
-                  className: "flex-1 bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500"
+                  onChange: (e) => setSpellSearch(e.target.value),
+                  className:
+                    'flex-1 bg-slate-900/80 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white outline-none focus:border-amber-500',
                 }),
-                
-                el('div', { className: "flex bg-slate-900 border border-slate-700 rounded-lg p-0.5" },
-                  el('button', {
-                    onClick: () => setSpellScope('class'),
-                    className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
-                      spellScope === 'class' ? 'bg-amber-900/50 text-amber-400' : 'text-slate-400'
-                    }`
-                  }, "Classe"),
-                  el('button', {
-                    onClick: () => setSpellScope('all'),
-                    className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
-                      spellScope === 'all' ? 'bg-amber-900/50 text-amber-400' : 'text-slate-400'
-                    }`
-                  }, "Geral")
+
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex bg-slate-900 border border-slate-700 rounded-lg p-0.5',
+                  },
+                  el(
+                    'button',
+                    {
+                      onClick: () => setSpellScope('class'),
+                      className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
+                        spellScope === 'class'
+                          ? 'bg-amber-900/50 text-amber-400'
+                          : 'text-slate-400'
+                      }`,
+                    },
+                    'Classe'
+                  ),
+                  el(
+                    'button',
+                    {
+                      onClick: () => setSpellScope('all'),
+                      className: `px-3 py-1 text-[10px] font-bold rounded cursor-pointer transition-all ${
+                        spellScope === 'all'
+                          ? 'bg-amber-900/50 text-amber-400'
+                          : 'text-slate-400'
+                      }`,
+                    },
+                    'Geral'
+                  )
                 )
               ),
 
               // Lista de Cards de Magias
-              el('div', { className: "flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-2 mb-3 h-[250px]" },
-                filteredSpells.length === 0 ? el('div', { className: "text-center text-slate-500 text-xs py-8" }, "Nenhuma magia encontrada neste círculo.") :
-                filteredSpells.map(sp => {
-                  const ptName = SPELL_TRANSLATIONS[sp.id] || sp.name;
-                  const isChecked = charData.spells.some(s => s.id === sp.id);
-                  const schoolPt = SCHOOL_TRANSLATIONS[sp.school] || sp.school;
-                  
-                  return el('div', {
-                    key: sp.id,
-                    onClick: () => handleSpellToggle(sp),
-                    className: `flex items-center justify-between p-2.5 border-2 rounded-xl transition-all cursor-pointer select-none group ${
-                      isChecked ? 'bg-amber-950/20 border-amber-500/80 shadow-sm' : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
-                    }`
-                  },
-                    el('div', { className: "flex items-center gap-3 overflow-hidden flex-1" },
-                      el('input', {
-                        type: "checkbox",
-                        checked: isChecked,
-                        readOnly: true,
-                        className: "accent-amber-500 h-3.5 w-3.5"
-                      }),
-                      el('div', { className: "flex flex-col overflow-hidden text-left" },
-                        el('strong', { className: `text-xs font-bold leading-snug truncate ${isChecked ? 'text-amber-400' : 'text-white group-hover:text-amber-400'}` }, ptName),
-                        el('span', { className: "text-[9px] text-slate-500 italic truncate" }, sp.name)
-                      )
-                    ),
-                    el('div', { className: "flex items-center gap-2" },
-                      el('span', { className: `px-1.5 py-0.5 rounded text-[8px] font-bold uppercase border ${getSchoolColor(sp.school)}` }, schoolPt),
-                      el('button', {
-                        onClick: (e) => {
-                          e.stopPropagation();
-                          setSelectedSpellPreview(sp);
-                        },
-                        className: "p-1 rounded bg-slate-800 border border-slate-750 hover:border-amber-500 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer"
-                      }, "👁️")
+              el(
+                'div',
+                {
+                  className:
+                    'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-2 mb-3 h-[250px]',
+                },
+                filteredSpells.length === 0
+                  ? el(
+                      'div',
+                      { className: 'text-center text-slate-500 text-xs py-8' },
+                      'Nenhuma magia encontrada neste círculo.'
                     )
-                  );
-                })
+                  : filteredSpells.map((sp) => {
+                      const ptName = SPELL_TRANSLATIONS[sp.id] || sp.name;
+                      const isChecked = charData.spells.some(
+                        (s) => s.id === sp.id
+                      );
+                      const schoolPt =
+                        SCHOOL_TRANSLATIONS[sp.school] || sp.school;
+
+                      return el(
+                        'div',
+                        {
+                          key: sp.id,
+                          onClick: () => handleSpellToggle(sp),
+                          className: `flex items-center justify-between p-2.5 border-2 rounded-xl transition-all cursor-pointer select-none group ${
+                            isChecked
+                              ? 'bg-amber-950/20 border-amber-500/80 shadow-sm'
+                              : 'bg-slate-900/50 border-slate-800 hover:border-slate-700'
+                          }`,
+                        },
+                        el(
+                          'div',
+                          {
+                            className:
+                              'flex items-center gap-3 overflow-hidden flex-1',
+                          },
+                          el('input', {
+                            type: 'checkbox',
+                            checked: isChecked,
+                            readOnly: true,
+                            className: 'accent-amber-500 h-3.5 w-3.5',
+                          }),
+                          el(
+                            'div',
+                            {
+                              className:
+                                'flex flex-col overflow-hidden text-left',
+                            },
+                            el(
+                              'strong',
+                              {
+                                className: `text-xs font-bold leading-snug truncate ${isChecked ? 'text-amber-400' : 'text-white group-hover:text-amber-400'}`,
+                              },
+                              ptName
+                            ),
+                            el(
+                              'span',
+                              {
+                                className:
+                                  'text-[9px] text-slate-500 italic truncate',
+                              },
+                              sp.name
+                            )
+                          )
+                        ),
+                        el(
+                          'div',
+                          { className: 'flex items-center gap-2' },
+                          el(
+                            'span',
+                            {
+                              className: `px-1.5 py-0.5 rounded text-[8px] font-bold uppercase border ${getSchoolColor(sp.school)}`,
+                            },
+                            schoolPt
+                          ),
+                          el(
+                            'button',
+                            {
+                              onClick: (e) => {
+                                e.stopPropagation();
+                                setSelectedSpellPreview(sp);
+                              },
+                              className:
+                                'p-1 rounded bg-slate-800 border border-slate-750 hover:border-amber-500 text-slate-400 hover:text-amber-400 transition-colors cursor-pointer',
+                            },
+                            '👁️'
+                          )
+                        )
+                      );
+                    })
               ),
 
               // Alerta de Não Conjurador
-              !casterInfo && el('div', { className: "flex-shrink-0 text-[10px] bg-slate-900/80 text-slate-400 p-2.5 rounded-lg border border-slate-800" },
-                "⚠️ Sua classe base não possui conjuração nativa. Use o escopo 'Geral' ou crie magias personalizadas para adivinhar truques de talentos."
-              )
+              !casterInfo &&
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex-shrink-0 text-[10px] bg-slate-900/80 text-slate-400 p-2.5 rounded-lg border border-slate-800',
+                  },
+                  "⚠️ Sua classe base não possui conjuração nativa. Use o escopo 'Geral' ou crie magias personalizadas para adivinhar truques de talentos."
+                )
             ),
 
             // Coluna Direita: Grimório de Magias Selecionadas & Calculadora de Stats (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full gap-4 overflow-hidden" },
-              
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col h-full gap-4 overflow-hidden',
+              },
+
               // Painel de Estatísticas de Conjuração
-              casterInfo ? el('div', { className: "grid grid-cols-3 gap-2 flex-shrink-0" },
-                el('div', { className: "bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle" },
-                  el('span', { className: "text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5" }, `Habilidade`),
-                  el('strong', { className: "text-amber-400 text-xs font-black block" }, `${casterInfo.ability} (${casterInfo.abilityName})`),
-                  el('span', { className: "text-[9px] text-slate-500 mt-0.5" }, `${abilityScoreVal} (${abilityModifier >= 0 ? '+' : ''}${abilityModifier})`)
-                ),
-                el('div', { className: "bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle" },
-                  el('span', { className: "text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5" }, "CD Magia"),
-                  el('strong', { className: "text-amber-500 text-sm font-black block leading-none" }, spellSaveDC),
-                  el('span', { className: "text-[8px] text-slate-500 mt-1" }, `8 + ${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`)
-                ),
-                el('div', { className: "bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle" },
-                  el('span', { className: "text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5" }, "Mod de Ataque"),
-                  el('strong', { className: "text-amber-500 text-sm font-black block leading-none" }, `${spellAttackMod >= 0 ? '+' : ''}${spellAttackMod}`),
-                  el('span', { className: "text-[8px] text-slate-500 mt-1" }, `${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`)
-                )
-              ) : el('div', { className: "bg-slate-800/20 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center h-[52px] flex-shrink-0" },
-                "Ficha sem canalização mágica nativa."
-              ),
+              casterInfo
+                ? el(
+                    'div',
+                    { className: 'grid grid-cols-3 gap-2 flex-shrink-0' },
+                    el(
+                      'div',
+                      {
+                        className:
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
+                      },
+                      el(
+                        'span',
+                        {
+                          className:
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
+                        },
+                        `Habilidade`
+                      ),
+                      el(
+                        'strong',
+                        {
+                          className: 'text-amber-400 text-xs font-black block',
+                        },
+                        `${casterInfo.ability} (${casterInfo.abilityName})`
+                      ),
+                      el(
+                        'span',
+                        { className: 'text-[9px] text-slate-500 mt-0.5' },
+                        `${abilityScoreVal} (${abilityModifier >= 0 ? '+' : ''}${abilityModifier})`
+                      )
+                    ),
+                    el(
+                      'div',
+                      {
+                        className:
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
+                      },
+                      el(
+                        'span',
+                        {
+                          className:
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
+                        },
+                        'CD Magia'
+                      ),
+                      el(
+                        'strong',
+                        {
+                          className:
+                            'text-amber-500 text-sm font-black block leading-none',
+                        },
+                        spellSaveDC
+                      ),
+                      el(
+                        'span',
+                        { className: 'text-[8px] text-slate-500 mt-1' },
+                        `8 + ${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`
+                      )
+                    ),
+                    el(
+                      'div',
+                      {
+                        className:
+                          'bg-slate-800/40 border border-slate-700/60 rounded-xl p-2.5 text-center flex flex-col justify-center align-middle',
+                      },
+                      el(
+                        'span',
+                        {
+                          className:
+                            'text-[9px] text-slate-400 font-bold uppercase tracking-wider block mb-0.5',
+                        },
+                        'Mod de Ataque'
+                      ),
+                      el(
+                        'strong',
+                        {
+                          className:
+                            'text-amber-500 text-sm font-black block leading-none',
+                        },
+                        `${spellAttackMod >= 0 ? '+' : ''}${spellAttackMod}`
+                      ),
+                      el(
+                        'span',
+                        { className: 'text-[8px] text-slate-500 mt-1' },
+                        `${profBonus} (prof) + ${abilityModifier >= 0 ? '+' : ''}${abilityModifier}`
+                      )
+                    )
+                  )
+                : el(
+                    'div',
+                    {
+                      className:
+                        'bg-slate-800/20 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-400 flex items-center justify-center h-[52px] flex-shrink-0',
+                    },
+                    'Ficha sem canalização mágica nativa.'
+                  ),
 
               // Lista de Magias Escolhidas no Grimório com Indicadores de Limite
-              el('div', { className: "flex-1 bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-col overflow-hidden" },
-                
+              el(
+                'div',
+                {
+                  className:
+                    'flex-1 bg-slate-900/60 border border-slate-800 rounded-xl p-4 flex flex-col overflow-hidden',
+                },
+
                 // Gauges visual / Progress bars for spellbook slots
-                limits.isCaster && el('div', { className: "grid grid-cols-2 gap-3 mb-3 bg-slate-950/40 p-2.5 border border-slate-800/60 rounded-lg flex-shrink-0" },
-                  limits.maxCantrips > 0 && el('div', null,
-                    el('div', { className: "flex justify-between text-[8px] font-bold uppercase tracking-wider" },
-                      el('span', { className: "text-slate-450" }, "Truques Conhecidos"),
-                      el('span', { className: selectedCantrips.length >= limits.maxCantrips ? "text-emerald-400" : "text-amber-500" }, `${selectedCantrips.length}/${limits.maxCantrips}`)
-                    ),
-                    el('div', { className: "w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1" },
-                      el('div', { 
-                        className: `h-full rounded-full transition-all duration-300 ${selectedCantrips.length >= limits.maxCantrips ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
-                        style: { width: `${Math.min(100, cantripPct)}%` }
-                      })
-                    )
+                limits.isCaster &&
+                  el(
+                    'div',
+                    {
+                      className:
+                        'grid grid-cols-2 gap-3 mb-3 bg-slate-950/40 p-2.5 border border-slate-800/60 rounded-lg flex-shrink-0',
+                    },
+                    limits.maxCantrips > 0 &&
+                      el(
+                        'div',
+                        null,
+                        el(
+                          'div',
+                          {
+                            className:
+                              'flex justify-between text-[8px] font-bold uppercase tracking-wider',
+                          },
+                          el(
+                            'span',
+                            { className: 'text-slate-450' },
+                            'Truques Conhecidos'
+                          ),
+                          el(
+                            'span',
+                            {
+                              className:
+                                selectedCantrips.length >= limits.maxCantrips
+                                  ? 'text-emerald-400'
+                                  : 'text-amber-500',
+                            },
+                            `${selectedCantrips.length}/${limits.maxCantrips}`
+                          )
+                        ),
+                        el(
+                          'div',
+                          {
+                            className:
+                              'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1',
+                          },
+                          el('div', {
+                            className: `h-full rounded-full transition-all duration-300 ${selectedCantrips.length >= limits.maxCantrips ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
+                            style: { width: `${Math.min(100, cantripPct)}%` },
+                          })
+                        )
+                      ),
+                    limits.maxSpells > 0 &&
+                      el(
+                        'div',
+                        null,
+                        el(
+                          'div',
+                          {
+                            className:
+                              'flex justify-between text-[8px] font-bold uppercase tracking-wider',
+                          },
+                          el(
+                            'span',
+                            { className: 'text-slate-450' },
+                            'Magias Conhecidas'
+                          ),
+                          el(
+                            'span',
+                            {
+                              className:
+                                selectedLevelSpells.length >= limits.maxSpells
+                                  ? 'text-emerald-400'
+                                  : 'text-amber-500',
+                            },
+                            `${selectedLevelSpells.length}/${limits.maxSpells}`
+                          )
+                        ),
+                        el(
+                          'div',
+                          {
+                            className:
+                              'w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1',
+                          },
+                          el('div', {
+                            className: `h-full rounded-full transition-all duration-300 ${selectedLevelSpells.length >= limits.maxSpells ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
+                            style: { width: `${Math.min(100, spellsPct)}%` },
+                          })
+                        )
+                      )
                   ),
-                  limits.maxSpells > 0 && el('div', null,
-                    el('div', { className: "flex justify-between text-[8px] font-bold uppercase tracking-wider" },
-                      el('span', { className: "text-slate-450" }, "Magias Conhecidas"),
-                      el('span', { className: selectedLevelSpells.length >= limits.maxSpells ? "text-emerald-400" : "text-amber-500" }, `${selectedLevelSpells.length}/${limits.maxSpells}`)
-                    ),
-                    el('div', { className: "w-full h-1 bg-slate-900 rounded-full overflow-hidden mt-1" },
-                      el('div', { 
-                        className: `h-full rounded-full transition-all duration-300 ${selectedLevelSpells.length >= limits.maxSpells ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.3)]' : 'bg-amber-500'}`,
-                        style: { width: `${Math.min(100, spellsPct)}%` }
-                      })
-                    )
+
+                el(
+                  'h4',
+                  {
+                    className:
+                      'text-xs font-black text-amber-500 uppercase tracking-widest mb-2 flex-shrink-0 flex justify-between',
+                  },
+                  el('span', null, '📖 Magias Preparadas'),
+                  el(
+                    'span',
+                    { className: 'text-[10px] text-slate-400' },
+                    `${charData.spells.length} selecionadas`
                   )
                 ),
 
-                el('h4', { className: "text-xs font-black text-amber-500 uppercase tracking-widest mb-2 flex-shrink-0 flex justify-between" }, 
-                  el('span', null, "📖 Magias Preparadas"),
-                  el('span', { className: "text-[10px] text-slate-400" }, `${charData.spells.length} selecionadas`)
-                ),
-                
-                el('div', { className: "flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-3" },
-                  charData.spells.length === 0 ? el('div', { className: "text-center text-slate-600 text-xs py-8 italic" }, "Nenhuma magia selecionada no grimório.") :
-                  el('div', { className: "flex flex-wrap gap-2 align-start" },
-                    charData.spells.map(s => {
-                      const ptName = SPELL_TRANSLATIONS[s.id] || s.name;
-                      const spellLvl = getSpellLevel(s);
-                      const lvlBadge = s.isCustom ? 'HB' : (spellLvl === 0 ? 'Truque' : `${spellLvl}º`);
-                      
-                      return el('div', {
-                        key: s.id,
-                        className: "inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700/60 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-300 animate-fade-in"
-                      },
-                        el('span', { className: "text-[9px] font-bold text-amber-500 uppercase bg-slate-950/80 px-1.5 py-0.5 rounded-full" }, lvlBadge),
-                        el('span', { className: "truncate max-w-[100px]" }, ptName),
-                        el('button', {
-                          onClick: () => setCharData(prev => ({ ...prev, spells: prev.spells.filter(sp => sp.id !== s.id) })),
-                          className: "text-[10px] text-red-500 hover:text-red-400 font-bold ml-1 cursor-pointer select-none"
-                        }, "✕")
-                      );
-                    })
-                  )
+                el(
+                  'div',
+                  {
+                    className:
+                      'flex-1 overflow-y-auto pr-1 custom-scrollbar space-y-3',
+                  },
+                  charData.spells.length === 0
+                    ? el(
+                        'div',
+                        {
+                          className:
+                            'text-center text-slate-600 text-xs py-8 italic',
+                        },
+                        'Nenhuma magia selecionada no grimório.'
+                      )
+                    : el(
+                        'div',
+                        { className: 'flex flex-wrap gap-2 align-start' },
+                        charData.spells.map((s) => {
+                          const ptName = SPELL_TRANSLATIONS[s.id] || s.name;
+                          const spellLvl = getSpellLevel(s);
+                          const lvlBadge = s.isCustom
+                            ? 'HB'
+                            : spellLvl === 0
+                              ? 'Truque'
+                              : `${spellLvl}º`;
+
+                          return el(
+                            'div',
+                            {
+                              key: s.id,
+                              className:
+                                'inline-flex items-center gap-1.5 bg-slate-800 border border-slate-700/60 rounded-full px-2.5 py-1 text-[11px] font-medium text-slate-300 animate-fade-in',
+                            },
+                            el(
+                              'span',
+                              {
+                                className:
+                                  'text-[9px] font-bold text-amber-500 uppercase bg-slate-950/80 px-1.5 py-0.5 rounded-full',
+                              },
+                              lvlBadge
+                            ),
+                            el(
+                              'span',
+                              { className: 'truncate max-w-[100px]' },
+                              ptName
+                            ),
+                            el(
+                              'button',
+                              {
+                                onClick: () =>
+                                  setCharData((prev) => ({
+                                    ...prev,
+                                    spells: prev.spells.filter(
+                                      (sp) => sp.id !== s.id
+                                    ),
+                                  })),
+                                className:
+                                  'text-[10px] text-red-500 hover:text-red-400 font-bold ml-1 cursor-pointer select-none',
+                              },
+                              '✕'
+                            )
+                          );
+                        })
+                      )
                 )
               ),
 
               // Formulário de Adicionar Magia Customizada (Homebrew)
-              el('div', { className: "bg-slate-800/40 border border-slate-750 rounded-xl p-3 flex-shrink-0" },
-                el('span', { className: "text-[9.5px] font-black text-indigo-400 uppercase tracking-wider block mb-2" }, "🧙‍♂️ Criar Magia Homebrew (Personalizada)"),
-                el('div', { className: "flex gap-2" },
-                  el('input', {
-                    type: "text",
-                    id: "customSpellName",
-                    placeholder: "Nome da magia customizada...",
-                    className: "flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500"
-                  }),
-                  el('select', {
-                    id: "customSpellCircle",
-                    className: "bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 outline-none focus:border-indigo-500"
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-800/40 border border-slate-750 rounded-xl p-3 flex-shrink-0',
+                },
+                el(
+                  'span',
+                  {
+                    className:
+                      'text-[9.5px] font-black text-indigo-400 uppercase tracking-wider block mb-2',
                   },
-                    el('option', { value: "cantrip" }, "Truque"),
-                    el('option', { value: "1" }, "1º Nível"),
-                    el('option', { value: "2" }, "2º Nível"),
-                    el('option', { value: "3" }, "3º Nível")
+                  '🧙‍♂️ Criar Magia Homebrew (Personalizada)'
+                ),
+                el(
+                  'div',
+                  { className: 'flex gap-2' },
+                  el('input', {
+                    type: 'text',
+                    id: 'customSpellName',
+                    placeholder: 'Nome da magia customizada...',
+                    className:
+                      'flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-white outline-none focus:border-indigo-500',
+                  }),
+                  el(
+                    'select',
+                    {
+                      id: 'customSpellCircle',
+                      className:
+                        'bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-[11px] text-slate-300 outline-none focus:border-indigo-500',
+                    },
+                    el('option', { value: 'cantrip' }, 'Truque'),
+                    el('option', { value: '1' }, '1º Nível'),
+                    el('option', { value: '2' }, '2º Nível'),
+                    el('option', { value: '3' }, '3º Nível')
                   ),
-                  el('button', {
-                    onClick: handleAddCustomSpell,
-                    className: "px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black rounded-lg transition-colors cursor-pointer"
-                  }, "+ Criar")
+                  el(
+                    'button',
+                    {
+                      onClick: handleAddCustomSpell,
+                      className:
+                        'px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black rounded-lg transition-colors cursor-pointer',
+                    },
+                    '+ Criar'
+                  )
                 )
               )
             )
           ),
 
           // Modal Glassmorphic de Detalhes da Magia
-          selectedSpellPreview && el('div', { className: "fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex items-center justify-center animate-fade-in p-4" },
-            el('div', { className: "bg-slate-900/90 border border-slate-700 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative animate-scale-up" },
-              el('button', {
-                onClick: () => setSelectedSpellPreview(null),
-                className: "absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-black cursor-pointer bg-slate-800 hover:bg-slate-700 h-8 w-8 rounded-full flex items-center justify-center"
-              }, "✕"),
-              
-              el('div', { className: "flex items-start gap-4 mb-4 mt-2" },
-                el('div', { className: "flex-1" },
-                  el('h4', { className: "text-xl font-black text-amber-500" }, SPELL_TRANSLATIONS[selectedSpellPreview.id] || selectedSpellPreview.name),
-                  el('span', { className: "text-xs text-slate-500 italic" }, selectedSpellPreview.name)
+          selectedSpellPreview &&
+            el(
+              'div',
+              {
+                className:
+                  'fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex items-center justify-center animate-fade-in p-4',
+              },
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-900/90 border border-slate-700 rounded-2xl p-6 max-w-lg w-full shadow-2xl relative animate-scale-up',
+                },
+                el(
+                  'button',
+                  {
+                    onClick: () => setSelectedSpellPreview(null),
+                    className:
+                      'absolute top-4 right-4 text-slate-400 hover:text-white text-lg font-black cursor-pointer bg-slate-800 hover:bg-slate-700 h-8 w-8 rounded-full flex items-center justify-center',
+                  },
+                  '✕'
                 ),
-                el('span', { className: `px-2 py-0.5 rounded text-[9px] font-bold uppercase border ${getSchoolColor(selectedSpellPreview.school)}` }, 
-                  SCHOOL_TRANSLATIONS[selectedSpellPreview.school] || selectedSpellPreview.school
-                )
-              ),
 
-              el('div', { className: "grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl mb-4 text-center" },
-                el('div', null,
-                  el('span', { className: "text-[9px] text-slate-500 uppercase font-bold block" }, "Conjuração"),
-                  el('span', { className: "text-[11px] text-slate-200 font-bold block mt-0.5" }, selectedSpellPreview.castTime || '1 Ação')
+                el(
+                  'div',
+                  { className: 'flex items-start gap-4 mb-4 mt-2' },
+                  el(
+                    'div',
+                    { className: 'flex-1' },
+                    el(
+                      'h4',
+                      { className: 'text-xl font-black text-amber-500' },
+                      SPELL_TRANSLATIONS[selectedSpellPreview.id] ||
+                        selectedSpellPreview.name
+                    ),
+                    el(
+                      'span',
+                      { className: 'text-xs text-slate-500 italic' },
+                      selectedSpellPreview.name
+                    )
+                  ),
+                  el(
+                    'span',
+                    {
+                      className: `px-2 py-0.5 rounded text-[9px] font-bold uppercase border ${getSchoolColor(selectedSpellPreview.school)}`,
+                    },
+                    SCHOOL_TRANSLATIONS[selectedSpellPreview.school] ||
+                      selectedSpellPreview.school
+                  )
                 ),
-                el('div', null,
-                  el('span', { className: "text-[9px] text-slate-500 uppercase font-bold block" }, "Alcance"),
-                  el('span', { className: "text-[11px] text-slate-200 font-bold block mt-0.5" }, selectedSpellPreview.range || 'Pessoal')
-                ),
-                el('div', null,
-                  el('span', { className: "text-[9px] text-slate-500 uppercase font-bold block" }, "Duração"),
-                  el('span', { className: "text-[11px] text-slate-200 font-bold block mt-0.5" }, selectedSpellPreview.duration || 'Instantânea')
-                )
-              ),
 
-              el('div', { className: "bg-slate-950/40 p-4 rounded-xl border border-slate-800" },
-                el('span', { className: "text-[10px] text-amber-500 font-black uppercase tracking-wider block mb-2" }, "Descrição:"),
-                el('div', { 
-                  className: "text-slate-350 text-xs leading-relaxed overflow-y-auto pr-1 max-h-[180px] custom-scrollbar space-y-2",
-                  dangerouslySetInnerHTML: { __html: selectedSpellPreview.desc || 'Nenhuma descrição detalhada disponível.' }
-                })
+                el(
+                  'div',
+                  {
+                    className:
+                      'grid grid-cols-3 gap-2 bg-slate-950/60 p-3 rounded-xl mb-4 text-center',
+                  },
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase font-bold block',
+                      },
+                      'Conjuração'
+                    ),
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[11px] text-slate-200 font-bold block mt-0.5',
+                      },
+                      selectedSpellPreview.castTime || '1 Ação'
+                    )
+                  ),
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase font-bold block',
+                      },
+                      'Alcance'
+                    ),
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[11px] text-slate-200 font-bold block mt-0.5',
+                      },
+                      selectedSpellPreview.range || 'Pessoal'
+                    )
+                  ),
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase font-bold block',
+                      },
+                      'Duração'
+                    ),
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[11px] text-slate-200 font-bold block mt-0.5',
+                      },
+                      selectedSpellPreview.duration || 'Instantânea'
+                    )
+                  )
+                ),
+
+                el(
+                  'div',
+                  {
+                    className:
+                      'bg-slate-950/40 p-4 rounded-xl border border-slate-800',
+                  },
+                  el(
+                    'span',
+                    {
+                      className:
+                        'text-[10px] text-amber-500 font-black uppercase tracking-wider block mb-2',
+                    },
+                    'Descrição:'
+                  ),
+                  el('div', {
+                    className:
+                      'text-slate-350 text-xs leading-relaxed overflow-y-auto pr-1 max-h-[180px] custom-scrollbar space-y-2',
+                    dangerouslySetInnerHTML: {
+                      __html:
+                        selectedSpellPreview.desc ||
+                        'Nenhuma descrição detalhada disponível.',
+                    },
+                  })
+                )
               )
             )
-          )
         );
       }
       case 8: {
         const AVATARS = [
-          { id: 'wizard', name: 'Mago', url: 'https://images.unsplash.com/photo-1519074002996-a69e7ac46a42?w=150&auto=format&fit=crop&q=60' },
-          { id: 'warrior', name: 'Guerreiro', url: 'https://images.unsplash.com/photo-1559893088-c0787ebfc084?w=150&auto=format&fit=crop&q=60' },
-          { id: 'ranger', name: 'Arqueira', url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=60' },
-          { id: 'rogue', name: 'Ladino', url: 'https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=150&auto=format&fit=crop&q=60' },
-          { id: 'cleric', name: 'Clérigo', url: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=60' },
-          { id: 'bard', name: 'Bardo', url: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=150&auto=format&fit=crop&q=60' }
+          {
+            id: 'wizard',
+            name: 'Mago',
+            url: 'https://images.unsplash.com/photo-1519074002996-a69e7ac46a42?w=150&auto=format&fit=crop&q=60',
+          },
+          {
+            id: 'warrior',
+            name: 'Guerreiro',
+            url: 'https://images.unsplash.com/photo-1559893088-c0787ebfc084?w=150&auto=format&fit=crop&q=60',
+          },
+          {
+            id: 'ranger',
+            name: 'Arqueira',
+            url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?w=150&auto=format&fit=crop&q=60',
+          },
+          {
+            id: 'rogue',
+            name: 'Ladino',
+            url: 'https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=150&auto=format&fit=crop&q=60',
+          },
+          {
+            id: 'cleric',
+            name: 'Clérigo',
+            url: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=150&auto=format&fit=crop&q=60',
+          },
+          {
+            id: 'bard',
+            name: 'Bardo',
+            url: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=150&auto=format&fit=crop&q=60',
+          },
         ];
 
         const handleSetAvatar = (url) => {
-          setCharData(prev => ({
+          setCharData((prev) => ({
             ...prev,
-            identity: { ...prev.identity, avatarUrl: url }
+            identity: { ...prev.identity, avatarUrl: url },
           }));
         };
 
         const handleSetName = (name) => {
-          setCharData(prev => ({
+          setCharData((prev) => ({
             ...prev,
-            identity: { ...prev.identity, name: name }
+            identity: { ...prev.identity, name: name },
           }));
         };
 
         const handleSetAlignment = (al) => {
-          setCharData(prev => ({
+          setCharData((prev) => ({
             ...prev,
-            identity: { ...prev.identity, alignment: al }
+            identity: { ...prev.identity, alignment: al },
           }));
         };
 
         const ALIGNMENT_LABELS = {
-          'LB': 'Leal e Bom',
-          'NB': 'Neutro e Bom',
-          'CB': 'Caótico e Bom',
-          'LN': 'Leal e Neutro',
-          'N': 'Neutro Absoluto',
-          'CN': 'Caótico e Neutro',
-          'LM': 'Leal e Mau',
-          'NM': 'Neutro e Mau',
-          'CM': 'Caótico e Mau'
+          LB: 'Leal e Bom',
+          NB: 'Neutro e Bom',
+          CB: 'Caótico e Bom',
+          LN: 'Leal e Neutro',
+          N: 'Neutro Absoluto',
+          CN: 'Caótico e Neutro',
+          LM: 'Leal e Mau',
+          NM: 'Neutro e Mau',
+          CM: 'Caótico e Mau',
         };
 
-        const raceName = charData.race ? (charData.race === 'custom' ? (charData.customRaceName || 'Raça Personalizada') : SRD.races[charData.race]?.name) : 'Sem raça';
-        const className = charData.className ? (charData.className === 'custom' ? (charData.customClassName || 'Classe Personalizada') : SRD.classes[charData.className]?.name) : 'Sem classe';
-        const bgName = charData.background ? (charData.background === 'custom' ? (charData.customBackgroundName || 'Antecedente Personalizado') : SRD.backgrounds[charData.background]?.name) : 'Sem antecedente';
+        const raceName = charData.race
+          ? charData.race === 'custom'
+            ? charData.customRaceName || 'Raça Personalizada'
+            : SRD.races[charData.race]?.name
+          : 'Sem raça';
+        const className = charData.className
+          ? charData.className === 'custom'
+            ? charData.customClassName || 'Classe Personalizada'
+            : SRD.classes[charData.className]?.name
+          : 'Sem classe';
+        const bgName = charData.background
+          ? charData.background === 'custom'
+            ? charData.customBackgroundName || 'Antecedente Personalizado'
+            : SRD.backgrounds[charData.background]?.name
+          : 'Sem antecedente';
 
-        const ATTR_LABELS = { FOR: "FOR", DES: "DES", CON: "CON", INT: "INT", SAB: "SAB", CAR: "CAR" };
+        const ATTR_LABELS = {
+          FOR: 'FOR',
+          DES: 'DES',
+          CON: 'CON',
+          INT: 'INT',
+          SAB: 'SAB',
+          CAR: 'CAR',
+        };
 
-        return el('div', { className: "text-slate-300 animate-fade-in h-full flex flex-col" },
-          el('h3', { className: "text-xl font-black text-amber-500 mb-4 flex-shrink-0" }, "8. Identidade e Conclusão"),
-          
-          el('div', { className: "ccw-step-cols flex gap-6 h-[400px] overflow-hidden" },
-            
+        return el(
+          'div',
+          { className: 'text-slate-300 animate-fade-in h-full flex flex-col' },
+          el(
+            'h3',
+            {
+              className: 'text-xl font-black text-amber-500 mb-4 flex-shrink-0',
+            },
+            '8. Identidade e Conclusão'
+          ),
+
+          el(
+            'div',
+            { className: 'ccw-step-cols flex gap-6 h-[400px] overflow-hidden' },
+
             // Coluna Esquerda: Nome, Tendência, Avatar (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4" },
-              
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 flex flex-col bg-slate-800/40 border border-slate-750 rounded-xl p-4 overflow-y-auto custom-scrollbar h-full gap-4',
+              },
+
               // Nome
-              el('div', { className: "flex flex-col gap-3 flex-shrink-0" },
-                el('div', null,
-                  el('label', { className: "block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1" }, "Nome do Personagem"),
+              el(
+                'div',
+                { className: 'flex flex-col gap-3 flex-shrink-0' },
+                el(
+                  'div',
+                  null,
+                  el(
+                    'label',
+                    {
+                      className:
+                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
+                    },
+                    'Nome do Personagem'
+                  ),
                   el('input', {
                     value: charData.identity.name || '',
-                    onChange: e => handleSetName(e.target.value),
-                    placeholder: "Ex: Geralt de Rívia",
-                    className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold mb-2"
+                    onChange: (e) => handleSetName(e.target.value),
+                    placeholder: 'Ex: Geralt de Rívia',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold mb-2',
                   }),
-                  el('label', { className: "block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1" }, "Nome do Jogador"),
+                  el(
+                    'label',
+                    {
+                      className:
+                        'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
+                    },
+                    'Nome do Jogador'
+                  ),
                   el('input', {
                     value: charData.identity.playerName || '',
-                    onChange: e => setCharData(prev => ({ ...prev, identity: { ...prev.identity, playerName: e.target.value } })),
-                    placeholder: "Seu nome",
-                    className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold"
+                    onChange: (e) =>
+                      setCharData((prev) => ({
+                        ...prev,
+                        identity: {
+                          ...prev.identity,
+                          playerName: e.target.value,
+                        },
+                      })),
+                    placeholder: 'Seu nome',
+                    className:
+                      'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs text-white outline-none focus:border-amber-500 font-bold',
                   })
                 )
               ),
 
               // Tendência (Alinhamento Grid)
-              el('div', { className: "flex flex-col gap-1.5 flex-shrink-0" },
-                el('label', { className: "block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1" }, "Tendência (Alinhamento)"),
-                el('div', { className: "grid grid-cols-3 gap-1.5 bg-slate-950/45 p-2 border border-slate-800/80 rounded-xl" },
+              el(
+                'div',
+                { className: 'flex flex-col gap-1.5 flex-shrink-0' },
+                el(
+                  'label',
+                  {
+                    className:
+                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-1',
+                  },
+                  'Tendência (Alinhamento)'
+                ),
+                el(
+                  'div',
+                  {
+                    className:
+                      'grid grid-cols-3 gap-1.5 bg-slate-950/45 p-2 border border-slate-800/80 rounded-xl',
+                  },
                   [
                     { id: 'LB', name: 'Leal/Bom', desc: 'LB' },
                     { id: 'NB', name: 'Neutro/Bom', desc: 'NB' },
@@ -3317,273 +6609,880 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                     { id: 'CN', name: 'Caótico/Neutro', desc: 'CN' },
                     { id: 'LM', name: 'Leal/Mau', desc: 'LM' },
                     { id: 'NM', name: 'Neutro/Mau', desc: 'NM' },
-                    { id: 'CM', name: 'Caótico/Mau', desc: 'CM' }
-                  ].map(al => {
-                    const isSelected = charData.identity.alignment === al.id || (!charData.identity.alignment && al.id === 'N');
-                    return el('button', {
-                      key: al.id,
-                      onClick: () => handleSetAlignment(al.id),
-                      className: `flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all cursor-pointer select-none active:scale-95 ${
-                        isSelected 
-                          ? 'bg-amber-900/40 border-amber-500 text-amber-400 shadow-md shadow-amber-950/30' 
-                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-350'
-                      }`
-                    },
-                      el('strong', { className: "text-[9px] font-black uppercase tracking-tighter" }, al.desc),
-                      el('span', { className: "text-[7.5px] leading-tight mt-0.5 whitespace-nowrap block" }, al.name)
+                    { id: 'CM', name: 'Caótico/Mau', desc: 'CM' },
+                  ].map((al) => {
+                    const isSelected =
+                      charData.identity.alignment === al.id ||
+                      (!charData.identity.alignment && al.id === 'N');
+                    return el(
+                      'button',
+                      {
+                        key: al.id,
+                        onClick: () => handleSetAlignment(al.id),
+                        className: `flex flex-col items-center justify-center p-1.5 rounded-lg border text-center transition-all cursor-pointer select-none active:scale-95 ${
+                          isSelected
+                            ? 'bg-amber-900/40 border-amber-500 text-amber-400 shadow-md shadow-amber-950/30'
+                            : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-slate-350'
+                        }`,
+                      },
+                      el(
+                        'strong',
+                        {
+                          className:
+                            'text-[9px] font-black uppercase tracking-tighter',
+                        },
+                        al.desc
+                      ),
+                      el(
+                        'span',
+                        {
+                          className:
+                            'text-[7.5px] leading-tight mt-0.5 whitespace-nowrap block',
+                        },
+                        al.name
+                      )
                     );
                   })
                 )
               ),
 
               // Avatar list
-              el('div', { className: "flex flex-col flex-1 min-h-[140px]" },
-                el('label', { className: "block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2" }, "Escolha um Retrato ou Insira uma URL"),
-                
-                el('div', { className: "grid grid-cols-6 gap-2 mb-3" },
-                  AVATARS.map(av => el('button', {
-                    key: av.id,
-                    onClick: () => handleSetAvatar(av.url),
-                    className: `relative rounded-lg overflow-hidden h-11 border-2 transition-all cursor-pointer ${
-                      charData.identity.avatarUrl === av.url ? 'border-amber-500 scale-105 shadow-md shadow-amber-950/40' : 'border-slate-800 hover:border-slate-600'
-                    }`
+              el(
+                'div',
+                { className: 'flex flex-col flex-1 min-h-[140px]' },
+                el(
+                  'label',
+                  {
+                    className:
+                      'block text-[10px] text-slate-400 font-black uppercase tracking-wider mb-2',
                   },
-                    el('img', { src: av.url, className: "w-full h-full object-cover" }),
-                    el('span', { className: "absolute bottom-0 inset-x-0 bg-slate-950/80 text-[7px] text-slate-300 truncate text-center py-0.5" }, av.name)
-                  ))
+                  'Escolha um Retrato ou Insira uma URL'
+                ),
+
+                el(
+                  'div',
+                  { className: 'grid grid-cols-6 gap-2 mb-3' },
+                  AVATARS.map((av) =>
+                    el(
+                      'button',
+                      {
+                        key: av.id,
+                        onClick: () => handleSetAvatar(av.url),
+                        className: `relative rounded-lg overflow-hidden h-11 border-2 transition-all cursor-pointer ${
+                          charData.identity.avatarUrl === av.url
+                            ? 'border-amber-500 scale-105 shadow-md shadow-amber-950/40'
+                            : 'border-slate-800 hover:border-slate-600'
+                        }`,
+                      },
+                      el('img', {
+                        src: av.url,
+                        className: 'w-full h-full object-cover',
+                      }),
+                      el(
+                        'span',
+                        {
+                          className:
+                            'absolute bottom-0 inset-x-0 bg-slate-950/80 text-[7px] text-slate-300 truncate text-center py-0.5',
+                        },
+                        av.name
+                      )
+                    )
+                  )
                 ),
 
                 el('input', {
-                  type: "text",
+                  type: 'text',
                   value: charData.identity.avatarUrl || '',
-                  onChange: e => handleSetAvatar(e.target.value),
-                  placeholder: "Ou cole uma URL personalizada de imagem aqui...",
-                  className: "w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-[10px] text-slate-350 outline-none focus:border-amber-500"
+                  onChange: (e) => handleSetAvatar(e.target.value),
+                  placeholder:
+                    'Ou cole uma URL personalizada de imagem aqui...',
+                  className:
+                    'w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-[10px] text-slate-350 outline-none focus:border-amber-500',
                 })
               )
             ),
 
             // Coluna Direita: Character Dossier Summary Card (50%)
-            el('div', { className: "ccw-col-half ccw-fixed-height w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative" },
-              
+            el(
+              'div',
+              {
+                className:
+                  'ccw-col-half ccw-fixed-height w-1/2 bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-xl p-4 flex flex-col justify-between overflow-hidden h-full relative',
+              },
+
               // Parchment seal aesthetic in the top corner
-              el('div', { className: "absolute top-2 right-2 text-2xl select-none opacity-20" }, "📜"),
+              el(
+                'div',
+                {
+                  className:
+                    'absolute top-2 right-2 text-2xl select-none opacity-20',
+                },
+                '📜'
+              ),
 
               // Header do dossiê
-              el('div', { className: "flex gap-3 items-center border-b border-slate-800 pb-3 flex-shrink-0" },
-                el('div', { className: "w-12 h-12 rounded-full overflow-hidden border border-amber-500/80 bg-slate-950 flex-shrink-0 flex items-center justify-center" },
-                  charData.identity.avatarUrl ? el('img', { src: charData.identity.avatarUrl, className: "w-full h-full object-cover" }) : el('span', { className: "text-xl" }, "🎭")
+              el(
+                'div',
+                {
+                  className:
+                    'flex gap-3 items-center border-b border-slate-800 pb-3 flex-shrink-0',
+                },
+                el(
+                  'div',
+                  {
+                    className:
+                      'w-12 h-12 rounded-full overflow-hidden border border-amber-500/80 bg-slate-950 flex-shrink-0 flex items-center justify-center',
+                  },
+                  charData.identity.avatarUrl
+                    ? el('img', {
+                        src: charData.identity.avatarUrl,
+                        className: 'w-full h-full object-cover',
+                      })
+                    : el('span', { className: 'text-xl' }, '🎭')
                 ),
-                el('div', { className: "flex-1 overflow-hidden" },
-                  el('h4', { className: "text-sm font-black text-amber-400 truncate leading-tight" }, charData.identity.name || "Herói Sem Nome"),
-                  el('div', { className: "flex items-center gap-2 mt-1 leading-none" },
-                    el('span', { className: "text-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-400 px-1.5 py-0.5 rounded font-black uppercase tracking-wider" }, 
-                      ALIGNMENT_LABELS[charData.identity.alignment] || 'Neutro Absoluto'
+                el(
+                  'div',
+                  { className: 'flex-1 overflow-hidden' },
+                  el(
+                    'h4',
+                    {
+                      className:
+                        'text-sm font-black text-amber-400 truncate leading-tight',
+                    },
+                    charData.identity.name || 'Herói Sem Nome'
+                  ),
+                  el(
+                    'div',
+                    { className: 'flex items-center gap-2 mt-1 leading-none' },
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[8px] bg-amber-500/10 border border-amber-500/30 text-amber-400 px-1.5 py-0.5 rounded font-black uppercase tracking-wider',
+                      },
+                      ALIGNMENT_LABELS[charData.identity.alignment] ||
+                        'Neutro Absoluto'
                     )
                   )
                 )
               ),
 
               // Corpo do dossiê
-              el('div', { className: "flex-1 overflow-y-auto py-2 custom-scrollbar space-y-2 text-xs" },
-                el('div', { className: "grid grid-cols-2 gap-2" },
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold" }, "Linhagem"),
-                    el('strong', { className: "text-slate-200" }, raceName)
+              el(
+                'div',
+                {
+                  className:
+                    'flex-1 overflow-y-auto py-2 custom-scrollbar space-y-2 text-xs',
+                },
+                el(
+                  'div',
+                  { className: 'grid grid-cols-2 gap-2' },
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold',
+                      },
+                      'Linhagem'
+                    ),
+                    el('strong', { className: 'text-slate-200' }, raceName)
                   ),
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold" }, "Classe & Nível"),
-                    el('strong', { className: "text-slate-200" }, `${className} Nível ${charData.level}`)
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold',
+                      },
+                      'Classe & Nível'
+                    ),
+                    el(
+                      'strong',
+                      { className: 'text-slate-200' },
+                      `${className} Nível ${charData.level}`
+                    )
                   ),
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold" }, "Antecedente"),
-                    el('strong', { className: "text-slate-200" }, bgName)
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold',
+                      },
+                      'Antecedente'
+                    ),
+                    el('strong', { className: 'text-slate-200' }, bgName)
                   ),
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold" }, "Pontos de Vida (HP)"),
-                    el('strong', { className: "text-slate-250 font-bold" }, `${charData.hp} HP`)
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold',
+                      },
+                      'Pontos de Vida (HP)'
+                    ),
+                    el(
+                      'strong',
+                      { className: 'text-slate-250 font-bold' },
+                      `${charData.hp} HP`
+                    )
                   )
                 ),
 
                 // Atributos Grid
-                el('div', { className: "border-t border-slate-850 pt-2" },
-                  el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold mb-1.5" }, "Valores de Atributos (Total c/ Bônus)"),
-                  el('div', { className: "grid grid-cols-6 gap-1" },
+                el(
+                  'div',
+                  { className: 'border-t border-slate-850 pt-2' },
+                  el(
+                    'span',
+                    {
+                      className:
+                        'text-[9px] text-slate-500 uppercase block font-bold mb-1.5',
+                    },
+                    'Valores de Atributos (Total c/ Bônus)'
+                  ),
+                  el(
+                    'div',
+                    { className: 'grid grid-cols-6 gap-1' },
                     Object.entries(charData.abilityScores).map(([key, val]) => {
                       const bonus = charData.abilityBonuses?.[key] || 0;
                       const totalVal = val + bonus;
                       const mod = Math.floor((totalVal - 10) / 2);
-                      return el('div', { key: key, className: `bg-slate-900 border ${bonus > 0 ? 'border-amber-500/50 shadow-sm shadow-amber-500/5' : 'border-slate-800'} rounded p-1 text-center` },
-                        el('span', { className: "text-[7.5px] text-slate-500 font-bold block" }, ATTR_LABELS[key] || key),
-                        el('strong', { className: "text-slate-200 text-[10px] block" }, totalVal),
-                        el('span', { className: `text-[8px] ${bonus > 0 ? 'text-amber-400 font-black' : 'text-slate-400'} block` }, `${mod >= 0 ? '+' : ''}${mod}`)
+                      return el(
+                        'div',
+                        {
+                          key: key,
+                          className: `bg-slate-900 border ${bonus > 0 ? 'border-amber-500/50 shadow-sm shadow-amber-500/5' : 'border-slate-800'} rounded p-1 text-center`,
+                        },
+                        el(
+                          'span',
+                          {
+                            className:
+                              'text-[7.5px] text-slate-500 font-bold block',
+                          },
+                          ATTR_LABELS[key] || key
+                        ),
+                        el(
+                          'strong',
+                          { className: 'text-slate-200 text-[10px] block' },
+                          totalVal
+                        ),
+                        el(
+                          'span',
+                          {
+                            className: `text-[8px] ${bonus > 0 ? 'text-amber-400 font-black' : 'text-slate-400'} block`,
+                          },
+                          `${mod >= 0 ? '+' : ''}${mod}`
+                        )
                       );
                     })
                   )
                 ),
 
                 // Perícias & Magias
-                el('div', { className: "border-t border-slate-850 pt-2 grid grid-cols-2 gap-3" },
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold mb-0.5" }, "Perícias Treinadas"),
-                    el('div', { className: "text-[9.5px] text-slate-400 space-y-0.5 truncate max-h-[50px] overflow-hidden" },
-                      charData.skills.length === 0 ? "Nenhuma perícia." : charData.skills.map(sk => translateSkill(sk)).join(', ')
+                el(
+                  'div',
+                  {
+                    className:
+                      'border-t border-slate-850 pt-2 grid grid-cols-2 gap-3',
+                  },
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5',
+                      },
+                      'Perícias Treinadas'
+                    ),
+                    el(
+                      'div',
+                      {
+                        className:
+                          'text-[9.5px] text-slate-400 space-y-0.5 truncate max-h-[50px] overflow-hidden',
+                      },
+                      charData.skills.length === 0
+                        ? 'Nenhuma perícia.'
+                        : charData.skills
+                            .map((sk) => translateSkill(sk))
+                            .join(', ')
                     )
                   ),
-                  el('div', null,
-                    el('span', { className: "text-[9px] text-slate-500 uppercase block font-bold mb-0.5" }, "Equipamento & Magias"),
-                    el('div', { className: "text-[9.5px] text-slate-400 leading-tight" },
-                      el('span', { className: "block truncate" }, charData.equipmentChoice === 'pack' ? "🎒 Mochila Padrão" : `💰 Riqueza: ${charData.goldAmount || 0} PO`),
-                      el('span', { className: "block mt-0.5 text-amber-500/80 font-bold" }, `🔮 ${charData.spells.length} magias preparadas`)
+                  el(
+                    'div',
+                    null,
+                    el(
+                      'span',
+                      {
+                        className:
+                          'text-[9px] text-slate-500 uppercase block font-bold mb-0.5',
+                      },
+                      'Equipamento & Magias'
+                    ),
+                    el(
+                      'div',
+                      {
+                        className: 'text-[9.5px] text-slate-400 leading-tight',
+                      },
+                      el(
+                        'span',
+                        { className: 'block truncate' },
+                        charData.equipmentChoice === 'pack'
+                          ? '🎒 Mochila Padrão'
+                          : `💰 Riqueza: ${charData.goldAmount || 0} PO`
+                      ),
+                      el(
+                        'span',
+                        {
+                          className: 'block mt-0.5 text-amber-500/80 font-bold',
+                        },
+                        `🔮 ${charData.spells.length} magias preparadas`
+                      )
                     )
                   )
                 )
               ),
 
               // Rodapé: Parabéns / Instruções
-              el('div', { className: "bg-slate-950/60 p-2.5 rounded-lg border border-slate-850 text-center flex-shrink-0" },
-                el('span', { className: "text-[9px] text-slate-400 leading-tight block" }, "Tudo pronto! Clique no botão de forjar abaixo para materializar seu aventureiro na mesa de RPG.")
+              el(
+                'div',
+                {
+                  className:
+                    'bg-slate-950/60 p-2.5 rounded-lg border border-slate-850 text-center flex-shrink-0',
+                },
+                el(
+                  'span',
+                  {
+                    className: 'text-[9px] text-slate-400 leading-tight block',
+                  },
+                  'Tudo pronto! Clique no botão de forjar abaixo para materializar seu aventureiro na mesa de RPG.'
+                )
               )
             )
           )
         );
       }
+      case 9: {
+        const finalSheet = buildSheetData();
+        const reviewItem = (label, value) =>
+          el(
+            'div',
+            { key: label, className: 'ccw-review-item' },
+            el('span', null, label),
+            el('strong', null, value || '—')
+          );
+        const reviewCard = (title, content) =>
+          el(
+            'section',
+            { key: title, className: 'ccw-review-card' },
+            el('h4', null, title),
+            content
+          );
+        const abilityItems = Object.entries(finalSheet.atributos).map(
+          ([ability, score]) => {
+            const modifier = Math.floor((Number(score) - 10) / 2);
+            return el(
+              'div',
+              { key: ability, className: 'ccw-review-ability' },
+              el('span', null, ability),
+              el('strong', null, score),
+              el('small', null, `${modifier >= 0 ? '+' : ''}${modifier}`)
+            );
+          }
+        );
+        const characteristics = [
+          ['Traços', charData.personalityTraits],
+          ['Ideais', charData.ideals],
+          ['Vínculos', charData.bonds],
+          ['Defeitos', charData.flaws],
+        ];
+
+        return el('div', { className: 'ccw-review animate-fade-in' }, [
+          el('div', { className: 'ccw-review-hero', key: 'hero' }, [
+            el(
+              'div',
+              { className: 'ccw-review-avatar', key: 'avatar' },
+              charData.identity.avatarUrl
+                ? el('img', {
+                    src: charData.identity.avatarUrl,
+                    alt: `Retrato de ${charData.identity.name || 'personagem'}`,
+                  })
+                : '🎭'
+            ),
+            el('div', { className: 'min-w-0', key: 'identity' }, [
+              el('p', { className: 'ccw-review-eyebrow', key: 'eyebrow' }, [
+                'Revisão final',
+                el('span', { key: 'alignment' }, finalSheet.info.Alinhamento),
+              ]),
+              el(
+                'h3',
+                { className: 'ccw-review-name', key: 'name' },
+                finalSheet.info['Nome do Personagem']
+              ),
+              el(
+                'p',
+                { className: 'ccw-review-subtitle', key: 'subtitle' },
+                `${finalSheet.info.Classe} · ${finalSheet.info.Raça} · Nível ${finalSheet.info.Nivel}`
+              ),
+            ]),
+          ]),
+          el('div', { className: 'ccw-review-grid', key: 'grid' }, [
+            reviewCard(
+              'Identidade',
+              el('div', { className: 'ccw-review-items' }, [
+                reviewItem('Jogador', charData.identity.playerName),
+                reviewItem('Gênero', finalSheet.info.Gênero),
+                reviewItem('Cor da pele', finalSheet.info['Cor da pele']),
+                reviewItem('Antecedente', finalSheet.info.Antecedente),
+                reviewItem('Tendência', finalSheet.info.Alinhamento),
+                reviewItem('Deslocamento', finalSheet.info.Deslocamento),
+              ])
+            ),
+            reviewCard(
+              'Atributos',
+              el('div', { className: 'ccw-review-abilities' }, abilityItems)
+            ),
+            reviewCard(
+              'Combate',
+              el('div', { className: 'ccw-review-items' }, [
+                reviewItem(
+                  'Pontos de vida',
+                  `${finalSheet.recursos['PV Máximo']} PV`
+                ),
+                reviewItem('Classe de armadura', finalSheet.recursos.CA),
+                reviewItem('Iniciativa', finalSheet.recursos.Iniciativa),
+                reviewItem('Nível', finalSheet.info.Nivel),
+              ])
+            ),
+            reviewCard(
+              'Perícias treinadas',
+              el(
+                'p',
+                { className: 'ccw-review-copy' },
+                charData.skills.length
+                  ? charData.skills
+                      .map((skill) => translateSkill(skill))
+                      .join(', ')
+                  : 'Nenhuma perícia selecionada.'
+              )
+            ),
+            reviewCard(
+              'Equipamento e magias',
+              el('div', { className: 'ccw-review-items' }, [
+                reviewItem('Equipamento', finalSheet.outros.Equipamento),
+                reviewItem('Ouro', `${finalSheet.outros.PO} PO`),
+                reviewItem(
+                  'Magias',
+                  charData.spells.length
+                    ? charData.spells
+                        .map((spell) => spell.name || spell.id)
+                        .join(', ')
+                    : 'Nenhuma magia selecionada.'
+                ),
+              ])
+            ),
+            reviewCard(
+              'Personalidade',
+              el(
+                'div',
+                { className: 'ccw-review-items' },
+                characteristics.map(([label, value]) =>
+                  reviewItem(label, value?.trim())
+                )
+              )
+            ),
+          ]),
+        ]);
+      }
       default:
-        return el('div', null, "Em construção...");
+        return el('div', null, 'Em construção...');
     }
   };
 
   // --------------------------------------------------------------------
   const STEPS = [
-    { id: 1, title: "Raça & Linhagem", icon: "🧬" },
-    { id: 2, title: "Classe e Nível", icon: "⚔️" },
-    { id: 3, title: "Atributos", icon: "🎲" },
-    { id: 4, title: "Antecedentes", icon: "📜" },
-    { id: 5, title: "Evolução", icon: "⚡" },
-    { id: 6, title: "Mochila", icon: "🎒" },
-    { id: 7, title: "Magias", icon: "🔮" },
-    { id: 8, title: "Identidade", icon: "🎭" }
+    { id: 0, title: 'Livro de Regras', icon: '📚' },
+    { id: 1, title: 'Raça & Linhagem', icon: '🧬' },
+    { id: 2, title: 'Classe e Nível', icon: '⚔️' },
+    { id: 3, title: 'Atributos', icon: '🎲' },
+    { id: 4, title: 'Antecedentes', icon: '📜' },
+    { id: 5, title: 'Evolução', icon: '⚡' },
+    { id: 6, title: 'Mochila', icon: '🎒' },
+    { id: 7, title: 'Magias', icon: '🔮' },
+    { id: 8, title: 'Identidade', icon: '🎭' },
   ];
 
-  return el('div', { id: "ccw-root", className: "fixed inset-0 bg-slate-950/95 backdrop-blur-xl flex flex-col z-50 animate-fade-in overflow-hidden" },
-    // Header
-    el('header', { id: "ccw-header", className: "bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0" },
-      el('div', { className: "max-w-6xl mx-auto flex flex-col gap-4" },
-        el('div', { className: "flex justify-between items-center" },
-          el('h2', { className: "text-2xl font-black text-white uppercase italic tracking-tighter" }, "Charactermancer ", el('span', { className: "text-amber-500" }, "5e")),
-          el('button', { onClick: onClose, className: "text-slate-500 hover:text-white transition-colors" }, "✖ Fechar")
-        ),
-        // Progress bar
-        (() => {
-          const activeSteps = STEPS.filter(s => s.id !== 7 || hasSpellcasting(charData.className));
-          const currentStepIndex = activeSteps.findIndex(s => s.id === currentStep);
-          const progressWidth = currentStepIndex >= 0 ? `${(currentStepIndex / (activeSteps.length - 1)) * 100}%` : '0%';
+  const activeSteps = STEPS.filter(
+    (step) => step.id !== 7 || hasSpellcasting(charData.className)
+  );
+  const isReviewStep = currentStep >= STEPS.length;
+  const currentStepInfo = isReviewStep
+    ? { title: 'Revisão final' }
+    : STEPS.find((step) => step.id === currentStep);
+  const currentStepPosition = isReviewStep
+    ? activeSteps.length
+    : activeSteps.findIndex((step) => step.id === currentStep) + 1;
 
-          return el('div', { className: "flex justify-between items-center relative" }, [
-            el('div', { key: 'bg-bar', className: "absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-800 rounded-full z-0" }),
-            el('div', { key: 'progress-bar', className: "absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-amber-500 rounded-full z-0 transition-all duration-500", style: { width: progressWidth } }),
-            activeSteps.map(step =>
-              el('div', {
-                key: step.id,
-                className: `ccw-stepper-circle relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
-                  currentStep === step.id ? 'bg-amber-500 border-amber-300 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]' :
-                  currentStep > step.id ? 'bg-slate-700 border-amber-500 text-amber-500' :
-                  'bg-slate-900 border-slate-700 text-slate-500'
-                }`
-              }, [
-                el('span', { key: 'icon', className: "ccw-step-icon text-lg" }, step.icon),
-                el('span', { key: 'title', className: `ccw-stepper-label absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}` }, step.title)
-              ])
-            )
-          ]);
-        })()
-    ),
-    // Main area
-    el('main', { id: "ccw-main", className: "flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden" },
-      // Left column - form
-      el('section', { id: "ccw-section", className: "flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto" },
-        renderStepContent()
-      ),
-      // Right column - summary
-      el('aside', { className: "hidden md:flex w-80 bg-slate-900 border-l border-slate-800 p-6 flex-col gap-4 rounded-3xl" },
-        el('h3', { className: "text-sm font-black uppercase tracking-widest text-slate-500 border-b border-slate-800 pb-2" }, "Sua Ficha"),
-        el('div', { className: "bg-slate-950 rounded-xl p-4 border border-slate-800" },
-          el('p', { className: "text-xs text-slate-400 uppercase font-bold" }, "Raça"),
-          el('p', { className: "text-white font-black" }, charData.race ? (charData.race === 'custom' ? (charData.customRaceName || 'Raça Personalizada') : (SRD.races[charData.race]?.name || 'Sem raça')) : "---")
-        ),
-        el('div', { className: "bg-slate-950 rounded-xl p-4 border border-slate-800" },
-          el('p', { className: "text-xs text-slate-400 uppercase font-bold" }, "Classe"),
-          el('p', { className: "text-white font-black" }, charData.className ? (charData.className === 'custom' ? (charData.customClassName || 'Classe Personalizada') : (SRD.classes[charData.className]?.name || 'Sem classe')) : "---"),
-          el('p', { className: "text-[10px] text-amber-500 font-bold mt-1" }, `Nível ${charData.level}`)
-        ),
-        el('div', { className: "bg-slate-950 rounded-xl p-4 border border-slate-800" },
-          el('p', { className: "text-xs text-slate-400 uppercase font-bold" }, "HP"),
-          el('p', { className: "text-white" }, charData.hp ? `${charData.hp} HP` : "---")
-        ),
-        el('div', { className: "bg-slate-950 rounded-xl p-4 border border-slate-800" },
-          el('p', { className: "text-xs text-slate-400 uppercase font-bold" }, "Equipamento & Ouro"),
-          el('p', { className: "text-white font-black" }, charData.equipmentChoice === 'pack' ? "🎒 Mochila Padrão" : `💰 ${charData.goldAmount || 0} PO`)
-        )
-      )
-    ),
-    // Footer navigation
-    el('footer', { id: "ccw-footer", className: "bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0" },
-      el('div', { className: "max-w-6xl mx-auto flex justify-between items-center" },
-        el('button', { onClick: handlePrev, disabled: currentStep === 0, className: "px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all" }, "← Voltar"),
-        currentStep < STEPS.length ?
-          el('button', {
-            onClick: () => { if (canAdvance(currentStep)) handleNext(); },
-            disabled: !canAdvance(currentStep),
-            className: `px-8 py-3 bg-indigo-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-900/50 ${!canAdvance(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`
-          }, "Avançar") :
-          el('button', {
-            onClick: () => {
-              if (!charData.identity.name.trim()) return alert("Dê um nome ao seu herói no Passo 8!");
-              const finalSheet = buildSheetData();
-              onCreate({
-                name: charData.identity.name.trim(),
-                imageUrl: charData.identity.avatarUrl || '',
-                sheetData: finalSheet
-              });
-              setShowToast(true);
-              setTimeout(() => setShowToast(false), 3000);
-            },
-            disabled: isCreating,
-            className: "px-8 py-3 bg-amber-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-amber-500 transition-all shadow-[0_0_20px_rgba(217,119,6,0.5)]"
-          }, isCreating ? "Forjando..." : "🔥 Forjar Personagem")
-      )
-    ),
-    // Toast notification
-    showToast && el('div', { className: "fixed bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg z-[110]" }, "Personagem criado!"),
-    
-    // Modal de Detalhes Completos do Antecedente
-    (bgDetailsOpen && charData.background && SRD.backgrounds[charData.background]) && el('div', {
-      className: "fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in-fast"
+  return el(
+    'div',
+    {
+      className:
+        'vtt-modal-overlay ccw-modal-overlay bg-slate-950/95 backdrop-blur-xl animate-fade-in overflow-hidden',
     },
-      el('div', { className: "bg-slate-900 border border-slate-750 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up" },
-        // Modal Header
-        el('header', { className: "bg-slate-850 border-b border-slate-750/80 px-6 py-4 flex justify-between items-center flex-shrink-0" },
-          el('h3', { className: "text-sm font-black text-amber-500 uppercase tracking-wider flex items-center gap-2" }, 
-            el('span', { className: "text-lg" }, "📖"),
-            `Detalhes: ${SRD.backgrounds[charData.background].name}`
+    el(
+      'div',
+      {
+        id: 'ccw-root',
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-labelledby': 'ccw-title',
+        className: 'bg-slate-950 flex flex-col z-50 overflow-hidden w-full',
+      },
+      // Header
+      el(
+        'header',
+        {
+          id: 'ccw-header',
+          className:
+            'bg-slate-900 border-b border-slate-800 p-4 md:px-8 flex-shrink-0',
+        },
+        el(
+          'div',
+          { className: 'max-w-6xl mx-auto flex flex-col gap-4' },
+          el(
+            'div',
+            { className: 'flex justify-between items-center' },
+            el('div', { className: 'min-w-0' }, [
+              el(
+                'h2',
+                {
+                  id: 'ccw-title',
+                  className:
+                    'text-xl md:text-2xl font-black text-white uppercase italic tracking-tighter',
+                },
+                'Charactermancer ',
+                el('span', { className: 'text-amber-500' }, '5e')
+              ),
+              el(
+                'p',
+                {
+                  className:
+                    'mt-1 text-xs md:text-sm text-slate-400 font-semibold',
+                },
+                isReviewStep
+                  ? `Revisão final · ${activeSteps.length} etapas concluídas`
+                  : `Passo ${currentStepPosition} de ${activeSteps.length} · ${currentStepInfo?.title || 'Criação'}`
+              ),
+            ]),
+            el(
+              'button',
+              {
+                onClick: onClose,
+                className:
+                  'ccw-close-button min-h-11 min-w-11 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors font-bold',
+              },
+              '✖ Fechar'
+            )
           ),
-          el('button', {
-            onClick: () => setBgDetailsOpen(false),
-            className: "text-slate-400 hover:text-white transition-colors font-bold text-sm w-8 h-8 rounded-full hover:bg-slate-800 flex items-center justify-center cursor-pointer"
-          }, "✕")
-        ),
-        // Modal Body (Scrollable, beautifully styled using custom-scrollbar & bg-desc-details)
-        el('div', {
-          className: "p-6 overflow-y-auto custom-scrollbar text-sm text-slate-300 leading-relaxed flex-1 bg-slate-900/60 bg-desc-details",
-          dangerouslySetInnerHTML: { __html: SRD.backgrounds[charData.background].desc }
-        }),
-        // Modal Footer
-        el('footer', { className: "bg-slate-850 px-6 py-4 border-t border-slate-750/80 flex justify-end flex-shrink-0" },
-          el('button', {
-            onClick: () => setBgDetailsOpen(false),
-            className: "px-5 py-2.5 bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-xs tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-amber-500/10 active:scale-95 animate-pulse-soft"
-          }, "Entendido")
+          // Progress bar
+          (() => {
+            const currentStepIndex = activeSteps.findIndex(
+              (step) => step.id === currentStep
+            );
+            const progressWidth = isReviewStep
+              ? '100%'
+              : currentStepIndex >= 0
+                ? `${(currentStepIndex / (activeSteps.length - 1)) * 100}%`
+                : '0%';
+
+            return el(
+              'div',
+              {
+                className:
+                  'ccw-progress flex justify-between items-center relative',
+              },
+              [
+                el('div', {
+                  key: 'bg-bar',
+                  className:
+                    'absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-slate-800 rounded-full z-0',
+                }),
+                el('div', {
+                  key: 'progress-bar',
+                  className:
+                    'absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-amber-500 rounded-full z-0 transition-all duration-500',
+                  style: { width: progressWidth },
+                }),
+                activeSteps.map((step) =>
+                  el(
+                    'div',
+                    {
+                      key: step.id,
+                      className: `ccw-stepper-circle relative z-10 w-10 h-10 rounded-full flex flex-col items-center justify-center border-2 transition-all duration-300 ${
+                        currentStep === step.id
+                          ? 'bg-amber-500 border-amber-300 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.5)]'
+                          : currentStep > step.id
+                            ? 'bg-slate-700 border-amber-500 text-amber-500'
+                            : 'bg-slate-900 border-slate-700 text-slate-500'
+                      }`,
+                    },
+                    [
+                      el(
+                        'span',
+                        { key: 'icon', className: 'ccw-step-icon text-lg' },
+                        isReviewStep || currentStep > step.id ? '✓' : step.icon
+                      ),
+                      el(
+                        'span',
+                        {
+                          key: 'title',
+                          className: `ccw-stepper-label absolute top-12 text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${currentStep === step.id ? 'text-amber-500' : 'text-slate-500'}`,
+                        },
+                        step.title
+                      ),
+                    ]
+                  )
+                ),
+              ]
+            );
+          })()
         )
-      )
+      ),
+      // Main area
+      el(
+        'main',
+        {
+          id: 'ccw-main',
+          className:
+            'flex-1 max-w-6xl w-full mx-auto p-4 md:p-8 flex gap-8 overflow-hidden',
+        },
+        // Full-body SVG preview
+        el(
+          'aside',
+          {
+            className: 'ccw-preview-panel',
+            'aria-label': 'Prévia visual do personagem',
+          },
+          el('div', { className: 'ccw-preview-heading' }, [
+            el('div', { key: 'title' }, [
+              el(
+                'span',
+                { className: 'ccw-preview-eyebrow', key: 'eyebrow' },
+                'Montagem em tempo real'
+              ),
+              el(
+                'h3',
+                { className: 'ccw-preview-title', key: 'heading' },
+                'Prévia do aventureiro'
+              ),
+            ]),
+            el(
+              'span',
+              { className: 'ccw-preview-live', key: 'live' },
+              'AO VIVO'
+            ),
+          ]),
+          el(
+            'div',
+            { className: 'ccw-preview-stage' },
+            el(CharacterPreviewSvg, {
+              gender: charData.gender,
+              raceId: charData.race,
+              skinColor: charData.skinColor,
+              classId: charData.className,
+            })
+          ),
+          el('div', { className: 'ccw-preview-caption' }, [
+            el(
+              'strong',
+              { key: 'name' },
+              charData.identity.name || 'Aventureiro'
+            ),
+            el(
+              'span',
+              { key: 'details' },
+              `${charData.gender === 'female' ? 'Mulher' : 'Homem'} · ${
+                charData.race
+                  ? charData.race === 'custom'
+                    ? charData.customRaceName || 'Raça personalizada'
+                    : SRD.races[charData.race]?.name || 'Raça'
+                  : 'Raça'
+              } · ${
+                charData.className
+                  ? charData.className === 'custom'
+                    ? charData.customClassName || 'Classe personalizada'
+                    : SRD.classes[charData.className]?.name || 'Classe'
+                  : 'Classe'
+              }`
+            ),
+          ])
+        ),
+        // Current step form
+        el(
+          'section',
+          {
+            id: 'ccw-section',
+            className:
+              'flex-1 bg-slate-900/50 border border-slate-800 rounded-3xl p-6 overflow-y-auto',
+          },
+          el(
+            'div',
+            { key: currentStep, className: 'ccw-step-content' },
+            renderStepContent()
+          )
+        )
+      ),
+      // Footer navigation
+      el(
+        'footer',
+        {
+          id: 'ccw-footer',
+          className: 'bg-slate-900 border-t border-slate-800 p-4 flex-shrink-0',
+        },
+        el(
+          'div',
+          {
+            className: 'max-w-6xl mx-auto flex justify-between items-center',
+          },
+          el(
+            'button',
+            {
+              onClick: handlePrev,
+              disabled: currentStep === 0,
+              className:
+                'ccw-back-button px-6 py-3 bg-slate-800 text-slate-300 font-black uppercase tracking-widest rounded-xl hover:bg-slate-700 disabled:opacity-50 transition-all',
+            },
+            '← Voltar'
+          ),
+          currentStep < STEPS.length
+            ? el(
+                'button',
+                {
+                  onClick: () => {
+                    if (canAdvance(currentStep)) handleNext();
+                  },
+                  disabled: !canAdvance(currentStep),
+                  className: `ccw-next-button px-8 py-3 bg-indigo-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-indigo-500 transition-all shadow-lg shadow-indigo-900/50 ${!canAdvance(currentStep) ? 'opacity-50 cursor-not-allowed' : ''}`,
+                },
+                'Avançar'
+              )
+            : el(
+                'button',
+                {
+                  onClick: () => {
+                    if (!charData.identity.name.trim())
+                      return alert('Dê um nome ao seu herói no Passo 8!');
+                    const finalSheet = buildSheetData();
+                    onCreate({
+                      name: charData.identity.name.trim(),
+                      imageUrl: charData.identity.avatarUrl || '',
+                      senda: finalSheet.info.Classe,
+                      sheetData: finalSheet,
+                    });
+                    setShowToast(true);
+                    setTimeout(() => setShowToast(false), 3000);
+                  },
+                  disabled: isCreating,
+                  className:
+                    'ccw-forge-button ' +
+                    'px-8 py-3 bg-amber-600 text-white font-black uppercase tracking-widest rounded-xl hover:bg-amber-500 transition-all shadow-[0_0_20px_rgba(217,119,6,0.5)]',
+                },
+                isCreating ? 'Forjando...' : '🔥 Forjar Personagem'
+              )
+        )
+      ),
+      // Toast notification
+      showToast &&
+        el(
+          'div',
+          {
+            className:
+              'fixed bottom-4 right-4 bg-emerald-600 text-white px-4 py-2 rounded-lg shadow-lg z-[110]',
+          },
+          'Personagem criado!'
+        ),
+
+      // Modal de Detalhes Completos do Antecedente
+      bgDetailsOpen &&
+        charData.background &&
+        SRD.backgrounds[charData.background] &&
+        el(
+          'div',
+          {
+            className:
+              'fixed inset-0 bg-slate-950/85 backdrop-blur-md flex items-center justify-center z-[100] p-4 animate-fade-in-fast',
+          },
+          el(
+            'div',
+            {
+              className:
+                'bg-slate-900 border border-slate-750 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-scale-up',
+            },
+            // Modal Header
+            el(
+              'header',
+              {
+                className:
+                  'bg-slate-850 border-b border-slate-750/80 px-6 py-4 flex justify-between items-center flex-shrink-0',
+              },
+              el(
+                'h3',
+                {
+                  className:
+                    'text-sm font-black text-amber-500 uppercase tracking-wider flex items-center gap-2',
+                },
+                el('span', { className: 'text-lg' }, '📖'),
+                `Detalhes: ${SRD.backgrounds[charData.background].name}`
+              ),
+              el(
+                'button',
+                {
+                  onClick: () => setBgDetailsOpen(false),
+                  className:
+                    'text-slate-400 hover:text-white transition-colors font-bold text-sm w-8 h-8 rounded-full hover:bg-slate-800 flex items-center justify-center cursor-pointer',
+                },
+                '✕'
+              )
+            ),
+            // Modal Body (Scrollable, beautifully styled using custom-scrollbar & bg-desc-details)
+            el('div', {
+              className:
+                'p-6 overflow-y-auto custom-scrollbar text-sm text-slate-300 leading-relaxed flex-1 bg-slate-900/60 bg-desc-details',
+              dangerouslySetInnerHTML: {
+                __html: SRD.backgrounds[charData.background].desc,
+              },
+            }),
+            // Modal Footer
+            el(
+              'footer',
+              {
+                className:
+                  'bg-slate-850 px-6 py-4 border-t border-slate-750/80 flex justify-end flex-shrink-0',
+              },
+              el(
+                'button',
+                {
+                  onClick: () => setBgDetailsOpen(false),
+                  className:
+                    'px-5 py-2.5 bg-amber-500 hover:bg-amber-450 text-slate-950 font-black uppercase text-xs tracking-wider rounded-xl transition-all cursor-pointer shadow-md shadow-amber-500/10 active:scale-95 animate-pulse-soft',
+                },
+                'Entendido'
+              )
+            )
+          )
+        )
     )
-  ))}; 
+  );
+}
