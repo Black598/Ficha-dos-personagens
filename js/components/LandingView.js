@@ -6,11 +6,9 @@ import { parseImageUrl } from '../utils.js';
 export function LandingView({
   campaigns = [],
   currentAppId,
-  setCurrentAppId,
   createNewCampaign,
   importCampaign,
   onEnterRoom,
-  onSync,
   user = null,
   userProfile = null,
   onOpenAuth,
@@ -18,7 +16,6 @@ export function LandingView({
   onClaimMaster,
   onRequestAccess,
   onSelectHeroDirectly,
-  onBackToShowcase,
   onOpenPatchNotes,
 }) {
   const { useState, useEffect, useRef } = React;

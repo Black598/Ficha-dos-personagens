@@ -21,27 +21,90 @@ export function useSessionEffects({
 }) {
   // Campanhas
   useEffect(() => {
-    const unsub = db
+    let directoryCampaigns = [
+      { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
+    ];
+    const discoveredCampaigns = new Map();
+
+    const publishCampaigns = () => {
+      const campaignsById = new Map(
+        directoryCampaigns.map((campaign) => [campaign.id, campaign])
+      );
+
+      for (const [id, campaign] of discoveredCampaigns) {
+        if (!campaignsById.has(id)) campaignsById.set(id, campaign);
+      }
+
+      setCampaigns([...campaignsById.values()]);
+    };
+
+    const unsubDirectory = db
       .collection('artifacts')
       .doc('global_directory')
       .collection('public')
       .doc('campaign_list')
-      .onSnapshot((doc) => {
-        if (doc.exists && doc.data().list) setCampaigns(doc.data().list);
-        else {
-          const init = [
-            { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
-          ];
-          db.collection('artifacts')
-            .doc('global_directory')
-            .collection('public')
-            .doc('campaign_list')
-            .set({ list: init }, { merge: true });
-          setCampaigns(init);
-        }
-      });
-    return () => unsub();
-  }, []);
+      .onSnapshot(
+        (doc) => {
+          if (doc.exists && Array.isArray(doc.data().list)) {
+            directoryCampaigns = doc.data().list;
+            publishCampaigns();
+          } else {
+            directoryCampaigns = [
+              { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
+            ];
+            publishCampaigns();
+            db.collection('artifacts')
+              .doc('global_directory')
+              .collection('public')
+              .doc('campaign_list')
+              .set({ list: directoryCampaigns }, { merge: true });
+          }
+        },
+        (error) =>
+          console.error('Erro ao carregar o índice de campanhas:', error)
+      );
+
+    const unsubDiscovered = db.collectionGroup('global').onSnapshot(
+      (snapshot) => {
+        discoveredCampaigns.clear();
+
+        snapshot.docs.forEach((doc) => {
+          const path = doc.ref.path.split('/');
+          if (
+            doc.id !== 'session' ||
+            path.length !== 6 ||
+            path[0] !== 'artifacts' ||
+            !path[1].startsWith('rpg-') ||
+            path[2] !== 'public' ||
+            path[3] !== 'data' ||
+            path[4] !== 'global'
+          ) {
+            return;
+          }
+
+          const data = doc.data();
+          const id = path[1];
+          discoveredCampaigns.set(id, {
+            id,
+            name:
+              data.campaignName ||
+              data.name ||
+              id.replace(/^rpg-/, '').replace(/-/g, ' ').toUpperCase(),
+            hasPassword: Boolean(data.roomPassword),
+          });
+        });
+
+        publishCampaigns();
+      },
+      (error) =>
+        console.error('Erro ao descobrir campanhas no Firestore:', error)
+    );
+
+    return () => {
+      unsubDirectory();
+      unsubDiscovered();
+    };
+  }, [db, DEFAULT_APP_ID, setCampaigns]);
 
   useEffect(() => {
     localStorage.setItem('selected_rpg', currentAppId);

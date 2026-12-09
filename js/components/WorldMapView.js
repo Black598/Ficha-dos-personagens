@@ -1,5 +1,5 @@
 import React from 'react';
-const { useState, useRef, useEffect } = React;
+const { useState, useRef } = React;
 import { parseImageUrl } from '../utils.js';
 
 export function WorldMapView({
@@ -7,7 +7,6 @@ export function WorldMapView({
   worldMapData,
   updateSessionState,
   onBack,
-  battlemaps = [],
   onOpenBattlemap,
 }) {
   // Estado da Câmera (Pan & Zoom)

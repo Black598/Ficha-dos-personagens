@@ -1,7 +1,7 @@
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 
-const { useState, useEffect } = React;
+const { useState } = React;
 
 export function TradingSystem({
   sheetData,
@@ -10,12 +10,8 @@ export function TradingSystem({
   onUpdateSheet,
   onBack,
   isMaster,
-  characterName,
   askGemini,
-  currentAppId,
-  allCharacters = [],
 }) {
-  const [selectedTab, setSelectedTab] = useState('buy'); // 'buy' or 'sell' (for players)
   const [newItem, setNewItem] = useState({
     name: '',
     price: 0,

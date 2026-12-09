@@ -10,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const subModBtn = document.getElementById('subMod');
 
   let isRolling = false;
-  const history = [];
 
   // Modifier controls
   addModBtn.addEventListener('click', () => {
@@ -245,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return texture;
   }
 
-  function getFacesData(geometry, sides) {
+  function getFacesData(geometry) {
     const nonIndexedGeo =
       geometry.isBufferGeometry && geometry.index
         ? geometry.toNonIndexed()
@@ -522,10 +521,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     diceLabel.textContent = labelText;
-    addToHistory(sides, finalRaw, modifier, finalResult, mode, rolls);
+    addToHistory(sides, finalRaw, modifier, finalResult, mode);
   }
 
-  function addToHistory(sides, raw, mod, total, mode, rolls) {
+  function addToHistory(sides, raw, mod, total, mode) {
     const item = document.createElement('div');
     item.className = 'history-item';
 

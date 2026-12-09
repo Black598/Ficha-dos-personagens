@@ -16,7 +16,7 @@ import { MasterVault } from './MasterVault.js';
 import { LootManager } from './LootManager.js';
 import { ModernNavDock } from './ModernNavDock.js';
 
-const { useState, useEffect } = React;
+const { useState } = React;
 
 const ALL_BLOCKS = [
   { id: 'pending-claims-section', label: '🔗 Solicitações de Vínculo' },
@@ -114,7 +114,6 @@ export function MasterView({
       MASTER_TUTORIAL_VERSION
   );
   const [showVault, setShowVault] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(null);
   const [oracleOpen, setOracleOpen] = useState(false);
   const [showChat, setShowChat] = useState(false);
   const [selectedChatPlayer, setSelectedChatPlayer] = useState(
@@ -126,12 +125,11 @@ export function MasterView({
   const [oracleLoading, setOracleLoading] = useState(false);
   const [secretMode, setSecretMode] = useState(false);
   const [localModifier, setLocalModifier] = useState(0);
-  const [localRollMode, setLocalRollMode] = useState('normal');
+  const [localRollMode] = useState('normal');
   const [localQuantity, setLocalQuantity] = useState(1);
   const [showCondModalFor, setShowCondModalFor] = useState(null);
   const [selectedChars, setSelectedChars] = useState([]);
   const [draggedIndex, setDraggedIndex] = useState(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [guiEditMode, setGuiEditMode] = useState(false);
 
   const handleDragStartBlock = (e, blockId) => {
@@ -1672,15 +1670,6 @@ export function MasterView({
     }
   };
 
-  const COMMON_EFFECTS = [
-    { name: 'Cego', color: '#000000', icon: '🕶️', turns: 2 },
-    { name: 'Envenenado', color: '#22c55e', icon: '🤢', turns: 3 },
-    { name: 'Queimando', color: '#f97316', icon: '🔥', turns: 3 },
-    { name: 'Invisível', color: '#38bdf8', icon: '👻', turns: 5 },
-    { name: 'Paralisado', color: '#fbbf24', icon: '⚡', turns: 1 },
-    { name: 'Caído', color: '#64748b', icon: '🛡️', turns: 1 },
-  ];
-
   return (
     <div className={'min-h-screen bg-slate-950 text-slate-100 animate-fade-in'}>
       {[
@@ -2795,6 +2784,54 @@ export function MasterView({
                           (c) => c.id === currentAppId
                         );
                         const isPublic = currentCamp?.isPublic !== false;
+                        const updateCampaignVisibility = async (visible) => {
+                          try {
+                            const snap = await firebase
+                              .firestore()
+                              .collection('artifacts')
+                              .doc('global_directory')
+                              .collection('public')
+                              .doc('campaign_list')
+                              .get();
+                            const list = snap.exists
+                              ? snap.data().list || []
+                              : [];
+                            const updatedList = list.some(
+                              (campaign) => campaign.id === currentAppId
+                            )
+                              ? list.map((campaign) =>
+                                  campaign.id === currentAppId
+                                    ? { ...campaign, isPublic: visible }
+                                    : campaign
+                                )
+                              : [
+                                  ...list,
+                                  {
+                                    ...currentCamp,
+                                    id: currentAppId,
+                                    name: currentCamp?.name || currentAppId,
+                                    isPublic: visible,
+                                  },
+                                ];
+
+                            await firebase
+                              .firestore()
+                              .collection('artifacts')
+                              .doc('global_directory')
+                              .collection('public')
+                              .doc('campaign_list')
+                              .set({ list: updatedList }, { merge: true });
+
+                            alert(
+                              visible
+                                ? 'Campanha definida como PÚBLICA (visível para todos na Landing)!'
+                                : 'Campanha definida como PRIVADA / OCULTA (não aparece na Landing para visitantes)!'
+                            );
+                          } catch (err) {
+                            console.error(err);
+                            alert('Erro ao alterar visibilidade.');
+                          }
+                        };
 
                         return (
                           <div
@@ -2844,39 +2881,9 @@ export function MasterView({
                               <div className={'flex gap-2'}>
                                 {[
                                   <button
-                                    onClick={async () => {
-                                      try {
-                                        const snap = await firebase
-                                          .firestore()
-                                          .collection('artifacts')
-                                          .doc('global_directory')
-                                          .collection('public')
-                                          .doc('campaign_list')
-                                          .get();
-                                        if (snap.exists) {
-                                          const list = (
-                                            snap.data().list || []
-                                          ).map((c) =>
-                                            c.id === currentAppId
-                                              ? { ...c, isPublic: true }
-                                              : c
-                                          );
-                                          await firebase
-                                            .firestore()
-                                            .collection('artifacts')
-                                            .doc('global_directory')
-                                            .collection('public')
-                                            .doc('campaign_list')
-                                            .set({ list }, { merge: true });
-                                        }
-                                        alert(
-                                          'Campanha definida como PÚBLICA (visível para todos na Landing)!'
-                                        );
-                                      } catch (err) {
-                                        console.error(err);
-                                        alert('Erro ao alterar visibilidade.');
-                                      }
-                                    }}
+                                    onClick={() =>
+                                      updateCampaignVisibility(true)
+                                    }
                                     className={`flex-1 py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5 ${
                                       isPublic
                                         ? 'bg-emerald-600 text-white border-emerald-500 shadow-md'
@@ -2887,39 +2894,9 @@ export function MasterView({
                                   </button>,
 
                                   <button
-                                    onClick={async () => {
-                                      try {
-                                        const snap = await firebase
-                                          .firestore()
-                                          .collection('artifacts')
-                                          .doc('global_directory')
-                                          .collection('public')
-                                          .doc('campaign_list')
-                                          .get();
-                                        if (snap.exists) {
-                                          const list = (
-                                            snap.data().list || []
-                                          ).map((c) =>
-                                            c.id === currentAppId
-                                              ? { ...c, isPublic: false }
-                                              : c
-                                          );
-                                          await firebase
-                                            .firestore()
-                                            .collection('artifacts')
-                                            .doc('global_directory')
-                                            .collection('public')
-                                            .doc('campaign_list')
-                                            .set({ list }, { merge: true });
-                                        }
-                                        alert(
-                                          'Campanha definida como PRIVADA / OCULTA (não aparece na Landing para visitantes)!'
-                                        );
-                                      } catch (err) {
-                                        console.error(err);
-                                        alert('Erro ao alterar visibilidade.');
-                                      }
-                                    }}
+                                    onClick={() =>
+                                      updateCampaignVisibility(false)
+                                    }
                                     className={`flex-1 py-2.5 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border flex items-center justify-center gap-1.5 ${
                                       !isPublic
                                         ? 'bg-purple-600 text-white border-purple-500 shadow-md'

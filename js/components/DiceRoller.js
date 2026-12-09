@@ -4,7 +4,6 @@ export function DiceRoller({
   rollDice,
   recentRolls,
   characterName,
-  view,
   isRollingModalOpen,
   setRollingModalOpen,
   tabletopMode = false,
@@ -211,7 +210,7 @@ export function DiceRoller({
       return texture;
     }
 
-    function getFacesData(geometry, sides) {
+    function getFacesData(geometry) {
       const nonIndexedGeo =
         geometry.isBufferGeometry && geometry.index
           ? geometry.toNonIndexed()
@@ -487,7 +486,7 @@ export function DiceRoller({
         const dieMesh = new THREE.Mesh(dieGeometry, material.clone());
         dieGroup.add(dieMesh);
 
-        const dieFacesData = getFacesData(dieGeometry, sides).filter(
+        const dieFacesData = getFacesData(dieGeometry).filter(
           (f) => sides !== 2 || Math.abs(f.normal.y) > 0.9
         );
 

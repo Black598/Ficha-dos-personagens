@@ -5,15 +5,9 @@ import { AudioManager } from '../AudioManager.js';
 
 const { useState, useEffect } = React;
 
-export function LootChest({
-  loot,
-  characterName,
-  onClose,
-  onClaimItem,
-  onClaimGold,
-}) {
+export function LootChest({ loot, onClose, onClaimItem, onClaimGold }) {
   const [step, setStep] = useState('closed'); // 'closed', 'opening', 'revealed'
-  const [revealedItems, setRevealedItems] = useState([]);
+  const [, setRevealedItems] = useState([]);
   const [goldToClaim, setGoldToClaim] = useState(loot.gold);
 
   useEffect(() => {

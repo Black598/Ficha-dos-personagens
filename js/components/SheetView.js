@@ -2,10 +2,8 @@ import firebase from 'firebase/compat/app';
 import 'firebase/compat/auth';
 import 'firebase/compat/firestore';
 import React from 'react';
-import { DiceRoller } from './DiceRoller.js';
 import { AudioManager } from '../AudioManager.js';
 import { CharacterSetupModal } from './CharacterSetupModal.js';
-import { TalentTooltip } from './TalentTooltip.js';
 import {
   PlayerTutorialPopup,
   PLAYER_TUTORIAL_VERSION,
@@ -48,7 +46,6 @@ export function SheetView({
   onToggleTree,
   onUpdateSheet: updateSheetData,
   rollDice,
-  iconMap,
   updateSheetField,
   turnState,
   updateInitiative,
@@ -58,7 +55,6 @@ export function SheetView({
   handleDescansoLongo,
   setEditableSheetData,
   triggerExternalRoll: rawTriggerExternalRoll,
-  recentRolls,
   setIsBargainOpen,
   sendChatMessage,
   chatMessages,
@@ -182,13 +178,12 @@ export function SheetView({
       localStorage.getItem('has_seen_player_tutorial') !==
       PLAYER_TUTORIAL_VERSION
   );
-  const [useVisualInventory, setUseVisualInventory] = useState(true);
+  const [useVisualInventory] = useState(true);
   const [showSoundboard, setShowSoundboard] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
   const [isDeathScreenOpen, setDeathScreenOpen] = useState(false);
-  const [deathRollModifier, setDeathRollModifier] = useState(0);
+  const [deathRollModifier] = useState(0);
 
   // --- CÁLCULO DE BÔNUS GLOBAIS (Inventário + Características) ---
   const getGlobalBonuses = () => {
@@ -590,68 +585,6 @@ export function SheetView({
         attributes: { ...prev.attributes, [attr]: newValue },
       };
     });
-  };
-
-  const handleProficiencyChange = (newValStr) => {
-    const newVal = parseInt(newValStr);
-    if (isNaN(newVal)) return;
-
-    const currentNivel = parseInt(charData.info?.['Nivel']) || 1;
-    const fallbackProf = Math.floor((currentNivel - 1) / 4) + 2;
-    const oldVal = parseInt(charData.info?.['Proficiência']) || fallbackProf;
-
-    const profDiff = newVal - oldVal;
-    if (profDiff === 0) return;
-
-    const newPericias = JSON.parse(JSON.stringify(charData.pericias || {}));
-    Object.keys(newPericias).forEach((nomePericia) => {
-      const isNewFormat =
-        typeof newPericias[nomePericia] === 'object' &&
-        newPericias[nomePericia] !== null;
-      const prof = isNewFormat ? newPericias[nomePericia].prof : false;
-      if (prof) {
-        let val =
-          parseInt(
-            isNewFormat
-              ? newPericias[nomePericia].val
-              : newPericias[nomePericia]
-          ) || 0;
-        val += profDiff;
-        const finalStr = val >= 0 ? `+${val}` : `${val}`;
-        if (isNewFormat) {
-          newPericias[nomePericia].val = finalStr;
-        } else {
-          newPericias[nomePericia] = finalStr;
-        }
-      }
-    });
-
-    const newAtaques = JSON.parse(JSON.stringify(charData.ataques || []));
-    newAtaques.forEach((atk) => {
-      let b = parseInt(atk.bonus?.replace('+', '')) || 0;
-      b += profDiff;
-      atk.bonus = b >= 0 ? `+${b}` : `${b}`;
-    });
-
-    const newStatsMagia = JSON.parse(JSON.stringify(charData.statsMagia || {}));
-    let bAtk =
-      parseInt(newStatsMagia['Bônus de Ataque']?.replace('+', '')) || 0;
-    bAtk += profDiff;
-    newStatsMagia['Bônus de Ataque'] = bAtk >= 0 ? `+${bAtk}` : `${bAtk}`;
-
-    let salv = parseInt(newStatsMagia['Salvaguarda']) || 8;
-    salv += profDiff;
-    newStatsMagia['Salvaguarda'] = salv.toString();
-
-    const newData = {
-      ...charData,
-      info: { ...charData.info, Proficiência: newVal.toString() },
-      pericias: newPericias,
-      ataques: newAtaques,
-      statsMagia: newStatsMagia,
-    };
-
-    updateSheetData(newData);
   };
 
   const handleLevelUpConfirm = () => {

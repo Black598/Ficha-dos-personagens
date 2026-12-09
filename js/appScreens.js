@@ -20,7 +20,6 @@ import { AudioManager } from './AudioManager.js';
 export function renderAppScreens(app) {
   const {
     routerTarget,
-    view,
     user,
     isAuthModalOpen,
     setIsAuthModalOpen,

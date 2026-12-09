@@ -9,15 +9,9 @@ import {
   DEFAULT_APP_ID,
   iconMap,
 } from './data.js';
-import {
-  getCharacterByName,
-  createCharacterInDrive,
-  levelToRoman,
-} from './utils.js';
-import { LoadingScreen } from './components/LoadingScreen.js';
 import { AudioManager } from './AudioManager.js';
 import { BARGAIN_EFFECTS } from './data/bargainEffects.js';
-import { getRandomLoot, LOOT_RARITY } from './data/LootTables.js';
+import { getRandomLoot } from './data/LootTables.js';
 import { getRouterTarget } from './router.js';
 import { useUserProfile } from './userProfile.js';
 import { useCharacterLoader } from './characterLoader.js';
@@ -29,9 +23,8 @@ import { createCharacterActions } from './characterActions.js';
 import { createCampaignHandlers } from './campaignHandlers.js';
 import { useRemainingEffects } from './remainingEffects.js';
 
-const app = !firebase.apps.length
-  ? firebase.initializeApp(firebaseConfig)
-  : firebase.app();
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+else firebase.app();
 const auth = firebase.auth();
 const db = firebase.firestore();
 
@@ -126,9 +119,6 @@ export function App() {
   const [showHandout, setShowHandout] = useState(true);
   const [chatMessages, setChatMessages] = useState([]);
   const [hasNewMessage, setHasNewMessage] = useState(false);
-  const [lastNotifiedNoteId, setLastNotifiedNoteId] = useState(() =>
-    localStorage.getItem(`last_note_${currentAppId}`)
-  );
   const [showLetter, setShowLetter] = useState(false);
   const [isMasterAuthenticated, setIsMasterAuthenticated] = useState(false);
   const [authenticatedCharacters, setAuthenticatedCharacters] = useState([]);

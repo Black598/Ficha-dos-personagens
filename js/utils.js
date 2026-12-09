@@ -1,6 +1,3 @@
-import React from 'react';
-const DEBUG = true;
-
 // Helper para parse seguro de JSON (evita quebra por double-stringification ou dados corrompidos)
 export const safeParseJSON = (str, fallback = []) => {
   if (!str) return fallback;
@@ -130,15 +127,6 @@ export function parseCSV(csvText) {
   };
 
   const rows = csvText.split(/\r?\n/).map(splitRow);
-
-  const getVerticalList = (startRow, col, count) => {
-    const list = [];
-    for (let i = 0; i < count; i++) {
-      const val = rows[startRow + i]?.[col];
-      if (val && val.trim() && val !== '-') list.push(val.trim());
-    }
-    return list;
-  };
 
   // --- CONFIGURAÇÃO DE MAGIAS E DESCRIÇÕES (BUSCA DINÂMICA INTELIGENTE) ---
   const listaNiveisInfo = [
@@ -622,7 +610,7 @@ export async function loadPlayerList() {
     // Log dos cabeçalhos reais que o Google enviou
     const headers = lines[0].split(',').map((h) => h.trim());
 
-    const data = lines.slice(1).map((line, lineIdx) => {
+    const data = lines.slice(1).map((line) => {
       const values = line.split(',');
       const rowObject = {};
       headers.forEach((header, i) => {
@@ -665,7 +653,7 @@ export async function updateSheetViaScript(scriptUrl, spreadsheetId, data) {
       data: data,
     };
 
-    const response = await fetch(scriptUrl, {
+    await fetch(scriptUrl, {
       method: 'POST',
       mode: 'no-cors', // Necessário para Scripts do Google
       headers: { 'Content-Type': 'application/json' },

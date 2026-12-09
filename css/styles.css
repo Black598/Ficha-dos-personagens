@@ -1346,6 +1346,19 @@ textarea {
   gap: clamp(1rem, 2vw, 1.5rem) !important;
 }
 
+@media (min-width: 769px) {
+  .vtt-modal-overlay.ccw-modal-overlay .ccw-step-cols.ccw-background-step {
+    display: grid !important;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.8fr) minmax(0, 1fr) !important;
+  }
+
+  .vtt-modal-overlay.ccw-modal-overlay
+    .ccw-step-cols.ccw-background-step
+    > .ccw-col-third {
+    width: auto !important;
+  }
+}
+
 .vtt-modal-overlay.ccw-modal-overlay .ccw-col-half,
 .vtt-modal-overlay.ccw-modal-overlay .ccw-col-third,
 .vtt-modal-overlay.ccw-modal-overlay .ccw-col-twothirds {

@@ -6,9 +6,7 @@ const { useState, useEffect, useRef } = React;
 export function PlayerSoundboard({
   characterSheetData,
   onUpdateSheet,
-  sessionState,
   updateSessionState,
-  isMaster,
   characterName,
 }) {
   const [isAdding, setIsAdding] = useState(false);

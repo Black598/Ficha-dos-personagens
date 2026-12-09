@@ -11,8 +11,10 @@
     }
   },
   "extends": ["eslint:recommended", "prettier"],
+  "plugins": ["react"],
   "rules": {
     "no-unused-vars": "warn",
+    "react/jsx-uses-vars": "error",
     "no-console": "off",
     "no-undef": "off"
   }

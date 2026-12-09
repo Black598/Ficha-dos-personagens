@@ -116,12 +116,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
   },
 ];
 
-export function ItemWarehouse({
-  campaignId,
-  allCharacters = [],
-  onBack,
-  saveCharacter,
-}) {
+export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
   const [items, setItems] = useState(DEFAULT_WAREHOUSE_ITEMS);
   const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchTerm, setSearchTerm] = useState('');

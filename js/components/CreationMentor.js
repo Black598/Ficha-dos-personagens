@@ -25,7 +25,6 @@ export function CreationMentor({
   const [isRolling, setIsRolling] = useState(false);
   const [rolledStats, setRolledStats] = useState([]);
   const [allowOneMoreRoll, setAllowOneMoreRoll] = useState(false);
-  const [statsDistribution, setStatsDistribution] = useState({});
   const chatEndRef = useRef(null);
 
   // Auto-scroll para o fim do chat

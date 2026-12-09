@@ -1,6 +1,6 @@
 import React from 'react';
 // js/components/OnboardingModal.js
-const { useState, useEffect } = React;
+const { useState } = React;
 
 export function OnboardingModal({ isOpen, onClose }) {
   const [currentStep, setCurrentStep] = useState(0);

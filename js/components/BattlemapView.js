@@ -42,7 +42,6 @@ export function BattlemapView({
   const [drawMode, setDrawMode] = useState(null);
   const [currentDraw, setCurrentDraw] = useState(null);
   const [drawColor, setDrawColor] = useState('#f59e0b');
-  const [pings, setPings] = useState([]);
   const [selectedTokenId, setSelectedTokenId] = useState(null);
   const [hoveredTokenId, setHoveredTokenId] = useState(null);
 
@@ -550,7 +549,6 @@ export function BattlemapView({
 
   const handleAddMonster = () => {
     const monsterName = prompt('Nome do Monstro/NPC:');
-    const gs = activeMap.gridSize || 50;
     if (monsterName) {
       const m = allAvailableNPCs.find((mon) =>
         mon.name.toLowerCase().includes(monsterName.toLowerCase())
@@ -1822,14 +1820,6 @@ export function BattlemapView({
                     const gs = activeMap.gridSize || 50;
 
                     const isSelected = selectedTokenId === t.id;
-                    const canEdit =
-                      mode === 'master' ||
-                      t.name === characterName ||
-                      t.createdBy === characterName;
-                    const isVisible =
-                      mode === 'master' ||
-                      t.type === 'player' ||
-                      t.createdBy === characterName;
 
                     return (
                       <div

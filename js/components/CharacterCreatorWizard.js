@@ -271,10 +271,6 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     flaws: [],
   });
   const [isTranslatingBg, setIsTranslatingBg] = useState(false);
-  const [translatedClassFeatures, setTranslatedClassFeatures] = useState({});
-  const [isTranslatingClassFeatures, setIsTranslatingClassFeatures] =
-    useState(false);
-
   const SUBCLASSES_DETAILS_PT = {
     berserker: [
       {
@@ -1028,6 +1024,8 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
 
   const renderInteractiveEquipmentItem = (eq, uniqueKey) => {
     const currentChoice = charData.selectedEquips?.[uniqueKey] || '';
+    const equipmentName = eq.replace(/\s*\{E\}/g, '').trim();
+    const equipmentStatus = eq.includes('{E}') ? ' (Equipado)' : '';
 
     const handleSelectEquip = (key, val) => {
       setCharData((prev) => ({
@@ -1052,7 +1050,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'⚔️ ' + eq}
+            {'⚔️ ' + equipmentName + equipmentStatus}
           </span>
           <select
             value={currentChoice}
@@ -1087,7 +1085,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'⚔️ ' + eq}
+            {'⚔️ ' + equipmentName + equipmentStatus}
           </span>
           <select
             value={currentChoice}
@@ -1122,7 +1120,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'🪕 ' + eq}
+            {'🪕 ' + equipmentName + equipmentStatus}
           </span>
           <select
             value={currentChoice}
@@ -1157,7 +1155,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'🔨 ' + eq}
+            {'🔨 ' + equipmentName + equipmentStatus}
           </span>
           <select
             value={currentChoice}
@@ -1185,7 +1183,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         className={'flex items-start gap-1.5 py-0.5 text-slate-300'}
       >
         <span className={'text-amber-500 mt-1 select-none'}>{'•'}</span>
-        <span>{eq}</span>
+        <span>{equipmentName + equipmentStatus}</span>
       </li>
     );
   };
@@ -1343,18 +1341,20 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     const goldWalletString = `Algibeira contendo ${finalPO} PO`;
     if (charData.className && charData.equipmentChoice === 'pack') {
       const standardItems = getClassEquipment(charData.className);
-      equipList = [...standardItems, goldWalletString].join(', ');
+      equipList = [
+        ...standardItems.map((item) => {
+          const equipmentName = item.replace(/\s*\{E\}/g, '').trim();
+          return item.includes('{E}')
+            ? `${equipmentName} (Equipado)`
+            : equipmentName;
+        }),
+        goldWalletString,
+      ].join(', ');
     } else {
       equipList = goldWalletString;
     }
 
     // Magias
-    const spellsList = (charData.spells || []).map((sp) => ({
-      name: sp.name || sp.id,
-      level: sp.level === 'cantrip' ? 0 : parseInt(sp.level) || 0,
-      prepared: true,
-    }));
-
     const spellSlots = {
       level_1: { max: 0, used: 0 },
       level_2: { max: 0, used: 0 },
@@ -3236,7 +3236,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                               value={
                                 Object.entries(
                                   charData.abilityBonuses || {}
-                                ).find(([k, v]) => v === 2)?.[0] || ''
+                                ).find(([, v]) => v === 2)?.[0] || ''
                               }
                               onChange={(e) => {
                                 AudioManager.play('click');
@@ -3289,7 +3289,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                               value={
                                 Object.entries(
                                   charData.abilityBonuses || {}
-                                ).find(([k, v]) => v === 1)?.[0] || ''
+                                ).find(([, v]) => v === 1)?.[0] || ''
                               }
                               onChange={(e) => {
                                 AudioManager.play('click');
@@ -3496,7 +3496,11 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             <h3 className={'text-xl font-black text-amber-500 mb-4'}>
               {'4. Antecedente, Perícias & Personalidade'}
             </h3>
-            <div className={'ccw-step-cols flex gap-6 h-[520px]'}>
+            <div
+              className={
+                'ccw-step-cols ccw-background-step flex gap-6 h-[520px]'
+              }
+            >
               <div
                 className={
                   'ccw-col-third w-[28%] flex flex-col border-r border-slate-700 pr-4'

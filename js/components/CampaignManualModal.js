@@ -1,5 +1,5 @@
 import React from 'react';
-const { useState, useEffect } = React;
+const { useState } = React;
 
 const OFFICIAL_RULES = [
   [
