@@ -150,7 +150,20 @@ const keywordIcons = [
 ];
 
 export function getItemImage(itemName) {
-  const normalized = normalizeItemName(itemName);
+  const itemIcon =
+    itemName && typeof itemName === 'object' ? itemName.iconUrl : null;
+  const legacyIcon =
+    itemName && typeof itemName === 'object' ? itemName.icon : null;
+  const iconUrl = itemIcon || legacyIcon;
+  if (
+    typeof iconUrl === 'string' &&
+    (iconUrl.startsWith('https://') || iconUrl.startsWith('/icons/'))
+  ) {
+    return iconUrl;
+  }
+  const itemNameValue =
+    itemName && typeof itemName === 'object' ? itemName.name : itemName;
+  const normalized = normalizeItemName(itemNameValue);
   if (!normalized) return FALLBACK_ICON;
   if (exactNames[normalized]) return `/icons/${exactNames[normalized]}.webp`;
 

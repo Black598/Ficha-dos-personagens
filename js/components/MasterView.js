@@ -15,6 +15,7 @@ import {
 import { MasterVault } from './MasterVault.js';
 import { LootManager } from './LootManager.js';
 import { ModernNavDock } from './ModernNavDock.js';
+import { ImageUrlDialog } from './ImageUrlDialog.js';
 
 const { useState } = React;
 
@@ -131,6 +132,7 @@ export function MasterView({
   const [selectedChars, setSelectedChars] = useState([]);
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [guiEditMode, setGuiEditMode] = useState(false);
+  const [characterImageDialog, setCharacterImageDialog] = useState(null);
 
   const handleDragStartBlock = (e, blockId) => {
     e.dataTransfer.setData('text/plain', blockId);
@@ -626,17 +628,11 @@ export function MasterView({
                                   <div
                                     key={'avatar-container'}
                                     onClick={() => {
-                                      const url = prompt(
-                                        `URL da Imagem/Avatar para ${char.name}:`,
-                                        char.imageUrl || ''
-                                      );
-                                      if (url !== null) {
-                                        const finalUrl = parseImageUrl(url);
-                                        saveCharacter(char.name, {
-                                          ...char,
-                                          imageUrl: finalUrl,
-                                        });
-                                      }
+                                      setCharacterImageDialog({
+                                        name: char.name,
+                                        imageUrl: char.imageUrl || '',
+                                        character: char,
+                                      });
                                     }}
                                     className={
                                       'w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden cursor-pointer hover:border-purple-500 transition-all shrink-0 group/avatar relative shadow-lg'
@@ -1673,6 +1669,22 @@ export function MasterView({
   return (
     <div className={'min-h-screen bg-slate-950 text-slate-100 animate-fade-in'}>
       {[
+        characterImageDialog && (
+          <ImageUrlDialog
+            key={'character-image-dialog'}
+            open={true}
+            title={`Alterar imagem de ${characterImageDialog.name}`}
+            currentUrl={characterImageDialog.imageUrl}
+            onClose={() => setCharacterImageDialog(null)}
+            onSave={(url) => {
+              saveCharacter(characterImageDialog.name, {
+                ...characterImageDialog.character,
+                imageUrl: url,
+              });
+              setCharacterImageDialog(null);
+            }}
+          />
+        ),
         <ModernNavDock
           key={'master-nav-dock'}
           isMaster={true}
@@ -2659,18 +2671,53 @@ export function MasterView({
                                       >
                                         {'URL da Imagem / Banner da Campanha'}
                                       </label>,
+                                      initialCampImage ? (
+                                        <div className={'mb-2'}>
+                                          <img
+                                            src={parseImageUrl(initialCampImage)}
+                                            alt={'Imagem atual da campanha'}
+                                            className={'w-12 h-12 rounded-lg object-cover border border-slate-700'}
+                                          />
+                                        </div>
+                                      ) : null,
                                       <div className={'flex gap-2'}>
                                         {[
                                           <input
                                             id={'campaign-image-input-field'}
                                             type={'text'}
-                                            defaultValue={initialCampImage}
+                                            defaultValue={''}
                                             placeholder={
-                                              'https://exemplo.com/imagem-da-campanha.jpg ou Discord/Imgur...'
+                                              'Cole o link da nova imagem ou envie um arquivo'
                                             }
+                                            autoComplete={'off'}
+                                            name={'new-campaign-image-url'}
+                                            onCopy={(event) => event.preventDefault()}
+                                            onCut={(event) => event.preventDefault()}
                                             className={
                                               'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50'
                                             }
+                                          />,
+                                          <input
+                                            type={'file'}
+                                            accept={'image/*'}
+                                            autoComplete={'off'}
+                                            onChange={(event) => {
+                                              const file = event.target.files?.[0];
+                                              if (!file) return;
+                                              const reader = new FileReader();
+                                              reader.onload = () => {
+                                                const imgInput =
+                                                  document.getElementById(
+                                                    'campaign-image-input-field'
+                                                  );
+                                                if (imgInput)
+                                                  imgInput.value = String(
+                                                    reader.result || ''
+                                                  );
+                                              };
+                                              reader.readAsDataURL(file);
+                                            }}
+                                            className={'max-w-32 text-[10px] text-slate-400 file:mr-2 file:border-0 file:rounded-lg file:bg-slate-800 file:px-2 file:py-2 file:text-slate-200'}
                                           />,
                                           <button
                                             onClick={async () => {
@@ -2691,7 +2738,7 @@ export function MasterView({
                                               ).trim();
                                               const newImgUrl = rawUrl
                                                 ? parseImageUrl(rawUrl)
-                                                : '';
+                                                : initialCampImage;
 
                                               await updateSessionState({
                                                 campaignName: newName,

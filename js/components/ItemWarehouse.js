@@ -6,6 +6,7 @@ import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 import { parseImageUrl } from '../utils.js';
 import { getItemImage } from '../itemIcons.js';
+import { generateItemIcon, withItemIconUrl } from '../itemIconGenerator.js';
 
 const { useState, useEffect } = React;
 
@@ -25,6 +26,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'pocao',
     rarity: 'comum',
     icon: getItemImage('Poção de Cura'),
+    iconUrl: getItemImage('Poção de Cura'),
     imageUrl:
       'https://images.unsplash.com/photo-1514733670139-4d87a1941d55?w=150',
     description:
@@ -38,6 +40,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'pocao',
     rarity: 'incomum',
     icon: getItemImage('Poção de Cura Maior'),
+    iconUrl: getItemImage('Poção de Cura Maior'),
     imageUrl: 'https://images.unsplash.com/photo-1546554137-f86b9593a222?w=150',
     description: 'Restaura 4d4 + 4 Pontos de Vida ao ser bebida.',
     value: '150 PO',
@@ -49,6 +52,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'arma',
     rarity: 'raro',
     icon: getItemImage('Espada Longa Flamejante'),
+    iconUrl: getItemImage('Espada Longa Flamejante'),
     imageUrl:
       'https://images.unsplash.com/photo-1589241062272-c0a000072dfa?w=150',
     description:
@@ -62,6 +66,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'acessorio',
     rarity: 'incomum',
     icon: getItemImage('Botas Élficas'),
+    iconUrl: getItemImage('Botas Élficas'),
     imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=150',
     description:
       'Seus passos não fazem som algum. Você tem vantagem em testes de Destreza (Furtividade) que dependam de silêncio.',
@@ -74,6 +79,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'acessorio',
     rarity: 'raro',
     icon: getItemImage('Anel de Proteção'),
+    iconUrl: getItemImage('Anel de Proteção'),
     imageUrl: '',
     description:
       'Concede +1 de bônus na Classe de Armadura (CA) e em todas as jogadas de proteção (Saving Throws).',
@@ -86,6 +92,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'pergaminho',
     rarity: 'incomum',
     icon: getItemImage('Pergaminho de Bola de Fogo'),
+    iconUrl: getItemImage('Pergaminho de Bola de Fogo'),
     imageUrl: '',
     description:
       'Permite conjurar a magia Bola de Fogo de 3º círculo (8d6 de dano de fogo em raio de 6m, CD 15).',
@@ -98,6 +105,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'armadura',
     rarity: 'incomum',
     icon: getItemImage('Escudo Sentinela'),
+    iconUrl: getItemImage('Escudo Sentinela'),
     imageUrl: '',
     description:
       'Concede vantagem em testes de Iniciativa e em testes de Sabedoria (Percepção).',
@@ -110,6 +118,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     type: 'ouro',
     rarity: 'comum',
     icon: getItemImage('Ouro'),
+    iconUrl: getItemImage('Ouro'),
     imageUrl: '',
     description: 'Uma bolsa de couro contendo 100 moedas de ouro cunhadas.',
     value: '100 PO',
@@ -214,12 +223,20 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
       return;
     }
 
+    const iconUrl =
+      editingItem?.iconUrl ||
+      (await generateItemIcon({
+        itemName: formName.trim(),
+        description: formDesc.trim(),
+        category: formType,
+      }));
     const newItemData = {
       id: editingItem ? editingItem.id : 'item-' + Date.now(),
       name: formName.trim(),
       type: formType,
       rarity: formRarity,
-      icon: getItemImage(formName.trim()),
+      icon: getItemImage({ name: formName.trim(), iconUrl }),
+      iconUrl,
       imageUrl: formImageUrl.trim() ? parseImageUrl(formImageUrl.trim()) : '',
       description: formDesc.trim(),
       value: formValue.trim(),
@@ -249,7 +266,10 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
 
   // Função de enviar item para inventário de um jogador ou todos
   const handleSendItemToHero = async (item, targetName) => {
-    const itemTag = item.name;
+    const itemTag = withItemIconUrl(
+      item.name,
+      item.iconUrl || getItemImage(item)
+    );
 
     const targets =
       targetName === 'all'
@@ -549,12 +569,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                                     >
                                       {[
                                         <img
-                                          src={
-                                            item.icon &&
-                                            item.icon.startsWith('/icons/')
-                                              ? item.icon
-                                              : getItemImage(item.name)
-                                          }
+                                          src={getItemImage(item)}
                                           alt={item.name}
                                           className={
                                             'w-9 h-9 object-contain group-hover/img:scale-110 transition-transform'
@@ -838,7 +853,10 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                                     />
                                   ) : (
                                     <img
-                                      src={getItemImage(formName)}
+                                      src={getItemImage({
+                                        name: formName,
+                                        iconUrl: editingItem?.iconUrl,
+                                      })}
                                       alt={formName || 'Item'}
                                       className={'w-8 h-8 object-contain'}
                                       onError={(event) => {

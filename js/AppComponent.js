@@ -12,6 +12,8 @@ import {
 import { AudioManager } from './AudioManager.js';
 import { BARGAIN_EFFECTS } from './data/bargainEffects.js';
 import { getRandomLoot } from './data/LootTables.js';
+import { getItemImage } from './itemIcons.js';
+import { withItemIconUrl } from './itemIconGenerator.js';
 import { getRouterTarget } from './router.js';
 import { useUserProfile } from './userProfile.js';
 import { useCharacterLoader } from './characterLoader.js';
@@ -515,7 +517,11 @@ export function App() {
   const clearLoot = () => updateSessionState({ activeLoot: null });
   const claimLootItem = async (item) => {
     const cur = characterSheetData.outros?.Equipamento || '';
-    const next = cur ? `${cur}, ${item.name}` : item.name;
+    const itemEntry = withItemIconUrl(
+      item.name,
+      item.iconUrl || getItemImage(item)
+    );
+    const next = cur ? `${cur}, ${itemEntry}` : itemEntry;
     const sheet = {
       ...characterSheetData,
       outros: { ...characterSheetData.outros, Equipamento: next },

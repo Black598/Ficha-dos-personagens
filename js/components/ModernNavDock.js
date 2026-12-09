@@ -1,4 +1,5 @@
 import React from 'react';
+import { ImageUrlDialog } from './ImageUrlDialog.js';
 // js/components/ModernNavDock.js
 const { useState, useEffect, useRef } = React;
 
@@ -41,6 +42,7 @@ export function ModernNavDock({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -97,9 +99,10 @@ export function ModernNavDock({
   }
 
   return (
-    <header
+    <>
+      <header
       className={`fixed top-2 md:top-3 left-1/2 -translate-x-1/2 z-[400] w-[98%] max-w-6xl transition-all duration-300 pointer-events-none`}
-    >
+      >
       {[
         <div
           className={`w-full bg-slate-900/90 hover:bg-slate-900/98 backdrop-blur-2xl border border-white/10 rounded-2xl md:rounded-[2rem] p-2 md:px-4 md:py-2.5 shadow-[0_15px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2 md:gap-3 pointer-events-auto transition-all ${
@@ -134,15 +137,7 @@ export function ModernNavDock({
                     ) : (
                       <div
                         onClick={() => {
-                          if (onUpdateImage) {
-                            const url = prompt(
-                              'Cole o link da nova imagem do personagem (URL da Web ou Google Drive):',
-                              characterImageUrl || ''
-                            );
-                            if (url !== null && url.trim()) {
-                              onUpdateImage(url.trim());
-                            }
-                          }
+                          if (onUpdateImage) setIsImageDialogOpen(true);
                         }}
                         className={`w-8 h-8 md:w-9 md:h-9 rounded-xl overflow-hidden border border-amber-500/40 shadow-inner flex items-center justify-center bg-slate-800 relative group/avatar ${onUpdateImage ? 'cursor-pointer hover:border-amber-400' : ''}`}
                         title={
@@ -858,6 +853,17 @@ export function ModernNavDock({
           ]}
         </div>,
       ]}
-    </header>
+      </header>
+      <ImageUrlDialog
+        open={isImageDialogOpen}
+        title={'Alterar imagem do personagem'}
+        currentUrl={characterImageUrl}
+        onClose={() => setIsImageDialogOpen(false)}
+        onSave={(url) => {
+          onUpdateImage(url);
+          setIsImageDialogOpen(false);
+        }}
+      />
+    </>
   );
 }

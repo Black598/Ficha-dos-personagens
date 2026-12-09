@@ -1,5 +1,6 @@
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
+import { ImageUrlDialog } from './ImageUrlDialog.js';
 
 const { useState, useRef, useEffect } = React;
 
@@ -23,6 +24,7 @@ export function BattlemapView({
 
   // Estado da Câmera (Pan & Zoom)
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const [isMapImageDialogOpen, setIsMapImageDialogOpen] = useState(false);
   const [isDraggingCanvas, setIsDraggingCanvas] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const containerRef = useRef(null);
@@ -494,21 +496,7 @@ export function BattlemapView({
   };
 
   const handleUpdateBackground = () => {
-    const url = prompt('Link da Imagem:', activeMap.imageUrl);
-    if (url !== null) {
-      const parsedUrl = parseImageUrl(url);
-      const newMap = {
-        ...activeMap,
-        id: activeMap.id || 'map_1',
-        imageUrl: parsedUrl,
-        name: 'Mapa Atual',
-      };
-      const newMaps = maps.filter((mapItem) => mapItem.id !== newMap.id);
-      newMaps.push(newMap);
-      updateSessionState({
-        battlemap: { ...battlemapData, activeMapId: newMap.id, maps: newMaps },
-      });
-    }
+    setIsMapImageDialogOpen(true);
   };
 
   const handleUpdateGrid = () => {
@@ -2790,28 +2778,70 @@ export function BattlemapView({
                                 {'🖼️ Imagem (URL):'}
                               </span>,
                               canEdit ? (
-                                <input
-                                  type={'text'}
-                                  placeholder={'Cole o link da imagem...'}
-                                  defaultValue={t.imageUrl || ''}
-                                  className={
-                                    'w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-[10px] text-white focus:border-blue-500 outline-none'
-                                  }
-                                  onBlur={(e) => {
-                                    const val = parseImageUrl(e.target.value);
-                                    const newTokens = tokens.map((tok) =>
-                                      tok.id === t.id
-                                        ? { ...tok, imageUrl: val }
-                                        : tok
-                                    );
-                                    updateSessionState({
-                                      battlemap: {
-                                        ...battlemapData,
-                                        tokens: newTokens,
-                                      },
-                                    });
-                                  }}
-                                />
+                                <>
+                                  {t.imageUrl && (
+                                    <img
+                                      src={parseImageUrl(t.imageUrl)}
+                                      alt={'Imagem atual do token'}
+                                      className={'w-10 h-10 rounded-lg object-cover border border-slate-700 mb-2'}
+                                    />
+                                  )}
+                                  <input
+                                    type={'text'}
+                                    placeholder={'Cole o link da nova imagem ou envie um arquivo'}
+                                    defaultValue={''}
+                                    autoComplete={'off'}
+                                    name={'new-token-image-url'}
+                                    onCopy={(event) => event.preventDefault()}
+                                    onCut={(event) => event.preventDefault()}
+                                    className={
+                                      'w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-[10px] text-white focus:border-blue-500 outline-none'
+                                    }
+                                    onBlur={(e) => {
+                                      if (!e.target.value.trim()) return;
+                                      const val = parseImageUrl(e.target.value);
+                                      const newTokens = tokens.map((tok) =>
+                                        tok.id === t.id
+                                          ? { ...tok, imageUrl: val }
+                                          : tok
+                                      );
+                                      updateSessionState({
+                                        battlemap: {
+                                          ...battlemapData,
+                                          tokens: newTokens,
+                                        },
+                                      });
+                                    }}
+                                  />
+                                  <input
+                                    type={'file'}
+                                    accept={'image/*'}
+                                    autoComplete={'off'}
+                                    onChange={(event) => {
+                                      const file = event.target.files?.[0];
+                                      if (!file) return;
+                                      const reader = new FileReader();
+                                      reader.onload = () => {
+                                        const val = parseImageUrl(
+                                          String(reader.result || '')
+                                        );
+                                        const newTokens = tokens.map((tok) =>
+                                          tok.id === t.id
+                                            ? { ...tok, imageUrl: val }
+                                            : tok
+                                        );
+                                        updateSessionState({
+                                          battlemap: {
+                                            ...battlemapData,
+                                            tokens: newTokens,
+                                          },
+                                        });
+                                      };
+                                      reader.readAsDataURL(file);
+                                    }}
+                                    className={'mt-2 w-full text-[9px] text-slate-400 file:mr-2 file:border-0 file:rounded-lg file:bg-slate-800 file:px-2 file:py-1.5 file:text-slate-200'}
+                                  />
+                                </>
                               ) : (
                                 <p
                                   className={
@@ -3670,6 +3700,32 @@ export function BattlemapView({
             ]}
           </div>
         ),
+
+        <ImageUrlDialog
+          key={'map-background-image-dialog'}
+          open={isMapImageDialogOpen}
+          title={'Alterar fundo do mapa'}
+          currentUrl={activeMap.imageUrl}
+          onClose={() => setIsMapImageDialogOpen(false)}
+          onSave={(url) => {
+            const newMap = {
+              ...activeMap,
+              id: activeMap.id || 'map_1',
+              imageUrl: url,
+              name: 'Mapa Atual',
+            };
+            const newMaps = maps.filter((mapItem) => mapItem.id !== newMap.id);
+            newMaps.push(newMap);
+            updateSessionState({
+              battlemap: {
+                ...battlemapData,
+                activeMapId: newMap.id,
+                maps: newMaps,
+              },
+            });
+            setIsMapImageDialogOpen(false);
+          }}
+        />,
 
         renderCreatureSelectorModal(),
       ]}

@@ -2,6 +2,7 @@ import React from 'react';
 // js/components/LootManager.js
 import { LOOT_RARITY } from '../data/LootTables.js';
 import { getItemImage } from '../itemIcons.js';
+import { generateItemIcon } from '../itemIconGenerator.js';
 
 const { useState } = React;
 
@@ -33,6 +34,11 @@ export function LootManager({
       const jsonStr = response.match(/\{.*\}/s)?.[0];
       if (jsonStr) {
         const aiItem = JSON.parse(jsonStr);
+        const iconUrl = await generateItemIcon({
+          itemName: aiItem.name,
+          description: aiItem.effect,
+          category: aiItem.type,
+        });
         const currentLoot = activeLoot || {
           gold: 0,
           items: [],
@@ -42,7 +48,10 @@ export function LootManager({
         updateSessionState({
           activeLoot: {
             ...currentLoot,
-            items: [...currentLoot.items, { ...aiItem, id: Date.now() }],
+            items: [
+              ...currentLoot.items,
+              { ...aiItem, iconUrl, id: Date.now() },
+            ],
           },
         });
       }
@@ -52,8 +61,13 @@ export function LootManager({
     setIsGeneratingAI(false);
   };
 
-  const addCustomItem = () => {
+  const addCustomItem = async () => {
     if (!customItem.name) return;
+    const iconUrl = await generateItemIcon({
+      itemName: customItem.name,
+      description: customItem.effect,
+      category: customItem.type,
+    });
     const currentLoot = activeLoot || {
       gold: 0,
       items: [],
@@ -63,7 +77,10 @@ export function LootManager({
     updateSessionState({
       activeLoot: {
         ...currentLoot,
-        items: [...currentLoot.items, { ...customItem, id: Date.now() }],
+        items: [
+          ...currentLoot.items,
+          { ...customItem, iconUrl, id: Date.now() },
+        ],
       },
     });
     setCustomItem({ name: '', rarity: 'COMMON', effect: '', type: 'Item' });
@@ -351,7 +368,7 @@ export function LootManager({
                           <div className={'flex items-center gap-3'}>
                             {[
                               <img
-                                src={item.icon || getItemImage(item.name)}
+                                src={getItemImage(item)}
                                 alt={item.name}
                                 className={'w-8 h-8 object-contain'}
                                 onError={(event) => {

@@ -2,6 +2,7 @@ import React from 'react';
 // js/components/VisualInventory.js
 import { AudioManager } from '../AudioManager.js';
 import { getItemImage } from '../itemIcons.js';
+import { generateItemIcon, withItemIconUrl } from '../itemIconGenerator.js';
 
 const { useState } = React;
 
@@ -81,8 +82,14 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     );
     if (icon === null) return;
 
-    let cleanName = currentName.replace(/\s*\[.*?\]\s*/g, ' ').trim();
-    const newName = icon.trim() ? `[${icon.trim()}] ${cleanName}` : cleanName;
+    const { displayName, iconUrl } = parseItem(currentName);
+    const newName = [
+      iconUrl ? `[iconUrl:${iconUrl}]` : '',
+      icon.trim() ? `[${icon.trim()}]` : '',
+      displayName,
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     const newItems = [...items];
     newItems[index] = newName;
@@ -91,7 +98,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     AudioManager.play('click');
   };
 
-  const handleAddItem = () => {
+  const handleAddItem = async () => {
     if (items.length >= totalSlots) {
       alert('Mochila cheia!');
       return;
@@ -99,7 +106,8 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     const name = prompt('Nome do novo item:');
     if (!name) return;
 
-    const newItems = [...items, name.trim()];
+    const iconUrl = await generateItemIcon({ itemName: name.trim() });
+    const newItems = [...items, withItemIconUrl(name.trim(), iconUrl)];
     onUpdate(newItems.join(', '));
     AudioManager.play('bag');
   };
@@ -113,7 +121,10 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
       .replace(/\s*\(.*?\)\s*/g, ' ')
       .trim();
 
-    const emojiMatch = fullName.match(/\[(.*?)\]/);
+    const iconUrlMatch = fullName.match(
+      /\[iconUrl:(https?:\/\/[^\]\s]+|\/icons\/[^\]\s]+)\]/i
+    );
+    const emojiMatch = fullName.match(/\[(?!iconUrl:)(.*?)\]/);
     const bonusMatch = [...fullName.matchAll(/\((.*?):(.*?)\)/g)].map((m) => ({
       key: m[1],
       val: m[2],
@@ -122,6 +133,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     return {
       displayName: name,
       customIcon: emojiMatch ? emojiMatch[1] : null,
+      iconUrl: iconUrlMatch ? iconUrlMatch[1] : null,
       isEquipped,
       bonuses: bonusMatch,
     };
@@ -134,7 +146,8 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
           {slots.map((_, idx) => {
             const item = items[idx];
             const isEmpty = !item;
-            const { displayName, isEquipped } = parseItem(item || '');
+            const parsedItem = parseItem(item || '');
+            const { displayName, isEquipped } = parsedItem;
 
             return (
               <div
@@ -152,7 +165,10 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
                 {[
                   !isEmpty && (
                     <img
-                      src={getItemImage(parseItem(item).displayName)}
+                      src={getItemImage({
+                        name: parsedItem.displayName,
+                        iconUrl: parsedItem.iconUrl,
+                      })}
                       alt={parseItem(item).displayName}
                       className={'w-7 h-7 object-contain drop-shadow-md'}
                       onError={(event) => {
@@ -188,7 +204,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
         // Painel de Detalhes
         selectedItem &&
           (() => {
-            const { displayName, isEquipped, bonuses } = parseItem(
+            const { displayName, isEquipped, bonuses, iconUrl } = parseItem(
               selectedItem.name
             );
             return (
@@ -216,10 +232,11 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
                           >
                             {[
                               <img
-                                src={getItemImage(
-                                  parseItem(selectedItem.name).displayName
-                                )}
-                                alt={parseItem(selectedItem.name).displayName}
+                                src={getItemImage({
+                                  name: displayName,
+                                  iconUrl,
+                                })}
+                                alt={displayName}
                                 className={'w-10 h-10 object-contain'}
                                 onError={(event) => {
                                   event.currentTarget.onerror = null;

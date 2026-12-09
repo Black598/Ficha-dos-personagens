@@ -1,6 +1,7 @@
 import React from 'react';
 const { useState, useRef } = React;
 import { parseImageUrl } from '../utils.js';
+import { ImageUrlDialog } from './ImageUrlDialog.js';
 
 export function WorldMapView({
   mode,
@@ -11,6 +12,7 @@ export function WorldMapView({
 }) {
   // Estado da Câmera (Pan & Zoom)
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const [isMapImageDialogOpen, setIsMapImageDialogOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
 
@@ -133,17 +135,7 @@ export function WorldMapView({
                 mode === 'master' && (
                   <button
                     onClick={() => {
-                      const url = prompt(
-                        'URL da Imagem do Mapa Mundi:',
-                        mapImageUrl
-                      );
-                      if (url)
-                        updateSessionState({
-                          worldMap: {
-                            ...worldMapData,
-                            imageUrl: parseImageUrl(url),
-                          },
-                        });
+                      setIsMapImageDialogOpen(true);
                     }}
                     className={
                       'bg-orange-950/80 backdrop-blur-md text-orange-200 px-6 rounded-2xl border border-orange-500/30 hover:bg-orange-900 font-black text-xs uppercase tracking-widest'
@@ -445,6 +437,23 @@ export function WorldMapView({
             ]}
           </div>
         ),
+
+        <ImageUrlDialog
+          key={'world-map-image-dialog'}
+          open={isMapImageDialogOpen}
+          title={'Alterar fundo do mapa mundi'}
+          currentUrl={mapImageUrl}
+          onClose={() => setIsMapImageDialogOpen(false)}
+          onSave={(url) => {
+            updateSessionState({
+              worldMap: {
+                ...worldMapData,
+                imageUrl: url,
+              },
+            });
+            setIsMapImageDialogOpen(false);
+          }}
+        />,
 
         <div
           className={

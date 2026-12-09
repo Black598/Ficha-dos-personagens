@@ -128,6 +128,7 @@ export const getRandomLoot = (level = 'medium') => {
       lootItems.push({
         ...item,
         icon: getItemImage(item.name),
+        iconUrl: getItemImage(item.name),
         id: Date.now() + i,
       });
     } else {
@@ -135,6 +136,7 @@ export const getRandomLoot = (level = 'medium') => {
       lootItems.push({
         ...BASE_ITEMS[0],
         icon: getItemImage(BASE_ITEMS[0].name),
+        iconUrl: getItemImage(BASE_ITEMS[0].name),
         id: Date.now() + i,
       });
     }

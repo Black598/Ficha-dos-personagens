@@ -1,5 +1,7 @@
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
+import { getItemImage } from '../itemIcons.js';
+import { generateItemIcon, withItemIconUrl } from '../itemIconGenerator.js';
 
 const { useState } = React;
 
@@ -79,7 +81,12 @@ export function TradingSystem({
       alert('Preencha o nome e um preço válido!');
       return;
     }
-    const updatedShop = [...shopItems, { ...newItem, id: Date.now() }];
+    const iconUrl = await generateItemIcon({
+      itemName: newItem.name,
+      description: newItem.description,
+      category: newItem.rarity,
+    });
+    const updatedShop = [...shopItems, { ...newItem, iconUrl, id: Date.now() }];
     await updateSessionState({ shopInventory: updatedShop });
     setNewItem({
       name: '',
@@ -116,7 +123,10 @@ export function TradingSystem({
       const currentInv = sheetData?.outros?.['Equipamento'] || '';
       // Inclui status técnicos se existirem para o jogador ver na ficha
       const statsSuffix = item.stats ? ` {${item.stats}}` : '';
-      const itemString = `[${item.icon}] ${item.name}${statsSuffix}`;
+      const itemString = `${withItemIconUrl(
+        item.name,
+        item.iconUrl || getItemImage(item)
+      )}${statsSuffix}`;
       const newInv = currentInv ? `${currentInv}, ${itemString}` : itemString;
 
       await onUpdateSheet({
@@ -392,7 +402,15 @@ export function TradingSystem({
                       </button>,
                       <div className={'flex items-center gap-4'}>
                         {[
-                          <span className={'text-3xl'}>{item.icon}</span>,
+                          <img
+                            src={getItemImage(item)}
+                            alt={item.name}
+                            className={'w-10 h-10 object-contain'}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = '/icons/bau.webp';
+                            }}
+                          />,
                           <div>
                             {[
                               <p
@@ -527,7 +545,15 @@ export function TradingSystem({
                             'w-16 h-16 bg-slate-950 rounded-2xl flex items-center justify-center text-3xl shadow-inner'
                           }
                         >
-                          {item.icon}
+                          <img
+                            src={getItemImage(item)}
+                            alt={item.name}
+                            className={'w-12 h-12 object-contain'}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = '/icons/bau.webp';
+                            }}
+                          />
                         </div>,
                         <div className={'flex-1'}>
                           {[

@@ -155,7 +155,7 @@ export function LootChest({ loot, onClose, onClaimItem, onClaimGold }) {
                             }}
                           >
                             <img
-                              src={item.icon || getItemImage(item.name)}
+                              src={getItemImage(item)}
                               alt={item.name}
                               className={'w-9 h-9 object-contain'}
                               onError={(event) => {
