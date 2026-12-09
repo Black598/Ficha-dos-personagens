@@ -1,5 +1,7 @@
 // js/data/LootTables.js
 
+import { getItemImage } from '../itemIcons.js';
+
 export const LOOT_RARITY = {
   COMMON: { label: 'Comum', color: '#94a3b8', chance: 0.6 },
   UNCOMMON: { label: 'Incomum', color: '#22c55e', chance: 0.25 },
@@ -123,10 +125,18 @@ export const getRandomLoot = (level = 'medium') => {
     if (possibleItems.length > 0) {
       const item =
         possibleItems[Math.floor(Math.random() * possibleItems.length)];
-      lootItems.push({ ...item, id: Date.now() + i });
+      lootItems.push({
+        ...item,
+        icon: getItemImage(item.name),
+        id: Date.now() + i,
+      });
     } else {
       // Fallback para comum se não houver itens da raridade
-      lootItems.push({ ...BASE_ITEMS[0], id: Date.now() + i });
+      lootItems.push({
+        ...BASE_ITEMS[0],
+        icon: getItemImage(BASE_ITEMS[0].name),
+        id: Date.now() + i,
+      });
     }
   }
 

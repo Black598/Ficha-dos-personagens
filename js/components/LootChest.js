@@ -2,6 +2,7 @@ import React from 'react';
 // js/components/LootChest.js
 import { LOOT_RARITY } from '../data/LootTables.js';
 import { AudioManager } from '../AudioManager.js';
+import { getItemImage } from '../itemIcons.js';
 
 const { useState, useEffect } = React;
 
@@ -153,13 +154,15 @@ export function LootChest({ loot, onClose, onClaimItem, onClaimGold }) {
                               border: `2px solid ${LOOT_RARITY[item.rarity]?.color}`,
                             }}
                           >
-                            {item.type === 'Arma'
-                              ? '⚔️'
-                              : item.type === 'Armadura'
-                                ? '🛡️'
-                                : item.type === 'Poção'
-                                  ? '🧪'
-                                  : '📜'}
+                            <img
+                              src={item.icon || getItemImage(item.name)}
+                              alt={item.name}
+                              className={'w-9 h-9 object-contain'}
+                              onError={(event) => {
+                                event.currentTarget.onerror = null;
+                                event.currentTarget.src = '/icons/bau.webp';
+                              }}
+                            />
                           </div>,
                           <div className={'flex-1'}>
                             {[

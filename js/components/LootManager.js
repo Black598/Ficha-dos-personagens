@@ -1,6 +1,7 @@
 import React from 'react';
 // js/components/LootManager.js
 import { LOOT_RARITY } from '../data/LootTables.js';
+import { getItemImage } from '../itemIcons.js';
 
 const { useState } = React;
 
@@ -347,19 +348,32 @@ export function LootManager({
                         }
                       >
                         {[
-                          <div>
+                          <div className={'flex items-center gap-3'}>
                             {[
-                              <span
-                                className={'font-bold'}
-                                style={{
-                                  color: LOOT_RARITY[item.rarity]?.color,
+                              <img
+                                src={item.icon || getItemImage(item.name)}
+                                alt={item.name}
+                                className={'w-8 h-8 object-contain'}
+                                onError={(event) => {
+                                  event.currentTarget.onerror = null;
+                                  event.currentTarget.src = '/icons/bau.webp';
                                 }}
-                              >
-                                {item.name}
-                              </span>,
-                              <p className={'text-[10px] text-slate-500'}>
-                                {item.effect}
-                              </p>,
+                              />,
+                              <div>
+                                {[
+                                  <span
+                                    className={'font-bold'}
+                                    style={{
+                                      color: LOOT_RARITY[item.rarity]?.color,
+                                    }}
+                                  >
+                                    {item.name}
+                                  </span>,
+                                  <p className={'text-[10px] text-slate-500'}>
+                                    {item.effect}
+                                  </p>,
+                                ]}
+                              </div>,
                             ]}
                           </div>,
                           <div className={'flex items-center gap-3'}>

@@ -1,6 +1,7 @@
 import React from 'react';
 // js/components/VisualInventory.js
 import { AudioManager } from '../AudioManager.js';
+import { getItemImage } from '../itemIcons.js';
 
 const { useState } = React;
 
@@ -126,140 +127,6 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     };
   };
 
-  const getItemIcon = (fullName) => {
-    const { customIcon, displayName: name } = parseItem(fullName);
-    if (customIcon) return customIcon;
-
-    const n = name.toLowerCase();
-    // (rest of the icon logic stays the same)
-    if (
-      n.includes('espada') ||
-      n.includes('cimitarra') ||
-      n.includes('rapière') ||
-      n.includes('lâmina') ||
-      n.includes('katana')
-    )
-      return '⚔️';
-    if (n.includes('machado') || n.includes('alabarda')) return '🪓';
-    if (
-      n.includes('arco') ||
-      n.includes('besta') ||
-      n.includes('flecha') ||
-      n.includes('aljava')
-    )
-      return '🏹';
-    if (n.includes('daga') || n.includes('punhal') || n.includes('faca'))
-      return '🗡️';
-    if (n.includes('martelo') || n.includes('maça') || n.includes('mangual'))
-      return '🔨';
-    if (n.includes('cajado') || n.includes('cetro') || n.includes('varinha'))
-      return '🪄';
-    if (n.includes('escudo')) return '🛡️';
-    if (
-      n.includes('armadura') ||
-      n.includes('cota') ||
-      n.includes('couraça') ||
-      n.includes('placas')
-    )
-      return '🛡️';
-    if (
-      n.includes('túnica') ||
-      n.includes('manto') ||
-      n.includes('capa') ||
-      n.includes('veste')
-    )
-      return '🧥';
-    if (n.includes('bota') || n.includes('sapato') || n.includes('sandália'))
-      return '🥾';
-    if (n.includes('luva') || n.includes('manopla')) return '🧤';
-    if (
-      n.includes('elmo') ||
-      n.includes('capacete') ||
-      n.includes('tiara') ||
-      n.includes('coroa')
-    )
-      return '🪖';
-    if (
-      n.includes('poção') ||
-      n.includes('elixir') ||
-      n.includes('frasco') ||
-      n.includes('tônico') ||
-      n.includes('soro')
-    )
-      return '🧪';
-    if (n.includes('veneno') || n.includes('ácido') || n.includes('óleo'))
-      return '🧴';
-    if (
-      n.includes('comida') ||
-      n.includes('ração') ||
-      n.includes('pão') ||
-      n.includes('fruta') ||
-      n.includes('carne')
-    )
-      return '🍖';
-    if (
-      n.includes('vinho') ||
-      n.includes('cerveja') ||
-      n.includes('água') ||
-      n.includes('bebida')
-    )
-      return '🍺';
-    if (n.includes('erva') || n.includes('flor') || n.includes('raiz'))
-      return '🌿';
-    if (n.includes('anel')) return '💍';
-    if (
-      n.includes('amuleto') ||
-      n.includes('colar') ||
-      n.includes('medalhão') ||
-      n.includes('pingente')
-    )
-      return '📿';
-    if (
-      n.includes('ouro') ||
-      n.includes('moeda') ||
-      n.includes('po') ||
-      n.includes('pepita')
-    )
-      return '💰';
-    if (
-      n.includes('joia') ||
-      n.includes('gema') ||
-      n.includes('diamante') ||
-      n.includes('rubi') ||
-      n.includes('esmeralda')
-    )
-      return '💎';
-    if (n.includes('chave')) return '🔑';
-    if (n.includes('baú') || n.includes('caixa')) return '📦';
-    if (n.includes('pergaminho') || n.includes('papiro')) return '📜';
-    if (
-      n.includes('livro') ||
-      n.includes('grimório') ||
-      n.includes('tomo') ||
-      n.includes('diário')
-    )
-      return '📖';
-    if (n.includes('mapa') || n.includes('carta')) return '🗺️';
-    if (n.includes('pena') || n.includes('tinteiro')) return '✒️';
-    if (n.includes('tocha') || n.includes('lanterna') || n.includes('vela'))
-      return '🔦';
-    if (n.includes('corda') || n.includes('algemas')) return '🪢';
-    if (n.includes('ferramenta') || n.includes('kit') || n.includes('gazua'))
-      return '🛠️';
-    if (
-      n.includes('instrumento') ||
-      n.includes('lira') ||
-      n.includes('flauta') ||
-      n.includes('tambor')
-    )
-      return '🪕';
-    if (n.includes('mochila') || n.includes('bolsa') || n.includes('saco'))
-      return '🎒';
-    if (n.includes('baralho') || n.includes('dado') || n.includes('jogo'))
-      return '🎲';
-    return '📦';
-  };
-
   return (
     <div className={'flex flex-col gap-6'}>
       {[
@@ -284,9 +151,15 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
               >
                 {[
                   !isEmpty && (
-                    <span className={'text-2xl drop-shadow-md'}>
-                      {getItemIcon(item)}
-                    </span>
+                    <img
+                      src={getItemImage(parseItem(item).displayName)}
+                      alt={parseItem(item).displayName}
+                      className={'w-7 h-7 object-contain drop-shadow-md'}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = '/icons/bau.webp';
+                      }}
+                    />
                   ),
                   isEquipped && (
                     <div
@@ -342,7 +215,17 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
                             title={'Mudar ícone'}
                           >
                             {[
-                              getItemIcon(selectedItem.name),
+                              <img
+                                src={getItemImage(
+                                  parseItem(selectedItem.name).displayName
+                                )}
+                                alt={parseItem(selectedItem.name).displayName}
+                                className={'w-10 h-10 object-contain'}
+                                onError={(event) => {
+                                  event.currentTarget.onerror = null;
+                                  event.currentTarget.src = '/icons/bau.webp';
+                                }}
+                              />,
                               <span
                                 className={
                                   'absolute -bottom-1 -right-1 text-[10px] opacity-0 group-hover/icon:opacity-100 transition-opacity'
@@ -359,7 +242,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
                                   'text-amber-500 font-black uppercase text-[8px] tracking-[0.2em]'
                                 }
                               >
-                                {isEquipped ? '🛡️ Equipado' : '🎒 Na Mochila'}
+                                {isEquipped ? 'Equipado' : 'Na Mochila'}
                               </p>,
                               <h5
                                 className={

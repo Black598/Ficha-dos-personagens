@@ -5,6 +5,7 @@ import React from 'react';
 // js/components/ItemWarehouse.js
 import { AudioManager } from '../AudioManager.js';
 import { parseImageUrl } from '../utils.js';
+import { getItemImage } from '../itemIcons.js';
 
 const { useState, useEffect } = React;
 
@@ -23,7 +24,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Poção de Cura',
     type: 'pocao',
     rarity: 'comum',
-    icon: '🧪',
+    icon: getItemImage('Poção de Cura'),
     imageUrl:
       'https://images.unsplash.com/photo-1514733670139-4d87a1941d55?w=150',
     description:
@@ -36,7 +37,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Poção de Cura Maior',
     type: 'pocao',
     rarity: 'incomum',
-    icon: '🧪',
+    icon: getItemImage('Poção de Cura Maior'),
     imageUrl: 'https://images.unsplash.com/photo-1546554137-f86b9593a222?w=150',
     description: 'Restaura 4d4 + 4 Pontos de Vida ao ser bebida.',
     value: '150 PO',
@@ -47,7 +48,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Espada Longa Flamejante (+1)',
     type: 'arma',
     rarity: 'raro',
-    icon: '⚔️',
+    icon: getItemImage('Espada Longa Flamejante'),
     imageUrl:
       'https://images.unsplash.com/photo-1589241062272-c0a000072dfa?w=150',
     description:
@@ -60,7 +61,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Botas Élficas',
     type: 'acessorio',
     rarity: 'incomum',
-    icon: '🥾',
+    icon: getItemImage('Botas Élficas'),
     imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=150',
     description:
       'Seus passos não fazem som algum. Você tem vantagem em testes de Destreza (Furtividade) que dependam de silêncio.',
@@ -72,7 +73,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Anel de Proteção',
     type: 'acessorio',
     rarity: 'raro',
-    icon: '💍',
+    icon: getItemImage('Anel de Proteção'),
     imageUrl: '',
     description:
       'Concede +1 de bônus na Classe de Armadura (CA) e em todas as jogadas de proteção (Saving Throws).',
@@ -84,7 +85,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Pergaminho de Bola de Fogo',
     type: 'pergaminho',
     rarity: 'incomum',
-    icon: '📜',
+    icon: getItemImage('Pergaminho de Bola de Fogo'),
     imageUrl: '',
     description:
       'Permite conjurar a magia Bola de Fogo de 3º círculo (8d6 de dano de fogo em raio de 6m, CD 15).',
@@ -96,7 +97,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Escudo Sentinela',
     type: 'armadura',
     rarity: 'incomum',
-    icon: '🛡️',
+    icon: getItemImage('Escudo Sentinela'),
     imageUrl: '',
     description:
       'Concede vantagem em testes de Iniciativa e em testes de Sabedoria (Percepção).',
@@ -108,7 +109,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
     name: 'Bolsa de Ouro (100 PO)',
     type: 'ouro',
     rarity: 'comum',
-    icon: '💰',
+    icon: getItemImage('Ouro'),
     imageUrl: '',
     description: 'Uma bolsa de couro contendo 100 moedas de ouro cunhadas.',
     value: '100 PO',
@@ -128,7 +129,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
   const [formName, setFormName] = useState('');
   const [formType, setFormType] = useState('arma');
   const [formRarity, setFormRarity] = useState('comum');
-  const [formIcon, setFormIcon] = useState('⚔️');
+  const [formIcon, setFormIcon] = useState(getItemImage('Espada'));
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formDesc, setFormDesc] = useState('');
   const [formValue, setFormValue] = useState('');
@@ -186,7 +187,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
     setFormName('');
     setFormType('arma');
     setFormRarity('comum');
-    setFormIcon('⚔️');
+    setFormIcon(getItemImage('Espada'));
     setFormImageUrl('');
     setFormDesc('');
     setFormValue('50 PO');
@@ -199,7 +200,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
     setFormName(item.name);
     setFormType(item.type || 'outro');
     setFormRarity(item.rarity || 'comum');
-    setFormIcon(item.icon || '📦');
+    setFormIcon(item.icon || getItemImage(item.name));
     setFormImageUrl(item.imageUrl || '');
     setFormDesc(item.description || '');
     setFormValue(item.value || '');
@@ -218,7 +219,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
       name: formName.trim(),
       type: formType,
       rarity: formRarity,
-      icon: formIcon.trim() || '📦',
+      icon: getItemImage(formName.trim()),
       imageUrl: formImageUrl.trim() ? parseImageUrl(formImageUrl.trim()) : '',
       description: formDesc.trim(),
       value: formValue.trim(),
@@ -248,7 +249,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
 
   // Função de enviar item para inventário de um jogador ou todos
   const handleSendItemToHero = async (item, targetName) => {
-    const itemTag = `[${item.icon || '📦'}] ${item.name}`;
+    const itemTag = item.name;
 
     const targets =
       targetName === 'all'
@@ -547,18 +548,23 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                                       }
                                     >
                                       {[
-                                        item.imageUrl ? (
-                                          <img
-                                            src={parseImageUrl(item.imageUrl)}
-                                            className={
-                                              'w-full h-full object-cover group-hover/img:scale-110 transition-transform'
-                                            }
-                                          />
-                                        ) : (
-                                          <span className={'text-2xl'}>
-                                            {item.icon || '📦'}
-                                          </span>
-                                        ),
+                                        <img
+                                          src={
+                                            item.icon &&
+                                            item.icon.startsWith('/icons/')
+                                              ? item.icon
+                                              : getItemImage(item.name)
+                                          }
+                                          alt={item.name}
+                                          className={
+                                            'w-9 h-9 object-contain group-hover/img:scale-110 transition-transform'
+                                          }
+                                          onError={(event) => {
+                                            event.currentTarget.onerror = null;
+                                            event.currentTarget.src =
+                                              '/icons/bau.webp';
+                                          }}
+                                        />,
                                         <div
                                           className={
                                             'absolute inset-0 bg-amber-500/30 opacity-0 group-hover/img:opacity-100 flex items-center justify-center transition-opacity'
@@ -831,7 +837,16 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                                       className={'w-full h-full object-cover'}
                                     />
                                   ) : (
-                                    <span>{formIcon || '📦'}</span>
+                                    <img
+                                      src={getItemImage(formName)}
+                                      alt={formName || 'Item'}
+                                      className={'w-8 h-8 object-contain'}
+                                      onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src =
+                                          '/icons/bau.webp';
+                                      }}
+                                    />
                                   ),
                                 ]}
                               </div>,

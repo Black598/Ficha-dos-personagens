@@ -6,6 +6,7 @@ import {
   CHARACTERISTICS_DB,
 } from '../data/backgroundCharacteristics.js';
 import { AudioManager } from '../AudioManager.js';
+import { getItemImage } from '../itemIcons.js';
 import {
   CHARACTER_SKIN_TONES,
   CharacterPreviewSvg,
@@ -928,98 +929,98 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
   };
 
   const SIMPLE_WEAPONS = [
-    { value: 'Adaga', label: '🗡️ Adaga (1d4 perfurante, leve, arremesso)' },
-    { value: 'Azagaia', label: '🔱 Azagaia (1d6 perfurante, arremesso)' },
-    { value: 'Besta Leve', label: '🏹 Besta Leve (1d8 perfurante, duas mãos)' },
-    { value: 'Bordão', label: '🪵 Bordão (1d6 concussivo, versátil)' },
+    { value: 'Adaga', label: 'Adaga (1d4 perfurante, leve, arremesso)' },
+    { value: 'Azagaia', label: 'Azagaia (1d6 perfurante, arremesso)' },
+    { value: 'Besta Leve', label: 'Besta Leve (1d8 perfurante, duas mãos)' },
+    { value: 'Bordão', label: 'Bordão (1d6 concussivo, versátil)' },
     {
       value: 'Clava Grande',
-      label: '🏏 Clava Grande (1d8 concussivo, duas mãos)',
+      label: 'Clava Grande (1d8 concussivo, duas mãos)',
     },
-    { value: 'Dardo', label: '🎯 Dardo (1d4 perfurante, arremesso)' },
-    { value: 'Lança', label: '🔱 Lança (1d6 perfurante, versátil)' },
+    { value: 'Dardo', label: 'Dardo (1d4 perfurante, arremesso)' },
+    { value: 'Lança', label: 'Lança (1d6 perfurante, versátil)' },
     {
       value: 'Machadinha',
-      label: '🪓 Machadinha (1d6 cortante, leve, arremesso)',
+      label: 'Machadinha (1d6 cortante, leve, arremesso)',
     },
     {
       value: 'Martelo Leve',
-      label: '🔨 Martelo Leve (1d4 concussivo, leve, arremesso)',
+      label: 'Martelo Leve (1d4 concussivo, leve, arremesso)',
     },
-    { value: 'Maça', label: '🛡️ Maça (1d6 concussivo)' },
-    { value: 'Arco Curto', label: '🏹 Arco Curto (1d6 perfurante, duas mãos)' },
-    { value: 'Foice', label: '🌙 Foice (1d4 cortante, leve)' },
-    { value: 'Funda', label: '🪨 Funda (1d4 concussivo)' },
+    { value: 'Maça', label: 'Maça (1d6 concussivo)' },
+    { value: 'Arco Curto', label: 'Arco Curto (1d6 perfurante, duas mãos)' },
+    { value: 'Foice', label: 'Foice (1d4 cortante, leve)' },
+    { value: 'Funda', label: 'Funda (1d4 concussivo)' },
   ];
 
   const MARTIAL_WEAPONS = [
     {
       value: 'Espada Longa',
-      label: '⚔️ Espada Longa (1d8 cortante, versátil)',
+      label: 'Espada Longa (1d8 cortante, versátil)',
     },
-    { value: 'Rapieira', label: '🗡️ Rapieira (1d8 perfurante, acuidade)' },
+    { value: 'Rapieira', label: 'Rapieira (1d8 perfurante, acuidade)' },
     {
       value: 'Espada Grande',
-      label: '⚔️ Espada Grande (2d6 cortante, duas mãos)',
+      label: 'Espada Grande (2d6 cortante, duas mãos)',
     },
     {
       value: 'Machado de Batalha',
-      label: '🪓 Machado de Batalha (1d8 cortante, versátil)',
+      label: 'Machado de Batalha (1d8 cortante, versátil)',
     },
     {
       value: 'Martelo de Guerra',
-      label: '🔨 Martelo de Guerra (1d8 concussivo, versátil)',
+      label: 'Martelo de Guerra (1d8 concussivo, versátil)',
     },
     {
       value: 'Alabarda',
-      label: '🔱 Alabarda (1d10 cortante, alcance, duas mãos)',
+      label: 'Alabarda (1d10 cortante, alcance, duas mãos)',
     },
     {
       value: 'Cimitarra',
-      label: '🗡️ Cimitarra (1d6 cortante, leve, acuidade)',
+      label: 'Cimitarra (1d6 cortante, leve, acuidade)',
     },
-    { value: 'Chicote', label: '🎗️ Chicote (1d4 cortante, alcance, acuidade)' },
-    { value: 'Glaive', label: '🔱 Glaive (1d10 cortante, alcance, duas mãos)' },
+    { value: 'Chicote', label: 'Chicote (1d4 cortante, alcance, acuidade)' },
+    { value: 'Glaive', label: 'Glaive (1d10 cortante, alcance, duas mãos)' },
     {
       value: 'Tridente',
-      label: '🔱 Tridente (1d6 perfurante, arremesso, versátil)',
+      label: 'Tridente (1d6 perfurante, arremesso, versátil)',
     },
-    { value: 'Mangual', label: '🛡️ Mangual (1d8 concussivo)' },
-    { value: 'Maça Estrela', label: '🛡️ Maça Estrela (1d8 perfurante)' },
-    { value: 'Arco Longo', label: '🏹 Arco Longo (1d8 perfurante, duas mãos)' },
-    { value: 'Besta de Mão', label: '🏹 Besta de Mão (1d6 perfurante, leve)' },
+    { value: 'Mangual', label: 'Mangual (1d8 concussivo)' },
+    { value: 'Maça Estrela', label: 'Maça Estrela (1d8 perfurante)' },
+    { value: 'Arco Longo', label: 'Arco Longo (1d8 perfurante, duas mãos)' },
+    { value: 'Besta de Mão', label: 'Besta de Mão (1d6 perfurante, leve)' },
     {
       value: 'Besta Pesada',
-      label: '🏹 Besta Pesada (1d10 perfurante, duas mãos)',
+      label: 'Besta Pesada (1d10 perfurante, duas mãos)',
     },
   ];
 
   const MUSICAL_INSTRUMENTS = [
-    { value: 'Alaúde', label: '🪕 Alaúde' },
-    { value: 'Flauta', label: '💨 Flauta' },
-    { value: 'Lira', label: '🎼 Lira' },
-    { value: 'Tambor', label: '🥁 Tambor' },
-    { value: 'Trombeta', label: '🎺 Trombeta' },
-    { value: 'Violino', label: '🎻 Violino' },
-    { value: 'Gaita de Foles', label: '💨 Gaita de Foles' },
+    { value: 'Alaúde', label: 'Alaúde' },
+    { value: 'Flauta', label: 'Flauta' },
+    { value: 'Lira', label: 'Lira' },
+    { value: 'Tambor', label: 'Tambor' },
+    { value: 'Trombeta', label: 'Trombeta' },
+    { value: 'Violino', label: 'Violino' },
+    { value: 'Gaita de Foles', label: 'Gaita de Foles' },
   ];
 
   const ARTISAN_TOOLS = [
-    { value: 'Ferramentas de Ferreiro', label: '🔨 Ferramentas de Ferreiro' },
+    { value: 'Ferramentas de Ferreiro', label: 'Ferramentas de Ferreiro' },
     {
       value: 'Ferramentas de Marceneiro',
-      label: '🪓 Ferramentas de Marceneiro',
+      label: 'Ferramentas de Marceneiro',
     },
-    { value: 'Ferramentas de Alfaiate', label: '🧵 Ferramentas de Alfaiate' },
+    { value: 'Ferramentas de Alfaiate', label: 'Ferramentas de Alfaiate' },
     {
       value: 'Ferramentas de Alquimista',
-      label: '🧪 Ferramentas de Alquimista',
+      label: 'Ferramentas de Alquimista',
     },
-    { value: 'Ferramentas de Pedreiro', label: '🧱 Ferramentas de Pedreiro' },
-    { value: 'Ferramentas de Oleiro', label: '🏺 Ferramentas de Oleiro' },
-    { value: 'Utensílios de Calígrafo', label: '📜 Utensílios de Calígrafo' },
-    { value: 'Utensílios de Cozinheiro', label: '🍳 Utensílios de Cozinheiro' },
-    { value: 'Ferramentas de Coureiro', label: '🛡️ Ferramentas de Coureiro' },
+    { value: 'Ferramentas de Pedreiro', label: 'Ferramentas de Pedreiro' },
+    { value: 'Ferramentas de Oleiro', label: 'Ferramentas de Oleiro' },
+    { value: 'Utensílios de Calígrafo', label: 'Utensílios de Calígrafo' },
+    { value: 'Utensílios de Cozinheiro', label: 'Utensílios de Cozinheiro' },
+    { value: 'Ferramentas de Coureiro', label: 'Ferramentas de Coureiro' },
   ];
 
   const renderInteractiveEquipmentItem = (eq, uniqueKey) => {
@@ -1050,7 +1051,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'⚔️ ' + equipmentName + equipmentStatus}
+            <span className={'inline-flex items-center gap-2'}>
+              <img
+                src={getItemImage(currentChoice || equipmentName)}
+                alt={currentChoice || equipmentName}
+                className={'w-5 h-5 object-contain'}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/icons/bau.webp';
+                }}
+              />
+              {equipmentName + equipmentStatus}
+            </span>
           </span>
           <select
             value={currentChoice}
@@ -1085,7 +1097,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'⚔️ ' + equipmentName + equipmentStatus}
+            <span className={'inline-flex items-center gap-2'}>
+              <img
+                src={getItemImage(currentChoice || equipmentName)}
+                alt={currentChoice || equipmentName}
+                className={'w-5 h-5 object-contain'}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/icons/bau.webp';
+                }}
+              />
+              {equipmentName + equipmentStatus}
+            </span>
           </span>
           <select
             value={currentChoice}
@@ -1120,7 +1143,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'🪕 ' + equipmentName + equipmentStatus}
+            <span className={'inline-flex items-center gap-2'}>
+              <img
+                src={getItemImage(currentChoice || equipmentName)}
+                alt={currentChoice || equipmentName}
+                className={'w-5 h-5 object-contain'}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/icons/bau.webp';
+                }}
+              />
+              {equipmentName + equipmentStatus}
+            </span>
           </span>
           <select
             value={currentChoice}
@@ -1155,7 +1189,18 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
               'text-slate-400 text-[10px] font-bold uppercase tracking-wider'
             }
           >
-            {'🔨 ' + equipmentName + equipmentStatus}
+            <span className={'inline-flex items-center gap-2'}>
+              <img
+                src={getItemImage(currentChoice || equipmentName)}
+                alt={currentChoice || equipmentName}
+                className={'w-5 h-5 object-contain'}
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = '/icons/bau.webp';
+                }}
+              />
+              {equipmentName + equipmentStatus}
+            </span>
           </span>
           <select
             value={currentChoice}
@@ -1180,9 +1225,17 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     return (
       <li
         key={uniqueKey}
-        className={'flex items-start gap-1.5 py-0.5 text-slate-300'}
+        className={'flex items-center gap-1.5 py-0.5 text-slate-300'}
       >
-        <span className={'text-amber-500 mt-1 select-none'}>{'•'}</span>
+        <img
+          src={getItemImage(equipmentName)}
+          alt={equipmentName}
+          className={'w-5 h-5 object-contain'}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = '/icons/bau.webp';
+          }}
+        />
         <span>{equipmentName + equipmentStatus}</span>
       </li>
     );
@@ -4602,7 +4655,15 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
                     }`}
                   >
-                    <span className={'text-3xl'}>{'🎒'}</span>
+                    <img
+                      src={'/icons/mochila.webp'}
+                      alt={'Mochila'}
+                      className={'w-8 h-8 object-contain'}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = '/icons/bau.webp';
+                      }}
+                    />
                     <div className={'flex flex-col'}>
                       <strong
                         className={`text-sm font-bold ${charData.equipmentChoice === 'pack' ? 'text-amber-400' : 'text-white'}`}
@@ -4630,7 +4691,15 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
                     }`}
                   >
-                    <span className={'text-3xl'}>{'💰'}</span>
+                    <img
+                      src={'/icons/ouro-moedas.webp'}
+                      alt={'Ouro'}
+                      className={'w-8 h-8 object-contain'}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = '/icons/bau.webp';
+                      }}
+                    />
                     <div className={'flex flex-col'}>
                       <strong
                         className={`text-sm font-bold ${charData.equipmentChoice === 'gold' ? 'text-amber-400' : 'text-white'}`}
@@ -4666,7 +4735,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                   >
                     <div>
                       <h4 className={'text-sm font-bold text-amber-400 mb-0.5'}>
-                        {'🎒 Conteúdo da Sua Mochila'}
+                        {'Conteúdo da Sua Mochila'}
                       </h4>
                       <p
                         className={'text-[10px] text-slate-400'}
@@ -4684,9 +4753,20 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                       >
                         <span
                           className={
-                            'block text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5'
+                            'flex items-center gap-2 text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5'
                           }
-                        >{`⚔️ Equipamentos de Classe (${classTitle})`}</span>
+                        >
+                          <img
+                            src={getItemImage('Espada')}
+                            alt={'Equipamento'}
+                            className={'w-4 h-4 object-contain'}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = '/icons/bau.webp';
+                            }}
+                          />
+                          {`Equipamentos de Classe (${classTitle})`}
+                        </span>
                         <ul className={'flex flex-col gap-2 pl-1'}>
                           {classEquips.map((eq, i) =>
                             renderInteractiveEquipmentItem(eq, `class-eq-${i}`)
@@ -4700,9 +4780,20 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                       >
                         <span
                           className={
-                            'block text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5'
+                            'flex items-center gap-2 text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5'
                           }
-                        >{`📜 Equipamentos de Antecedente (${bgTitle})`}</span>
+                        >
+                          <img
+                            src={getItemImage('Livro')}
+                            alt={'Antecedente'}
+                            className={'w-4 h-4 object-contain'}
+                            onError={(event) => {
+                              event.currentTarget.onerror = null;
+                              event.currentTarget.src = '/icons/bau.webp';
+                            }}
+                          />
+                          {`Equipamentos de Antecedente (${bgTitle})`}
+                        </span>
                         <ul className={'flex flex-col gap-2 pl-1'}>
                           {bgEquips.map((eq, i) =>
                             renderInteractiveEquipmentItem(eq, `bg-eq-${i}`)
@@ -6444,8 +6535,8 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                       >
                         <span className={'block truncate'}>
                           {charData.equipmentChoice === 'pack'
-                            ? '🎒 Mochila Padrão'
-                            : `💰 Riqueza: ${charData.goldAmount || 0} PO`}
+                            ? 'Mochila Padrão'
+                            : `Riqueza: ${charData.goldAmount || 0} PO`}
                         </span>
                         <span
                           className={'block mt-0.5 text-amber-500/80 font-bold'}
@@ -6600,10 +6691,36 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                     'Equipamento e magias',
                     <div className={'ccw-review-items'}>
                       {[
-                        reviewItem(
-                          'Equipamento',
-                          finalSheet.outros.Equipamento
-                        ),
+                        <div key={'equipment'} className={'ccw-review-item'}>
+                          <span>{'Equipamento'}</span>
+                          <div
+                            className={
+                              'flex flex-wrap items-center justify-end gap-2'
+                            }
+                          >
+                            {finalSheet.outros.Equipamento.split(',')
+                              .map((itemName) => itemName.trim())
+                              .filter(Boolean)
+                              .map((itemName, index) => (
+                                <span
+                                  key={`${itemName}-${index}`}
+                                  className={'inline-flex items-center gap-1'}
+                                >
+                                  <img
+                                    src={getItemImage(itemName)}
+                                    alt={itemName}
+                                    className={'w-5 h-5 object-contain'}
+                                    onError={(event) => {
+                                      event.currentTarget.onerror = null;
+                                      event.currentTarget.src =
+                                        '/icons/bau.webp';
+                                    }}
+                                  />
+                                  <strong>{itemName}</strong>
+                                </span>
+                              ))}
+                          </div>
+                        </div>,
                         reviewItem('Ouro', `${finalSheet.outros.PO} PO`),
                         reviewItem(
                           'Magias',
