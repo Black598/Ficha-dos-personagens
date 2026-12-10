@@ -7,20 +7,21 @@ export async function generateItemIcon({
   itemName,
   description = '',
   category,
+  onError,
 }) {
   const workerUrl = import.meta.env.VITE_ICON_WORKER_URL;
   if (!workerUrl) {
-    console.warn(
-      'VITE_ICON_WORKER_URL is not configured; using the generic icon.'
-    );
+    const error = new Error('VITE_ICON_WORKER_URL is not configured');
+    console.warn(`${error.message}; using the generic icon.`);
+    onError?.(error);
     return FALLBACK_ICON;
   }
 
   const user = firebase.auth().currentUser;
   if (!user) {
-    console.warn(
-      'No authenticated Firebase user; using the generic item icon.'
-    );
+    const error = new Error('No authenticated Firebase user');
+    console.warn(`${error.message}; using the generic item icon.`);
+    onError?.(error);
     return FALLBACK_ICON;
   }
 
@@ -54,6 +55,7 @@ export async function generateItemIcon({
       'Item icon generation failed; using the generic icon.',
       error
     );
+    onError?.(error);
     return FALLBACK_ICON;
   }
 }

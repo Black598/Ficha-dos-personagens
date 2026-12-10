@@ -8,6 +8,11 @@ const { useState } = React;
 
 export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
   const [selectedItem, setSelectedItem] = useState(null);
+  const [isAddingItem, setIsAddingItem] = useState(false);
+  const [newItemName, setNewItemName] = useState('');
+  const [isGeneratingItemIcon, setIsGeneratingItemIcon] = useState(false);
+  const [iconGenerationFailures, setIconGenerationFailures] = useState([]);
+  const [retryingItemIconIndex, setRetryingItemIconIndex] = useState(null);
 
   // Converte a string de equipamentos em um array limpo
   const items = itemsString
@@ -25,6 +30,15 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     if (!confirm('Deseja descartar este item?')) return;
     const newItems = items.filter((_, idx) => idx !== indexToRemove);
     onUpdate(newItems.join(', '));
+    setIconGenerationFailures((failures) =>
+      failures
+        .filter((failure) => failure.itemIndex !== indexToRemove)
+        .map((failure) =>
+          failure.itemIndex > indexToRemove
+            ? { ...failure, itemIndex: failure.itemIndex - 1 }
+            : failure
+        )
+    );
     setSelectedItem(null);
     AudioManager.play('click');
   };
@@ -98,18 +112,89 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     AudioManager.play('click');
   };
 
-  const handleAddItem = async () => {
+  const handleAddItem = () => {
     if (items.length >= totalSlots) {
       alert('Mochila cheia!');
       return;
     }
-    const name = prompt('Nome do novo item:');
-    if (!name) return;
+    setIsAddingItem(true);
+  };
 
-    const iconUrl = await generateItemIcon({ itemName: name.trim() });
-    const newItems = [...items, withItemIconUrl(name.trim(), iconUrl)];
-    onUpdate(newItems.join(', '));
-    AudioManager.play('bag');
+  const handleConfirmAddItem = async (event) => {
+    event.preventDefault();
+    const name = newItemName.trim();
+    if (!name || isGeneratingItemIcon) return;
+
+    setIsGeneratingItemIcon(true);
+    try {
+      let generationFailed = false;
+      const iconUrl = await generateItemIcon({
+        itemName: name,
+        onError: () => {
+          generationFailed = true;
+        },
+      });
+      const newItems = [...items, withItemIconUrl(name, iconUrl)];
+      onUpdate(newItems.join(', '));
+      if (generationFailed) {
+        setIconGenerationFailures((failures) => [
+          ...failures,
+          { itemIndex: items.length, itemName: name },
+        ]);
+      }
+      AudioManager.play('bag');
+      setIsAddingItem(false);
+      setNewItemName('');
+    } finally {
+      setIsGeneratingItemIcon(false);
+    }
+  };
+
+  const handleRetryItemIcon = async (failure) => {
+    if (retryingItemIconIndex !== null) return;
+    const currentItem = items[failure.itemIndex];
+    const parsedCurrentItem = currentItem ? parseItem(currentItem) : null;
+    if (
+      !currentItem ||
+      parsedCurrentItem.displayName !== failure.itemName ||
+      parsedCurrentItem.iconUrl !== '/icons/bau.webp'
+    ) {
+      setIconGenerationFailures((failures) =>
+        failures.filter(
+          (existingFailure) =>
+            existingFailure.itemIndex !== failure.itemIndex
+        )
+      );
+      return;
+    }
+
+    setRetryingItemIconIndex(failure.itemIndex);
+
+    try {
+      let generationFailed = false;
+      const iconUrl = await generateItemIcon({
+        itemName: failure.itemName,
+        onError: () => {
+          generationFailed = true;
+        },
+      });
+      if (generationFailed) return;
+
+      const newItems = [...items];
+      newItems[failure.itemIndex] = currentItem.replace(
+        /\[iconUrl:[^\]\s]+\]/i,
+        `[iconUrl:${iconUrl}]`
+      );
+      onUpdate(newItems.join(', '));
+      setIconGenerationFailures((failures) =>
+        failures.filter(
+          (existingFailure) =>
+            existingFailure.itemIndex !== failure.itemIndex
+        )
+      );
+    } finally {
+      setRetryingItemIconIndex(null);
+    }
   };
 
   const parseItem = (fullName) => {
@@ -363,14 +448,57 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
             >{`Ocupado: ${items.length} / ${totalSlots} slots`}</p>,
             <div className={'flex gap-4'}>
               {[
-                <button
-                  onClick={handleAddItem}
-                  className={
-                    'bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all shadow-lg flex items-center gap-2'
-                  }
-                >
-                  {[<span>{'➕'}</span>, 'Adicionar Item']}
-                </button>,
+                isAddingItem ? (
+                  <form
+                    onSubmit={handleConfirmAddItem}
+                    className={'flex items-center gap-2'}
+                  >
+                    <input
+                      type={'text'}
+                      value={newItemName}
+                      onChange={(event) => setNewItemName(event.target.value)}
+                      placeholder={'Nome do item'}
+                      aria-label={'Nome do novo item'}
+                      autoFocus={true}
+                      required={true}
+                      disabled={isGeneratingItemIcon}
+                      className={
+                        'w-36 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-[10px] text-white outline-none focus:border-emerald-500 disabled:opacity-50'
+                      }
+                    />
+                    <button
+                      type={'submit'}
+                      disabled={isGeneratingItemIcon}
+                      className={
+                        'bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[9px] font-black uppercase tracking-widest px-3 py-2 rounded-xl transition-all shadow-lg'
+                      }
+                    >
+                      {isGeneratingItemIcon ? 'Adicionando...' : 'Confirmar'}
+                    </button>
+                    <button
+                      type={'button'}
+                      onClick={() => {
+                        setIsAddingItem(false);
+                        setNewItemName('');
+                      }}
+                      disabled={isGeneratingItemIcon}
+                      className={
+                        'text-slate-500 hover:text-white text-[9px] font-black uppercase tracking-widest px-2 py-2 transition-all disabled:opacity-50'
+                      }
+                    >
+                      {'Cancelar'}
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    onClick={handleAddItem}
+                    className={
+                      'bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-black uppercase tracking-widest px-4 py-2 rounded-xl transition-all shadow-lg flex items-center gap-2'
+                    }
+                  >
+                    {[<span>{'➕'}</span>, 'Adicionar Item']}
+                  </button>
+                ),
                 <button
                   onClick={onToggleClassic}
                   className={
@@ -383,6 +511,31 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
             </div>,
           ]}
         </div>,
+        iconGenerationFailures.map((failure) => (
+          <div
+            key={`icon-generation-error-${failure.itemIndex}`}
+            role={'alert'}
+            className={
+              'flex items-center justify-between gap-3 rounded-xl border border-red-500/30 bg-red-950/30 px-4 py-3 text-[10px] text-red-300'
+            }
+          >
+            <span>
+              {`Não foi possível gerar o ícone de ${failure.itemName}. O item foi salvo com o ícone padrão.`}
+            </span>
+            <button
+              type={'button'}
+              onClick={() => handleRetryItemIcon(failure)}
+              disabled={retryingItemIconIndex !== null}
+              className={
+                'shrink-0 rounded-lg bg-red-900/50 px-3 py-2 font-black uppercase tracking-widest text-red-200 transition-colors hover:bg-red-800 disabled:opacity-50'
+              }
+            >
+              {retryingItemIconIndex === failure.itemIndex
+                ? 'Tentando...'
+                : 'Tentar novamente'}
+            </button>
+          </div>
+        )),
       ]}
     </div>
   );
