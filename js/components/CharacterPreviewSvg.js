@@ -1,13 +1,184 @@
-export const CHARACTER_SKIN_TONES = [
-  { id: 'porcelain', label: 'Porcelana', color: '#f4d5c0' },
-  { id: 'light', label: 'Clara', color: '#e9b995' },
-  { id: 'peach', label: 'Pêssego', color: '#d99a70' },
-  { id: 'bronze', label: 'Bronze', color: '#b97850' },
-  { id: 'cinnamon', label: 'Canela', color: '#925d42' },
-  { id: 'deep', label: 'Ébano', color: '#59372f' },
-  { id: 'olive', label: 'Oliva', color: '#a58362' },
-  { id: 'fantasy', label: 'Jade', color: '#86a987' },
+import { DOLLS, GEARS, DOLL_SKIN_ID, withSkin } from './CharacterDolls.js';
+
+const tone = (id, label, color, subtype) => ({
+  id,
+  label: subtype ? `${subtype}: ${label}` : label,
+  color,
+  ...(subtype ? { subtype } : {}),
+});
+
+const makeTones = (prefix, entries, subtype) =>
+  entries.map(([label, color], index) =>
+    tone(`${prefix}-${index}`, label, color, subtype)
+  );
+
+export const RACE_SKIN_TONES = {
+  human: [
+    ...makeTones('human', [
+      ['Pele clara', '#F5D7B0'],
+      ['Morena clara', '#E8B98A'],
+      ['Morena', '#C68E5E'],
+      ['Morena escura', '#8D5524'],
+      ['Escura', '#5C3A21'],
+      ['Bem escura', '#3B2214'],
+    ]),
+    ...makeTones('changeling', [
+      ['Cinza-pálido', '#C9C9C9'],
+      ['Branco-acinzentado', '#D9D9D9'],
+    ]),
+    ...makeTones('genasi-air', [['Azul-céu', '#A8D8EA'], ['Alabastro', '#E8E8E8']], 'Ar'),
+    ...makeTones('genasi-earth', [['Marrom-pedra', '#6B4F3A'], ['Cinza-pedra', '#8C8C8C'], ['Obsidiana', '#3D3D3D']], 'Terra'),
+    ...makeTones('genasi-fire', [['Carvão', '#2B2B2B'], ['Vermelho-brasa', '#C0392B'], ['Laranja-brasa', '#E67E22']], 'Fogo'),
+    ...makeTones('genasi-water', [['Azul-mar', '#2E86AB'], ['Verde-água', '#1E8449']], 'Água'),
+    ...makeTones('flamekin', [['Branco', '#FFFFFF'], ['Amarelo-chama', '#FFD23F'], ['Laranja-chama', '#FF7A1A'], ['Vermelho-chama', '#E6391F']]),
+    // Rimekin tones are inferred from frost imagery; no official source has been confirmed.
+    ...makeTones('rimekin', [['Branco-neve', '#FFFFFF'], ['Azul-gelo claro', '#D6EAF8'], ['Azul-gelo', '#AED6F1'], ['Azul-profundo', '#7FB3D5']]),
+    ...makeTones('simic', [['Base', '#E8B98A'], ['Verde-crustáceo', '#1E8449'], ['Azul-carapaça', '#2E86AB']]),
+  ],
+  elf: [
+    ...makeTones('elf', [['Pele clara', '#F5D7B0'], ['Cobreado', '#C68E5E'], ['Drow Obsidiana', '#1A1A2E'], ['Cinza-azulado', '#2C3E50']]),
+    ...makeTones('sea-elf', [['Azul-esverdeado', '#2E86AB'], ['Verde-azulado', '#48C9B0']]),
+    ...makeTones('eladrin-spring', [['Primavera', '#7FB069']], 'Primavera'),
+    ...makeTones('eladrin-summer', [['Verão', '#F4D03F']], 'Verão'),
+    ...makeTones('eladrin-autumn', [['Outono', '#C0392B']], 'Outono'),
+    ...makeTones('eladrin-winter', [['Inverno', '#D6EAF8']], 'Inverno'),
+    ...makeTones('shadar-kai', [['Cinza', '#B8B8B8'], ['Pálida', '#D9D9D9']]),
+    ...makeTones('astral-elf', [['Estelar', '#F8F9FA'], ['Lilás', '#E8DAEF']]),
+  ],
+  dwarf: makeTones('dwarf', [['Clara', '#E8B98A'], ['Morena', '#C68E5E'], ['Escura', '#8D5524'], ['Avermelhada', '#A0522D']])
+    .concat(makeTones('duergar', [['Cinza-claro', '#808080'], ['Cinza-escuro', '#696969']])),
+  small: [
+    ...makeTones('gnome', [['Clara', '#F0C8A0'], ['Morena clara', '#E8B98A'], ['Morena', '#C68E5E']]),
+    ...makeTones('deep-gnome', [['Terrosa', '#8D7B68'], ['Escura', '#6E6259']]),
+    ...makeTones('halfling', [['Morena clara', '#E8B98A'], ['Morena', '#C68E5E'], ['Bronzeada', '#D2A679']]),
+    ...makeTones('goblin', [['Verde-musgo', '#8FAE5C'], ['Amarelo-terroso', '#D98E2B'], ['Verde-oliva', '#6B8E23']]),
+    ...makeTones('dankwood', [['Verde-floresta', '#556B2F']]),
+    ...makeTones('boggart', [['Verde-pálido', '#7A8B6F'], ['Verde-musgo', '#5B7A4A']]),
+    ...makeTones('faerie', [['Pêssego', '#F5CBA7'], ['Amarelo-pastel', '#F9E79F'], ['Azul-pastel', '#AED6F1'], ['Rosa-pastel', '#F5B7B1'], ['Lilás-pastel', '#D2B4DE']]),
+    ...makeTones('grung-warrior', [['Guerreiro', '#2ECC40']], 'Guerreiro'),
+    ...makeTones('grung-artisan', [['Artesão', '#0074D9']], 'Artesão'),
+    ...makeTones('grung-supervisor', [['Supervisor', '#7D3C98']], 'Supervisor'),
+    ...makeTones('grung-scholar', [['Erudito', '#FF4136']], 'Erudito'),
+    ...makeTones('grung-elite', [['Elite', '#FF851B']], 'Elite'),
+    ...makeTones('grung-monarch', [['Monarca', '#FFDC00']], 'Monarca'),
+    ...makeTones('harengon', [['Castanho', '#8B6F47'], ['Branco', '#F5F5F5'], ['Preto', '#2B2B2B'], ['Cinza', '#808080'], ['Avermelhado', '#A0522D']]),
+    ...makeTones('verdan', [['Verde', '#2ECC71'], ['Verde-claro', '#A9DFBF'], ['Verde-escuro', '#1E8449'], ['Pálido', '#F8F9FA'], ['Preto', '#1A1A1A']]),
+  ],
+  orc: [
+    ...makeTones('orc', [['Verde', '#4A7C3A'], ['Verde-musgo', '#556B2F'], ['Cinza', '#808080']]),
+    ...makeTones('half-orc', [['Verde-oliva', '#6B8E23'], ['Cinza', '#808080']]),
+    ...makeTones('hobgoblin', [['Avermelhado', '#C65D21'], ['Castanho-avermelhado', '#8B4513']]),
+    ...makeTones('bugbear', [['Castanho', '#8B7355'], ['Castanho-claro', '#A0825A']]),
+    ...makeTones('gnoll', [['Ocre', '#8B6914'], ['Areia', '#C2B280']]),
+    ...makeTones('grimlock', [['Cinza', '#808080'], ['Cinza-escuro', '#696969']]),
+  ],
+  tall: [
+    ...makeTones('firbolg', [['Rosa-terroso', '#C98A7A'], ['Terracota', '#B5654A']]),
+    ...makeTones('giff', [['Cinza', '#808080'], ['Cinza-escuro', '#696969']]),
+    ...makeTones('gith', [['Amarelo', '#E8D44D'], ['Verde-amarelado', '#B8C25E'], ['Castanho', '#8B7355']]),
+    ...makeTones('goliath', [['Cinza', '#808080'], ['Azul-ardósia', '#5D6D7E'], ['Azul-profundo', '#2C3E50']]),
+    ...makeTones('loxodon', [['Cinza', '#808080'], ['Cinza-claro', '#A9A9A9']]),
+    ...makeTones('minotaur', [['Castanho', '#6B4226'], ['Preto', '#2B2B2B'], ['Areia', '#D2B48C']]),
+    ...makeTones('vedalken', [['Azul', '#2E5AAC'], ['Azul-claro', '#3D7EA6'], ['Azul-profundo', '#1F3A5F']]),
+  ],
+  dragonkin: [
+    ...makeTones('dragonkin', [['Castanho-avermelhado', '#8B4513'], ['Terracota', '#A0522D']]),
+    ...makeTones('dragon-chromatic', [['Preto', '#1A1A1A'], ['Azul', '#1F4E79'], ['Verde', '#1E8449'], ['Vermelho', '#922B21'], ['Branco', '#F8F9FA']], 'Cromático'),
+    ...makeTones('dragon-metallic', [['Latão', '#B7950B'], ['Bronze', '#6E5108'], ['Cobre', '#B87333'], ['Ouro', '#D4AF37'], ['Prata', '#C0C0C0']], 'Metálico'),
+    ...makeTones('dragon-gem', [['Ametista', '#7D3C98'], ['Cristal', '#F8F9FA'], ['Esmeralda', '#1E8449'], ['Safira', '#1F4E79'], ['Topázio', '#D4A017']], 'Gema'),
+  ],
+  infernal: [
+    ...makeTones('tiefling', [['Vermelho-escuro', '#922B21'], ['Vermelho', '#C0392B'], ['Violeta', '#7D3C98'], ['Azul-profundo', '#1F4E79'], ['Preto', '#1A1A1A']]),
+    ...makeTones('dhampir', [['Pálida', '#E8DCC8'], ['Cinza-pálido', '#D5C6B2'], ['Cinza-quente', '#C9B8A3']]),
+    ...makeTones('hexblood-sea', [['Mar', '#5DA88A']], 'Mar'),
+    ...makeTones('hexblood-green', [['Verde', '#4A7C3A']], 'Verde'),
+    ...makeTones('hexblood-annis', [['Annis', '#1F2A44']], 'Annis'),
+  ],
+  celestial: makeTones('aasimar', [['Morena clara', '#E8B98A'], ['Morena', '#C68E5E'], ['Dourada', '#F4D03F'], ['Prateada', '#C0C0C0'], ['Luminosa', '#F8F9FA']]),
+  avian: [
+    ...makeTones('aarakocra', [['Vermelho', '#C0392B'], ['Laranja', '#E67E22'], ['Amarelo', '#F4D03F'], ['Ocre', '#8B6914'], ['Cinza', '#808080']]),
+    ...makeTones('hadozee', [['Castanho', '#6B4226'], ['Cinza', '#808080']]),
+    ...makeTones('kenku', [['Castanho', '#6B4226'], ['Azul-profundo', '#1F4E79'], ['Preto', '#1A1A1A']]),
+    ...makeTones('owlin', [['Ocre', '#8B6914'], ['Branco', '#F5F5F5'], ['Cinza', '#808080']]),
+  ],
+  aquatic: [
+    ...makeTones('bullywug', [['Verde', '#4A7C3A'], ['Castanho', '#6B4226']]),
+    ...makeTones('kuo-toa', [['Verde-acinzentado', '#7A8B8B'], ['Cinza-claro', '#A9A9A9'], ['Azul-ardósia', '#5D6D7E']]),
+    ...makeTones('locathah', [['Azul-acinzentado', '#5D7A8C'], ['Azul-mar', '#2E86AB']]),
+    ...makeTones('merfolk', [['Azul-mar', '#2E86AB'], ['Verde-mar', '#48C9B0'], ['Verde', '#1E8449']]),
+    ...makeTones('triton', [['Azul-profundo', '#1F618D'], ['Azul-mar', '#2E86AB'], ['Verde-mar', '#48C9B0']]),
+  ],
+  reptilian: [
+    ...makeTones('kobold', [['Terracota', '#A0522D'], ['Castanho-avermelhado', '#8B4513'], ['Verde-oliva', '#6B8E23']]),
+    ...makeTones('lizardfolk', [['Verde', '#4A7C3A'], ['Castanho', '#6B4226'], ['Verde-musgo', '#556B2F']]),
+    ...makeTones('thri-kreen', [['Areia', '#C2B280'], ['Verde-oliva', '#6B8E23'], ['Ocre', '#8B6914']]),
+    ...makeTones('tortle', [['Verde', '#4A7C3A'], ['Ocre', '#8B6914']]),
+    ...makeTones('troglodyte', [['Terroso', '#8D7B68'], ['Cinza-claro', '#A9A9A9'], ['Terracota', '#B5654A']]),
+    ...makeTones('yuan-ti', [['Verde', '#1E8449'], ['Ocre', '#8B6914'], ['Dourado', '#D4A017']]),
+    ...makeTones('yuan-ti-pureblood', [['Base', '#E8B98A'], ['Manchas', '#1E8449']]),
+  ],
+  beastfolk: [
+    ...makeTones('leonin', [['Areia', '#D2A679'], ['Dourado', '#C9A227'], ['Ocre', '#8B6914']]),
+    ...makeTones('satyr', [['Cobreado', '#C68E5E'], ['Castanho', '#6B4226']]),
+    ...makeTones('shifter', [['Base', '#E8B98A'], ['Fera castanha', '#6B4226'], ['Fera cinza', '#808080'], ['Fera arenosa', '#D2A679'], ['Fera negra', '#2B2B2B']]),
+    ...makeTones('tabaxi', [['Laranja', '#E67E22'], ['Ocre', '#8B6914'], ['Preto', '#1A1A1A'], ['Branco', '#F5F5F5']]),
+  ],
+  centaur: [
+    ...makeTones('centaur-base', [['Base clara', '#E8B98A'], ['Base cobreada', '#C68E5E']]),
+    ...makeTones('centaur-coat', [['Pelagem castanha', '#6B4226'], ['Pelagem avermelhada', '#A0522D'], ['Pelagem negra', '#1A1A1A'], ['Pelagem branca', '#F5F5F5'], ['Pelagem dourada', '#D4A017']]),
+  ],
+  construct: [
+    ...makeTones('warforged', [['Aço', '#7A7A7A'], ['Bronze-escuro', '#5D4037'], ['Latão-escuro', '#6E5108'], ['Obsidiana', '#3D3D3D']]),
+    ...makeTones('autognome', [['Prata', '#C0C0C0'], ['Cobre', '#B87333'], ['Ocre', '#8B6914'], ['Aço', '#808080']]),
+  ],
+  undead: [
+    ...makeTones('reborn', [['Cinza', '#B8B8B8'], ['Pálida', '#D5C6B2']]),
+    ...makeTones('zombie', [['Verde-pálido', '#7A8B6F'], ['Verde-oliva', '#6B8E23'], ['Cinza', '#808080']]),
+    ...makeTones('skeleton', [['Osso claro', '#F5F0DC'], ['Osso médio', '#E8DCC8'], ['Osso antigo', '#D2C49A']]),
+  ],
+  ooze: makeTones('plasmoid', [['Cinza', '#A9A9A9'], ['Azul-pastel', '#AED6F1'], ['Verde-pastel', '#A9DFBF'], ['Rosa-pastel', '#F5B7B1'], ['Amarelo-pastel', '#F9E79F']]),
+};
+
+const UNIVERSAL_SKIN_TONES = [
+  ...new Map(
+    Object.values(RACE_SKIN_TONES)
+      .flat()
+      .map((entry) => [entry.color, entry])
+  ).values(),
 ];
+
+export const CHARACTER_SKIN_TONES = RACE_SKIN_TONES.human;
+
+export function getRaceSkinTones(raceId) {
+  if (raceId === 'skeleton') {
+    return RACE_SKIN_TONES.undead.filter((entry) =>
+      entry.id.startsWith('skeleton-')
+    );
+  }
+  if (raceId === 'changeling' || raceId === 'plasmoid') return UNIVERSAL_SKIN_TONES;
+  const moldKey = RACE_MOLD_BY_ID[raceId] || 'human';
+  const dragonbornSubtype = {
+    'dragonborn--chromatic-': 'dragon-chromatic-',
+    'dragonborn--metallic-': 'dragon-metallic-',
+    'dragonborn--gem-': 'dragon-gem-',
+  }[raceId];
+  if (dragonbornSubtype) {
+    return RACE_SKIN_TONES.dragonkin.filter((entry) =>
+      entry.id.startsWith(dragonbornSubtype)
+    );
+  }
+  const raceTones = RACE_SKIN_TONES[moldKey].filter(
+    (entry) =>
+      entry.id.startsWith(`${raceId}-`) ||
+      (raceId === 'simic-hybrid' && entry.id.startsWith('simic-')) ||
+      (raceId === 'dragonborn' &&
+        entry.id.startsWith('dragon-')) ||
+      (raceId === 'yuan-ti' &&
+        entry.id.startsWith('yuan-ti-') &&
+        !entry.id.startsWith('yuan-ti-pureblood-'))
+  );
+  return raceTones.length ? raceTones : RACE_SKIN_TONES[moldKey];
+}
 
 export const RACE_MOLD_GROUPS = {
   human: [
@@ -103,6 +274,7 @@ const BODY_MOLDS = {
   centaur: { scaleX: 1.06, scaleY: 1.04, feature: 'centaur' },
   construct: { scaleX: 1.02, scaleY: 1, feature: 'construct' },
   undead: { scaleX: 0.98, scaleY: 1, feature: 'undead' },
+  skeleton: { scaleX: 0.98, scaleY: 1, feature: 'skeleton' },
   ooze: { scaleX: 1, scaleY: 1, feature: 'ooze' },
 };
 
@@ -204,11 +376,36 @@ const adjustColor = (hex, amount) => {
 export function CharacterPreviewSvg({
   gender = 'male',
   raceId,
-  skinColor = CHARACTER_SKIN_TONES[2].color,
+  skinColor: selectedSkinColor = CHARACTER_SKIN_TONES[2].color,
   classId,
 }) {
+  const isSkeleton = raceId === 'skeleton';
+  const boneTones = ['#F5F0DC', '#E8DCC8', '#D2C49A'];
+  const skinColor = isSkeleton
+    ? boneTones.includes(selectedSkinColor)
+      ? selectedSkinColor
+      : boneTones[1]
+    : selectedSkinColor;
   const moldKey = RACE_MOLD_BY_ID[raceId] || 'human';
-  const mold = BODY_MOLDS[moldKey] || BODY_MOLDS.human;
+  const dollEntry = DOLLS[moldKey] || DOLLS.human;
+  const dollRaw = dollEntry ? dollEntry[gender] || dollEntry.male : null;
+  const dollSkinIds = DOLL_SKIN_ID[moldKey] || DOLL_SKIN_ID.human || {};
+  const dollSkinId = dollSkinIds[gender] || dollSkinIds.male;
+  const dollSvg =
+    dollRaw && dollSkinId && !isSkeleton
+      ? withSkin(
+          dollRaw,
+          dollSkinId,
+          adjustColor(skinColor, 0.16),
+          skinColor,
+          adjustColor(skinColor, -0.18),
+        )
+      : dollRaw;
+  const gearSvg = classId && GEARS[classId] ? GEARS[classId] : null;
+  const hasDoll = Boolean(dollSvg);
+  const mold = isSkeleton
+    ? BODY_MOLDS.skeleton
+    : BODY_MOLDS[moldKey] || BODY_MOLDS.human;
   const outfit = CLASS_OUTFITS[classId] || {
     primary: '#475569',
     secondary: '#334155',
@@ -217,11 +414,11 @@ export function CharacterPreviewSvg({
   };
   const bodyPath =
     gender === 'female'
-      ? 'M108 112 Q140 105 172 112 L185 150 Q174 177 169 203 L178 263 Q169 292 160 306 L120 306 Q111 292 102 263 L111 203 Q106 177 95 150 Z'
-      : 'M94 112 Q140 100 186 112 L199 154 Q184 179 178 203 L184 263 Q173 292 161 306 L119 306 Q107 292 96 263 L102 203 Q96 179 81 154 Z';
+      ? 'M99 118 Q113 112 127 119 Q140 124 153 119 Q167 112 181 118 L190 148 Q183 166 171 181 L166 208 Q166 232 173 263 Q170 286 158 306 L122 306 Q110 286 107 263 Q114 232 114 208 L109 181 Q97 166 90 148 Z'
+      : 'M88 118 Q104 108 122 115 Q140 122 158 115 Q176 108 192 118 L201 149 Q192 169 179 183 L174 210 Q174 236 183 263 Q177 286 161 306 L119 306 Q103 286 97 263 Q106 236 106 210 L101 183 Q88 169 79 149 Z';
   const clothPath =
     gender === 'female'
-      ? 'M101 127 Q119 116 140 120 Q161 116 179 127 L190 155 L171 175 L164 210 L178 292 Q160 315 140 315 Q120 315 102 292 L116 210 L109 175 L90 155 Z'
+      ? 'M99 127 Q118 116 140 120 Q162 116 181 127 L190 155 L171 175 L164 210 L178 292 Q160 315 140 315 Q120 315 102 292 L116 210 L109 175 L90 155 Z'
       : 'M88 128 Q111 115 140 119 Q169 115 192 128 L203 157 L181 175 L174 211 L183 292 Q161 312 140 312 Q119 312 97 292 L106 211 L99 175 L77 157 Z';
   const skinFill = 'url(#ccw-preview-skin)';
   const featuresBack = [];
@@ -492,13 +689,108 @@ export function CharacterPreviewSvg({
   const skinArms =
     gender === 'female'
       ? [
-          'M103 128 Q88 131 83 151 L68 245 Q65 260 75 263 Q85 265 90 251 L110 177 Z',
-          'M177 128 Q192 131 197 151 L212 245 Q215 260 205 263 Q195 265 190 251 L170 177 Z',
+          'M101 128 Q85 131 81 151 L67 242 Q64 257 73 263 Q83 267 89 251 L108 177 Z',
+          'M179 128 Q195 131 199 151 L213 242 Q216 257 207 263 Q197 267 191 251 L172 177 Z',
         ]
       : [
-          'M91 130 Q76 132 70 154 L55 245 Q52 260 63 264 Q74 267 80 251 L103 177 Z',
-          'M189 130 Q204 132 210 154 L225 245 Q228 260 217 264 Q206 267 200 251 L177 177 Z',
+          'M90 128 Q73 131 68 153 L54 242 Q51 257 61 264 Q72 268 79 251 L102 177 Z',
+          'M190 128 Q207 131 212 153 L226 242 Q229 257 219 264 Q208 268 201 251 L178 177 Z',
         ];
+  const skeletonBody = [
+    <path
+      key={'skull'}
+      d={'M112 58 Q110 31 140 29 Q170 31 168 58 L165 76 Q159 89 140 91 Q121 89 115 76 Z'}
+      fill={'url(#ccw-preview-skin)'}
+      stroke={'#9B8F72'}
+      strokeWidth={3}
+    />,
+    <path
+      key={'skull-orbits'}
+      d={'M119 57 Q128 48 135 57 L133 69 Q126 75 119 68 Z M145 57 Q152 48 161 57 L161 68 Q154 75 147 69 Z'}
+      fill={'#302B25'}
+      stroke={'#9B8F72'}
+      strokeWidth={2}
+    />,
+    <path
+      key={'skull-nasal-cavity'}
+      d={'M137 69 L140 65 L143 69 L140 76 Z'}
+      fill={'#302B25'}
+    />,
+    <path
+      key={'jaw'}
+      d={'M122 77 Q140 84 158 77 L155 88 Q140 96 125 88 Z'}
+      fill={'url(#ccw-preview-skin)'}
+      stroke={'#9B8F72'}
+      strokeWidth={2}
+    />,
+    <path
+      key={'spine'}
+      d={'M140 112 L140 281'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={9}
+      strokeLinecap={'round'}
+    />,
+    <path
+      key={'neck-bones'}
+      d={'M133 94 L133 113 M140 94 L140 113 M147 94 L147 113 M96 135 Q115 123 134 137 M184 135 Q165 123 146 137'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={5}
+      strokeLinecap={'round'}
+    />,
+    <path
+      key={'ribs'}
+      d={'M140 139 C121 129 108 136 111 149 Q118 160 140 157 M140 139 C159 129 172 136 169 149 Q162 160 140 157 M140 154 C119 147 108 155 112 168 Q120 179 140 174 M140 154 C161 147 172 155 168 168 Q160 179 140 174 M140 171 C120 164 112 173 116 185 Q124 193 140 190 M140 171 C160 164 168 173 164 185 Q156 193 140 190 M140 187 C124 183 118 191 123 201 Q130 207 140 205 M140 187 C156 183 162 191 157 201 Q150 207 140 205'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={5}
+      strokeLinecap={'round'}
+    />,
+    <path
+      key={'pelvis'}
+      d={'M119 214 Q140 224 161 214 L158 236 L147 247 L140 237 L133 247 L122 236 Z'}
+      fill={'#E8DCC8'}
+      stroke={'#9B8F72'}
+      strokeWidth={2}
+    />,
+    <path
+      key={'arm-bones'}
+      d={'M97 137 L84 179 L73 232 M183 137 L196 179 L207 232 M84 179 L73 232 M196 179 L207 232 M72 238 L65 252 M72 238 L76 254 M208 238 L215 252 M208 238 L204 254'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={8}
+      strokeLinecap={'round'}
+      strokeLinejoin={'round'}
+    />,
+    <path
+      key={'arm-joints'}
+      d={'M80 177 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M190 177 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M68 235 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M202 235 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0'}
+      fill={'#D2C49A'}
+    />,
+    <path
+      key={'leg-bones'}
+      d={'M130 245 L119 320 L125 394 M150 245 L161 320 L155 394 M119 320 L125 394 M161 320 L155 394 M124 395 L109 406 L132 407 M156 395 L171 406 L148 407'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={10}
+      strokeLinecap={'round'}
+      strokeLinejoin={'round'}
+    />,
+    <path
+      key={'leg-joints'}
+      d={'M114 318 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M155 318 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M120 393 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M150 393 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0'}
+      fill={'#D2C49A'}
+    />,
+    <path
+      key={'hands'}
+      d={'M64 252 L59 262 M68 253 L67 266 M72 253 L75 264 M216 252 L221 262 M212 253 L213 266 M208 253 L205 264'}
+      fill={'none'}
+      stroke={'#E8DCC8'}
+      strokeWidth={3}
+      strokeLinecap={'round'}
+    />,
+  ];
 
   const outfitDetails =
     outfit.style === 'plate'
@@ -592,6 +884,15 @@ export function CharacterPreviewSvg({
       preserveAspectRatio={'xMidYMax meet'}
       style={{ height: '100%', maxHeight: '100%' }}
     >
+      {hasDoll ? (
+        <>
+          <g key={'chibi-doll'} dangerouslySetInnerHTML={{ __html: dollSvg }} />
+          {gearSvg ? (
+            <g key={'chibi-gear'} dangerouslySetInnerHTML={{ __html: gearSvg }} />
+          ) : null}
+        </>
+      ) : (
+        <>
       {[
         <defs key={'defs'}>
           {[
@@ -667,28 +968,34 @@ export function CharacterPreviewSvg({
               strokeLinejoin={'round'}
             >
               {[
-                ...skinArms.map((path, index) => (
-                  <path key={`arm-${index}`} d={path} />
-                )),
-                <path key={'torso'} d={bodyPath} />,
-                <path
-                  key={'neck'}
-                  d={'M124 84 L124 119 Q140 130 156 119 L156 84 Z'}
-                />,
-                <path
-                  key={'left-ear'}
-                  d={'M104 56 Q94 53 96 66 Q97 77 108 74 Z'}
-                />,
-                <path
-                  key={'right-ear'}
-                  d={'M176 56 Q186 53 184 66 Q183 77 172 74 Z'}
-                />,
-                <path
-                  key={'face'}
-                  d={
-                    'M105 60 Q105 31 140 29 Q175 31 175 60 L171 77 Q163 96 140 99 Q117 96 109 77 Z'
-                  }
-                />,
+                ...(!isSkeleton
+                  ? skinArms.map((path, index) => (
+                      <path key={`arm-${index}`} d={path} />
+                    ))
+                  : []),
+                ...(isSkeleton
+                  ? skeletonBody
+                  : [
+                      <path key={'torso'} d={bodyPath} />,
+                      <path
+                        key={'neck'}
+                        d={'M124 84 L124 119 Q140 130 156 119 L156 84 Z'}
+                      />,
+                      <path
+                        key={'left-ear'}
+                        d={'M104 56 Q94 53 96 66 Q97 77 108 74 Z'}
+                      />,
+                      <path
+                        key={'right-ear'}
+                        d={'M176 56 Q186 53 184 66 Q183 77 172 74 Z'}
+                      />,
+                      <path
+                        key={'face'}
+                        d={
+                          'M105 60 Q105 31 140 29 Q175 31 175 60 L171 77 Q163 96 140 99 Q117 96 109 77 Z'
+                        }
+                      />,
+                    ]),
               ]}
             </g>,
             <g
@@ -755,20 +1062,24 @@ export function CharacterPreviewSvg({
                   stroke={'#49351f'}
                   strokeWidth={1.5}
                 />,
-                <path
-                  key={'left-glove'}
-                  d={'M56 246 Q65 239 77 246 L78 263 Q68 274 57 264 Z'}
-                  fill={outfit.secondary}
-                  stroke={adjustColor(outfit.secondary, -0.25)}
-                  strokeWidth={2}
-                />,
-                <path
-                  key={'right-glove'}
-                  d={'M224 246 Q215 239 203 246 L202 263 Q212 274 223 264 Z'}
-                  fill={outfit.secondary}
-                  stroke={adjustColor(outfit.secondary, -0.25)}
-                  strokeWidth={2}
-                />,
+                !isSkeleton && (
+                  <path
+                    key={'left-glove'}
+                    d={'M56 246 Q65 239 77 246 L78 263 Q68 274 57 264 Z'}
+                    fill={outfit.secondary}
+                    stroke={adjustColor(outfit.secondary, -0.25)}
+                    strokeWidth={2}
+                  />
+                ),
+                !isSkeleton && (
+                  <path
+                    key={'right-glove'}
+                    d={'M224 246 Q215 239 203 246 L202 263 Q212 274 223 264 Z'}
+                    fill={outfit.secondary}
+                    stroke={adjustColor(outfit.secondary, -0.25)}
+                    strokeWidth={2}
+                  />
+                ),
               ]}
             </g>,
             <g
@@ -779,35 +1090,43 @@ export function CharacterPreviewSvg({
               strokeLinejoin={'round'}
             >
               {[
-                <path
-                  key={'hair'}
-                  d={
-                    gender === 'female'
-                      ? 'M105 60 Q101 28 140 24 Q179 28 175 60 L172 98 Q165 109 161 89 L160 50 Q140 38 120 50 L119 89 Q115 109 108 98 Z'
-                      : 'M105 57 Q101 25 140 24 Q179 25 175 57 L164 47 Q140 35 116 47 Z'
-                  }
-                  fill={'#30251f'}
-                  stroke={'#211a17'}
-                  strokeWidth={2}
-                />,
-                <path
-                  key={'eyes'}
-                  d={'M119 63 Q124 60 129 63 M151 63 Q156 60 161 63'}
-                  stroke={'#37251f'}
-                  strokeWidth={3}
-                />,
-                <path
-                  key={'nose'}
-                  d={'M140 65 L137 74 L142 75'}
-                  stroke={adjustColor(skinColor, -0.32)}
-                  strokeWidth={2}
-                />,
-                <path
-                  key={'mouth'}
-                  d={'M132 84 Q140 88 148 84'}
-                  stroke={'#713f37'}
-                  strokeWidth={2}
-                />,
+                !isSkeleton && (
+                  <path
+                    key={'hair'}
+                    d={
+                      gender === 'female'
+                        ? 'M105 60 Q101 28 140 24 Q179 28 175 60 L172 98 Q165 109 161 89 L160 50 Q140 38 120 50 L119 89 Q115 109 108 98 Z'
+                        : 'M105 57 Q101 25 140 24 Q179 25 175 57 L164 47 Q140 35 116 47 Z'
+                    }
+                    fill={'#30251f'}
+                    stroke={'#211a17'}
+                    strokeWidth={2}
+                  />
+                ),
+                !isSkeleton && (
+                  <path
+                    key={'eyes'}
+                    d={'M119 63 Q124 60 129 63 M151 63 Q156 60 161 63'}
+                    stroke={'#37251f'}
+                    strokeWidth={3}
+                  />
+                ),
+                !isSkeleton && (
+                  <path
+                    key={'nose'}
+                    d={'M140 65 L137 74 L142 75'}
+                    stroke={adjustColor(skinColor, -0.32)}
+                    strokeWidth={2}
+                  />
+                ),
+                !isSkeleton && (
+                  <path
+                    key={'mouth'}
+                    d={'M132 84 Q140 88 148 84'}
+                    stroke={'#713f37'}
+                    strokeWidth={2}
+                  />
+                ),
                 mold.feature === 'construct' && (
                   <path
                     key={'construct-seams'}
@@ -831,6 +1150,8 @@ export function CharacterPreviewSvg({
           ]}
         </g>,
       ]}
+            </>
+      )}
     </svg>
   );
 }
