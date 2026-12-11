@@ -4,11 +4,63 @@ const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
   {
+    version: 'v2.9.0',
+    date: '11/12/2026',
+    badge: 'Mais Recente',
+    title: 'Site Muito Mais Rápido, Som Ambiente Corrigido & Soundpad Confiável',
+    highlights: [
+      'O site carrega muito mais rápido, principalmente no celular: as telas mais pesadas só carregam quando você realmente abre cada uma.',
+      'Volume do som ambiente em 0 agora silencia de verdade.',
+      'Soundpad: sons grandes demais agora tocam para você com um aviso claro, e links do Google Drive e do Dropbox funcionam.',
+    ],
+    details: [
+      {
+        category: 'Performance',
+        items: [
+          'Battlemap, dados 3D, criador de personagem e biblioteca agora carregam sob demanda, só quando você abre cada tela — a entrada no site ficou bem mais leve.',
+          'Os arquivos do site ficam guardados no seu aparelho, então as próximas visitas abrem quase na hora.',
+          'Dados 3D mais leves e imagens que só carregam quando aparecem na tela.',
+          'As telas fazem menos trabalho repetido nos bastidores, então navegar entre ficha, mapa e biblioteca ficou mais fluido.',
+          'No celular, o visual ficou mais leve: menos desfoque e menos animação decorativa pesando no aparelho, sem mudar a cara do site no computador.',
+          'Os ícones do inventário ficaram muito mais leves e continuam nítidos na mochila.',
+        ],
+      },
+      {
+        category: 'Som Ambiente',
+        items: [
+          'Corrigido: colocar o volume do som ambiente em 0 agora silencia o som de verdade (antes ele ia para o volume máximo).',
+        ],
+      },
+      {
+        category: 'Soundpad',
+        items: [
+          'Sons enviados com arquivo muito grande não tocavam para ninguém e sem nenhum aviso. Agora o som toca para você e aparece um aviso explicando o que aconteceu.',
+          'O limite de tamanho para enviar sons foi ajustado para acompanhar essa correção.',
+          'Links do Google Drive e do Dropbox agora funcionam no soundpad.',
+        ],
+      },
+      {
+        category: 'Personagem',
+        items: [
+          'Links do Google Drive colados como imagem do personagem agora funcionam também na criação do personagem.',
+        ],
+      },
+      {
+        category: 'Salas & Campanhas',
+        items: [
+          'Salas com senha voltaram a pedir a senha corretamente ao entrar.',
+          'O mestre e quem já tem herói na campanha agora entram sem precisar digitar a senha da sala.',
+          'Na lista de campanhas, o mestre vê o selo (você é o mestre dessa campanha) nas suas mesas.',
+        ],
+      },
+    ],
+  },
+  {
     version: 'v2.8.0',
     date: '08/11/2026',
     title:
       'Manual Oficial da Campanha (D&D 5e), Alquimia Configurável, Armazém & Arsenal do Mestre e Correção de Rolagens',
-    badge: 'Mais Recente',
+    badge: 'v2.8.0',
     highlights: [
       'Compêndio & Manual Completo do Jogador (D&D 5e): Raças, Classes, Combate, Magias e Condições dentro da campanha',
       'Manual Totalmente Customizável pelo Mestre: Adicione seções e regras específicas da sua mesa ou restaure o padrão oficial',

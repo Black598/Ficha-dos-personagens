@@ -25,7 +25,13 @@ export function useSessionEffects({
   // Campanhas
   useEffect(() => {
     let directoryCampaigns = [
-      { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
+      {
+        id: DEFAULT_APP_ID,
+        name: 'Dungeon Delvers (Original)',
+        // Sem saber se há senha ainda: protegida (fail-closed).
+        hasPassword: true,
+        isPublic: true,
+      },
     ];
     const discoveredCampaigns = discoveredCampaignsRef.current;
 
@@ -34,8 +40,25 @@ export function useSessionEffects({
         directoryCampaigns.map((campaign) => [campaign.id, campaign])
       );
 
+      // Fail-closed: o hasPassword do índice é só dica de exibição. Se a
+      // sessão real (discovery) tem senha, a campanha é protegida mesmo
+      // que o índice diga o contrário. isPublic: false explícito em
+      // qualquer fonte esconde a campanha.
       for (const [id, campaign] of discoveredCampaigns) {
-        if (!campaignsById.has(id)) campaignsById.set(id, campaign);
+        const entry = campaignsById.get(id);
+        if (!entry) {
+          campaignsById.set(id, campaign);
+        } else {
+          campaignsById.set(id, {
+            ...campaign,
+            ...entry,
+            hasPassword: !!(entry.hasPassword || campaign.hasPassword),
+            isPublic:
+              entry.isPublic === false || campaign.isPublic === false
+                ? false
+                : true,
+          });
+        }
       }
 
       setCampaigns([...campaignsById.values()]);
@@ -53,7 +76,13 @@ export function useSessionEffects({
             publishCampaigns();
           } else {
             directoryCampaigns = [
-              { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
+              {
+                id: DEFAULT_APP_ID,
+                name: 'Dungeon Delvers (Original)',
+                // Sem saber se há senha ainda: protegida (fail-closed).
+                hasPassword: true,
+                isPublic: true,
+              },
             ];
             publishCampaigns();
             db.collection('artifacts')

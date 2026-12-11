@@ -126,7 +126,7 @@ const DEFAULT_WAREHOUSE_ITEMS = [
   },
 ];
 
-export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
+function ItemWarehouseBase({ campaignId, allCharacters = [], onBack }) {
   const [items, setItems] = useState(DEFAULT_WAREHOUSE_ITEMS);
   const [selectedCategory, setSelectedCategory] = useState('todos');
   const [searchTerm, setSearchTerm] = useState('');
@@ -1047,3 +1047,6 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const ItemWarehouse = React.memo(ItemWarehouseBase);

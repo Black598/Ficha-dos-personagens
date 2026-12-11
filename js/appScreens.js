@@ -107,6 +107,7 @@ export function renderAppScreens(app) {
     AllOverlays,
     editableSheetData,
     setIsMentorOpen,
+    stableNav, sheetChatMessages, stableCloseCutscene, stableUpdatePIN, stableSaveCharacterImage, stableUpdateSheetFromObject, stableUpdateCharacterImageUrl, stableDisconnectMaster, isBattlemapOpen,
   } = app;
 
   // ─── SHOWCASE (tela inicial antes de tudo) ───────────────────────────────────
@@ -117,14 +118,14 @@ export function renderAppScreens(app) {
           <HeroShowcase
             key={'hero-showcase'}
             user={user}
-            onEnter={() => setView('landing')}
-            onOpenAuth={() => setIsAuthModalOpen(true)}
-            onOpenPatchNotes={() => setIsPatchNotesOpen(true)}
+            onEnter={stableNav.viewLanding}
+            onOpenAuth={stableNav.isAuthModalOpenTrue}
+            onOpenPatchNotes={stableNav.isPatchNotesOpenTrue}
           />,
           <AuthModal
             key={'auth-modal-showcase'}
             isOpen={isAuthModalOpen}
-            onClose={() => setIsAuthModalOpen(false)}
+            onClose={stableNav.isAuthModalOpenFalse}
             onSuccess={() => {
               setIsAuthModalOpen(false);
               setView('landing');
@@ -135,7 +136,7 @@ export function renderAppScreens(app) {
           <PatchNotesModal
             key={'patch-notes-modal-showcase'}
             isOpen={isPatchNotesOpen}
-            onClose={() => setIsPatchNotesOpen(false)}
+            onClose={stableNav.isPatchNotesOpenFalse}
           />,
         ]}
       </div>
@@ -157,8 +158,8 @@ export function renderAppScreens(app) {
             onSync={() => window.location.reload()}
             user={user}
             userProfile={userProfile}
-            onOpenAuth={() => setIsAuthModalOpen(true)}
-            onOpenPatchNotes={() => setIsPatchNotesOpen(true)}
+            onOpenAuth={stableNav.isAuthModalOpenTrue}
+            onOpenPatchNotes={stableNav.isPatchNotesOpenTrue}
             onLogout={async () => {
               await auth.signOut();
               setUserProfile(null);
@@ -206,33 +207,28 @@ export function renderAppScreens(app) {
           <AuthModal
             key={'auth-modal-landing'}
             isOpen={isAuthModalOpen}
-            onClose={() => setIsAuthModalOpen(false)}
-            onSuccess={() => setIsAuthModalOpen(false)}
+            onClose={stableNav.isAuthModalOpenFalse}
+            onSuccess={stableNav.isAuthModalOpenFalse}
             auth={auth}
             db={db}
           />,
           <PatchNotesModal
             key={'patch-notes-modal-landing'}
             isOpen={isPatchNotesOpen}
-            onClose={() => setIsPatchNotesOpen(false)}
+            onClose={stableNav.isPatchNotesOpenFalse}
           />,
         ]}
       </div>
     );
   if (routerTarget === 'master')
     return (
-      <div key={'mw'}>
+      <div key={'mw'} className={isBattlemapOpen ? 'perf-behind-overlay' : undefined}>
         <MasterView
           allCharacters={allCharacters}
           rollHistory={rollHistory}
-          onBack={() => setView('login')}
+          onBack={stableNav.viewLogin}
           campaigns={campaigns}
-          onDisconnectMaster={() => {
-            localStorage.removeItem('master_auth_' + currentAppId);
-            setIsMasterAuthenticated(false);
-            setView('login');
-            alert('Sessão de Mestre desconectada deste navegador com sucesso.');
-          }}
+          onDisconnectMaster={stableDisconnectMaster}
           updateCharacterXP={updateCharacterXP}
           updateCharacterConditions={updateCharacterConditions}
           updateCharacterHP={updateCharacterHP}
@@ -261,7 +257,7 @@ export function renderAppScreens(app) {
           updateSessionState={updateSessionState}
           currentAppId={currentAppId}
           deleteCampaign={deleteCampaign}
-          onOpenShop={() => setIsShopOpen(true)}
+          onOpenShop={stableNav.isShopOpenTrue}
           generateLoot={generateLoot}
           approveLoot={approveLoot}
           clearLoot={clearLoot}
@@ -301,10 +297,10 @@ export function renderAppScreens(app) {
           }}
           hasNewMessage={hasNewMessage}
           setHasNewMessage={setHasNewMessage}
-          onOpenAudioSettings={() => setShowAudioSettings(true)}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          onOpenManual={() => setIsManualOpen(true)}
-          onOpenWarehouse={() => setIsWarehouseOpen(true)}
+          onOpenAudioSettings={stableNav.showAudioSettingsTrue}
+          onOpenCommandPalette={stableNav.isCommandPaletteOpenTrue}
+          onOpenManual={stableNav.isManualOpenTrue}
+          onOpenWarehouse={stableNav.isWarehouseOpenTrue}
           onApproveClaim={(char) =>
             onApproveClaim(char, { db, currentAppId, campaigns })
           }
@@ -318,14 +314,12 @@ export function renderAppScreens(app) {
     );
   if (routerTarget === 'sheet')
     return (
-      <div key={'sw'} className={envClass}>
+      <div key={'sw'} className={envClass + (isBattlemapOpen ? ' perf-behind-overlay' : '')}>
         <SheetView
           characterName={characterName}
           characterSheetData={characterSheetData}
           characterImageUrl={characterData?.imageUrl}
-          onUpdateImage={(newUrl) =>
-            saveCharacter(characterName, { ...characterData, imageUrl: newUrl })
-          }
+          onUpdateImage={stableUpdateCharacterImageUrl}
           onBack={() => {
             setIsNewCharacter(false);
             setView('login');
@@ -333,7 +327,7 @@ export function renderAppScreens(app) {
           groupNotes={sessionState.groupNotes || []}
           shareNote={shareNote}
           deleteNote={deleteNote}
-          onOpenCrafting={() => setIsCraftingOpen(true)}
+          onOpenCrafting={stableNav.isCraftingOpenTrue}
           onRequestDelete={async () => {
             if (confirm('Excluir?')) {
               await saveCharacter(characterName, {
@@ -343,7 +337,7 @@ export function renderAppScreens(app) {
               setView('login');
             }
           }}
-          onToggleTree={() => setView('character')}
+          onToggleTree={stableNav.viewCharacter}
           rollDice={rollDice}
           iconMap={iconMap}
           updateSheetField={updateSheetField}
@@ -380,21 +374,14 @@ export function renderAppScreens(app) {
           setIsBattlemapOpen={setIsBattlemapOpen}
           setIsWorldMapOpen={setIsWorldMapOpen}
           setIsBargainOpen={setIsBargainOpen}
-          onOpenShop={() => setIsShopOpen(true)}
+          onOpenShop={stableNav.isShopOpenTrue}
           sendChatMessage={sendChatMessage}
-          chatMessages={chatMessages.filter(
-            (msg) =>
-              msg.sender === characterName ||
-              (msg.sender === 'Mestre' &&
-                (msg.recipient === characterName || !msg.recipient))
-          )}
-          onUpdatePIN={(pin) =>
-            saveCharacter(characterName, { ...characterData, pin })
-          }
-          onOpenMentor={() => setIsMentorOpen(true)}
-          onOpenAudioSettings={() => setShowAudioSettings(true)}
-          onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
-          onOpenManual={() => setIsManualOpen(true)}
+          chatMessages={sheetChatMessages}
+          onUpdatePIN={stableUpdatePIN}
+          onOpenMentor={stableNav.isMentorOpenTrue}
+          onOpenAudioSettings={stableNav.showAudioSettingsTrue}
+          onOpenCommandPalette={stableNav.isCommandPaletteOpenTrue}
+          onOpenManual={stableNav.isManualOpenTrue}
         />
         {editableSheetData && (
           <RawDataEditor
@@ -415,8 +402,8 @@ export function renderAppScreens(app) {
           characterData={characterData}
           characterName={characterName}
           characterSheetData={characterSheetData}
-          onBack={() => setView('login')}
-          onToggleSheet={() => setView('sheet')}
+          onBack={stableNav.viewLogin}
+          onToggleSheet={stableNav.viewSheet}
           iconMap={iconMap}
           upgradeTalent={upgradeTalent}
           saveCharacter={saveCharacter}
@@ -452,8 +439,8 @@ export function renderAppScreens(app) {
         setCurrentAppId={setCurrentAppId}
         createNewCampaign={createNewCampaign}
         importCampaign={importCampaign}
-        onBackToLanding={() => setView('landing')}
-        onOpenMentor={() => setIsMentorOpen(true)}
+        onBackToLanding={stableNav.viewLanding}
+        onOpenMentor={stableNav.isMentorOpenTrue}
         user={user}
         userProfile={userProfile}
         onClaimCharacter={(char) =>
@@ -468,8 +455,8 @@ export function renderAppScreens(app) {
       <AuthModal
         key={'auth-modal-login'}
         isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onSuccess={() => setIsAuthModalOpen(false)}
+        onClose={stableNav.isAuthModalOpenFalse}
+        onSuccess={stableNav.isAuthModalOpenFalse}
         auth={auth}
         db={db}
       />

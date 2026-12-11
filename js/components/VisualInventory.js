@@ -6,7 +6,7 @@ import { generateItemIcon, withItemIconUrl } from '../itemIconGenerator.js';
 
 const { useState } = React;
 
-export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
+function VisualInventoryBase({ itemsString, onUpdate, onToggleClassic }) {
   const [selectedItem, setSelectedItem] = useState(null);
   const [isAddingItem, setIsAddingItem] = useState(false);
   const [newItemName, setNewItemName] = useState('');
@@ -540,3 +540,6 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const VisualInventory = React.memo(VisualInventoryBase);

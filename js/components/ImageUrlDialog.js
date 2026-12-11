@@ -61,6 +61,12 @@ export function ImageUrlDialog({
           onCut={(event) => event.preventDefault()}
           className={'w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-amber-500'}
         />
+        {url.trim() && (
+          <div className={'mt-3 text-center'}>
+            <div className={'text-[10px] font-black uppercase text-slate-400 mb-1'}>Nova imagem:</div>
+            <img src={parseImageUrl(url.trim())} alt="Pré-visualização" className={'mx-auto max-h-44 max-w-full rounded-lg object-contain'} />
+          </div>
+        )}
         <label className={'mt-3 block'}>
           <span className={'text-[10px] font-black uppercase text-slate-400'}>{'Ou envie um arquivo'}</span>
           <input

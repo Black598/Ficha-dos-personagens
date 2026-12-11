@@ -1,9 +1,10 @@
 import React from 'react';
+import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
 // js/components/ModernNavDock.js
 const { useState, useEffect, useRef } = React;
 
-export function ModernNavDock({
+function ModernNavDockBase({
   isMaster = false,
   characterName = '',
   characterImageUrl = '',
@@ -149,7 +150,7 @@ export function ModernNavDock({
                         {[
                           characterImageUrl ? (
                             <img
-                              src={characterImageUrl}
+                              src={parseImageUrl(characterImageUrl)}
                               className={'w-full h-full object-cover'}
                             />
                           ) : (
@@ -867,3 +868,6 @@ export function ModernNavDock({
     </>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const ModernNavDock = React.memo(ModernNavDockBase);

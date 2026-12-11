@@ -70,6 +70,13 @@ const DEFAULT_SESSION_STATE = {
   attributeRule: 'Standard Array',
 };
 
+// Callback com identidade estavel que sempre chama a versao mais recente (perf rodada 2).
+function useStableCallback(fn) {
+  const ref = React.useRef(fn);
+  ref.current = fn;
+  return React.useCallback((...args) => ref.current(...args), []);
+}
+
 export function App() {
   // --- 1. ESTADOS ---
   const scriptWebhook =
@@ -110,7 +117,14 @@ export function App() {
     localStorage.getItem('selected_rpg') || DEFAULT_APP_ID
   );
   const [campaigns, setCampaigns] = useState([
-    { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
+    {
+      id: DEFAULT_APP_ID,
+      name: 'Dungeon Delvers (Original)',
+      // Desconhecido no carregamento: mostrar como protegida
+      // (fail-closed) até a lista real chegar.
+      hasPassword: true,
+      isPublic: true,
+    },
   ]);
   const [sessionState, setSessionState] = useState(DEFAULT_SESSION_STATE);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
@@ -228,8 +242,10 @@ export function App() {
         .collection('global')
         .doc('session')
         .set(updates, { merge: true });
+      return true;
     } catch (e) {
       console.error(e);
+      return false;
     }
   };
 
@@ -611,16 +627,78 @@ export function App() {
     updateSouls,
   });
 
+  // --- Perf rodada 2: derivados memoizados e callbacks estaveis ---
+  const activeEnvs = React.useMemo(() => { const env = sessionState.environment; return Array.isArray(env) ? env : env && env !== 'none' ? [env] : []; }, [sessionState.environment]);
+  const sheetChatMessages = React.useMemo(() => chatMessages.filter((msg) => msg.sender === characterName || (msg.sender === 'Mestre' && (msg.recipient === characterName || !msg.recipient))), [chatMessages, characterName]);
+  const stableNav = React.useMemo(() => ({
+    isAuthModalOpenFalse: () => setIsAuthModalOpen(false),
+    isAuthModalOpenTrue: () => setIsAuthModalOpen(true),
+    isBargainOpenFalse: () => setIsBargainOpen(false),
+    isBattlemapOpenFalse: () => setIsBattlemapOpen(false),
+    isBattlemapOpenTrue: () => setIsBattlemapOpen(true),
+    isCommandPaletteOpenFalse: () => setIsCommandPaletteOpen(false),
+    isCommandPaletteOpenTrue: () => setIsCommandPaletteOpen(true),
+    isCraftingOpenFalse: () => setIsCraftingOpen(false),
+    isCraftingOpenTrue: () => setIsCraftingOpen(true),
+    isLibraryOpenFalse: () => setIsLibraryOpen(false),
+    isLibraryOpenTrue: () => setIsLibraryOpen(true),
+    isManualOpenFalse: () => setIsManualOpen(false),
+    isManualOpenTrue: () => setIsManualOpen(true),
+    isMentorOpenFalse: () => setIsMentorOpen(false),
+    isMentorOpenTrue: () => setIsMentorOpen(true),
+    isPatchNotesOpenFalse: () => setIsPatchNotesOpen(false),
+    isPatchNotesOpenTrue: () => setIsPatchNotesOpen(true),
+    isShopOpenFalse: () => setIsShopOpen(false),
+    isShopOpenTrue: () => setIsShopOpen(true),
+    isSpellsModalOpenFalse: () => setIsSpellsModalOpen(false),
+    isSpellsModalOpenTrue: () => setIsSpellsModalOpen(true),
+    isWarehouseOpenFalse: () => setIsWarehouseOpen(false),
+    isWarehouseOpenTrue: () => setIsWarehouseOpen(true),
+    isWorldMapOpenFalse: () => setIsWorldMapOpen(false),
+    isWorldMapOpenTrue: () => setIsWorldMapOpen(true),
+    rollingModalOpenTrue: () => setRollingModalOpen(true),
+    showAudioSettingsFalse: () => setShowAudioSettings(false),
+    showAudioSettingsTrue: () => setShowAudioSettings(true),
+    showHandoutFalse: () => setShowHandout(false),
+    showLetterFalse: () => setShowLetter(false),
+    viewCharacter: () => setView('character'),
+    viewLanding: () => setView('landing'),
+    viewLogin: () => setView('login'),
+    viewSheet: () => setView('sheet'),
+  }), []);
+  const stableApproveLoot = useStableCallback(approveLoot);
+  const stableAskGemini = useStableCallback(askGemini);
+  const stableClaimLootGold = useStableCallback(claimLootGold);
+  const stableClaimLootItem = useStableCallback(claimLootItem);
+  const stableDeleteCampaign = useStableCallback(deleteCampaign);
+  const stableDeleteCharacter = useStableCallback(deleteCharacter);
+  const stableDeleteNote = useStableCallback(deleteNote);
+  const stableOnEnterRoom = useStableCallback(onEnterRoom);
+  const stableOnUpdateSheet = useStableCallback(onUpdateSheet);
+  const stableRollDice = useStableCallback(rollDice);
+  const stableRollHistory = useStableCallback(rollHistory);
+  const stableSaveCharacter = useStableCallback(saveCharacter);
+  const stableSendChatMessage = useStableCallback(sendChatMessage);
+  const stableUpdateCharacterConditions = useStableCallback(updateCharacterConditions);
+  const stableUpdateCharacterHP = useStableCallback(updateCharacterHP);
+  const stableUpdateCharacterXP = useStableCallback(updateCharacterXP);
+  const stableUpdateEditPermission = useStableCallback(updateEditPermission);
+  const stableUpdateInitiative = useStableCallback(updateInitiative);
+  const stableUpdateSessionState = useStableCallback(updateSessionState);
+  const stableUpdateSheetField = useStableCallback(updateSheetField);
+  const stableUpdateSouls = useStableCallback(updateSouls);
+  const stableCloseCutscene = useStableCallback(() => updateSessionState({ cutscene: null }));
+  const stableUpdatePIN = useStableCallback((pin) => saveCharacter(characterName, { ...characterData, pin }));
+  const stableSaveCharacterImage = useStableCallback((img) => saveCharacter(characterName, { ...characterData, image: img }));
+  const stableUpdateCharacterImageUrl = useStableCallback((newUrl) => saveCharacter(characterName, { ...characterData, imageUrl: newUrl }));
+  const stableDisconnectMaster = useStableCallback(() => { localStorage.removeItem('master_auth_' + currentAppId); setIsMasterAuthenticated(false); setView('login'); alert('Sessão de Mestre desconectada deste navegador com sucesso.'); });
+  const stableUpdateSheetFromObject = useStableCallback((d) => Object.keys(d).forEach(k => updateSheetField(k, null, d[k])));
+
   // --- 4. RENDERIZAÇÃO ---
 
   if (loading && view !== 'showcase' && view !== 'landing')
     return <LoadingScreen />;
 
-  const activeEnvs = Array.isArray(sessionState.environment)
-    ? sessionState.environment
-    : sessionState.environment && sessionState.environment !== 'none'
-      ? [sessionState.environment]
-      : [];
 
   const WeatherOverlay = (() => {
     if (view !== 'sheet' && view !== 'character') return null;
@@ -822,6 +900,7 @@ export function App() {
 
   const { AllOverlays, MentorOverlay, AudioSettingsOverlay } =
     createAppOverlays({
+    stableNav, sheetChatMessages, stableCloseCutscene, stableUpdatePIN, stableSaveCharacterImage, stableUpdateSheetFromObject, stableUpdateCharacterImageUrl, stableDisconnectMaster,
       view,
       sessionState,
       WeatherOverlay,
@@ -835,17 +914,17 @@ export function App() {
       showLetter,
       setShowLetter,
       characterName,
-      claimLootItem,
-      claimLootGold,
+      claimLootItem: stableClaimLootItem,
+      claimLootGold: stableClaimLootGold,
       clearLoot,
       isWorldMapOpen,
       setIsWorldMapOpen,
-      updateSessionState,
+      updateSessionState: stableUpdateSessionState,
       isCraftingOpen,
       characterSheetData,
       currentAppId,
-      updateSheetField,
-      askGemini,
+      updateSheetField: stableUpdateSheetField,
+      askGemini: stableAskGemini,
       isManualOpen,
       setIsManualOpen,
       isWarehouseOpen,
@@ -853,14 +932,14 @@ export function App() {
       allCharacters,
       isShopOpen,
       setIsShopOpen,
-      rollDice,
+      rollDice: stableRollDice,
       recentRolls,
       isRollingModalOpen,
       setRollingModalOpen,
       externalRoll,
       turnState,
       advanceTurn,
-      updateCharacterHP,
+      updateCharacterHP: stableUpdateCharacterHP,
       showHandout,
       setShowHandout,
       isMentorOpen,
@@ -870,9 +949,9 @@ export function App() {
       setShowAudioSettings,
       isCommandPaletteOpen,
       setIsCommandPaletteOpen,
-      onUpdateSheet,
+      onUpdateSheet: stableOnUpdateSheet,
       characterData,
-      saveCharacter,
+      saveCharacter: stableSaveCharacter,
       setIsSpellsModalOpen,
       user,
       db,
@@ -885,6 +964,7 @@ export function App() {
     });
 
   return renderAppScreens({
+    stableNav, sheetChatMessages, stableCloseCutscene, stableUpdatePIN, stableSaveCharacterImage, stableUpdateSheetFromObject, stableUpdateCharacterImageUrl, stableDisconnectMaster,
     routerTarget,
     view,
     user,
@@ -898,7 +978,7 @@ export function App() {
     setCurrentAppId,
     createNewCampaign,
     importCampaign,
-    onEnterRoom,
+    onEnterRoom: stableOnEnterRoom,
     userProfile,
     setUserProfile,
     setIsMasterAuthenticated,
@@ -906,31 +986,31 @@ export function App() {
     auth,
     db,
     allCharacters,
-    rollHistory,
-    updateCharacterXP,
-    updateCharacterConditions,
-    updateCharacterHP,
+    rollHistory: stableRollHistory,
+    updateCharacterXP: stableUpdateCharacterXP,
+    updateCharacterConditions: stableUpdateCharacterConditions,
+    updateCharacterHP: stableUpdateCharacterHP,
     advanceTurn,
     turnState,
     geminiApiKey,
     setGeminiApiKey,
-    askGemini,
-    updateInitiative,
+    askGemini: stableAskGemini,
+    updateInitiative: stableUpdateInitiative,
     souls,
-    updateSouls,
-    updateEditPermission,
+    updateSouls: stableUpdateSouls,
+    updateEditPermission: stableUpdateEditPermission,
     setCharacterSheetData,
     setCharacterName,
-    saveCharacter,
-    rollDice,
+    saveCharacter: stableSaveCharacter,
+    rollDice: stableRollDice,
     triggerExternalRoll,
-    deleteCharacter,
+    deleteCharacter: stableDeleteCharacter,
     sessionState,
-    updateSessionState,
-    deleteCampaign,
+    updateSessionState: stableUpdateSessionState,
+    deleteCampaign: stableDeleteCampaign,
     setIsShopOpen,
     generateLoot,
-    approveLoot,
+    approveLoot: stableApproveLoot,
     clearLoot,
     generateNPC,
     setIsLibraryOpen,
@@ -938,7 +1018,7 @@ export function App() {
     setIsWorldMapOpen,
     setIsBargainOpen,
     chatMessages,
-    sendChatMessage,
+    sendChatMessage: stableSendChatMessage,
     hasNewMessage,
     setHasNewMessage,
     setShowAudioSettings,
@@ -949,12 +1029,12 @@ export function App() {
     characterData,
     characterName,
     setIsCraftingOpen,
-    updateSheetField,
+    updateSheetField: stableUpdateSheetField,
     characterSheetData,
     setIsNewCharacter,
     shareNote,
-    deleteNote,
-    onUpdateSheet,
+    deleteNote: stableDeleteNote,
+    onUpdateSheet: stableOnUpdateSheet,
     isRollingModalOpen,
     setRollingModalOpen,
     setEditableSheetData,

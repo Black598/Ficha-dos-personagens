@@ -58,7 +58,34 @@ const DEFAULT_LAYOUT = {
   },
 };
 
-export function MasterView({
+// Atualiza uma entrada do índice público de campanhas em transação,
+// preservando os campos das outras entradas (e os desta, salvo o patch).
+async function updateCampaignListEntry(campaignId, patch, fallbackEntry) {
+  const ref = firebase
+    .firestore()
+    .collection('artifacts')
+    .doc('global_directory')
+    .collection('public')
+    .doc('campaign_list');
+  await firebase.firestore().runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    const list = snap.exists ? snap.data().list || [] : [];
+    let found = false;
+    const updated = list.map((entry) => {
+      if (entry.id !== campaignId) return entry;
+      found = true;
+      const p = typeof patch === 'function' ? patch(entry) : patch;
+      return { ...entry, ...p };
+    });
+    if (!found && fallbackEntry) {
+      const p = typeof patch === 'function' ? patch(fallbackEntry) : patch;
+      updated.push({ ...fallbackEntry, ...p });
+    }
+    tx.set(ref, { list: updated }, { merge: true });
+  });
+}
+
+function MasterViewBase({
   allCharacters,
   rollHistory,
   onBack,
@@ -283,7 +310,7 @@ export function MasterView({
                               char.imageUrl ? (
                                 <img loading="lazy" decoding="async"
                                   key={'img'}
-                                  src={char.imageUrl}
+                                  src={parseImageUrl(char.imageUrl)}
                                   className={'w-full h-full object-cover'}
                                 />
                               ) : (
@@ -420,7 +447,7 @@ export function MasterView({
                               char.imageUrl ? (
                                 <img loading="lazy" decoding="async"
                                   key={'img'}
-                                  src={char.imageUrl}
+                                  src={parseImageUrl(char.imageUrl)}
                                   className={
                                     'w-full h-full object-cover grayscale'
                                   }
@@ -642,7 +669,7 @@ export function MasterView({
                                     {[
                                       char.imageUrl ? (
                                         <img loading="lazy" decoding="async"
-                                          src={char.imageUrl}
+                                          src={parseImageUrl(char.imageUrl)}
                                           className={
                                             'w-full h-full object-cover'
                                           }
@@ -2746,36 +2773,20 @@ export function MasterView({
                                                 campaignImageUrl: newImgUrl,
                                               });
                                               try {
-                                                const snap = await firebase
-                                                  .firestore()
-                                                  .collection('artifacts')
-                                                  .doc('global_directory')
-                                                  .collection('public')
-                                                  .doc('campaign_list')
-                                                  .get();
-                                                if (snap.exists) {
-                                                  const list = (
-                                                    snap.data().list || []
-                                                  ).map((c) =>
-                                                    c.id === currentAppId
-                                                      ? {
-                                                          ...c,
-                                                          name: newName,
-                                                          imageUrl: newImgUrl,
-                                                        }
-                                                      : c
-                                                  );
-                                                  await firebase
-                                                    .firestore()
-                                                    .collection('artifacts')
-                                                    .doc('global_directory')
-                                                    .collection('public')
-                                                    .doc('campaign_list')
-                                                    .set(
-                                                      { list },
-                                                      { merge: true }
-                                                    );
-                                                }
+                                                await updateCampaignListEntry(
+                                                  currentAppId,
+                                                  (entry) => ({
+                                                    name: newName,
+                                                    imageUrl: newImgUrl,
+                                                    hasPassword: entry.hasPassword ?? currentCamp?.hasPassword ?? true,
+                                                  }),
+                                                  {
+                                                    id: currentAppId,
+                                                    name: newName,
+                                                    imageUrl: newImgUrl,
+                                                    hasPassword: currentCamp?.hasPassword ?? true,
+                                                  },
+                                                );
                                               } catch (err) {
                                                 console.error(
                                                   'Erro ao sincronizar nome e imagem da campanha:',
@@ -2834,41 +2845,21 @@ export function MasterView({
                         const isPublic = currentCamp?.isPublic !== false;
                         const updateCampaignVisibility = async (visible) => {
                           try {
-                            const snap = await firebase
-                              .firestore()
-                              .collection('artifacts')
-                              .doc('global_directory')
-                              .collection('public')
-                              .doc('campaign_list')
-                              .get();
-                            const list = snap.exists
-                              ? snap.data().list || []
-                              : [];
-                            const updatedList = list.some(
-                              (campaign) => campaign.id === currentAppId
-                            )
-                              ? list.map((campaign) =>
-                                  campaign.id === currentAppId
-                                    ? { ...campaign, isPublic: visible }
-                                    : campaign
-                                )
-                              : [
-                                  ...list,
-                                  {
-                                    ...currentCamp,
-                                    id: currentAppId,
-                                    name: currentCamp?.name || currentAppId,
-                                    isPublic: visible,
-                                  },
-                                ];
-
-                            await firebase
-                              .firestore()
-                              .collection('artifacts')
-                              .doc('global_directory')
-                              .collection('public')
-                              .doc('campaign_list')
-                              .set({ list: updatedList }, { merge: true });
+                            await updateCampaignListEntry(
+                              currentAppId,
+                              (entry) => ({
+                                isPublic: visible,
+                                // Nunca derrubar o hasPassword ao mexer na visibilidade:
+                                // desconhecido continua tratado como protegido.
+                                hasPassword: entry.hasPassword ?? currentCamp?.hasPassword ?? true,
+                              }),
+                              {
+                                id: currentAppId,
+                                name: currentCamp?.name || currentAppId,
+                                hasPassword: currentCamp?.hasPassword ?? true,
+                                isPublic: visible,
+                              },
+                            );
 
                             alert(
                               visible
@@ -3012,6 +3003,7 @@ export function MasterView({
                                     ? 'Digite nova senha da sala...'
                                     : 'Digite para definir uma senha...'
                                 }
+                                key={'room-pass-' + currentAppId + '-' + (sessionState.roomPassword ? 'set' : 'unset')}
                                 defaultValue={sessionState.roomPassword || ''}
                                 className={
                                   'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50'
@@ -3023,32 +3015,20 @@ export function MasterView({
                                     'room-pass-input-unique'
                                   );
                                   const pass = (input?.value || '').trim();
+                                  if (!pass) {
+                                    alert(
+                                      'Digite uma senha para salvar. Para tirar a senha da sala, use o botão Remover Senha.',
+                                    );
+                                    return;
+                                  }
                                   await updateSessionState({
                                     roomPassword: pass,
                                   });
                                   try {
-                                    const snap = await firebase
-                                      .firestore()
-                                      .collection('artifacts')
-                                      .doc('global_directory')
-                                      .collection('public')
-                                      .doc('campaign_list')
-                                      .get();
-                                    if (snap.exists) {
-                                      const list = (snap.data().list || []).map(
-                                        (c) =>
-                                          c.id === currentAppId
-                                            ? { ...c, hasPassword: !!pass }
-                                            : c
-                                      );
-                                      await firebase
-                                        .firestore()
-                                        .collection('artifacts')
-                                        .doc('global_directory')
-                                        .collection('public')
-                                        .doc('campaign_list')
-                                        .set({ list }, { merge: true });
-                                    }
+                                    await updateCampaignListEntry(currentAppId, { hasPassword: true }, {
+                                      id: currentAppId,
+                                      name: (campaigns || []).find((c) => c.id === currentAppId)?.name || currentAppId,
+                                    });
                                   } catch (err) {
                                     console.error(
                                       'Erro ao sincronizar diretório global:',
@@ -3080,29 +3060,10 @@ export function MasterView({
                                       roomPassword: '',
                                     });
                                     try {
-                                      const snap = await firebase
-                                        .firestore()
-                                        .collection('artifacts')
-                                        .doc('global_directory')
-                                        .collection('public')
-                                        .doc('campaign_list')
-                                        .get();
-                                      if (snap.exists) {
-                                        const list = (
-                                          snap.data().list || []
-                                        ).map((c) =>
-                                          c.id === currentAppId
-                                            ? { ...c, hasPassword: false }
-                                            : c
-                                        );
-                                        await firebase
-                                          .firestore()
-                                          .collection('artifacts')
-                                          .doc('global_directory')
-                                          .collection('public')
-                                          .doc('campaign_list')
-                                          .set({ list }, { merge: true });
-                                      }
+                                      await updateCampaignListEntry(currentAppId, { hasPassword: false }, {
+                                        id: currentAppId,
+                                        name: (campaigns || []).find((c) => c.id === currentAppId)?.name || currentAppId,
+                                      });
                                     } catch (err) {
                                       console.error(err);
                                     }
@@ -3374,3 +3335,6 @@ export function MasterView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const MasterView = React.memo(MasterViewBase);

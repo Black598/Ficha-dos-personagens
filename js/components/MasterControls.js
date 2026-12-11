@@ -166,7 +166,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
         ambientMusic: {
           id: track.id,
           url: track.url,
-          volume: current?.volume || 0.4,
+          volume: current?.volume ?? 0.4,
         },
       };
       // Se o ID da música bater com um ID de ambiente (ex: rain, storm), ativa o ambiente visual também
@@ -1044,7 +1044,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                                       id: matchingAtmos.id,
                                       url: matchingAtmos.url,
                                       volume:
-                                        sessionState.ambientMusic?.volume ||
+                                        sessionState.ambientMusic?.volume ??
                                         0.4,
                                     };
                                   }

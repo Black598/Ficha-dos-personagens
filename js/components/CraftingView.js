@@ -65,7 +65,7 @@ const DEFAULT_RECIPES = [
   },
 ];
 
-export function CraftingView({
+function CraftingViewBase({
   sheetData,
   onUpdateSheet,
   onBack,
@@ -965,3 +965,6 @@ export function CraftingView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const CraftingView = React.memo(CraftingViewBase);

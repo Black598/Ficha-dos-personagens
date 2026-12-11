@@ -27,7 +27,7 @@ const EMPTY_CREATURE = {
 };
 const EMPTY_ENTRY = { name: '', title: '', description: '', image: '' };
 
-export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
+function LibraryViewBase({ mode, libraryData, updateSessionState, onBack }) {
   const [activeTab, setActiveTab] = useState('animals');
   const [isAdding, setIsAdding] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -1123,3 +1123,6 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const LibraryView = React.memo(LibraryViewBase);

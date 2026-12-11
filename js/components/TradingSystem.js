@@ -5,7 +5,7 @@ import { generateItemIcon, withItemIconUrl } from '../itemIconGenerator.js';
 
 const { useState } = React;
 
-export function TradingSystem({
+function TradingSystemBase({
   sheetData,
   sessionState,
   updateSessionState,
@@ -668,3 +668,6 @@ export function TradingSystem({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const TradingSystem = React.memo(TradingSystemBase);

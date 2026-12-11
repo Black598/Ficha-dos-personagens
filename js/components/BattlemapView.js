@@ -4,7 +4,7 @@ import { ImageUrlDialog } from './ImageUrlDialog.js';
 
 const { useState, useRef, useEffect } = React;
 
-export function BattlemapView({
+function BattlemapViewBase({
   mode,
   battlemapData,
   sessionState = {},
@@ -1630,7 +1630,7 @@ export function BattlemapView({
                 activeMap.imageUrl ? (
                   <img
                     key={'map-image'}
-                    src={activeMap.imageUrl}
+                    src={parseImageUrl(activeMap.imageUrl)}
                     className={'block pointer-events-none'}
                     style={{
                       filter: 'drop-shadow(0 0 50px rgba(0,0,0,0.5))',
@@ -1953,7 +1953,7 @@ export function BattlemapView({
                             {[
                               renderToken.imageUrl ? (
                                 <img
-                                  src={renderToken.imageUrl}
+                                  src={parseImageUrl(renderToken.imageUrl)}
                                   className={
                                     'w-full h-full object-cover pointer-events-none'
                                   }
@@ -3787,3 +3787,6 @@ export function BattlemapView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const BattlemapView = React.memo(BattlemapViewBase);

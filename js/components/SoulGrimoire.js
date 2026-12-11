@@ -42,7 +42,7 @@ const DEBUFFS_DEFAULT = [
   },
 ];
 
-export function SoulGrimoire({
+function SoulGrimoireBase({
   souls,
   updateSouls,
   sessionState,
@@ -806,3 +806,6 @@ Crie 5 ou 6 estágios progressivos, do mais brando (1 morte) ao fatal/condenaç�
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const SoulGrimoire = React.memo(SoulGrimoireBase);

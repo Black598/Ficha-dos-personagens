@@ -2,7 +2,7 @@ import React from 'react';
 // js/components/HeroShowcase.js
 // Página inicial do VTT — Carrossel de features + CTA de login
 
-export function HeroShowcase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
+function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
   const { useState, useEffect, useRef } = React;
 
   const isAnonymous = !user || user.isAnonymous;
@@ -838,3 +838,6 @@ export function HeroShowcase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const HeroShowcase = React.memo(HeroShowcaseBase);

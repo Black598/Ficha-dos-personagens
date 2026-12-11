@@ -1,6 +1,6 @@
 import React from 'react';
 import * as THREE from 'three';
-export function DiceRoller({
+function DiceRollerBase({
   rollDice,
   recentRolls,
   characterName,
@@ -1246,3 +1246,6 @@ export function DiceRoller({
     </React.Fragment>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const DiceRoller = React.memo(DiceRollerBase);

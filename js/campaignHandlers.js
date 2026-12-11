@@ -20,16 +20,36 @@ export function createCampaignHandlers({
       localStorage.getItem('global_master_auth') === 'true' ||
       !!userProfile?.isGlobalMaster;
 
-    if (!isMasterKnown && campaign.hasPassword) {
-      const snap = await db
-        .collection('artifacts')
-        .doc(roomId)
-        .collection('public')
-        .doc('data')
-        .collection('global')
-        .doc('session')
-        .get();
-      const correct = snap.data()?.roomPassword;
+    // Fail-closed: sempre conferir a senha real na sessão, sem confiar
+    // no hasPassword do índice (que é só dica de exibição). Mestre da
+    // conta e quem tem herói vinculado à conta nesta campanha entram
+    // sem senha; visitante anônimo nunca tem esse passe (userProfile
+    // só existe para conta logada, nunca para anônimo).
+    const hasHeroInRoom = !!(
+      userProfile?.uid &&
+      Array.isArray(userProfile.myCharacters) &&
+      userProfile.myCharacters.some((c) => c && c.campaignId === roomId)
+    );
+    if (!isMasterKnown && !hasHeroInRoom) {
+      let correct;
+      try {
+        const snap = await db
+          .collection('artifacts')
+          .doc(roomId)
+          .collection('public')
+          .doc('data')
+          .collection('global')
+          .doc('session')
+          .get();
+        if (!snap.exists) throw new Error('session-not-found');
+        correct = snap.data()?.roomPassword;
+      } catch (e) {
+        // Sem conseguir confirmar se há senha, não deixar entrar.
+        alert(
+          'Não foi possível verificar a senha desta sala agora. Tente novamente em instantes.',
+        );
+        return false;
+      }
       if (correct) {
         const passToCheck =
           passwordProvided !== null
@@ -127,6 +147,7 @@ export function createCampaignHandlers({
         id: campaignId,
         name: campaignId.replace('rpg-', '').toUpperCase(),
         hasPassword: !!correctPassword,
+        isPublic: true,
       });
       await db
         .collection('artifacts')

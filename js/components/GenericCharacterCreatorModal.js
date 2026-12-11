@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseImageUrl } from '../utils.js';
 // js/components/GenericCharacterCreatorModal.js
 const { useState } = React;
 
@@ -196,7 +197,7 @@ export function GenericCharacterCreatorModal({
 
     onCreate({
       name: trimmedName,
-      imageUrl: charAvatarUrl.trim(),
+      imageUrl: parseImageUrl(charAvatarUrl.trim()),
       sheetData: finalSheet,
     });
   };

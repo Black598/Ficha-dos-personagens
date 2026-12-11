@@ -2634,3 +2634,41 @@ textarea {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* === Perf rodada 2: custo de pintura no mobile + ficha atras do battlemap === */
+/* A ficha/mestre continua montada (estado local preservado), mas o navegador
+   pula layout/paint do conteudo enquanto o battlemap cobre a tela. */
+.perf-behind-overlay {
+  content-visibility: hidden;
+  contain-intrinsic-size: auto 100vh;
+}
+@media (max-width: 768px), (pointer: coarse) {
+  /* backdrop-blur e o efeito mais caro em GPU mobile: troca por fundo solido
+     translucido (as classes de cor do Tailwind continuam valendo). */
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass, .glass-panel, .glass-card, .frosted {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(12, 10, 18, 0.92) !important;
+  }
+  /* Sombras grandes forcando repaint: suaviza sem mudar o layout. */
+  [class*="shadow-2xl"], [class*="shadow-xl"], [class*="shadow-lg"] {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45) !important;
+  }
+  [class*="drop-shadow"] { filter: none !important; }
+  /* Animacoes infinitas decorativas: pausa as de brilho/flutuacao. */
+  .animate-pulse, .animate-bounce, .animate-ping {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

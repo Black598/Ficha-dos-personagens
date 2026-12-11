@@ -168,7 +168,7 @@ Esta seção contém as diretrizes personalizadas pelo Mestre desta campanha esp
   },
 ];
 
-export function CampaignManual({ campaignId, isMaster, onBack }) {
+function CampaignManualBase({ campaignId, isMaster, onBack }) {
   const [sections, setSections] = useState(DEFAULT_MANUAL_SECTIONS);
   const [selectedSectionId, setSelectedSectionId] = useState(
     DEFAULT_MANUAL_SECTIONS[0].id
@@ -793,3 +793,6 @@ export function CampaignManual({ campaignId, isMaster, onBack }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const CampaignManual = React.memo(CampaignManualBase);

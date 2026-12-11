@@ -3,7 +3,7 @@ const { useState, useRef } = React;
 import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
 
-export function WorldMapView({
+function WorldMapViewBase({
   mode,
   worldMapData,
   updateSessionState,
@@ -229,7 +229,7 @@ export function WorldMapView({
             >
               {[
                 <img
-                  src={mapImageUrl}
+                  src={parseImageUrl(mapImageUrl)}
                   className={
                     'max-w-none shadow-[0_0_100px_rgba(0,0,0,0.5)] border-4 border-orange-900/50'
                   }
@@ -468,3 +468,6 @@ export function WorldMapView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const WorldMapView = React.memo(WorldMapViewBase);

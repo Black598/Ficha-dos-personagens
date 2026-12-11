@@ -19,7 +19,7 @@ import { CampaignManual } from './components/CampaignManual.js';
 const ItemWarehouse = lazyNamed(() => import('./components/ItemWarehouse.js'), 'ItemWarehouse');
 import { AudioManager } from './AudioManager.js';
 
-export function createAppOverlays({
+export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCutscene, stableUpdatePIN, stableSaveCharacterImage, stableUpdateSheetFromObject,
   view,
   sessionState,
   WeatherOverlay,
@@ -87,7 +87,7 @@ export function createAppOverlays({
       mode={view === 'master' ? 'master' : 'player'}
       libraryData={sessionState.library || {}}
       updateSessionState={updateSessionState}
-      onBack={() => setIsLibraryOpen(false)}
+      onBack={stableNav.isLibraryOpenFalse}
     />
   );
   const BattlemapOverlay = isBattlemapOpen && (
@@ -103,7 +103,7 @@ export function createAppOverlays({
       turnState={turnState}
       advanceTurn={advanceTurn}
       updateSessionState={updateSessionState}
-      onBack={() => setIsBattlemapOpen(false)}
+      onBack={stableNav.isBattlemapOpenFalse}
       updateCharacterHP={updateCharacterHP}
     />
   );
@@ -118,7 +118,7 @@ export function createAppOverlays({
         }
       }
       updateSessionState={updateSessionState}
-      onBack={() => setIsBargainOpen(false)}
+      onBack={stableNav.isBargainOpenFalse}
       allPlayers={allCharacters
         .filter((c) => c.name.toLowerCase() !== 'mestre')
         .map((c) => c.name)}
@@ -128,7 +128,7 @@ export function createAppOverlays({
   const LetterOverlay = showLetter && (
     <div
       key={'let'}
-      onClick={() => setShowLetter(false)}
+      onClick={stableNav.showLetterFalse}
       className={
         'fixed top-24 right-8 z-[500] cursor-pointer animate-bounce-in'
       }
@@ -160,7 +160,7 @@ export function createAppOverlays({
       mode={view === 'master' ? 'master' : 'player'}
       worldMapData={sessionState.worldMap || {}}
       updateSessionState={updateSessionState}
-      onBack={() => setIsWorldMapOpen(false)}
+      onBack={stableNav.isWorldMapOpenFalse}
       battlemaps={sessionState.battlemap?.maps || []}
       onOpenBattlemap={(mid) => {
         updateSessionState({
@@ -178,10 +178,8 @@ export function createAppOverlays({
       sessionState={sessionState}
       updateSessionState={updateSessionState}
       campaignId={currentAppId}
-      onUpdateSheet={(d) =>
-        Object.keys(d).forEach((k) => updateSheetField(k, null, d[k]))
-      }
-      onBack={() => setIsCraftingOpen(false)}
+      onUpdateSheet={stableUpdateSheetFromObject}
+      onBack={stableNav.isCraftingOpenFalse}
       askGemini={askGemini}
       isMaster={view === 'master'}
     />
@@ -191,7 +189,7 @@ export function createAppOverlays({
       key={'camp-manual-ov'}
       campaignId={currentAppId}
       isMaster={view === 'master'}
-      onBack={() => setIsManualOpen(false)}
+      onBack={stableNav.isManualOpenFalse}
     />
   );
   const WarehouseOverlay = isWarehouseOpen && (
@@ -199,7 +197,7 @@ export function createAppOverlays({
       key={'camp-warehouse-ov'}
       campaignId={currentAppId}
       allCharacters={allCharacters}
-      onBack={() => setIsWarehouseOpen(false)}
+      onBack={stableNav.isWarehouseOpenFalse}
       saveCharacter={saveCharacter}
     />
   );
@@ -210,10 +208,8 @@ export function createAppOverlays({
         sheetData={characterSheetData}
         sessionState={sessionState}
         updateSessionState={updateSessionState}
-        onUpdateSheet={(d) =>
-          Object.keys(d).forEach((k) => updateSheetField(k, null, d[k]))
-        }
-        onBack={() => setIsShopOpen(false)}
+        onUpdateSheet={stableUpdateSheetFromObject}
+        onBack={stableNav.isShopOpenFalse}
         isMaster={view === 'master'}
         characterName={characterName}
         askGemini={askGemini}
@@ -289,7 +285,7 @@ export function createAppOverlays({
             className={'max-h-full object-contain'}
           />,
           <button
-            onClick={() => setShowHandout(false)}
+            onClick={stableNav.showHandoutFalse}
             className={'absolute top-4 right-4 text-white text-4xl'}
           >
             {'×'}
@@ -311,7 +307,7 @@ export function createAppOverlays({
         />,
         view === 'master' && (
           <button
-            onClick={() => updateSessionState({ cutscene: null })}
+            onClick={stableCloseCutscene}
             className={'absolute top-4 right-4 text-white text-4xl'}
           >
             {'×'}
@@ -330,7 +326,7 @@ export function createAppOverlays({
       askGemini={askGemini}
       rollDice={rollDice}
       recentRolls={recentRolls}
-      onClose={() => setIsMentorOpen(false)}
+      onClose={stableNav.isMentorOpenFalse}
       canEdit={
         view === 'login' ||
         creatingCharacter ||
@@ -343,7 +339,7 @@ export function createAppOverlays({
   const AudioSettingsOverlay = showAudioSettings && (
     <AudioSettingsModal
       key={'audio-settings'}
-      onClose={() => setShowAudioSettings(false)}
+      onClose={stableNav.showAudioSettingsFalse}
     />
   );
 
@@ -351,7 +347,7 @@ export function createAppOverlays({
     <CommandPalette
       key={'cmd-palette'}
       isOpen={isCommandPaletteOpen}
-      onClose={() => setIsCommandPaletteOpen(false)}
+      onClose={stableNav.isCommandPaletteOpenFalse}
       sessionState={sessionState}
       updateSessionState={updateSessionState}
       characterName={view === 'master' ? 'Mestre' : characterName}
@@ -427,7 +423,7 @@ export function createAppOverlays({
     <SystemSpellsModal
       key={'sys-spells'}
       isOpen={isSpellsModalOpen}
-      onClose={() => setIsSpellsModalOpen(false)}
+      onClose={stableNav.isSpellsModalOpenFalse}
     />
   );
 
@@ -445,19 +441,19 @@ export function createAppOverlays({
       characterName={characterName}
       characterImageUrl={characterData?.imageUrl || ''}
       characterClass={characterSheetData?.info?.Classe || ''}
-      onOpenSearch={() => setIsCommandPaletteOpen(true)}
-      onOpenSpells={() => setIsSpellsModalOpen(true)}
-      onOpenBattlemap={() => setIsBattlemapOpen(true)}
-      onOpenWorldMap={() => setIsWorldMapOpen(true)}
-      onOpenLibrary={() => setIsLibraryOpen(true)}
-      onOpenCrafting={() => setIsCraftingOpen(true)}
-      onOpenShop={() => setIsShopOpen(true)}
-      onOpenDiceSettings={() => setRollingModalOpen(true)}
-      onOpenMentor={() => setIsMentorOpen(true)}
-      onOpenAudioSettings={() => setShowAudioSettings(true)}
-      onOpenManual={() => setIsManualOpen(true)}
-      onOpenWarehouse={() => setIsWarehouseOpen(true)}
-      onBack={() => setView('sheet')}
+      onOpenSearch={stableNav.isCommandPaletteOpenTrue}
+      onOpenSpells={stableNav.isSpellsModalOpenTrue}
+      onOpenBattlemap={stableNav.isBattlemapOpenTrue}
+      onOpenWorldMap={stableNav.isWorldMapOpenTrue}
+      onOpenLibrary={stableNav.isLibraryOpenTrue}
+      onOpenCrafting={stableNav.isCraftingOpenTrue}
+      onOpenShop={stableNav.isShopOpenTrue}
+      onOpenDiceSettings={stableNav.rollingModalOpenTrue}
+      onOpenMentor={stableNav.isMentorOpenTrue}
+      onOpenAudioSettings={stableNav.showAudioSettingsTrue}
+      onOpenManual={stableNav.isManualOpenTrue}
+      onOpenWarehouse={stableNav.isWarehouseOpenTrue}
+      onBack={stableNav.viewSheet}
       isShopEnabled={sessionState?.isShopEnabled || false}
     />
   );

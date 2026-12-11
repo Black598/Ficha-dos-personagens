@@ -1,3 +1,4 @@
+import React from 'react';
 import { DOLLS, GEARS, DOLL_SKIN_ID, withSkin } from './CharacterDolls.js';
 
 const tone = (id, label, color, subtype) => ({
@@ -373,7 +374,7 @@ const adjustColor = (hex, amount) => {
   return `#${adjusted.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 };
 
-export function CharacterPreviewSvg({
+function CharacterPreviewSvgBase({
   gender = 'male',
   raceId,
   skinColor: selectedSkinColor = CHARACTER_SKIN_TONES[2].color,
@@ -1155,3 +1156,6 @@ export function CharacterPreviewSvg({
     </svg>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const CharacterPreviewSvg = React.memo(CharacterPreviewSvgBase);

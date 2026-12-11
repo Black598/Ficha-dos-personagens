@@ -37,7 +37,7 @@ const defaultPericias = {
   Sobrevivência: { val: '+0', prof: false },
 };
 
-export function SheetView({
+function SheetViewBase({
   characterName,
   characterSheetData,
   characterImageUrl,
@@ -785,7 +785,7 @@ export function SheetView({
             key={'custom-background'}
             className={'fixed inset-0 z-[-1] pointer-events-none'}
             style={{
-              backgroundImage: `url('${charData.outros['Background']}')`,
+              backgroundImage: `url('${parseImageUrl(charData.outros['Background'])}')`,
               backgroundSize: 'cover',
               backgroundPosition: 'center',
               backgroundAttachment: 'fixed',
@@ -5153,3 +5153,6 @@ export function SheetView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const SheetView = React.memo(SheetViewBase);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseImageUrl } from '../utils.js';
 import { SRD2014 } from '../data/srd2014.js';
 import { SRD2024 } from '../data/srd2024.js';
 import {
@@ -202,7 +203,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
-export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
+function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
   useEffect(() => {
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
@@ -6377,7 +6378,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                   >
                     {charData.identity.avatarUrl ? (
                       <img decoding="async"
-                        src={charData.identity.avatarUrl}
+                        src={parseImageUrl(charData.identity.avatarUrl)}
                         className={'w-full h-full object-cover'}
                       />
                     ) : (
@@ -6604,7 +6605,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                   <div className={'ccw-review-avatar'} key={'avatar'}>
                     {charData.identity.avatarUrl ? (
                       <img decoding="async"
-                        src={charData.identity.avatarUrl}
+                        src={parseImageUrl(charData.identity.avatarUrl)}
                         alt={`Retrato de ${charData.identity.name || 'personagem'}`}
                       />
                     ) : (
@@ -6999,7 +7000,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                   const finalSheet = buildSheetData();
                   onCreate({
                     name: charData.identity.name.trim(),
-                    imageUrl: charData.identity.avatarUrl || '',
+                    imageUrl: parseImageUrl(charData.identity.avatarUrl) || '',
                     senda: finalSheet.info.Classe,
                     sheetData: finalSheet,
                   });
@@ -7096,3 +7097,6 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const CharacterCreatorWizard = React.memo(CharacterCreatorWizardBase);

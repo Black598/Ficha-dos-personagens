@@ -1,10 +1,11 @@
 import React from 'react';
+import { parseImageUrl } from '../utils.js';
 import { lazyNamed } from '../lazyLoad.js';
 // js/components/LoginView.js
 const CharacterCreatorWizard = lazyNamed(() => import('./CharacterCreatorWizard.js'), 'CharacterCreatorWizard');
 import { GenericCharacterCreatorModal } from './GenericCharacterCreatorModal.js';
 
-export function LoginView({
+function LoginViewBase({
   allCharacters = [],
   onSelectCharacter,
   onCreateCharacter,
@@ -230,7 +231,7 @@ export function LoginView({
                             >
                               {char.imageUrl ? (
                                 <img loading="lazy" decoding="async"
-                                  src={char.imageUrl}
+                                  src={parseImageUrl(char.imageUrl)}
                                   className={'w-full h-full object-cover'}
                                 />
                               ) : (
@@ -627,3 +628,6 @@ export function LoginView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const LoginView = React.memo(LoginViewBase);

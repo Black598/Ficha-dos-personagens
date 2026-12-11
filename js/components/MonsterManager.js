@@ -3,7 +3,7 @@ import { parseImageUrl } from '../utils.js';
 
 const { useState } = React;
 
-export function MonsterManager({
+function MonsterManagerBase({
   sessionState,
   updateSessionState,
   geminiApiKey,
@@ -389,7 +389,7 @@ export function MonsterManager({
                         m.imageUrl ? (
                           <img loading="lazy" decoding="async"
                             key={'monster-avatar'}
-                            src={m.imageUrl}
+                            src={parseImageUrl(m.imageUrl)}
                             className={
                               'w-full h-full object-cover group-hover/img:opacity-40 transition-all'
                             }
@@ -831,3 +831,6 @@ export function MonsterManager({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const MonsterManager = React.memo(MonsterManagerBase);

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
+import { parseAudioUrl } from '../utils.js';
 
 const { useState, useEffect, useRef } = React;
 
@@ -39,7 +40,7 @@ export function PlayerSoundboard({
 
     stopPreview();
 
-    const audio = new Audio(newSound.url);
+    const audio = new Audio(parseAudioUrl(newSound.url));
     tempAudioRef.current = audio;
 
     const handleLoadedMetadata = () => {
@@ -121,9 +122,9 @@ export function PlayerSoundboard({
     const file = e.target.files[0];
     if (!file) return;
 
-    if (file.size > 8 * 1024 * 1024) {
-      // Limite estendido para 8MB
-      alert('Arquivo muito grande! Tente um arquivo menor que 8MB.');
+    if (file.size > 450 * 1024) {
+      // O arquivo vira base64 dentro de documentos do Firestore (limite de 1 MiB); acima disso o som nao sincroniza para a mesa.
+      alert('Arquivo muito grande para sincronizar com a mesa! Use um arquivo menor que 450KB ou um link direto de audio.');
       return;
     }
 
@@ -176,16 +177,30 @@ export function PlayerSoundboard({
   };
 
   const playSound = async (sound) => {
-    // Envia para o sessionState para que todos ouçam
-    await updateSessionState({
-      globalSFX: {
-        url: sound.url,
-        sender: characterName,
-        timestamp: Date.now(),
-        label: sound.name,
-        start: sound.start || 0,
-      },
-    });
+    // Arquivo enviado vira data URL (base64) e vai inteiro no documento da
+    // sessao. Se passar do limite do Firestore (1 MiB), a escrita falha e
+    // antes ninguem ouvia nada, nem quem clicou (o som so tocava pelo eco
+    // da sessao). Nesse caso toca local e avisa.
+    const sent =
+      (await updateSessionState({
+        globalSFX: {
+          url: sound.url,
+          sender: characterName,
+          timestamp: Date.now(),
+          label: sound.name,
+          start: sound.start || 0,
+        },
+      })) === true;
+    if (!sent) {
+      const audio = new Audio(parseAudioUrl(sound.url));
+      audio.volume = 0.8;
+      audio.addEventListener('loadedmetadata', () => {
+        if (sound.start) audio.currentTime = sound.start;
+      });
+      audio.play().catch((e) => console.warn('Audio SFX bloqueado:', e));
+      setTimeout(() => { audio.pause(); audio.src = ''; }, 20000);
+      alert('Nao foi possivel enviar este som para a mesa (arquivo grande demais para sincronizar). Ele tocou so para voce. Use um arquivo menor ou um link direto de audio.');
+    }
   };
 
   return (
@@ -283,7 +298,7 @@ export function PlayerSoundboard({
                       'text-[8px] font-black text-slate-500 uppercase px-2'
                     }
                   >
-                    {'Link MP3 ou Subir Arquivo (Max 8MB)'}
+                    {'Link MP3 ou Subir Arquivo (Max 450KB)'}
                   </p>,
                   <div className={'flex gap-2'}>
                     {[

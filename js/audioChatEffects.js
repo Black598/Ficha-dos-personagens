@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseAudioUrl } from './utils.js';
 const { useEffect } = React;
 
 export function useAudioChatEffects({
@@ -39,7 +40,7 @@ export function useAudioChatEffects({
     if (amb && amb.url)
       amb.fadeOut
         ? AudioManager.stopAmbient('global', true)
-        : AudioManager.playAmbient(amb.url, 'global', amb.volume || 0.5);
+        : AudioManager.playAmbient(amb.url, 'global', amb.volume ?? 0.5);
     else AudioManager.stopAmbient('global');
   }, [sessionState.ambientMusic, view]);
 
@@ -60,7 +61,7 @@ export function useAudioChatEffects({
             (view === 'master' && sfx.sender === 'Mestre');
           if (isOwnSound || settings.hearOthersSoundboard) {
             try {
-              const audio = new Audio(sfx.url);
+              const audio = new Audio(parseAudioUrl(sfx.url));
               audio.volume = 0.8;
 
               // Define o tempo de início do corte personalizado

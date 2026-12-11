@@ -47,7 +47,7 @@ const DND_CONDITIONS = [
   },
 ];
 
-export function CommandPalette({
+function CommandPaletteBase({
   isOpen,
   onClose,
   sessionState = {},
@@ -890,3 +890,6 @@ export function CommandPalette({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const CommandPalette = React.memo(CommandPaletteBase);

@@ -3,7 +3,7 @@ import React from 'react';
 import { OnboardingModal } from './OnboardingModal.js';
 import { parseImageUrl } from '../utils.js';
 
-export function LandingView({
+function LandingViewBase({
   campaigns = [],
   currentAppId,
   createNewCampaign,
@@ -415,7 +415,7 @@ export function LandingView({
                         );
 
                         const handleCardClick = () => {
-                          if (camp.hasPassword) {
+                          if (camp.hasPassword !== false && !isMaster && userHeroesInCamp.length === 0) {
                             setPasswordModalCamp(camp);
                             setEnteredPassword('');
                             setPasswordError('');
@@ -520,7 +520,7 @@ export function LandingView({
                                             </span>
                                           ),
 
-                                          camp.hasPassword ? (
+                                          camp.hasPassword !== false ? (
                                             <span
                                               className={
                                                 'text-[9px] font-black uppercase px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 flex items-center gap-1 shadow-sm'
@@ -600,6 +600,19 @@ export function LandingView({
                                     ]}
                                   </div>,
 
+                                  // Selo de mestre da conta (mesmo estilo do indicador de herói)
+                                  isMaster && (
+                                    <div
+                                      className={'mt-3.5 p-2.5 bg-violet-950/40 border border-violet-500/40 rounded-2xl flex items-center gap-2.5 shadow-sm'}
+                                    >
+                                      {[
+                                        <span className={'text-base'}>{'👑'}</span>,
+                                        <span className={'text-[10px] font-black text-violet-300 uppercase tracking-wide leading-tight'}>
+                                          {'(você é o mestre dessa campanha)'}
+                                        </span>,
+                                      ]}
+                                    </div>
+                                  ),
                                   // Indicador de heróis do jogador nesta campanha
                                   userHeroesInCamp.length > 0 && (
                                     <div
@@ -650,7 +663,7 @@ export function LandingView({
                                   >
                                     {[
                                       <span
-                                        className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-amber-400 animate-ping' : camp.hasPassword ? 'bg-amber-500' : 'bg-emerald-400'}`}
+                                        className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-amber-400 animate-ping' : camp.hasPassword !== false ? 'bg-amber-500' : 'bg-emerald-400'}`}
                                       />,
                                       isCurrent
                                         ? 'Sala Selecionada'
@@ -1283,3 +1296,6 @@ export function LandingView({
     </div>
   );
 }
+
+// Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
+export const LandingView = React.memo(LandingViewBase);
