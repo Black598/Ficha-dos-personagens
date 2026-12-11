@@ -568,7 +568,7 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                                       }
                                     >
                                       {[
-                                        <img
+                                        <img loading="lazy" decoding="async"
                                           src={getItemImage(item)}
                                           alt={item.name}
                                           className={
@@ -847,12 +847,12 @@ export function ItemWarehouse({ campaignId, allCharacters = [], onBack }) {
                               >
                                 {[
                                   formImageUrl ? (
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                       src={parseImageUrl(formImageUrl)}
                                       className={'w-full h-full object-cover'}
                                     />
                                   ) : (
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                       src={getItemImage({
                                         name: formName,
                                         iconUrl: editingItem?.iconUrl,

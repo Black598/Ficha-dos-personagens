@@ -367,7 +367,7 @@ export function LootManager({
                         {[
                           <div className={'flex items-center gap-3'}>
                             {[
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={getItemImage(item)}
                                 alt={item.name}
                                 className={'w-8 h-8 object-contain'}

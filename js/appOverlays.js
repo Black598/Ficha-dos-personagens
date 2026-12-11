@@ -1,21 +1,22 @@
 import React from 'react';
-import { DiceRoller } from './components/DiceRoller.js';
+import { lazyNamed } from './lazyLoad.js';
+const DiceRoller = lazyNamed(() => import('./components/DiceRoller.js'), 'DiceRoller');
 import { CreationMentor } from './components/CreationMentor.js';
-import { LibraryView } from './components/LibraryView.js';
-import { BattlemapView } from './components/BattlemapView.js';
+const LibraryView = lazyNamed(() => import('./components/LibraryView.js'), 'LibraryView');
+const BattlemapView = lazyNamed(() => import('./components/BattlemapView.js'), 'BattlemapView');
 import { BARGAIN_EFFECTS } from './data/bargainEffects.js';
 import { DevilsBargain } from './components/DevilsBargain.js';
 import { LootChest } from './components/LootChest.js';
-import { WorldMapView } from './components/WorldMapView.js';
-import { CraftingView } from './components/CraftingView.js';
+const WorldMapView = lazyNamed(() => import('./components/WorldMapView.js'), 'WorldMapView');
+const CraftingView = lazyNamed(() => import('./components/CraftingView.js'), 'CraftingView');
 import { TradingSystem } from './components/TradingSystem.js';
 import { AudioSettingsModal } from './components/AudioSettingsModal.js';
-import { CommandPalette } from './components/CommandPalette.js';
+const CommandPalette = lazyNamed(() => import('./components/CommandPalette.js'), 'CommandPalette');
 import { ModernNavDock } from './components/ModernNavDock.js';
 import { SystemSpellsModal } from './components/SystemSpellsModal.js';
 import { RestNotificationOverlay } from './components/RestNotificationOverlay.js';
 import { CampaignManual } from './components/CampaignManual.js';
-import { ItemWarehouse } from './components/ItemWarehouse.js';
+const ItemWarehouse = lazyNamed(() => import('./components/ItemWarehouse.js'), 'ItemWarehouse');
 import { AudioManager } from './AudioManager.js';
 
 export function createAppOverlays({
@@ -283,7 +284,7 @@ export function createAppOverlays({
         }
       >
         {[
-          <img
+          <img decoding="async"
             src={sessionState.handout}
             className={'max-h-full object-contain'}
           />,
@@ -304,7 +305,7 @@ export function createAppOverlays({
       }
     >
       {[
-        <img
+        <img decoding="async"
           src={sessionState.cutscene.url}
           className={'w-full h-full object-contain animate-slow-zoom'}
         />,
@@ -346,7 +347,7 @@ export function createAppOverlays({
     />
   );
 
-  const CommandPaletteOverlay = (
+  const CommandPaletteOverlay = isCommandPaletteOpen && (
     <CommandPalette
       key={'cmd-palette'}
       isOpen={isCommandPaletteOpen}

@@ -1,5 +1,5 @@
 import React from 'react';
-const { useEffect } = React;
+const { useEffect, useRef } = React;
 
 export function useSessionEffects({
   db,
@@ -19,12 +19,15 @@ export function useSessionEffects({
   setTurnState,
   setSouls,
 }) {
+  // Campanhas descobertas fora do indice, preservadas entre navegacoes.
+  const discoveredCampaignsRef = useRef(new Map());
+
   // Campanhas
   useEffect(() => {
     let directoryCampaigns = [
       { id: DEFAULT_APP_ID, name: 'Dungeon Delvers (Original)' },
     ];
-    const discoveredCampaigns = new Map();
+    const discoveredCampaigns = discoveredCampaignsRef.current;
 
     const publishCampaigns = () => {
       const campaignsById = new Map(
@@ -64,8 +67,18 @@ export function useSessionEffects({
           console.error('Erro ao carregar o índice de campanhas:', error)
       );
 
-    const unsubDiscovered = db.collectionGroup('global').onSnapshot(
-      (snapshot) => {
+    // Descoberta de campanhas fora do indice: leitura unica (get) ao abrir
+    // a lista de campanhas (view 'landing'), repetida ao voltar para ela.
+    // Antes era um onSnapshot em collectionGroup('global'), que mantinha uma
+    // assinatura ao vivo dos documentos de sessao de TODAS as campanhas
+    // desde a tela inicial. Dentro de uma campanha, a sessao continua ao
+    // vivo pelo listener direcionado ao documento da campanha atual.
+    let cancelledDiscovery = false;
+    if (view === 'landing') {
+      db.collectionGroup('global')
+        .get()
+        .then((snapshot) => {
+          if (cancelledDiscovery) return;
         discoveredCampaigns.clear();
 
         snapshot.docs.forEach((doc) => {
@@ -95,16 +108,17 @@ export function useSessionEffects({
         });
 
         publishCampaigns();
-      },
-      (error) =>
-        console.error('Erro ao descobrir campanhas no Firestore:', error)
-    );
+        })
+        .catch((error) =>
+          console.error('Erro ao descobrir campanhas no Firestore:', error),
+        );
+    }
 
     return () => {
       unsubDirectory();
-      unsubDiscovered();
+      cancelledDiscovery = true;
     };
-  }, [db, DEFAULT_APP_ID, setCampaigns]);
+  }, [db, DEFAULT_APP_ID, setCampaigns, view]);
 
   useEffect(() => {
     localStorage.setItem('selected_rpg', currentAppId);

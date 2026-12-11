@@ -402,7 +402,7 @@ export function TradingSystem({
                       </button>,
                       <div className={'flex items-center gap-4'}>
                         {[
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getItemImage(item)}
                             alt={item.name}
                             className={'w-10 h-10 object-contain'}
@@ -545,7 +545,7 @@ export function TradingSystem({
                             'w-16 h-16 bg-slate-950 rounded-2xl flex items-center justify-center text-3xl shadow-inner'
                           }
                         >
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getItemImage(item)}
                             alt={item.name}
                             className={'w-12 h-12 object-contain'}

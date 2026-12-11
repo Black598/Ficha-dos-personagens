@@ -249,7 +249,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
               >
                 {[
                   !isEmpty && (
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={getItemImage({
                         name: parsedItem.displayName,
                         iconUrl: parsedItem.iconUrl,
@@ -316,7 +316,7 @@ export function VisualInventory({ itemsString, onUpdate, onToggleClassic }) {
                             title={'Mudar ícone'}
                           >
                             {[
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={getItemImage({
                                   name: displayName,
                                   iconUrl,

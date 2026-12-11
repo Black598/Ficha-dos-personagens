@@ -1,6 +1,7 @@
-import { SheetView } from './components/SheetView.js';
+const SheetView = lazyNamed(() => import('./components/SheetView.js'), 'SheetView');
+import { lazyNamed } from './lazyLoad.js';
 import { TreeView } from './components/TreeView.js';
-import { MasterView } from './components/MasterView.js';
+const MasterView = lazyNamed(() => import('./components/MasterView.js'), 'MasterView');
 import { LoginView } from './components/LoginView.js';
 import { RawDataEditor } from './components/RawDataEditor.js';
 import { TalentTooltip } from './components/TalentTooltip.js';

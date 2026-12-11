@@ -387,7 +387,7 @@ export function MonsterManager({
                     >
                       {[
                         m.imageUrl ? (
-                          <img
+                          <img loading="lazy" decoding="async"
                             key={'monster-avatar'}
                             src={m.imageUrl}
                             className={
@@ -747,7 +747,7 @@ export function MonsterManager({
                               >
                                 {[
                                   item.image ? (
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                       key={'item-avatar'}
                                       src={item.image}
                                       className={'w-full h-full object-cover'}

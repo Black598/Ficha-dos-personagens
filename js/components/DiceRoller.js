@@ -107,6 +107,7 @@ export function DiceRoller({
     let animationFrameId = null;
     let isRolling = false;
     let activeDice = [];
+        startAnimationLoop();
     let rollStartTime = 0;
     const rollDuration = 1200;
     let currentRollData = {};
@@ -168,7 +169,7 @@ export function DiceRoller({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
@@ -293,7 +294,7 @@ export function DiceRoller({
     }
 
     function animate(time) {
-      animationFrameId = requestAnimationFrame(animate);
+    animationFrameId = null;
       if (isRolling) {
         let t = Math.min((time - rollStartTime) / rollDuration, 1.0);
         activeDice.forEach((die) => {
@@ -323,11 +324,8 @@ export function DiceRoller({
           isRolling = false;
           onRollComplete();
         }
-      } else if (activeDice.length > 0 && !isRolling) {
-        activeDice.forEach((die) => {
-          die.group.position.y = Math.sin(time / 500 + die.id) * 0.2;
-        });
-      }
+    }
+    // Ocioso: sem flutuacao; o loop para apos um frame estatico.
 
       // Atualizar partículas
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -338,12 +336,24 @@ export function DiceRoller({
         p.mesh.material.opacity = p.life;
         if (p.life <= 0) {
           scene.remove(p.mesh);
+        p.mesh.geometry?.dispose();
+        p.mesh.material?.dispose();
           particles.splice(i, 1);
         }
       }
 
       renderer.render(scene, camera);
+    if (isRolling || particles.length > 0) {
+      animationFrameId = requestAnimationFrame(animate);
     }
+    }
+
+  // Render sob demanda: inicia o loop ao rolar e para quando assenta.
+  function startAnimationLoop() {
+    if (!animationFrameId) {
+      animationFrameId = requestAnimationFrame(animate);
+    }
+  }
     animate(performance.now());
 
     function rollActiveDice(
@@ -356,6 +366,7 @@ export function DiceRoller({
     ) {
       if (!sides || isRolling) return;
       isRolling = true;
+    startAnimationLoop();
       if (tabletopMode) setTabletopActive(true);
       if (hiderTimeoutRef.current) clearTimeout(hiderTimeoutRef.current);
 
@@ -640,6 +651,19 @@ export function DiceRoller({
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       window._dmRollTrigger = null;
       if (container && renderer.domElement)
+      scene.traverse((obj) => {
+        obj.geometry?.dispose();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          Object.values(m).forEach((v) => v?.isTexture && v.dispose());
+          m.dispose();
+        });
+      });
+      renderer.dispose();
+      if (typeof renderer.forceContextLoss === 'function') {
+        renderer.forceContextLoss();
+      }
         container.removeChild(renderer.domElement);
     };
   }, [isRollingModalOpen, tabletopMode]);

@@ -435,7 +435,7 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
         >
           {[
             item.image ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={item.image}
                 className={
                   'w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110'
@@ -572,7 +572,7 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
         >
           {[
             item.image ? (
-              <img
+              <img loading="lazy" decoding="async"
                 src={item.image}
                 className={
                   'w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110'
@@ -668,7 +668,7 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
               detailItem.image && (
                 <div className={'h-64 overflow-hidden'}>
                   {[
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={detailItem.image}
                       className={'w-full h-full object-cover'}
                       alt={detailItem.name}
@@ -1099,7 +1099,7 @@ export function LibraryView({ mode, libraryData, updateSessionState, onBack }) {
                 }
               >
                 {[
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={zoomImage}
                     className={
                       'max-w-full max-h-[85vh] rounded-3xl shadow-2xl border-4 border-white/5 object-contain'

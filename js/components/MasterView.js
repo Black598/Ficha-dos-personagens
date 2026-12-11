@@ -1,9 +1,10 @@
 import firebase from 'firebase/compat/app';
+import { lazyNamed } from '../lazyLoad.js';
 import 'firebase/compat/auth';
 import 'firebase/compat/firestore';
 import React from 'react';
 import { safeParseJSON, parseImageUrl } from '../utils.js';
-import { SoulGrimoire } from './SoulGrimoire.js';
+const SoulGrimoire = lazyNamed(() => import('./SoulGrimoire.js'), 'SoulGrimoire');
 import { OracleMural } from './OracleMural.js';
 import { MasterControls } from './MasterControls.js';
 import { MonsterManager } from './MonsterManager.js';
@@ -280,7 +281,7 @@ export function MasterView({
                           >
                             {[
                               char.imageUrl ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   key={'img'}
                                   src={char.imageUrl}
                                   className={'w-full h-full object-cover'}
@@ -417,7 +418,7 @@ export function MasterView({
                           >
                             {[
                               char.imageUrl ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   key={'img'}
                                   src={char.imageUrl}
                                   className={
@@ -640,7 +641,7 @@ export function MasterView({
                                   >
                                     {[
                                       char.imageUrl ? (
-                                        <img
+                                        <img loading="lazy" decoding="async"
                                           src={char.imageUrl}
                                           className={
                                             'w-full h-full object-cover'
@@ -2673,7 +2674,7 @@ export function MasterView({
                                       </label>,
                                       initialCampImage ? (
                                         <div className={'mb-2'}>
-                                          <img
+                                          <img loading="lazy" decoding="async"
                                             src={parseImageUrl(initialCampImage)}
                                             alt={'Imagem atual da campanha'}
                                             className={'w-12 h-12 rounded-lg object-cover border border-slate-700'}
@@ -2802,7 +2803,7 @@ export function MasterView({
                                       }
                                     >
                                       {[
-                                        <img
+                                        <img loading="lazy" decoding="async"
                                           src={parseImageUrl(initialCampImage)}
                                           className={
                                             'w-full h-full object-cover opacity-80'

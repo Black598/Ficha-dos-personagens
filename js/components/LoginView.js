@@ -1,6 +1,7 @@
 import React from 'react';
+import { lazyNamed } from '../lazyLoad.js';
 // js/components/LoginView.js
-import { CharacterCreatorWizard } from './CharacterCreatorWizard.js';
+const CharacterCreatorWizard = lazyNamed(() => import('./CharacterCreatorWizard.js'), 'CharacterCreatorWizard');
 import { GenericCharacterCreatorModal } from './GenericCharacterCreatorModal.js';
 
 export function LoginView({
@@ -228,7 +229,7 @@ export function LoginView({
                               className={`${tree?.color || 'bg-slate-800'} w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl border border-white/10 group-hover:scale-110 transition-transform overflow-hidden shadow-lg`}
                             >
                               {char.imageUrl ? (
-                                <img
+                                <img loading="lazy" decoding="async"
                                   src={char.imageUrl}
                                   className={'w-full h-full object-cover'}
                                 />

@@ -186,7 +186,7 @@ export function OracleMural({
                     }
                   >
                     {[
-                      <img
+                      <img decoding="async"
                         key={'img-preview'}
                         src={sessionState.handout}
                         className={

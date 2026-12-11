@@ -154,7 +154,7 @@ export function LootChest({ loot, onClose, onClaimItem, onClaimGold }) {
                               border: `2px solid ${LOOT_RARITY[item.rarity]?.color}`,
                             }}
                           >
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={getItemImage(item)}
                               alt={item.name}
                               className={'w-9 h-9 object-contain'}

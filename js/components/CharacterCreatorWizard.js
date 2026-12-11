@@ -1052,7 +1052,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             }
           >
             <span className={'inline-flex items-center gap-2'}>
-              <img
+              <img loading="lazy" decoding="async"
                 src={getItemImage(currentChoice || equipmentName)}
                 alt={currentChoice || equipmentName}
                 className={'w-5 h-5 object-contain'}
@@ -1098,7 +1098,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             }
           >
             <span className={'inline-flex items-center gap-2'}>
-              <img
+              <img loading="lazy" decoding="async"
                 src={getItemImage(currentChoice || equipmentName)}
                 alt={currentChoice || equipmentName}
                 className={'w-5 h-5 object-contain'}
@@ -1144,7 +1144,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             }
           >
             <span className={'inline-flex items-center gap-2'}>
-              <img
+              <img loading="lazy" decoding="async"
                 src={getItemImage(currentChoice || equipmentName)}
                 alt={currentChoice || equipmentName}
                 className={'w-5 h-5 object-contain'}
@@ -1190,7 +1190,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
             }
           >
             <span className={'inline-flex items-center gap-2'}>
-              <img
+              <img loading="lazy" decoding="async"
                 src={getItemImage(currentChoice || equipmentName)}
                 alt={currentChoice || equipmentName}
                 className={'w-5 h-5 object-contain'}
@@ -1227,7 +1227,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
         key={uniqueKey}
         className={'flex items-center gap-1.5 py-0.5 text-slate-300'}
       >
-        <img
+        <img loading="lazy" decoding="async"
           src={getItemImage(equipmentName)}
           alt={equipmentName}
           className={'w-5 h-5 object-contain'}
@@ -2034,7 +2034,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                             {activeRace.name}
                           </h4>
                           {activeRace.imageUrl && (
-                            <img
+                            <img loading="lazy" decoding="async"
                               src={activeRace.imageUrl}
                               onError={(e) => {
                                 if (e.target.dataset.fallback === 'true') {
@@ -2605,7 +2605,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                               {currentClass.name}
                             </h4>
                             {currentClass.imageUrl && (
-                              <img
+                              <img loading="lazy" decoding="async"
                                 src={currentClass.imageUrl}
                                 onError={(e) => {
                                   if (e.target.dataset.fallback === 'true') {
@@ -4655,7 +4655,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={'/icons/mochila.webp'}
                       alt={'Mochila'}
                       className={'w-8 h-8 object-contain'}
@@ -4691,7 +4691,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                         : 'bg-slate-900 border-slate-850 hover:border-slate-700'
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={'/icons/ouro-moedas.webp'}
                       alt={'Ouro'}
                       className={'w-8 h-8 object-contain'}
@@ -4756,7 +4756,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                             'flex items-center gap-2 text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-1.5'
                           }
                         >
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getItemImage('Espada')}
                             alt={'Equipamento'}
                             className={'w-4 h-4 object-contain'}
@@ -4783,7 +4783,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                             'flex items-center gap-2 text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5'
                           }
                         >
-                          <img
+                          <img loading="lazy" decoding="async"
                             src={getItemImage('Livro')}
                             alt={'Antecedente'}
                             className={'w-4 h-4 object-contain'}
@@ -6326,7 +6326,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                             : 'border-slate-800 hover:border-slate-600'
                         }`}
                       >
-                        <img
+                        <img loading="lazy" decoding="async"
                           src={av.url}
                           className={'w-full h-full object-cover'}
                         />
@@ -6376,7 +6376,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                     }
                   >
                     {charData.identity.avatarUrl ? (
-                      <img
+                      <img decoding="async"
                         src={charData.identity.avatarUrl}
                         className={'w-full h-full object-cover'}
                       />
@@ -6603,7 +6603,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                 {[
                   <div className={'ccw-review-avatar'} key={'avatar'}>
                     {charData.identity.avatarUrl ? (
-                      <img
+                      <img decoding="async"
                         src={charData.identity.avatarUrl}
                         alt={`Retrato de ${charData.identity.name || 'personagem'}`}
                       />
@@ -6706,7 +6706,7 @@ export function CharacterCreatorWizard({ onClose, onCreate, isCreating }) {
                                   key={`${itemName}-${index}`}
                                   className={'inline-flex items-center gap-1'}
                                 >
-                                  <img
+                                  <img loading="lazy" decoding="async"
                                     src={getItemImage(itemName)}
                                     alt={itemName}
                                     className={'w-5 h-5 object-contain'}

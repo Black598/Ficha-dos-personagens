@@ -30,6 +30,18 @@ export function BattlemapView({
   const containerRef = useRef(null);
   const cameraRef = useRef(null);
   const pendingFogRef = useRef(null);
+  const pointerMoveRafRef = useRef(null);
+  const pendingPointerMovesRef = useRef([]);
+
+  // Cancela um pointermove agendado ao desmontar.
+  useEffect(
+    () => () => {
+      if (pointerMoveRafRef.current) {
+        cancelAnimationFrame(pointerMoveRafRef.current);
+      }
+    },
+    [],
+  );
 
   // Sync external fog updates and clear the local drag ref cache
   useEffect(() => {
@@ -292,7 +304,7 @@ export function BattlemapView({
     });
   };
 
-  const handlePointerMove = (e) => {
+  const applyPointerMove = (e) => {
     if (isDraggingCanvas) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
@@ -330,7 +342,40 @@ export function BattlemapView({
     }
   };
 
+  // Throttle do pointermove com requestAnimationFrame: os eventos sao
+  // agrupados e aplicados no maximo uma vez por frame. Pan, arrasto de
+  // token e desenho usam so a posicao mais recente; a pintura de neblina
+  // aplica todos os pontos enfileirados para nao pular celulas do traco.
+  const flushPendingPointerMoves = () => {
+    if (pointerMoveRafRef.current) {
+      cancelAnimationFrame(pointerMoveRafRef.current);
+      pointerMoveRafRef.current = null;
+    }
+    const pending = pendingPointerMovesRef.current;
+    pendingPointerMovesRef.current = [];
+    pending.forEach(({ event, apply }) => apply(event));
+    return pending.length ? pending[pending.length - 1].event : null;
+  };
+
+  const handlePointerMove = (e) => {
+    const item = { event: e, apply: applyPointerMove };
+    if (isPaintingFog) {
+      pendingPointerMovesRef.current.push(item);
+    } else {
+      pendingPointerMovesRef.current = [item];
+    }
+    if (!pointerMoveRafRef.current) {
+      pointerMoveRafRef.current = requestAnimationFrame(() => {
+        pointerMoveRafRef.current = null;
+        flushPendingPointerMoves();
+      });
+    }
+  };
+
   const handlePointerUp = (e) => {
+    // Aplica o ultimo movimento pendente antes de soltar, para o token/
+    // desenho terminarem exatamente onde o ponteiro parou.
+    const lastMoveEvent = flushPendingPointerMoves();
     if (draggingToken && e.target.releasePointerCapture) {
       try {
         e.target.releasePointerCapture(e.pointerId);
@@ -344,8 +389,18 @@ export function BattlemapView({
     } else if (draggingToken) {
       const gs = activeMap.gridSize || 50;
       // Snap to Grid (arredonda para o múltiplo de gridSize mais próximo)
-      const snappedX = Math.round(draggingToken.x / gs) * gs;
-      const snappedY = Math.round(draggingToken.y / gs) * gs;
+      const finalTokenX =
+        lastMoveEvent && draggingToken.startMouseX !== undefined
+          ? draggingToken.startX +
+            (lastMoveEvent.clientX - draggingToken.startMouseX) / camera.zoom
+          : draggingToken.x;
+      const finalTokenY =
+        lastMoveEvent && draggingToken.startMouseY !== undefined
+          ? draggingToken.startY +
+            (lastMoveEvent.clientY - draggingToken.startMouseY) / camera.zoom
+          : draggingToken.y;
+      const snappedX = Math.round(finalTokenX / gs) * gs;
+      const snappedY = Math.round(finalTokenY / gs) * gs;
 
       const newTokens = tokens.map((t) =>
         t.id === draggingToken.id ? { ...t, x: snappedX, y: snappedY } : t

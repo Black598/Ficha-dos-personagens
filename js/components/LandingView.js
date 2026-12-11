@@ -135,7 +135,7 @@ export function LandingView({
                   }
                 >
                   {user?.photoURL || userProfile?.photoURL ? (
-                    <img
+                    <img decoding="async"
                       src={parseImageUrl(
                         user?.photoURL || userProfile?.photoURL
                       )}
@@ -443,7 +443,7 @@ export function LandingView({
                                   }
                                 >
                                   {[
-                                    <img
+                                    <img loading="lazy" decoding="async"
                                       src={parseImageUrl(camp.imageUrl)}
                                       className={
                                         'w-full h-full object-cover opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-500 filter brightness-90'
@@ -480,7 +480,7 @@ export function LandingView({
                                               : 'border-slate-700 group-hover:border-amber-500/40'
                                           }`}
                                         >
-                                          <img
+                                          <img loading="lazy" decoding="async"
                                             src={parseImageUrl(camp.imageUrl)}
                                             className={
                                               'w-full h-full object-cover'
@@ -798,7 +798,7 @@ export function LandingView({
                                         }
                                       >
                                         {hero.imageUrl ? (
-                                          <img
+                                          <img decoding="async"
                                             src={parseImageUrl(hero.imageUrl)}
                                             className={
                                               'w-full h-full object-cover'
