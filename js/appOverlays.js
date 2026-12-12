@@ -1,3 +1,5 @@
+import { RecipeAchievement } from "./components/RecipeAchievement.js";
+import { pendingRecipes, markRecipe } from "./progressao.js";
 import React from 'react';
 import VideoOverlay from './components/VideoOverlay.js';
 import { MasterKeyPrompt, requestMasterKey } from './components/MasterKeyModal.js';
@@ -206,6 +208,8 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
       onBack={stableNav.isCraftingOpenFalse}
       askGemini={askGemini}
       isMaster={view === 'master'}
+        allCharacters={allCharacters}
+        saveCharacter={saveCharacter}
     />
   );
   const ManualOverlay = isManualOpen && (
@@ -482,6 +486,9 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
     />
   );
 
+  const pendingRecipe = view !== "master" ? pendingRecipes(characterData?.receitasDesbloqueadas)[0] : null;
+  const dismissRecipe = () => { if (pendingRecipe) onUpdateSheet({ receitasDesbloqueadas: markRecipe(characterData?.receitasDesbloqueadas, pendingRecipe.id, { vista: true }) }); };
+  const RecipeAchievementOverlay = pendingRecipe ? (<RecipeAchievement recipe={pendingRecipe} onDismiss={dismissRecipe} onOpen={() => { dismissRecipe(); setIsCraftingOpen(true); }} />) : null;
   const AllOverlays = (
     <React.Fragment>
       {NavDockOverlay}
@@ -507,6 +514,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
       {ManualOverlay}
       {WarehouseOverlay}
       {RestNotification}
+      {RecipeAchievementOverlay}
       <MasterKeyPrompt />
       <VideoOverlay sessionState={sessionState} isMaster={view === 'master'} />
     </React.Fragment>

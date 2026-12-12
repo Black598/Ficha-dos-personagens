@@ -10,6 +10,7 @@ import { safeParseJSON, parseImageUrl, cleanTraitText } from '../utils.js';
 import { VisualInventory } from './VisualInventory.js';
 import { PlayerSoundboard } from './PlayerSoundboard.js';
 import DeathScreen from './DeathScreen.js';
+import { getClassInfo, isAsiLevel, classFeaturesFor, raceNotesFor, mergeSpellSlots, profForLevel, clampNum } from "../progressao.js";
 import { ModernNavDock } from './ModernNavDock.js';
 
 const { useState, useEffect } = React;
@@ -401,6 +402,8 @@ function SheetViewBase({
 
   // Nível Up
   const [showLevelUpModal, setShowLevelUpModal] = useState(false);
+  const [levelUpSummary, setLevelUpSummary] = useState(null);
+  const [levelUpApplying, setLevelUpApplying] = useState(false);
   const [levelUpData, setLevelUpData] = useState({
     pointsToSpend: 2,
     attributes: { FOR: 0, DES: 0, CON: 0, INT: 0, SAB: 0, CAR: 0 },
@@ -585,7 +588,9 @@ function SheetViewBase({
     });
   };
 
+  const prepareLevelUp = () => { const nivelAtualLocal = clampNum(parseInt(charData?.info?.["Nível"]) || 1, 1, 20, 1); if (nivelAtualLocal >= 20) { setLevelUpSummary({ titulo: "Nível máximo", linhas: ["Este herói já está no nível 20."], snapshot: null }); return; } const infoClasse = getClassInfo(charData?.info?.Classe); const novoNivel = nivelAtualLocal + 1; setLevelUpData({ pointsToSpend: isAsiLevel(charData?.info?.Classe, novoNivel) ? 2 : 0, attributes: { FOR: 0, DES: 0, CON: 0, INT: 0, SAB: 0, CAR: 0 }, hitDie: String(infoClasse ? infoClasse.hitDie : (levelUpData.hitDie || "8")), hpChoice: levelUpData.hpChoice || "fixed", hpRolledValue: 0 }); setShowLevelUpModal(true); };
   const handleLevelUpConfirm = () => {
+    if (levelUpApplying || window.__ddLevelUpApplying) return; window.__ddLevelUpApplying = true; setLevelUpApplying(true); setTimeout(() => { window.__ddLevelUpApplying = false; setLevelUpApplying(false); }, 1800);
     const newNivel = nivelAtual + 1;
     // Aplica os novos atributos primeiro
     const newAtributos = { ...charData.atributos };
@@ -732,7 +737,7 @@ function SheetViewBase({
       statsMagia: newStatsMagia,
     };
 
-    updateSheetData(newData);
+    const snapshotAntes = JSON.parse(JSON.stringify(charData || {})); const ganhosClasse = classFeaturesFor(charData?.info?.Classe, newNivel); const notasRaca = raceNotesFor(charData?.info?.["Raça"], newNivel); const slotsMerge = mergeSpellSlots(charData?.magias?.slots, charData?.info?.Classe, newNivel); if (Object.keys(slotsMerge.slots).length) newData.magias = { ...(charData?.magias || {}), slots: slotsMerge.slots }; const talentosAtuais = Array.isArray(charData?.outros?.Talentos) ? charData.outros.Talentos : []; const novosTalentos = [...ganhosClasse, ...notasRaca].filter((t) => !talentosAtuais.includes(t)); if (novosTalentos.length) newData.outros = { ...(charData?.outros || {}), Talentos: [...talentosAtuais, ...novosTalentos] }; if (newData.recursos) { newData.recursos["PV Máximo"] = String(clampNum(parseInt(newData.recursos["PV Máximo"]) || newMaxHp, 1, 9999, newMaxHp)); newData.recursos["PV Atual"] = String(clampNum(parseInt(newData.recursos["PV Atual"]) || 0, 0, parseInt(newData.recursos["PV Máximo"]) || 9999, 0)); } const linhasResumo = ["Nível " + nivelAtual + " → " + newNivel, "PV máximo +" + (levelUpHp + (retroactiveHp || 0)) + " (dado d" + levelUpData.hitDie + " + Constituição)", "Bônus de proficiência: +" + profForLevel(newNivel)]; if (isAsiLevel(charData?.info?.Classe, newNivel)) linhasResumo.push("Aumento de atributo ou talento disponível neste nível"); ganhosClasse.forEach((g) => linhasResumo.push("Nova característica: " + g)); notasRaca.forEach((g) => linhasResumo.push("Traço racial: " + g)); slotsMerge.gains.forEach((g) => linhasResumo.push("Espaços de magia — " + g)); if (!ganhosClasse.length && !notasRaca.length && !slotsMerge.gains.length) linhasResumo.push("Sem característica nova automática para esta classe/raça neste nível; a ficha continua editável."); updateSheetData(newData); setLevelUpSummary({ titulo: "Subiu para o nível " + newNivel + "!", linhas: linhasResumo, snapshot: snapshotAntes });
 
     setShowLevelUpModal(false);
     setLevelUpData({
@@ -925,164 +930,164 @@ function SheetViewBase({
 
         // --- MODAL DE TEMA ---
         showThemeModal &&
-          (() => {
-            const PREDEFINED_THEMES = [
-              { name: 'Padrão (Nenhum)', url: '', icon: '🌑' },
-              {
-                name: 'Calabouço',
-                url: 'https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2000&auto=format&fit=crop',
-                icon: '🏰',
-              },
-              {
-                name: 'Planície',
-                url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop',
-                icon: '🌿',
-              },
-              {
-                name: 'Taverna',
-                url: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=2000&auto=format&fit=crop',
-                icon: '🍺',
-              },
-              {
-                name: 'Floresta Mágica',
-                url: 'https://images.unsplash.com/photo-1511497584788-876760111969?q=80&w=2000&auto=format&fit=crop',
-                icon: '🌲',
-              },
-              {
-                name: 'Céu Estrelado',
-                url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=2000&auto=format&fit=crop',
-                icon: '✨',
-              },
-            ];
+        (() => {
+          const PREDEFINED_THEMES = [
+            { name: 'Padrão (Nenhum)', url: '', icon: '🌑' },
+            {
+              name: 'Calabouço',
+              url: 'https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2000&auto=format&fit=crop',
+              icon: '🏰',
+            },
+            {
+              name: 'Planície',
+              url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop',
+              icon: '🌿',
+            },
+            {
+              name: 'Taverna',
+              url: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?q=80&w=2000&auto=format&fit=crop',
+              icon: '🍺',
+            },
+            {
+              name: 'Floresta Mágica',
+              url: 'https://images.unsplash.com/photo-1511497584788-876760111969?q=80&w=2000&auto=format&fit=crop',
+              icon: '🌲',
+            },
+            {
+              name: 'Céu Estrelado',
+              url: 'https://images.unsplash.com/photo-1534447677768-be436bb09401?q=80&w=2000&auto=format&fit=crop',
+              icon: '✨',
+            },
+          ];
 
-            return (
+          return (
+            <div
+              key={'theme-modal'}
+              className={
+                'fixed inset-0 z-[2000] bg-black/90 backdrop-blur-md p-6 flex items-center justify-center animate-fade-in'
+              }
+              onClick={(e) =>
+                e.target === e.currentTarget && setShowThemeModal(false)
+              }
+            >
               <div
-                key={'theme-modal'}
                 className={
-                  'fixed inset-0 z-[2000] bg-black/90 backdrop-blur-md p-6 flex items-center justify-center animate-fade-in'
-                }
-                onClick={(e) =>
-                  e.target === e.currentTarget && setShowThemeModal(false)
+                  'bg-slate-900 border-2 border-pink-500/50 p-6 md:p-8 rounded-[3rem] w-full max-w-2xl shadow-[0_0_50px_rgba(236,72,153,0.3)] flex flex-col gap-6'
                 }
               >
-                <div
-                  className={
-                    'bg-slate-900 border-2 border-pink-500/50 p-6 md:p-8 rounded-[3rem] w-full max-w-2xl shadow-[0_0_50px_rgba(236,72,153,0.3)] flex flex-col gap-6'
-                  }
-                >
-                  {[
-                    <div className={'flex justify-between items-center'}>
-                      {[
-                        <h3
-                          className={
-                            'text-pink-500 text-xl md:text-2xl font-black uppercase tracking-tighter italic flex items-center gap-3'
-                          }
-                        >
-                          {['🎨', 'Personalizar Fundo']}
-                        </h3>,
-                        <button
-                          onClick={() => setShowThemeModal(false)}
-                          className={
-                            'text-slate-500 hover:text-white text-2xl font-black'
-                          }
-                        >
-                          {'✕'}
-                        </button>,
-                      ]}
-                    </div>,
-                    <p
-                      className={
-                        'text-slate-400 text-xs md:text-sm leading-relaxed'
-                      }
-                    >
-                      {
-                        'Escolha um dos temas padrão ou cole o link para um GIF / Imagem da internet. O fundo irá se mesclar automaticamente com as cores escuras da ficha para não atrapalhar a leitura.'
-                      }
-                    </p>,
-                    <div
-                      className={
-                        'grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4'
-                      }
-                    >
-                      {PREDEFINED_THEMES.map((theme) => (
-                        <button
-                          key={theme.name}
-                          onClick={() =>
-                            updateSheetField('outros', 'Background', theme.url)
-                          }
-                          className={`h-20 md:h-24 rounded-2xl flex flex-col items-center justify-center gap-2 border-2 transition-all ${charData.outros?.['Background'] === theme.url ? 'border-pink-500 bg-pink-500/20 shadow-lg scale-105' : 'border-slate-800 bg-slate-950 hover:border-pink-500/50'}`}
-                        >
-                          {[
-                            <span className={'text-xl md:text-2xl'}>
-                              {theme.icon}
-                            </span>,
-                            <span
-                              className={
-                                'text-[8px] md:text-[9px] font-black uppercase text-slate-300 text-center px-2'
-                              }
-                            >
-                              {theme.name}
-                            </span>,
-                          ]}
-                        </button>
-                      ))}
-                    </div>,
-                    <div className={'border-t border-slate-800 pt-6 mt-2'}>
-                      {[
-                        <label
-                          className={
-                            'text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 block'
-                          }
-                        >
-                          {'URL Customizada (Imagem ou GIF)'}
-                        </label>,
-                        <div className={'flex gap-2 md:gap-3'}>
-                          {[
-                            <input
-                              id={'custom-bg-input'}
-                              defaultValue={
-                                charData.outros?.['Background'] &&
+                {[
+                  <div className={'flex justify-between items-center'}>
+                    {[
+                      <h3
+                        className={
+                          'text-pink-500 text-xl md:text-2xl font-black uppercase tracking-tighter italic flex items-center gap-3'
+                        }
+                      >
+                        {['🎨', 'Personalizar Fundo']}
+                      </h3>,
+                      <button
+                        onClick={() => setShowThemeModal(false)}
+                        className={
+                          'text-slate-500 hover:text-white text-2xl font-black'
+                        }
+                      >
+                        {'✕'}
+                      </button>,
+                    ]}
+                  </div>,
+                  <p
+                    className={
+                      'text-slate-400 text-xs md:text-sm leading-relaxed'
+                    }
+                  >
+                    {
+                      'Escolha um dos temas padrão ou cole o link para um GIF / Imagem da internet. O fundo irá se mesclar automaticamente com as cores escuras da ficha para não atrapalhar a leitura.'
+                    }
+                  </p>,
+                  <div
+                    className={
+                      'grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4'
+                    }
+                  >
+                    {PREDEFINED_THEMES.map((theme) => (
+                      <button
+                        key={theme.name}
+                        onClick={() =>
+                          updateSheetField('outros', 'Background', theme.url)
+                        }
+                        className={`h-20 md:h-24 rounded-2xl flex flex-col items-center justify-center gap-2 border-2 transition-all ${charData.outros?.['Background'] === theme.url ? 'border-pink-500 bg-pink-500/20 shadow-lg scale-105' : 'border-slate-800 bg-slate-950 hover:border-pink-500/50'}`}
+                      >
+                        {[
+                          <span className={'text-xl md:text-2xl'}>
+                            {theme.icon}
+                          </span>,
+                          <span
+                            className={
+                              'text-[8px] md:text-[9px] font-black uppercase text-slate-300 text-center px-2'
+                            }
+                          >
+                            {theme.name}
+                          </span>,
+                        ]}
+                      </button>
+                    ))}
+                  </div>,
+                  <div className={'border-t border-slate-800 pt-6 mt-2'}>
+                    {[
+                      <label
+                        className={
+                          'text-[10px] text-slate-500 font-black uppercase tracking-widest mb-3 block'
+                        }
+                      >
+                        {'URL Customizada (Imagem ou GIF)'}
+                      </label>,
+                      <div className={'flex gap-2 md:gap-3'}>
+                        {[
+                          <input
+                            id={'custom-bg-input'}
+                            defaultValue={
+                              charData.outros?.['Background'] &&
                                 !PREDEFINED_THEMES.some(
                                   (t) =>
                                     t.url === charData.outros?.['Background']
                                 )
-                                  ? charData.outros?.['Background']
-                                  : ''
-                              }
-                              placeholder={
-                                'Cole o link direto da imagem aqui...'
-                              }
-                              className={
-                                'flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-pink-500/50'
-                              }
-                            />,
-                            <button
-                              onClick={() => {
-                                const val =
-                                  document.getElementById(
-                                    'custom-bg-input'
-                                  ).value;
-                                updateSheetField(
-                                  'outros',
-                                  'Background',
-                                  parseImageUrl(val)
-                                );
-                              }}
-                              className={
-                                'bg-pink-600 hover:bg-pink-500 text-white font-black uppercase text-[10px] px-4 md:px-6 rounded-xl transition-colors shadow-lg'
-                              }
-                            >
-                              {'Aplicar'}
-                            </button>,
-                          ]}
-                        </div>,
-                      ]}
-                    </div>,
-                  ]}
-                </div>
+                                ? charData.outros?.['Background']
+                                : ''
+                            }
+                            placeholder={
+                              'Cole o link direto da imagem aqui...'
+                            }
+                            className={
+                              'flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white outline-none focus:border-pink-500/50'
+                            }
+                          />,
+                          <button
+                            onClick={() => {
+                              const val =
+                                document.getElementById(
+                                  'custom-bg-input'
+                                ).value;
+                              updateSheetField(
+                                'outros',
+                                'Background',
+                                parseImageUrl(val)
+                              );
+                            }}
+                            className={
+                              'bg-pink-600 hover:bg-pink-500 text-white font-black uppercase text-[10px] px-4 md:px-6 rounded-xl transition-colors shadow-lg'
+                            }
+                          >
+                            {'Aplicar'}
+                          </button>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
+                ]}
               </div>
-            );
-          })(),
+            </div>
+          );
+        })(),
 
         // --- NÉVOA DE FUNDO ---
         activeConditions.length > 0 && (
@@ -1118,10 +1123,10 @@ function SheetViewBase({
         // --- CAMADA DE AMBIENTE (CLIMA MULTIPLO) ---
         (() => {
           const activeEnvs = Array.isArray(sessionState?.environment)
-          ? sessionState.environment
-          : sessionState?.environment && sessionState.environment !== 'none'
-          ? [sessionState.environment]
-          : [];
+            ? sessionState.environment
+            : sessionState?.environment && sessionState.environment !== 'none'
+              ? [sessionState.environment]
+              : [];
           if (activeEnvs.length === 0 || activeEnvs.includes('none'))
             return null;
 
@@ -1132,10 +1137,10 @@ function SheetViewBase({
           else if (activeEnvs.includes('storm')) tintClass = 'bg-indigo-900/20';
           else if (activeEnvs.includes('night')) tintClass = 'bg-slate-950/10';
           else if (activeEnvs.includes('cave')) tintClass = 'bg-black/10';
-    else if (activeEnvs.includes('blood-moon')) tintClass = 'bg-red-950/10';
+          else if (activeEnvs.includes('blood-moon')) tintClass = 'bg-red-950/10';
           else if (activeEnvs.includes('dawn')) tintClass = 'bg-amber-400/10';
-    else if (activeEnvs.includes('underwater')) tintClass = 'bg-cyan-900/20';
-    else if (activeEnvs.includes('magic-dust')) tintClass = 'bg-purple-500/10';
+          else if (activeEnvs.includes('underwater')) tintClass = 'bg-cyan-900/20';
+          else if (activeEnvs.includes('magic-dust')) tintClass = 'bg-purple-500/10';
 
           const overlays = [];
           overlays.push(
@@ -2136,11 +2141,10 @@ function SheetViewBase({
                                 updateSheetField('ataques', null, novosAtaques);
                                 AudioManager.play('click');
                               }}
-                              className={`w-3 h-3 rounded-full flex-shrink-0 border transition-all ${
-                                isAtkProf
+                              className={`w-3 h-3 rounded-full flex-shrink-0 border transition-all ${isAtkProf
                                   ? 'bg-amber-500 border-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.7)]'
                                   : 'bg-slate-950 border-slate-700 hover:border-slate-500'
-                              }`}
+                                }`}
                               title={
                                 characterSheetData.allowEditing
                                   ? 'Alternar Proficiência com esta Arma'
@@ -2375,7 +2379,7 @@ function SheetViewBase({
                           Math.floor(
                             (parseInt(characterSheetData.info?.['Nivel'] || 1) -
                               1) /
-                              4
+                            4
                           ) + 2;
                         const periciaToAttr = {
                           Acrobacia: 'DES',
@@ -2442,7 +2446,7 @@ function SheetViewBase({
                     parseInt(characterSheetData.info?.['Proficiência']) ||
                     Math.floor(
                       (parseInt(characterSheetData.info?.['Nivel'] || 1) - 1) /
-                        4
+                      4
                     ) + 2;
                   const periciaToAttr = {
                     Acrobacia: 'DES',
@@ -2716,7 +2720,7 @@ function SheetViewBase({
                           '';
 
                         if (talentosAtuais.findIndex((t) => cleanTraitText(t).toLowerCase() === cleanTraitText(talentTitle).toLowerCase()) < idx) return null;
-                      return (
+                        return (
                           <div
                             key={`talent-${idx}-${talentTitle}`}
                             className={
@@ -3349,7 +3353,7 @@ function SheetViewBase({
                                 const nomeMagia = nomeMagiaOriginal || '';
                                 const descMagia =
                                   characterSheetData.outros?.[
-                                    `spell_desc_${nivel}_${idx}`
+                                  `spell_desc_${nivel}_${idx}`
                                   ] || '';
                                 // Esconde as magias vazias da tela para não poluir
                                 // Apenas deixamos o 1º slot vazio amostra pra poder adicionar uma magia nele
@@ -3519,12 +3523,12 @@ function SheetViewBase({
                                                       bonus:
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_bonus_${nivel}_${idx}`
+                                                        `spell_bonus_${nivel}_${idx}`
                                                         ] || '',
                                                       dano:
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_damage_${nivel}_${idx}`
+                                                        `spell_damage_${nivel}_${idx}`
                                                         ] || '',
                                                       icon: '🪄',
                                                     })
@@ -3573,7 +3577,7 @@ function SheetViewBase({
                                                       defaultValue={
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_bonus_${nivel}_${idx}`
+                                                        `spell_bonus_${nivel}_${idx}`
                                                         ] || ''
                                                       }
                                                       onBlur={(e) =>
@@ -3589,14 +3593,14 @@ function SheetViewBase({
                                                         const rawVal =
                                                           characterSheetData
                                                             .outros?.[
-                                                            `spell_bonus_${nivel}_${idx}`
+                                                          `spell_bonus_${nivel}_${idx}`
                                                           ];
                                                         const bonusVal =
                                                           rawVal &&
-                                                          rawVal.trim() !== ''
+                                                            rawVal.trim() !== ''
                                                             ? parseInt(rawVal)
                                                             : getSpellcastingStats()
-                                                                .attackBonus;
+                                                              .attackBonus;
                                                         triggerExternalRoll(
                                                           20,
                                                           false,
@@ -3640,7 +3644,7 @@ function SheetViewBase({
                                                       defaultValue={
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_damage_${nivel}_${idx}`
+                                                        `spell_damage_${nivel}_${idx}`
                                                         ] || ''
                                                       }
                                                       onBlur={(e) =>
@@ -3656,7 +3660,7 @@ function SheetViewBase({
                                                         const dmgFormula = (
                                                           characterSheetData
                                                             .outros?.[
-                                                            `spell_damage_${nivel}_${idx}`
+                                                          `spell_damage_${nivel}_${idx}`
                                                           ] || '1d6'
                                                         )
                                                           .toLowerCase()
@@ -3729,7 +3733,7 @@ function SheetViewBase({
                                                       defaultValue={
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_range_${nivel}_${idx}`
+                                                        `spell_range_${nivel}_${idx}`
                                                         ] || ''
                                                       }
                                                       onBlur={(e) =>
@@ -3763,7 +3767,7 @@ function SheetViewBase({
                                                       defaultValue={
                                                         characterSheetData
                                                           .outros?.[
-                                                          `spell_format_${nivel}_${idx}`
+                                                        `spell_format_${nivel}_${idx}`
                                                         ] || ''
                                                       }
                                                       onBlur={(e) =>
@@ -4175,11 +4179,10 @@ function SheetViewBase({
                               if (sessionState.isShopEnabled) onOpenShop();
                               else AudioManager.play('error');
                             }}
-                            className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all border shadow-xl shrink-0 ${
-                              sessionState.isShopEnabled
+                            className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all border shadow-xl shrink-0 ${sessionState.isShopEnabled
                                 ? 'bg-slate-800 hover:bg-amber-900 text-amber-500 hover:text-white border-slate-700'
                                 : 'bg-slate-900 text-slate-700 border-slate-800 cursor-not-allowed opacity-50'
-                            }`}
+                              }`}
                             title={
                               sessionState.isShopEnabled
                                 ? 'Mercado e Trocas'
@@ -4191,11 +4194,10 @@ function SheetViewBase({
 
                           <button
                             onClick={() => setShowSoundboard(!showSoundboard)}
-                            className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all border shadow-xl shrink-0 ${
-                              showSoundboard
+                            className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center transition-all border shadow-xl shrink-0 ${showSoundboard
                                 ? 'bg-indigo-600 text-white border-indigo-400'
                                 : 'bg-slate-800 hover:bg-indigo-900 text-indigo-400 hover:text-white border-slate-700'
-                            }`}
+                              }`}
                             title={'Seu Soundpad'}
                           >
                             {'🔊'}
@@ -4230,7 +4232,7 @@ function SheetViewBase({
                           // Botão Level Up (Condicional)
                           podeSubirNivel && (
                             <button
-                              onClick={() => setShowLevelUpModal(true)}
+                              onClick={() => prepareLevelUp()}
                               className={
                                 'h-12 md:h-14 bg-amber-500 hover:bg-amber-400 text-black px-4 md:px-6 rounded-full font-black text-[10px] md:text-xs uppercase transition-all shadow-xl animate-bounce shrink-0'
                               }
@@ -4362,7 +4364,7 @@ function SheetViewBase({
                           }
                           defaultValue={
                             characterSheetData.outros?.[
-                              `journal_page_${journalPage}`
+                            `journal_page_${journalPage}`
                             ] || ''
                           }
                           onBlur={(e) =>
@@ -4381,8 +4383,8 @@ function SheetViewBase({
                             journalPage === 1
                               ? characterSheetData.outros?.['Background']
                               : characterSheetData.outros?.[
-                                  `journal_page_${journalPage}`
-                                ];
+                              `journal_page_${journalPage}`
+                              ];
                           if (text && text.trim()) {
                             shareNote(text);
                             alert('📜 Nota selada e enviada para o grupo!');
@@ -4494,6 +4496,7 @@ function SheetViewBase({
         ),
 
         // --- MODAL DE LEVEL UP ---
+        levelUpSummary && (<div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" role="dialog" aria-label="Resumo do level up"><div className="w-full max-w-md rounded-2xl border border-amber-500/40 bg-zinc-900 p-5 text-zinc-100 shadow-2xl"><h3 className="text-xl font-bold text-amber-300">✨ {levelUpSummary.titulo}</h3><ul className="mt-3 space-y-1 text-sm">{levelUpSummary.linhas.map((l, i) => (<li key={i}>• {l}</li>))}</ul><p className="mt-3 text-xs text-zinc-400">Você pode corrigir qualquer valor direto na ficha depois.</p><div className="mt-4 flex gap-2"><button className="flex-1 rounded-lg bg-amber-500 px-4 py-2 font-bold text-black" onClick={() => setLevelUpSummary(null)}>Beleza!</button>{levelUpSummary.snapshot && (<button className="rounded-lg border border-zinc-600 px-4 py-2" onClick={() => { updateSheetData(levelUpSummary.snapshot); setLevelUpSummary(null); }}>Desfazer</button>)}</div></div></div>),
         showLevelUpModal && (
           <div
             key={'level-up-modal'}
@@ -4517,6 +4520,7 @@ function SheetViewBase({
               </div>
               <div className={'p-8 space-y-8'}>
                 <div className={'space-y-4'}>
+                  {(() => { const nn = clampNum((parseInt(charData?.info?.["Nível"]) || 1) + 1, 1, 20, 2); const feats = classFeaturesFor(charData?.info?.Classe, nn); const notas = raceNotesFor(charData?.info?.["Raça"], nn); return (<div className="mb-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-left text-xs text-amber-100"><strong>Ganhos do nível {nn}:</strong> proficiência +{profForLevel(nn)}{isAsiLevel(charData?.info?.Classe, nn) ? ", aumento de atributo/talento" : ""}{feats.length ? ", " + feats.join(", ") : ""}{notas.length ? ". " + notas.join(". ") : ""}</div>); })()}
                   <div
                     className={
                       'flex justify-between items-end border-b border-slate-700 pb-2'
@@ -4527,7 +4531,7 @@ function SheetViewBase({
                         'text-amber-500 font-black uppercase tracking-widest text-sm'
                       }
                     >
-                      {'💪 Atributos (+2)'}
+                      {levelUpData.pointsToSpend > 0 ? "💪 Atributos (+2)" : "💪 Atributos (sem ponto neste nível)"}
                     </h3>
                     <span
                       className={
@@ -4642,7 +4646,7 @@ function SheetViewBase({
                         className={`w-full p-2 rounded-xl border-2 font-black transition-all text-xs uppercase tracking-widest ${levelUpData.hpChoice === 'roll' && levelUpData.hpRolledValue > 0 ? 'bg-amber-500/20 border-amber-500 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.2)] scale-105' : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-700'} `}
                       >
                         {levelUpData.hpChoice === 'roll' &&
-                        levelUpData.hpRolledValue > 0
+                          levelUpData.hpRolledValue > 0
                           ? `🎲 Caiu: ${levelUpData.hpRolledValue}`
                           : '🎲 Rolar Média'}
                       </button>
@@ -4676,7 +4680,7 @@ function SheetViewBase({
                 </button>
                 <button
                   onClick={handleLevelUpConfirm}
-                  disabled={levelUpData.pointsToSpend > 0}
+                  disabled={levelUpData.pointsToSpend > 0 || levelUpApplying}
                   className={
                     'flex-1 bg-amber-500 hover:bg-amber-400 text-slate-900 p-4 justify-center font-black uppercase text-xs tracking-widest rounded-xl shadow-[0_0_15px_rgba(245,158,11,0.3)] transition-all disabled:opacity-30 disabled:grayscale'
                   }
@@ -4812,7 +4816,7 @@ function SheetViewBase({
                       e.key === 'Enter' &&
                       chatInput.trim() &&
                       (sendChatMessage(chatInput, characterName),
-                      setChatInput(''))
+                        setChatInput(''))
                     }
                     placeholder={'Sussurre ao mestre...'}
                     className={
@@ -4840,141 +4844,141 @@ function SheetViewBase({
 
         // --- 5. ROLAGEM SECRETA (FORÇADA PELO MESTRE) ---
         sessionState?.rollRequests?.[characterName.toLowerCase()] &&
-          !hiddenRollRequests[characterName.toLowerCase()] && (
-            <div
-              key={'secret-roll-modal'}
-              className={
-                'fixed inset-0 z-[1000] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in'
-              }
-            >
-              {[
-                <div
-                  className={
-                    'bg-slate-900 border-4 border-red-600 rounded-[3rem] p-10 max-w-lg w-full text-center shadow-[0_0_100px_rgba(220,38,38,0.5)] animate-pulse-soft flex flex-col items-center relative overflow-hidden'
-                  }
-                >
-                  {[
-                    <div
-                      className={
-                        "absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-20"
-                      }
-                    />,
-                    <div
-                      className={'text-6xl mb-4 animate-bounce relative z-10'}
-                    >
-                      {'🎲'}
-                    </div>,
-                    <h2
-                      className={
-                        'text-3xl font-black text-red-500 uppercase tracking-tighter mb-2 relative z-10'
-                      }
-                    >
-                      {'Teste Oculto Exigido!'}
-                    </h2>,
-                    <p className={'text-slate-300 text-lg mb-8 relative z-10'}>
-                      {[
-                        'O Mestre exige que você role ',
-                        <strong
-                          className={'text-amber-400 uppercase font-black px-2'}
-                        >
-                          {
-                            sessionState.rollRequests[
-                              characterName.toLowerCase()
-                            ].skill
-                          }
-                        </strong>,
-                        '.',
-                      ]}
-                    </p>,
-                    <p
-                      className={
-                        'text-xs text-slate-500 font-bold uppercase tracking-widest mb-8 relative z-10'
-                      }
-                    >
-                      {
-                        'Os dados cairão às cegas. Apenas o mestre verá o resultado.'
-                      }
-                    </p>,
-                    <button
-                      onClick={() => {
-                        const skill =
-                          sessionState.rollRequests[characterName.toLowerCase()]
-                            .skill;
-                        let bonus = 0;
-                        if (charData?.pericias?.[skill])
-                          bonus = parseInt(charData.pericias[skill].val) || 0;
-                        else if (
-                          ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].includes(
-                            skill.toUpperCase()
-                          )
-                        ) {
-                          bonus = Math.floor(
-                            ((parseInt(
-                              charData?.atributos?.[skill.toUpperCase()]
-                            ) || 10) -
-                              10) /
-                              2
-                          );
-                        } else if (charData?.modificadores?.[skill]) {
-                          bonus = parseInt(charData.modificadores[skill]) || 0;
+        !hiddenRollRequests[characterName.toLowerCase()] && (
+          <div
+            key={'secret-roll-modal'}
+            className={
+              'fixed inset-0 z-[1000] bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in'
+            }
+          >
+            {[
+              <div
+                className={
+                  'bg-slate-900 border-4 border-red-600 rounded-[3rem] p-10 max-w-lg w-full text-center shadow-[0_0_100px_rgba(220,38,38,0.5)] animate-pulse-soft flex flex-col items-center relative overflow-hidden'
+                }
+              >
+                {[
+                  <div
+                    className={
+                      "absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIiBmaWxsLW9wYWNpdHk9IjAuMDUiLz4KPC9zdmc+')] opacity-20"
+                    }
+                  />,
+                  <div
+                    className={'text-6xl mb-4 animate-bounce relative z-10'}
+                  >
+                    {'🎲'}
+                  </div>,
+                  <h2
+                    className={
+                      'text-3xl font-black text-red-500 uppercase tracking-tighter mb-2 relative z-10'
+                    }
+                  >
+                    {'Teste Oculto Exigido!'}
+                  </h2>,
+                  <p className={'text-slate-300 text-lg mb-8 relative z-10'}>
+                    {[
+                      'O Mestre exige que você role ',
+                      <strong
+                        className={'text-amber-400 uppercase font-black px-2'}
+                      >
+                        {
+                          sessionState.rollRequests[
+                            characterName.toLowerCase()
+                          ].skill
                         }
-
-                        const roll = Math.floor(Math.random() * 20) + 1;
-                        const total = roll + bonus;
-
-                        const dbRef = firebase
-                          .firestore()
-                          .collection('artifacts')
-                          .doc(
-                            localStorage.getItem('current_rpg_app_id') ||
-                              'rpg-mega-trees-v7'
-                          );
-
-                        dbRef
-                          .collection('public')
-                          .doc('data')
-                          .collection('rolls')
-                          .add({
-                            charName: characterName,
-                            type: `Teste Oculto (${skill})`,
-                            formula: `1d20 + ${bonus}`,
-                            result: total,
-                            details: `[?] + ${bonus}`,
-                            secret: true,
-                            timestamp:
-                              firebase.firestore.FieldValue.serverTimestamp(),
-                          });
-
-                        // Hide instantly locally
-                        setHiddenRollRequests((prev) => ({
-                          ...prev,
-                          [characterName.toLowerCase()]: true,
-                        }));
-
-                        // Delete safely in firebase
-                        const newRequests = { ...sessionState.rollRequests };
-                        delete newRequests[characterName.toLowerCase()];
-
-                        dbRef
-                          .collection('public')
-                          .doc('data')
-                          .collection('global')
-                          .doc('session')
-                          .set({ rollRequests: newRequests }, { merge: true });
-
-                        triggerEffect('bag');
-                      }}
-                      className={
-                        'bg-red-600 hover:bg-red-500 text-white w-full py-4 rounded-2xl text-xl font-black uppercase tracking-widest shadow-[0_0_30px_rgba(220,38,38,0.4)] transition-all active:scale-95 relative z-10'
+                      </strong>,
+                      '.',
+                    ]}
+                  </p>,
+                  <p
+                    className={
+                      'text-xs text-slate-500 font-bold uppercase tracking-widest mb-8 relative z-10'
+                    }
+                  >
+                    {
+                      'Os dados cairão às cegas. Apenas o mestre verá o resultado.'
+                    }
+                  </p>,
+                  <button
+                    onClick={() => {
+                      const skill =
+                        sessionState.rollRequests[characterName.toLowerCase()]
+                          .skill;
+                      let bonus = 0;
+                      if (charData?.pericias?.[skill])
+                        bonus = parseInt(charData.pericias[skill].val) || 0;
+                      else if (
+                        ['FOR', 'DES', 'CON', 'INT', 'SAB', 'CAR'].includes(
+                          skill.toUpperCase()
+                        )
+                      ) {
+                        bonus = Math.floor(
+                          ((parseInt(
+                            charData?.atributos?.[skill.toUpperCase()]
+                          ) || 10) -
+                            10) /
+                          2
+                        );
+                      } else if (charData?.modificadores?.[skill]) {
+                        bonus = parseInt(charData.modificadores[skill]) || 0;
                       }
-                    >
-                      {'Rolar Dados'}
-                    </button>,
-                  ]}
-                </div>,
-              ]}
-            </div>
-          ),
+
+                      const roll = Math.floor(Math.random() * 20) + 1;
+                      const total = roll + bonus;
+
+                      const dbRef = firebase
+                        .firestore()
+                        .collection('artifacts')
+                        .doc(
+                          localStorage.getItem('current_rpg_app_id') ||
+                          'rpg-mega-trees-v7'
+                        );
+
+                      dbRef
+                        .collection('public')
+                        .doc('data')
+                        .collection('rolls')
+                        .add({
+                          charName: characterName,
+                          type: `Teste Oculto (${skill})`,
+                          formula: `1d20 + ${bonus}`,
+                          result: total,
+                          details: `[?] + ${bonus}`,
+                          secret: true,
+                          timestamp:
+                            firebase.firestore.FieldValue.serverTimestamp(),
+                        });
+
+                      // Hide instantly locally
+                      setHiddenRollRequests((prev) => ({
+                        ...prev,
+                        [characterName.toLowerCase()]: true,
+                      }));
+
+                      // Delete safely in firebase
+                      const newRequests = { ...sessionState.rollRequests };
+                      delete newRequests[characterName.toLowerCase()];
+
+                      dbRef
+                        .collection('public')
+                        .doc('data')
+                        .collection('global')
+                        .doc('session')
+                        .set({ rollRequests: newRequests }, { merge: true });
+
+                      triggerEffect('bag');
+                    }}
+                    className={
+                      'bg-red-600 hover:bg-red-500 text-white w-full py-4 rounded-2xl text-xl font-black uppercase tracking-widest shadow-[0_0_30px_rgba(220,38,38,0.4)] transition-all active:scale-95 relative z-10'
+                    }
+                  >
+                    {'Rolar Dados'}
+                  </button>,
+                ]}
+              </div>,
+            ]}
+          </div>
+        ),
         showTutorial && (
           <PlayerTutorialPopup
             key={'player-tutorial'}
@@ -5052,120 +5056,120 @@ function SheetViewBase({
 
         // --- POPUP DE DETALHES DE MAGIA ---
         activeSpellPopup &&
-          (activeSpellPopup.isMobile ? (
-            <div
-              key={'spell-modal'}
-              className={
-                'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in'
-              }
-            >
-              {[
-                <div
-                  className={
-                    'bg-slate-950 border-2 border-blue-500/30 p-6 rounded-[2.5rem] w-full max-w-md shadow-2xl relative animate-scale-up'
-                  }
-                >
-                  {[
-                    <button
-                      onClick={() => setActiveSpellPopup(null)}
-                      className={
-                        'absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-lg cursor-pointer'
-                      }
-                    >
-                      {'✕'}
-                    </button>,
+        (activeSpellPopup.isMobile ? (
+          <div
+            key={'spell-modal'}
+            className={
+              'fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fade-in'
+            }
+          >
+            {[
+              <div
+                className={
+                  'bg-slate-950 border-2 border-blue-500/30 p-6 rounded-[2.5rem] w-full max-w-md shadow-2xl relative animate-scale-up'
+                }
+              >
+                {[
+                  <button
+                    onClick={() => setActiveSpellPopup(null)}
+                    className={
+                      'absolute top-5 right-5 text-slate-400 hover:text-white font-bold text-lg cursor-pointer'
+                    }
+                  >
+                    {'✕'}
+                  </button>,
 
-                    <div className={'space-y-4'}>
-                      {[
-                        <div>
-                          {[
-                            <span
-                              className={
-                                'text-[9px] font-black text-blue-400 uppercase tracking-widest'
-                              }
-                            >
-                              {activeSpellPopup.nivel}
-                            </span>,
-                            <h3
-                              className={
-                                'text-2xl font-black text-white uppercase tracking-tighter mt-1'
-                              }
-                            >
-                              {activeSpellPopup.name}
-                            </h3>,
-                          ]}
-                        </div>,
+                  <div className={'space-y-4'}>
+                    {[
+                      <div>
+                        {[
+                          <span
+                            className={
+                              'text-[9px] font-black text-blue-400 uppercase tracking-widest'
+                            }
+                          >
+                            {activeSpellPopup.nivel}
+                          </span>,
+                          <h3
+                            className={
+                              'text-2xl font-black text-white uppercase tracking-tighter mt-1'
+                            }
+                          >
+                            {activeSpellPopup.name}
+                          </h3>,
+                        ]}
+                      </div>,
 
-                        <div className={'border-t border-slate-800 pt-4'}>
-                          {[
-                            <div
-                              className={
-                                'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
-                              }
-                            >
-                              {activeSpellPopup.desc || 'Sem descrição.'}
-                            </div>,
-                          ]}
-                        </div>,
-                      ]}
-                    </div>,
-                  ]}
-                </div>,
-              ]}
-            </div>
-          ) : (
-            <div
-              key={'spell-tooltip'}
-              style={{
-                position: 'absolute',
-                left: `${activeSpellPopup.x}px`,
-                top: `${activeSpellPopup.y}px`,
-                transform: 'translate(-50%, -100%)',
-                zIndex: 9999,
-                pointerEvents: 'none',
-              }}
-              className={
-                'bg-slate-950/95 border border-blue-500/30 p-5 rounded-[2rem] w-[400px] shadow-2xl backdrop-blur-xl animate-fade-in'
-              }
-            >
-              {[
-                <div className={'space-y-3'}>
-                  {[
-                    <div>
-                      {[
-                        <span
-                          className={
-                            'text-[8px] font-black text-blue-400 uppercase tracking-widest'
-                          }
-                        >
-                          {activeSpellPopup.nivel}
-                        </span>,
-                        <h3
-                          className={
-                            'text-base font-black text-white uppercase tracking-tighter'
-                          }
-                        >
-                          {activeSpellPopup.name}
-                        </h3>,
-                      ]}
-                    </div>,
+                      <div className={'border-t border-slate-800 pt-4'}>
+                        {[
+                          <div
+                            className={
+                              'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
+                            }
+                          >
+                            {activeSpellPopup.desc || 'Sem descrição.'}
+                          </div>,
+                        ]}
+                      </div>,
+                    ]}
+                  </div>,
+                ]}
+              </div>,
+            ]}
+          </div>
+        ) : (
+          <div
+            key={'spell-tooltip'}
+            style={{
+              position: 'absolute',
+              left: `${activeSpellPopup.x}px`,
+              top: `${activeSpellPopup.y}px`,
+              transform: 'translate(-50%, -100%)',
+              zIndex: 9999,
+              pointerEvents: 'none',
+            }}
+            className={
+              'bg-slate-950/95 border border-blue-500/30 p-5 rounded-[2rem] w-[400px] shadow-2xl backdrop-blur-xl animate-fade-in'
+            }
+          >
+            {[
+              <div className={'space-y-3'}>
+                {[
+                  <div>
+                    {[
+                      <span
+                        className={
+                          'text-[8px] font-black text-blue-400 uppercase tracking-widest'
+                        }
+                      >
+                        {activeSpellPopup.nivel}
+                      </span>,
+                      <h3
+                        className={
+                          'text-base font-black text-white uppercase tracking-tighter'
+                        }
+                      >
+                        {activeSpellPopup.name}
+                      </h3>,
+                    ]}
+                  </div>,
 
-                    <div className={'border-t border-slate-800 pt-2'}>
-                      {[
-                        <p
-                          className={
-                            'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
-                          }
-                        >
-                          {activeSpellPopup.desc || 'Sem descrição.'}
-                        </p>,
-                      ]}
-                    </div>,
-                  ]}
-                </div>,
-              ]}
-            </div>
-          )),
+                  <div className={'border-t border-slate-800 pt-2'}>
+                    {[
+                      <p
+                        className={
+                          'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
+                        }
+                      >
+                        {activeSpellPopup.desc || 'Sem descrição.'}
+                      </p>,
+                    ]}
+                  </div>,
+                ]}
+              </div>,
+            ]}
+          </div>
+        )),
       ]}
     </div>
   );

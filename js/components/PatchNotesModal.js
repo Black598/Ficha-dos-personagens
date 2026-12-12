@@ -3,48 +3,48 @@ import React from 'react';
 const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
-    {
-        version: 'v2.13.0',
-        date: '12/12/2026',
-        badge: 'Mais Recente',
-        title: 'Correções e limites de segurança',
-        highlights: [
-        "O criador de heroi voltou a abrir, e varios limites e avisos foram corrigidos (dados, ouro, CA, chat e audio).",
-            'Criar herói não trava mais: se a conexão falhar, aparece o erro e seu preenchimento fica guardado para tentar de novo.',
-            'Recarregar a página mantém você na campanha e na ficha.',
-            'Visitantes não veem mais botões só do mestre, e entrar como visitante ou por ID errado agora dá retorno claro.',
-            'Atributos, vida, ouro e rolagens ganharam limites sensatos para nada quebrar a ficha nem a mesa.',
-            'Chat, nomes longos, mapa sem imagem e textos da ficha ficaram mais legíveis.',
-        ],
-        details: [],
-    },
-    {
-      version: 'v2.12.0',
-      date: '12/12/2026',
-            title: 'Fundação: mais leve e mais seguro',
-      highlights: [
-        'O app ficou mais leve por dentro (Firebase modular), sem mudar nada do que você usa.',
-        'A senha da sala agora é guardada com proteção (hash), nunca em texto puro; mesas antigas continuam entrando com a mesma senha.',
-        'Enviar imagem ou áudio muito grande agora avisa antes de travar a mesa e sugere usar um link; imagens enviadas são otimizadas automaticamente.',
-      ],
-      details: [],
-    },
-    {
-      version: 'v2.11.0',
-      date: '12/12/2026',  title: 'Atlas Completo, Criador e Celular',
-      highlights: [
-        'Atlas completo: o mestre marca onde o grupo está, desenha a rota da viagem com distância e tempo estimado, revela o mapa aos poucos com névoa de exploração e desenha territórios de facções e zonas de perigo.',
-        'O atlas também ganhou dia e noite e clima (chuva, tempestade, neve e neblina), tudo sincronizado para a mesa inteira.',
-        'No celular, o menu de desenho do mapa de batalha ganhou régua temporária, desenho livre, cubo, borracha, cor e espessura (e porta e névoa para o mestre).',
-        'Criador de personagem: cor de pele com paletas de cada raça, escolha de molde para raça personalizada e retrato de rosto e torso do boneco no cartão do herói sem imagem própria.',
-        'Textos da interface com acentos corrigidos e resumo final do criador mais claro.',
-      ],
-      details: [],
-    },
-    {
+  { version: "v2.14.0", date: "12/12/2026", badge: "Mais Recente", title: "Subir de nível e receitas do mestre", highlights: ["Ao subir de nível, a ficha já sugere o dado de vida da sua classe e mostra o que você ganhou: vida, proficiência, espaços de magia e características novas.", "Ponto de atributo agora só aparece nos níveis certos de cada classe. No fim, um resumo mostra tudo e dá para desfazer.", "O mestre pode enviar uma receita para um herói ou para todos, direto na área de alquimia/crafting.", "Quem recebe vê um aviso de conquista na tela. Se estiver fora, o aviso aparece quando entrar. A receita fica guardada e marcada como NOVA até abrir."], details: [] },
+  {
+    version: 'v2.13.0',
+    date: '12/12/2026',
+    title: 'Correções e limites de segurança',
+    highlights: [
+      "O criador de heroi voltou a abrir, e varios limites e avisos foram corrigidos (dados, ouro, CA, chat e audio).",
+      'Criar herói não trava mais: se a conexão falhar, aparece o erro e seu preenchimento fica guardado para tentar de novo.',
+      'Recarregar a página mantém você na campanha e na ficha.',
+      'Visitantes não veem mais botões só do mestre, e entrar como visitante ou por ID errado agora dá retorno claro.',
+      'Atributos, vida, ouro e rolagens ganharam limites sensatos para nada quebrar a ficha nem a mesa.',
+      'Chat, nomes longos, mapa sem imagem e textos da ficha ficaram mais legíveis.',
+    ],
+    details: [],
+  },
+  {
+    version: 'v2.12.0',
+    date: '12/12/2026',
+    title: 'Fundação: mais leve e mais seguro',
+    highlights: [
+      'O app ficou mais leve por dentro (Firebase modular), sem mudar nada do que você usa.',
+      'A senha da sala agora é guardada com proteção (hash), nunca em texto puro; mesas antigas continuam entrando com a mesma senha.',
+      'Enviar imagem ou áudio muito grande agora avisa antes de travar a mesa e sugere usar um link; imagens enviadas são otimizadas automaticamente.',
+    ],
+    details: [],
+  },
+  {
+    version: 'v2.11.0',
+    date: '12/12/2026', title: 'Atlas Completo, Criador e Celular',
+    highlights: [
+      'Atlas completo: o mestre marca onde o grupo está, desenha a rota da viagem com distância e tempo estimado, revela o mapa aos poucos com névoa de exploração e desenha territórios de facções e zonas de perigo.',
+      'O atlas também ganhou dia e noite e clima (chuva, tempestade, neve e neblina), tudo sincronizado para a mesa inteira.',
+      'No celular, o menu de desenho do mapa de batalha ganhou régua temporária, desenho livre, cubo, borracha, cor e espessura (e porta e névoa para o mestre).',
+      'Criador de personagem: cor de pele com paletas de cada raça, escolha de molde para raça personalizada e retrato de rosto e torso do boneco no cartão do herói sem imagem própria.',
+      'Textos da interface com acentos corrigidos e resumo final do criador mais claro.',
+    ],
+    details: [],
+  },
+  {
     version: 'v2.10.0',
     date: '11/12/2026',
-    
+
     title: 'Battlemap em Canvas + Atlas',
     highlights: [
       'O mapa de batalha foi refeito em canvas: mais leve e rapido, com os mesmos mapas, tokens, paredes, nevoa e moldes de area de sempre.',
@@ -61,10 +61,10 @@ export const PATCH_NOTES_DATA = [
     ],
     details: [],
   },
-{
+  {
     version: 'v2.9.0',
     date: '11/12/2026',
-    
+
     title: 'Site Muito Mais Rápido, Som Ambiente Corrigido & Soundpad Confiável',
     highlights: [
       'O site carrega muito mais rápido, principalmente no celular: as telas mais pesadas só carregam quando você realmente abre cada uma.',
@@ -118,7 +118,7 @@ export const PATCH_NOTES_DATA = [
     date: '08/11/2026',
     title:
       'Manual Oficial da Campanha (D&D 5e), Alquimia Configurável, Armazém & Arsenal do Mestre e Correção de Rolagens',
-    
+
     highlights: [
       'Compêndio & Manual Completo do Jogador (D&D 5e): Raças, Classes, Combate, Magias e Condições dentro da campanha',
       'Manual Totalmente Customizável pelo Mestre: Adicione seções e regras específicas da sua mesa ou restaure o padrão oficial',
@@ -169,7 +169,7 @@ export const PATCH_NOTES_DATA = [
     date: '08/11/2026',
     title:
       'Dock Flutuante Unificado, Tutorial Interativo para Visitantes & Sessão Persistente de Mestre',
-    
+
     highlights: [
       'Dock Flutuante Superior Unificado: Substituição completa dos menus antigos do jogador e mestre',
       "Eliminação definitiva de menus sobrepostos com submenu suspenso 'Mais Ações' contextual",
@@ -459,11 +459,10 @@ export function PatchNotesModal({ isOpen, onClose }) {
                         <button
                           key={patch.version}
                           onClick={() => setSelectedVersion(patch.version)}
-                          className={`w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2 border ${
-                            isSelected
+                          className={`w-full text-left p-3 rounded-2xl transition-all flex items-center justify-between gap-2 border ${isSelected
                               ? 'bg-amber-500/20 border-amber-500/60 text-white shadow-md'
                               : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
-                          }`}
+                            }`}
                         >
                           {[
                             <div>
@@ -574,36 +573,36 @@ export function PatchNotesModal({ isOpen, onClose }) {
 
                     // Categorias Detalhadas
                     currentPatch.details &&
-                      currentPatch.details.map((cat, idx) => (
-                        <div key={idx} className={'space-y-2 pt-2'}>
-                          {[
-                            <h5
-                              className={
-                                'text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5'
-                              }
-                            >
-                              {['⚙️', cat.category]}
-                            </h5>,
-                            <ul className={'space-y-1.5 pl-2'}>
-                              {cat.items.map((it, itIdx) => (
-                                <li
-                                  key={itIdx}
-                                  className={
-                                    'text-xs text-slate-300 flex items-start gap-2'
-                                  }
-                                >
-                                  {[
-                                    <span className={'text-slate-500'}>
-                                      {'•'}
-                                    </span>,
-                                    <span>{it}</span>,
-                                  ]}
-                                </li>
-                              ))}
-                            </ul>,
-                          ]}
-                        </div>
-                      )),
+                    currentPatch.details.map((cat, idx) => (
+                      <div key={idx} className={'space-y-2 pt-2'}>
+                        {[
+                          <h5
+                            className={
+                              'text-xs font-black uppercase text-indigo-400 tracking-wider flex items-center gap-1.5'
+                            }
+                          >
+                            {['⚙️', cat.category]}
+                          </h5>,
+                          <ul className={'space-y-1.5 pl-2'}>
+                            {cat.items.map((it, itIdx) => (
+                              <li
+                                key={itIdx}
+                                className={
+                                  'text-xs text-slate-300 flex items-start gap-2'
+                                }
+                              >
+                                {[
+                                  <span className={'text-slate-500'}>
+                                    {'•'}
+                                  </span>,
+                                  <span>{it}</span>,
+                                ]}
+                              </li>
+                            ))}
+                          </ul>,
+                        ]}
+                      </div>
+                    )),
                   ]}
                 </div>,
               ]}

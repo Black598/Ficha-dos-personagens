@@ -1,3 +1,4 @@
+import { makeUnlockedRecipe, mergeUnlockedRecipes, markRecipe } from "../progressao.js";
 import firebase from '../firebaseModular.js';
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
@@ -72,6 +73,8 @@ function CraftingViewBase({
   campaignId,
   sessionState,
   updateSessionState,
+  allCharacters = [],
+  saveCharacter,
 }) {
   const [mode, setMode] = useState('alchemy'); // 'alchemy' or 'forge'
   const [slots, setSlots] = useState([null, null, null]);
@@ -79,9 +82,16 @@ function CraftingViewBase({
   const [isCrafting, setIsCrafting] = useState(false);
   const [isAskingAI, setIsAskingAI] = useState(false);
   const [showRecipeManager, setShowRecipeManager] = useState(false);
+  const [sendTarget, setSendTarget] = useState("");
+  const [sendRecipeIdx, setSendRecipeIdx] = useState("");
+  const [sendMsg, setSendMsg] = useState("");
+  const [openedRecipeId, setOpenedRecipeId] = useState(null);
 
   // Lista de receitas ativas
   const [recipes, setRecipes] = useState(DEFAULT_RECIPES);
+  const unlockedRecipes = Array.isArray(sheetData?.receitasDesbloqueadas) ? sheetData.receitasDesbloqueadas : [];
+  const openUnlockedRecipe = (r) => { setOpenedRecipeId(openedRecipeId === r.id ? null : r.id); if (!r.aberta || !r.vista) onUpdateSheet({ receitasDesbloqueadas: markRecipe(unlockedRecipes, r.id, { aberta: true, vista: true }) }); };
+  const sendRecipeToHero = async () => { if (!isMaster || !saveCharacter) return; const recipe = recipes[Number(sendRecipeIdx)]; if (!recipe) { setSendMsg("Escolha uma receita."); return; } const targets = sendTarget === "__all__" ? (allCharacters || []) : (allCharacters || []).filter((c) => (c.name || c.nome) === sendTarget); if (!targets.length) { setSendMsg("Escolha um herói."); return; } let sent = 0; for (const target of targets) { const nomeAlvo = target.name || target.nome; const entry = makeUnlockedRecipe(recipe, recipe.mode || mode); const merged = mergeUnlockedRecipes(target.sheetData?.receitasDesbloqueadas, entry); if (merged.length !== (target.sheetData?.receitasDesbloqueadas || []).length) { await saveCharacter(nomeAlvo, { ...target, sheetData: { ...(target.sheetData || {}), receitasDesbloqueadas: merged } }); sent++; } } setSendMsg(sent ? "Receita enviada para " + sent + " herói(s). Eles verão o aviso de conquista." : "Esse herói já tinha essa receita."); };
 
   // Formulário de nova receita (Mestre)
   const [newRecipeMode, setNewRecipeMode] = useState('alchemy');
@@ -462,15 +472,14 @@ function CraftingViewBase({
                           key={`craft-slot-${i}`}
                           onClick={() => slot && handleRemoveFromSlot(i)}
                           style={{ transform: `translate(${x}px, ${y}px)` }}
-                          className={`absolute w-20 h-20 rounded-2xl border-2 flex items-center justify-center transition-all cursor-pointer ${
-                            slot
+                          className={`absolute w-20 h-20 rounded-2xl border-2 flex items-center justify-center transition-all cursor-pointer ${slot
                               ? 'bg-slate-900 border-white text-3xl shadow-xl hover:scale-105'
                               : 'bg-slate-950/50 border-slate-800 border-dashed text-slate-700 hover:border-slate-600'
-                          }`}
+                            }`}
                         >
                           {slot
                             ? getIcon(slot.name) ||
-                              cleanName(slot.name)[0].toUpperCase()
+                            cleanName(slot.name)[0].toUpperCase()
                             : '+'}
                         </div>
                       );
@@ -530,13 +539,12 @@ function CraftingViewBase({
                         <button
                           onClick={handleCraft}
                           disabled={!result || result.fail || isCrafting}
-                          className={`flex-grow py-4 rounded-2xl font-black uppercase tracking-widest transition-all shadow-xl ${
-                            !result || result.fail
+                          className={`flex-grow py-4 rounded-2xl font-black uppercase tracking-widest transition-all shadow-xl ${!result || result.fail
                               ? 'bg-slate-800 text-slate-600 opacity-50 cursor-not-allowed'
                               : mode === 'alchemy'
                                 ? 'bg-emerald-600 text-white hover:bg-emerald-500 hover:scale-[1.02]'
                                 : 'bg-amber-600 text-white hover:bg-amber-500 hover:scale-[1.02]'
-                          }`}
+                            }`}
                         >
                           {isCrafting ? 'Processando no Fogo...' : 'Criar Item'}
                         </button>,
@@ -602,11 +610,10 @@ function CraftingViewBase({
                       <div
                         key={`inv-${idx}`}
                         onClick={() => !isUsed && handleAddToSlot(item, idx)}
-                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center transition-all relative group ${
-                          isUsed
+                        className={`aspect-square rounded-2xl border-2 flex items-center justify-center transition-all relative group ${isUsed
                             ? 'opacity-20 border-slate-800 bg-slate-950'
                             : 'bg-slate-900 border-slate-800 cursor-pointer hover:border-amber-500 hover:scale-105 shadow-md'
-                        }`}
+                          }`}
                       >
                         {[
                           <span className={'text-2xl'}>
@@ -630,6 +637,7 @@ function CraftingViewBase({
         </div>,
 
         // Modal de Receitas / Gerenciador do Mestre
+        (unlockedRecipes.length > 0 || isMaster) && (<section className="mx-auto mt-4 w-full max-w-3xl rounded-2xl border border-amber-500/30 bg-zinc-900/80 p-4 text-zinc-100"><h3 className="font-bold text-amber-300">📜 Receitas desbloqueadas para este herói</h3>{unlockedRecipes.length === 0 ? (<p className="mt-1 text-sm text-zinc-400">Nenhuma ainda. Quando o mestre enviar uma, ela aparece aqui.</p>) : (<ul className="mt-2 space-y-2">{unlockedRecipes.map((r) => (<li key={r.id} className="rounded-xl border border-zinc-700 p-3"><button className="flex w-full items-center gap-2 text-left font-semibold" onClick={() => openUnlockedRecipe(r)}><span>{r.icone || "🧪"}</span><span>{r.nome}</span>{!r.aberta && (<span className="rounded bg-amber-500 px-2 py-0.5 text-xs font-bold text-black">NOVA</span>)}</button>{openedRecipeId === r.id && (<div className="mt-2 text-sm text-zinc-300">{r.descricao && (<p>{r.descricao}</p>)}{Array.isArray(r.ingredientes) && r.ingredientes.length > 0 && (<p className="mt-1">Ingredientes: {r.ingredientes.join(", ")}</p>)}{r.resultado && (<p className="mt-1">Resultado: {r.resultado}</p>)}</div>)}</li>))}</ul>)}{isMaster && (<div className="mt-4 border-t border-zinc-700 pt-3"><h4 className="font-bold">👑 Mestre: enviar receita</h4><div className="mt-2 flex flex-wrap gap-2"><select aria-label="Receita para enviar" className="rounded bg-zinc-800 p-2" value={sendRecipeIdx} onChange={(e) => setSendRecipeIdx(e.target.value)}><option value="">Escolha a receita</option>{recipes.map((r, i) => (<option key={i} value={i}>{r.icon || "🧪"} {r.output || r.nome || "Receita"}</option>))}</select><select aria-label="Herói que recebe" className="rounded bg-zinc-800 p-2" value={sendTarget} onChange={(e) => setSendTarget(e.target.value)}><option value="">Escolha o herói</option><option value="__all__">Todos os heróis</option>{(allCharacters || []).map((c) => { const n = c.name || c.nome; return (<option key={n} value={n}>{n}</option>); })}</select><button className="rounded-lg bg-amber-500 px-4 py-2 font-bold text-black" onClick={sendRecipeToHero}>Enviar receita</button></div>{sendMsg && (<p className="mt-2 text-sm text-amber-200">{sendMsg}</p>)}<p className="mt-1 text-xs text-zinc-400">Receita nova? Crie no Gerenciar Receitas e depois envie aqui.</p></div>)}</section>),
         showRecipeManager && (
           <div
             className={
