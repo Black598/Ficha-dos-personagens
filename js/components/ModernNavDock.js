@@ -140,7 +140,7 @@ function ModernNavDockBase({
                         onClick={() => {
                           if (onUpdateImage) setIsImageDialogOpen(true);
                         }}
-                        className={`w-8 h-8 md:w-9 md:h-9 rounded-xl overflow-hidden border border-amber-500/40 shadow-inner flex items-center justify-center bg-slate-800 relative group/avatar ${onUpdateImage ? 'cursor-pointer hover:border-amber-400' : ''}`}
+                        className={`w-8 h-8 md:w-9 md:h-9 rounded-xl max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border border-amber-500/40 shadow-inner flex items-center justify-center bg-slate-800 relative group/avatar ${onUpdateImage ? 'cursor-pointer hover:border-amber-400' : ''}`}
                         title={
                           onUpdateImage
                             ? 'Clique para alterar a imagem do personagem'
@@ -405,7 +405,7 @@ function ModernNavDockBase({
                     isMenuOpen && (
                       <div
                         className={
-                          'absolute right-0 top-full mt-2 w-64 md:w-72 bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-2 z-[500] animate-slide-up flex flex-col gap-1 overflow-hidden'
+                          'absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-2 z-[500] animate-slide-up flex flex-col gap-1 overflow-hidden'
                         }
                       >
                         {[
@@ -433,6 +433,68 @@ function ModernNavDockBase({
                           // --- ITENS DE MESTRE ---
                           isMaster && [
                             // Armazém e Arsenal do Mestre
+            <div key={'cat-navegacao'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Navegação</div>,
+            onOpenBattlemap && (
+              <button
+                key={'opt-battlemap'}
+                onClick={() => {
+                  onOpenBattlemap();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🗺️'}</span>, 'Mapa de Batalha',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Mesa</span>
+              </button>
+            ),
+            onOpenWorldMap && (
+              <button
+                key={'opt-worldmap'}
+                onClick={() => {
+                  onOpenWorldMap();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🌍'}</span>, 'Atlas do Mundo',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Mundo</span>
+              </button>
+            ),
+            onOpenSearch && (
+              <button
+                key={'opt-search'}
+                onClick={() => {
+                  onOpenSearch();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🔍'}</span>, 'Busca Global',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Ctrl K</span>
+              </button>
+            ),
+            <div key={'cat-itens'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Itens</div>,
+            onOpenCrafting && (
+              <button
+                key={'opt-alchemy'}
+                onClick={() => {
+                  onOpenCrafting('alchemy');
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'⚗️'}</span>, 'Alquimia',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Poções</span>
+              </button>
+            ),
+            onOpenCrafting && (
+              <button
+                key={'opt-forge'}
+                onClick={() => {
+                  onOpenCrafting('forge');
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🔨'}</span>, 'Forja',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Equipamentos</span>
+              </button>
+            ),
                             onOpenWarehouse && (
                               <button
                                 key={'opt-warehouse'}
@@ -450,55 +512,18 @@ function ModernNavDockBase({
                                 ]}
                               </button>
                             ),
-
-                            // Manual de Regras da Campanha
-                            onOpenManual && (
-                              <button
-                                key={'opt-manual-master'}
-                                onClick={() => {
-                                  setIsMenuOpen(false);
-                                  onOpenManual();
-                                }}
-                                className={
-                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 hover:text-indigo-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
-                                }
-                              >
-                                {[
-                                  <span className={'text-base'}>{'📖'}</span>,
-                                  'Manual de Regras (D&D 5e)',
-                                ]}
-                              </button>
-                            ),
-
-                            // Chat / Mensagens
-                            onOpenChat && (
-                              <button
-                                key={'opt-chat'}
-                                onClick={() => {
-                                  setIsMenuOpen(false);
-                                  onOpenChat();
-                                }}
-                                className={
-                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 hover:text-purple-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
-                                }
-                              >
-                                {[
-                                  <span className={'text-base'}>{'💬'}</span>,
-                                  'Mensagens da Mesa',
-                                  hasNewMessage && (
-                                    <span
-                                      className={
-                                        'ml-auto px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[9px] font-black animate-pulse'
-                                      }
-                                    >
-                                      {'NOVA'}
-                                    </span>
-                                  ),
-                                ]}
-                              </button>
-                            ),
-
-                            // Cofre do Mestre
+            onOpenShop && (
+              <button
+                key={'opt-shop'}
+                onClick={() => {
+                  onOpenShop();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🛒'}</span>, 'Loja para Jogadores',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Loja</span>
+              </button>
+            ),
                             onOpenVault && (
                               <button
                                 key={'opt-vault'}
@@ -516,27 +541,6 @@ function ModernNavDockBase({
                                 ]}
                               </button>
                             ),
-
-                            // Configurações da Sala
-                            onOpenSettings && (
-                              <button
-                                key={'opt-settings'}
-                                onClick={() => {
-                                  setIsMenuOpen(false);
-                                  onOpenSettings();
-                                }}
-                                className={
-                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
-                                }
-                              >
-                                {[
-                                  <span className={'text-base'}>{'⚙️'}</span>,
-                                  'Configurações da Campanha',
-                                ]}
-                              </button>
-                            ),
-
-                            // Barganha do Diabo
                             onOpenBargain && (
                               <button
                                 key={'opt-bargain-master'}
@@ -554,27 +558,6 @@ function ModernNavDockBase({
                                 ]}
                               </button>
                             ),
-
-                            // Gerar NPC Rápido
-                            onGenerateNPC && (
-                              <button
-                                key={'opt-npc'}
-                                onClick={() => {
-                                  setIsMenuOpen(false);
-                                  onGenerateNPC();
-                                }}
-                                className={
-                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
-                                }
-                              >
-                                {[
-                                  <span className={'text-base'}>{'👤'}</span>,
-                                  'Gerar NPC com IA',
-                                ]}
-                              </button>
-                            ),
-
-                            // Toggle Loja de Jogadores
                             onToggleShopEnabled && (
                               <button
                                 key={'opt-toggle-shop'}
@@ -602,8 +585,123 @@ function ModernNavDockBase({
                                 ]}
                               </button>
                             ),
-
-                            // Tutorial do Mestre
+            <div key={'cat-biblioteca'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Biblioteca</div>,
+            onOpenLibrary && (
+              <button
+                key={'opt-library'}
+                onClick={() => {
+                  onOpenLibrary();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'📚'}</span>, 'Biblioteca',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Livros</span>
+              </button>
+            ),
+                            onOpenManual && (
+                              <button
+                                key={'opt-manual-master'}
+                                onClick={() => {
+                                  setIsMenuOpen(false);
+                                  onOpenManual();
+                                }}
+                                className={
+                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-500/10 hover:text-indigo-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
+                                }
+                              >
+                                {[
+                                  <span className={'text-base'}>{'📖'}</span>,
+                                  'Manual de Regras (D&D 5e)',
+                                ]}
+                              </button>
+                            ),
+            onOpenSpells && (
+              <button
+                key={'opt-spells'}
+                onClick={() => {
+                  onOpenSpells();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'✨'}</span>, 'Magias',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Grimório</span>
+              </button>
+            ),
+            <div key={'cat-mensagens'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Mensagens</div>,
+                            onOpenChat && (
+                              <button
+                                key={'opt-chat'}
+                                onClick={() => {
+                                  setIsMenuOpen(false);
+                                  onOpenChat();
+                                }}
+                                className={
+                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 hover:text-purple-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
+                                }
+                              >
+                                {[
+                                  <span className={'text-base'}>{'💬'}</span>,
+                                  'Mensagens da Mesa',
+                                  hasNewMessage && (
+                                    <span
+                                      className={
+                                        'ml-auto px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[9px] font-black animate-pulse'
+                                      }
+                                    >
+                                      {'NOVA'}
+                                    </span>
+                                  ),
+                                ]}
+                              </button>
+                            ),
+            <div key={'cat-mesa'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Mesa e Personagens</div>,
+                            onGenerateNPC && (
+                              <button
+                                key={'opt-npc'}
+                                onClick={() => {
+                                  setIsMenuOpen(false);
+                                  onGenerateNPC();
+                                }}
+                                className={
+                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-teal-500/10 hover:text-teal-300 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
+                                }
+                              >
+                                {[
+                                  <span className={'text-base'}>{'👤'}</span>,
+                                  'Gerar NPC com IA',
+                                ]}
+                              </button>
+                            ),
+            <div key={'cat-config'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Configurações</div>,
+                            onOpenSettings && (
+                              <button
+                                key={'opt-settings'}
+                                onClick={() => {
+                                  setIsMenuOpen(false);
+                                  onOpenSettings();
+                                }}
+                                className={
+                                  'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 text-xs font-bold flex items-center gap-2.5 transition-all'
+                                }
+                              >
+                                {[
+                                  <span className={'text-base'}>{'⚙️'}</span>,
+                                  'Configurações da Campanha',
+                                ]}
+                              </button>
+                            ),
+            onOpenAudioSettings && (
+              <button
+                key={'opt-audio'}
+                onClick={() => {
+                  onOpenAudioSettings();
+                  setMoreOpen(false);
+                }}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
+                {[<span className="text-lg">{'🎧'}</span>, 'Áudio da Mesa',]}
+                <span className="ml-auto text-[10px] font-semibold text-white/35">Som</span>
+              </button>
+            ),
                             onOpenTutorial && (
                               <button
                                 key={'opt-tutorial-master'}
@@ -621,6 +719,31 @@ function ModernNavDockBase({
                                 ]}
                               </button>
                             ),
+
+
+                            // Manual de Regras da Campanha
+
+
+                            // Chat / Mensagens
+
+
+                            // Cofre do Mestre
+
+
+                            // Configurações da Sala
+
+
+                            // Barganha do Diabo
+
+
+                            // Gerar NPC Rápido
+
+
+                            // Toggle Loja de Jogadores
+
+
+                            // Tutorial do Mestre
+
                           ],
 
                           // --- ITENS DE JOGADOR / FICHA ---

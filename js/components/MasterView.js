@@ -16,6 +16,7 @@ import {
 import { MasterVault } from './MasterVault.js';
 import { LootManager } from './LootManager.js';
 import { ModernNavDock } from './ModernNavDock.js';
+import { MasterMessagePopup } from "./MasterMessagePopup.js";
 import { ImageUrlDialog } from './ImageUrlDialog.js';
 import { AudioManager } from '../AudioManager.js';
 
@@ -1761,7 +1762,8 @@ function MasterViewBase({
           }
         />,
 
-        <main
+        <MasterMessagePopup key={'master-msg-popup'} messages={chatMessages} chatOpen={showChat} onOpen={() => { setShowChat(true); setHasNewMessage(false); }} />,
+      <main
           key={'master-main-grid'}
           className={
             'max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 p-4 md:p-6 pt-20 md:pt-24 mb-24'

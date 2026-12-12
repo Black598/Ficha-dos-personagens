@@ -64,7 +64,7 @@ const DEFAULT_RECIPES = [
   },
 ];
 
-function CraftingViewBase({
+function CraftingViewBase({ initialMode,
   sheetData,
   onUpdateSheet,
   onBack,
@@ -76,7 +76,7 @@ function CraftingViewBase({
   allCharacters = [],
   saveCharacter,
 }) {
-  const [mode, setMode] = useState('alchemy'); // 'alchemy' or 'forge'
+  const [mode, setMode] = useState(initialMode === 'forge' ? 'forge' : 'alchemy'); // 'alchemy' or 'forge'
   const [slots, setSlots] = useState([null, null, null]);
   const [result, setResult] = useState(null);
   const [isCrafting, setIsCrafting] = useState(false);

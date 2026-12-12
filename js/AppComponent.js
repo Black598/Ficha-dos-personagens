@@ -110,6 +110,7 @@ export function App() {
   );
   const [externalRoll, setExternalRoll] = useState(null);
   const [isCraftingOpen, setIsCraftingOpen] = useState(false);
+  const [craftingInitialMode, setCraftingInitialMode] = useState('alchemy');
   const [isShopOpen, setIsShopOpen] = useState(false);
   const [lastGlobalSFX, setLastGlobalSFX] = useState(null);
   const [currentAppId, setCurrentAppId] = useState(
@@ -670,7 +671,7 @@ export function App() {
     isCommandPaletteOpenFalse: () => setIsCommandPaletteOpen(false),
     isCommandPaletteOpenTrue: () => setIsCommandPaletteOpen(true),
     isCraftingOpenFalse: () => setIsCraftingOpen(false),
-    isCraftingOpenTrue: () => setIsCraftingOpen(true),
+    isCraftingOpenTrue: (mode) => { setCraftingInitialMode(mode === 'forge' ? 'forge' : 'alchemy'); setIsCraftingOpen(true); },
     isLibraryOpenFalse: () => setIsLibraryOpen(false),
     isLibraryOpenTrue: () => setIsLibraryOpen(true),
     isManualOpenFalse: () => setIsManualOpen(false),
@@ -991,6 +992,7 @@ export function App() {
       isSpellsModalOpen,
       creatingCharacter,
       setIsCraftingOpen,
+      craftingInitialMode,
       setView,
     });
 

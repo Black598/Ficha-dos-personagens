@@ -28,3 +28,5 @@ update_srd_data.js
 # Arquivos que estão sendo editados
 SheetView.original.tmp.js
 SheetView.head.txt
+# scripts temporarios de patch/performance
+_perf*

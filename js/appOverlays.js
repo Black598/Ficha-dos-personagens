@@ -63,6 +63,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
   setIsWorldMapOpen,
   updateSessionState,
   isCraftingOpen,
+  craftingInitialMode,
   setIsCraftingOpen,
   characterSheetData,
   currentAppId,
@@ -198,8 +199,8 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
     />
   );
   const CraftingOverlay = isCraftingOpen && (
-    <CraftingView
-      key={'craft'}
+    <CraftingView initialMode={craftingInitialMode}
+      key={'craft-' + (craftingInitialMode || 'alchemy')}
       sheetData={characterSheetData}
       sessionState={sessionState}
       updateSessionState={updateSessionState}
