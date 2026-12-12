@@ -5100,7 +5100,7 @@ function SheetViewBase({
                           {[
                             <div
                               className={
-                                'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere]'
+                                'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
                               }
                             >
                               {activeSpellPopup.desc || 'Sem descrição.'}
@@ -5154,7 +5154,7 @@ function SheetViewBase({
                       {[
                         <p
                           className={
-                            'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere]'
+                            'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
                           }
                         >
                           {activeSpellPopup.desc || 'Sem descrição.'}

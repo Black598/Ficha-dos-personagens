@@ -9,6 +9,7 @@ export const PATCH_NOTES_DATA = [
         badge: 'Mais Recente',
         title: 'Correções e limites de segurança',
         highlights: [
+        "O criador de heroi voltou a abrir, e varios limites e avisos foram corrigidos (dados, ouro, CA, chat e audio).",
             'Criar herói não trava mais: se a conexão falhar, aparece o erro e seu preenchimento fica guardado para tentar de novo.',
             'Recarregar a página mantém você na campanha e na ficha.',
             'Visitantes não veem mais botões só do mestre, e entrar como visitante ou por ID errado agora dá retorno claro.',

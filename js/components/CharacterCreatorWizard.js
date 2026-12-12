@@ -699,7 +699,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
         };
       });
     }
-    return enriched;
+    const __speedNorm=parseFloat(enriched.speed?.walk??enriched.speed); enriched.speed=(!__speedNorm||__speedNorm<=3)?'9m':(__speedNorm>15?Math.round(__speedNorm*0.3)+'m':__speedNorm+'m'); return enriched;
   };
 
   // Helpers ------------------------------------------------------------
@@ -4244,7 +4244,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                         </span>
                         <strong
                           className={'text-white'}
-                        >{`${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
+                        >{`${hpBase} ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
                       </div>
                       {level > 1 && (
                         <div
@@ -4286,7 +4286,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                           </span>
                           <strong
                             className={'text-white'}
-                          >{`${hpBase} + ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
+                          >{`${hpBase} ${conModifierText} = ${hpBase + conModifier} HP`}</strong>
                         </div>
                         {level > 1 && (
                           <div className={'flex flex-col gap-1.5'}>

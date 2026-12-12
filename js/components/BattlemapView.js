@@ -1231,7 +1231,7 @@ function BattlemapViewBase({
                             {['➕ Criar Token Livre']}
                           </button>,
                           <button
-                            onClick={handleAddProp}
+                            style={{display:isGM?undefined:'none'}} onClick={handleAddProp}
                             className={
                               'w-full text-left px-5 py-3 hover:bg-purple-500/10 border-l-2 border-l-transparent hover:border-l-purple-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white transition-all duration-150 border-t border-slate-800/80 mt-1 pt-3'
                             }

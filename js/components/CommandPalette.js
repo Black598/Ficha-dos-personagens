@@ -603,7 +603,7 @@ function CommandPaletteBase({
   };
 
   // Executa expressão livre de dados como "1d20+5", "2d6", "4d6"
-  const executeDiceExpression = (expr) => {
+  const executeDiceExpression = (expr) => { const __t=[...String(expr).matchAll(/(\d*)d(\d+)/gi)]; const __total=__t.reduce((a,m)=>a+(parseInt(m[1]||'1',10)||1),0); const __sides=Math.max(0,...__t.map(m=>parseInt(m[2],10)||0)); if(__total>100||__sides>1000){alert('Limite de 100 dados por rolagem (e no maximo 1000 lados).');return;}
     if (!rollDice) return;
     const cleaned = expr.trim().toLowerCase();
     const match = cleaned.match(/^(\d*)d(\d+)([+-]\d+)?/i);

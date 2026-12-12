@@ -293,7 +293,7 @@ export const AudioManager = {
     const audio = new Audio(finalUrl);
     audio.loop = true;
     audio.volume = volume;
-    audio.onerror = () => { delete ambientTracks[id]; console.error('Audio invalido ou inacessivel'); }; setTimeout(() => { if (ambientTracks[id] === audio && audio.readyState < 2) { delete ambientTracks[id]; audio.pause(); console.error('Audio demorou demais para carregar (timeout)'); } }, 12000);
+    audio.onerror = () => { delete ambientTracks[id]; console.error('Audio invalido ou inacessivel'); if(!window.__ddAudioErrAt||Date.now()-window.__ddAudioErrAt>10000){window.__ddAudioErrAt=Date.now();alert('Nao foi possivel tocar o audio: link invalido ou inacessivel.');}; }; setTimeout(() => { if (ambientTracks[id] === audio && audio.readyState < 2) { delete ambientTracks[id]; audio.pause(); console.error('Audio demorou demais para carregar (timeout)'); if(!window.__ddAudioErrAt||Date.now()-window.__ddAudioErrAt>10000){window.__ddAudioErrAt=Date.now();alert('O audio demorou demais para carregar. Confira o link.');}; } }, 12000);
       audio.play().catch((e) => console.error('Erro áudio:', e.message));
     ambientTracks[id] = audio;
   },

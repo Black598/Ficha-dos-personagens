@@ -878,7 +878,7 @@ function LandingViewBase({
                   className={
                     'hover:text-slate-400 transition-colors font-mono flex items-center gap-1.5 opacity-30 hover:opacity-100'
                   }
-                  title={'Chave Mestra Global (ou use Ctrl + Shift + M)'}
+                  style={{display:"none"}}
                 >
                   {[
                     <span className={'text-xs'}>{'🗝️'}</span>,

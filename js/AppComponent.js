@@ -331,7 +331,7 @@ export function App() {
       setCampaigns,
     });
 
-  const rollDice = async (sides, force = null, label = '', secret = false) => {
+  const rollDice = async (sidesRaw, force = null, label = '', secret = false) => { const sides=Math.min(1000,Math.max(2,parseInt(sidesRaw,10)||20));
     const res = force !== null ? force : Math.floor(Math.random() * sides) + 1;
 
     let finalLabel = label;

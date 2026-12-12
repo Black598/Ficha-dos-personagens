@@ -305,6 +305,12 @@ export function createCharacterActions({
   };
 
   const updateSheetField = (sec, field, val) => {
+      const __clampSheet=(v,min,max)=>{const n=parseInt(v,10);return isNaN(n)?v:String(Math.min(max,Math.max(min,n)));};
+      if(field==='CA') val=__clampSheet(val,0,50);
+      else if(field==='PV Máximo'||field==='PV Maximo') val=__clampSheet(val,1,9999);
+      else if(field==='PV Atual') val=__clampSheet(val,0,9999);
+      else if(sec==='atributos') val=__clampSheet(val,1,30);
+      else if(sec==='outros'&&['PO','PP','PC','PE','PL'].includes(field)) val=__clampSheet(val,0,999999999);
     // Se estiver em modo de criação (LoginView), atualiza o draft
     if (view === 'login' || creatingCharacter) {
       setCreationDraft((prev) => {

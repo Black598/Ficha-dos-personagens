@@ -124,7 +124,7 @@ export function createCampaignHandlers({
       .doc('session')
       .get()
       .catch(() => null);
-    const __impHasPw = altSessionSnap?.data()?.hasPassword===true || sessionSnap?.data()?.hasPassword===true; const correctPassword =
+    if(!sessionSnap?.exists && !altSessionSnap?.exists){alert('Campanha nao encontrada. Confira o ID e tente novamente.');return false;} const __impHasPw = altSessionSnap?.data()?.hasPassword===true || sessionSnap?.data()?.hasPassword===true; const correctPassword =
       altSessionSnap?.data()?.roomPassword || sessionSnap?.data()?.roomPassword;
 
     if ((correctPassword || __impHasPw) && !(await checkRoomPassword(campaignId, password, correctPassword, null, verifyRoomPassword)).ok) {

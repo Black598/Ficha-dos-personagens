@@ -290,8 +290,7 @@ function LoginViewBase({
                             </div>,
                           ]}
                         </div>,
-                        <h3
-                          className={
+                        <h3 title={char.name} className={
                             'text-lg font-black text-white uppercase tracking-tight mb-1 group-hover:text-amber-400 transition-colors truncate max-w-full'
                           }
                         >
@@ -425,9 +424,7 @@ function LoginViewBase({
                       >
                         {'✨'}
                       </div>,
-                      <h3 title={char.name}
-                        className={
-                          'text-2xl font-black text-white uppercase italic tracking-tight'
+                      <h3 className={'text-2xl font-black text-white uppercase italic tracking-tight'
                         }
                       >
                         {'Criar Novo Personagem'}
