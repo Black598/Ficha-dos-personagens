@@ -9,7 +9,7 @@ import {
 import { AudioManager } from '../AudioManager.js';
 import { getItemImage } from '../itemIcons.js';
 import {
-  CHARACTER_SKIN_TONES,
+  CHARACTER_SKIN_TONES, getRaceSkinTones, RACE_MOLD_GROUPS,
   CharacterPreviewSvg,
 } from './CharacterPreviewSvg.js';
 
@@ -424,7 +424,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
       if (activeRace && activeRace.traits) {
         const toTranslate = activeRace.traits.filter((t) => {
           if (typeof t !== 'object' || !t.desc) return false;
-          const cacheKey = `${charData.race}_${t.name}`;
+          const cacheKey = `$charData.race}_${t.name}`;
           return !TRAITS_PT[t.name] && !translatedTraits[cacheKey];
         });
 
@@ -2169,13 +2169,13 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
                     </span>,
                   ]}
                 </div>,
-                <div
-                  className={'ccw-skin-palette'}
+charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-bold text-amber-200 mb-2">Molde do boneco da raça personalizada</p><div className="flex flex-wrap gap-2">{Object.keys(RACE_MOLD_GROUPS).map((m)=>(<button key={m} type="button" onClick={()=>setCharData(prev=>({...prev,skinColor:((getRaceSkinTones(m)[2]||getRaceSkinTones(m)[0])?.color||prev.skinColor),appearance:{...prev.appearance,raceMold:m,skinColor:((getRaceSkinTones(m)[2]||getRaceSkinTones(m)[0])?.color||prev.appearance.skinColor)}}))} className={`px-3 py-2 rounded-xl text-xs font-bold border ${(charData.appearance?.raceMold||'human')===m?'bg-amber-600 text-white border-amber-300':'bg-slate-800 text-slate-200 border-white/10'}`}>{{human:'Humano',elf:'Elfo',dwarf:'Anão',small:'Pequeno',orc:'Orc',tall:'Alto',dragonkin:'Dracônico',infernal:'Infernal',celestial:'Celestial',avian:'Ave',aquatic:'Aquático',reptilian:'Réptil',beastfolk:'Fera',centaur:'Centauro',construct:'Construto',undead:'Morto-vivo',ooze:'Gosma'}[m]||m}</button>))}</div></div>),
+                  <div className={'ccw-skin-palette'}
                   role={'radiogroup'}
                   aria-label={'Paleta de cores da pele'}
                   key={'palette'}
                 >
-                  {CHARACTER_SKIN_TONES.map((tone) => (
+                  {getRaceSkinTones(charData.race === 'custom' ? (charData.appearance?.raceMold || 'human') : charData.race).map((tone) => (
                     <button
                       key={tone.id}
                       type={'button'}
@@ -2187,7 +2187,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
                       onClick={() =>
                         setCharData((prev) => ({
                           ...prev,
-                          skinColor: tone.color,
+                          skinColor: tone.color, appearance:{...(prev.appearance||{}),skinColor:tone.color},
                         }))
                       }
                     >
@@ -4941,7 +4941,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
           bless: 'Bênção',
           command: 'Comando',
           'divine-favor': 'Favor Divino',
-          heroism: 'Heroísmo',
+          heróism: 'Heroísmo',
           'searing-smite': 'Punição Ardente',
           'wrathful-smite': 'Punição Irada',
           entangle: 'Emaranhar',
@@ -6927,7 +6927,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
             <div className={'ccw-preview-stage'}>
               <CharacterPreviewSvg
                 gender={charData.gender}
-                raceId={charData.race}
+                raceId={charData.race==='custom'?(charData.appearance?.raceMold||'human'):charData.race}
                 skinColor={charData.skinColor}
                 classId={charData.className}
               />

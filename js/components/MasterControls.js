@@ -141,7 +141,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
     { id: 'sandstorm', icon: '🏜️', label: 'Areia' },
     { id: 'petals', icon: '🌸', label: 'Pétalas' },
     { id: 'dawn', label: 'Amanhecer', name: 'Amanhecer Dourado', icon: '🌅', desc: 'Luz dourada suave nas bordas' },
-  { id: 'underwater', label: 'Subaquático', name: 'Subaquatico', icon: '🌊', desc: 'Tom azul ondulado leve' },
+  { id: 'underwater', label: 'Subaquático', name: 'Subaquático', icon: '🌊', desc: 'Tom azul ondulado leve' },
   { id: 'magic-dust', label: 'Poeira Mágica', name: 'Poeira Magica', icon: '✨', desc: 'Brilhos magicos flutuantes' },
   { id: 'night', icon: '🌙', label: 'Noite' },
     { id: 'blood-moon', icon: '🌑', label: 'Lua Sangue' },

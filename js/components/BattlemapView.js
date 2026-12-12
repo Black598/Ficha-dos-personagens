@@ -388,7 +388,7 @@ function BattlemapViewBase({
 
   // Throttle do pointermove com requestAnimationFrame: os eventos sao
   // agrupados e aplicados no maximo uma vez por frame. Pan, arrasto de
-  // token e desenho usam so a posicao mais recente; a pintura de neblina
+  // token e desenho usam so a posição mais recente; a pintura de neblina
   // aplica todos os pontos enfileirados para nao pular celulas do traco.
   const flushPendingPointerMoves = () => {
     if (pointerMoveRafRef.current) {
@@ -1314,7 +1314,7 @@ function BattlemapViewBase({
                           </button>,
 <button onClick={() => setDrawMode(drawMode === 'cube' ? null : 'cube')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'cube' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Molde de Cubo']}</button>,
 <button onClick={() => setDrawMode(drawMode === 'freehand' ? null : 'freehand')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'freehand' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Desenho Livre']}</button>,
-<button onClick={() => setDrawMode(drawMode === 'ruler' ? null : 'ruler')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'ruler' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Regua Temporaria']}</button>,
+<button onClick={() => setDrawMode(drawMode === 'ruler' ? null : 'ruler')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'ruler' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Régua Temporária']}</button>,
 <button onClick={() => setDrawMode(drawMode === 'door' ? null : 'door')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'door' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Porta (mestre)']}</button>,
                           <button
                             onClick={() =>
@@ -2407,7 +2407,7 @@ function BattlemapViewBase({
                               {'🧱 Parede'}
                             </button>
                           ),
-                          <button
+                          <>{[['ruler','Régua Temporária'],['freehand','Desenho Livre'],['cube','Cubo'],['eraser','Borracha'],...(mode==='master'?[['door','Porta'],['fog-reveal','Revelar Névoa'],['fog-hide','Esconder Névoa']]:[])].map(([m,label])=>(<button key={m} onClick={()=>{setDrawMode(drawMode===m?null:m);setIsMobileMenuOpen(false);}} className={`p-4 rounded-2xl flex flex-col items-center gap-2 text-xs font-bold border ${drawMode===m?'bg-amber-500 text-slate-900':'bg-slate-900 border-slate-700 text-slate-300'}`}>{label}</button>))}<label className="p-4 rounded-2xl flex flex-col items-center gap-2 text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300">Cor do desenho<input type="color" value={drawColor} onChange={(e)=>setDrawColor(e.target.value)} className="w-12 h-10 bg-transparent" /></label><label className="p-4 rounded-2xl flex flex-col items-center gap-2 text-xs font-bold bg-slate-900 border border-slate-700 text-slate-300">Espessura: {drawWidth}<input type="range" min="2" max="24" value={drawWidth} onChange={(e)=>setDrawWidth(Number(e.target.value))} className="w-full" /></label></>,<button
                             onClick={() => {
                               if (drawings.length > 0) {
                                 const newDrawings = [...drawings];

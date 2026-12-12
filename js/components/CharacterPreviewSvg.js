@@ -1159,3 +1159,12 @@ function CharacterPreviewSvgBase({
 
 // Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
 export const CharacterPreviewSvg = React.memo(CharacterPreviewSvgBase);
+
+export function CharacterPortrait({ character, className = '' }) {
+  const ap = {gender:character?.gender,skinColor:character?.skinColor,...(character?.appearance||{})};
+  if (!ap.skinColor && !ap.gender) return null;
+  return (<div className={`relative overflow-hidden ${className}`} aria-label="Retrato do herói">
+    <div style={{width:'230%',transform:'translate(-28%,-4%)'}}>
+      <CharacterPreviewSvg gender={ap.gender||'male'} raceId={character.race==='custom'?(ap.raceMold||'human'):character.race} classId={character.class||character.classe} skinColor={ap.skinColor} />
+    </div></div>);
+}

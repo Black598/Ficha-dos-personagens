@@ -19,6 +19,44 @@ function WorldMapViewBase({
   // Estado dos Pins
   const [selectedPin, setSelectedPin] = useState(null);
   const [isAddingPin, setIsAddingPin] = useState(false);
+  const [atlasTool,setAtlasTool]=useState('pan');
+  const [draftPoints,setDraftPoints]=useState([]);
+  const [zoneName,setZoneName]=useState('');
+  const [zoneColor,setZoneColor]=useState('#7c3aed');
+  const [dangerLevel,setDangerLevel]=useState('médio');
+  const [fogMode,setFogMode]=useState('reveal');
+  const [mapSize,setMapSize]=useState({w:0,h:0});
+  const partyToken=worldMapData?.partyToken||null;
+  const atlasRoute=worldMapData?.route||{points:[],kmPerUnit:0.01,speedKmh:5};
+  const routePoints=Array.isArray(atlasRoute.points)?atlasRoute.points:[];
+  const atlasFog=worldMapData?.fog||{enabled:false,cells:[]};
+  const fogCells=Array.isArray(atlasFog.cells)?atlasFog.cells:[];
+  const territories=Array.isArray(worldMapData?.territories)?worldMapData.territories:[];
+  const dangerZones=Array.isArray(worldMapData?.dangerZones)?worldMapData.dangerZones:[];
+  const dayPhase=worldMapData?.dayPhase||'dia';
+  const atlasWeather=worldMapData?.weather||'limpo';
+  const saveAtlas=(patch)=>updateSessionState({worldMap:{...worldMapData,...patch}});
+  const routePx=routePoints.reduce((acc,pt,i)=>i?acc+Math.hypot(pt.x-routePoints[i-1].x,pt.y-routePoints[i-1].y):acc,0);
+  const routeKm=routePx*(Number(atlasRoute.kmPerUnit)||0.01);
+  const routeHours=routeKm/(Number(atlasRoute.speedKmh)||5);
+  const worldFromEvent=(e)=>{const r=containerRef.current?.getBoundingClientRect();if(!r)return null;return{x:Math.round((e.clientX-r.left-camera.x)/camera.scale),y:Math.round((e.clientY-r.top-camera.y)/camera.scale)};};
+  const paintFog=(pt)=>{const cell=Math.floor(pt.x/128)+','+Math.floor(pt.y/128);const has=fogCells.includes(cell);if(fogMode==='reveal'&&!has)saveAtlas({fog:{enabled:true,cells:[...fogCells,cell]}});if(fogMode==='hide'&&has)saveAtlas({fog:{enabled:true,cells:fogCells.filter(c=>c!==cell)}});};
+  const handleAtlasClick=(e)=>{
+    if(mode!=='master'||atlasTool==='pan')return false;
+    const pt=worldFromEvent(e);if(!pt)return true;
+    if(atlasTool==='party')saveAtlas({partyToken:{x:pt.x,y:pt.y,label:'Grupo'}});
+    else if(atlasTool==='route')saveAtlas({route:{...atlasRoute,points:[...routePoints,pt]}});
+    else if(atlasTool==='fog')paintFog(pt);
+    else if(atlasTool==='territory'||atlasTool==='danger')setDraftPoints(prev=>[...prev,pt]);
+    return true;
+  };
+  const finishZone=()=>{
+    if(draftPoints.length<3)return;
+    const item={id:Date.now().toString(),name:zoneName.trim()||(atlasTool==='danger'?'Zona de perigo':'Território'),color:zoneColor,level:dangerLevel,points:draftPoints};
+    if(atlasTool==='danger')saveAtlas({dangerZones:[...dangerZones,item]});else saveAtlas({territories:[...territories,item]});
+    setDraftPoints([]);setZoneName('');
+  };
+
 
   const containerRef = useRef(null);
   const mapRef = useRef(null);
@@ -45,6 +83,7 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
 
   // --- PAN ---
   const handlePointerDown = (e) => {
+    if(mode==='master'&&atlasTool!=='pan'&&e.button===0){handleAtlasClick(e);return;}
     const isTouch = e.pointerType === 'touch';
     if (
       e.button === 1 ||
@@ -81,6 +120,7 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
   };
 
   const handlePointerMove = (e) => {
+    if(mode==='master'&&atlasTool==='fog'&&(e.buttons&1)){const pt=worldFromEvent(e);if(pt)paintFog(pt);return;}
     if (isDragging) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
@@ -91,6 +131,68 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
 
   const handlePointerUp = () => setIsDragging(false);
 
+
+  const ptsStr=(pts)=>(pts||[]).map(pt=>pt.x+','+pt.y).join(' ');
+  const centroid=(pts)=>{const a=pts||[];return a.length?{x:a.reduce((t,pt)=>t+pt.x,0)/a.length,y:a.reduce((t,pt)=>t+pt.y,0)/a.length}:{x:0,y:0};};
+  const fogPath=atlasFog.enabled&&mapSize.w?('M0 0H'+mapSize.w+'V'+mapSize.h+'H0Z '+fogCells.map(c=>{const q=c.split(',').map(Number);return 'M'+(q[0]*128)+' '+(q[1]*128)+'h128v128h-128Z';}).join(' ')):'';
+  const atlasOverlay=mapSize.w?(<>
+    <svg key="atlas-svg" className="absolute left-0 top-0 pointer-events-none" width={mapSize.w} height={mapSize.h} viewBox={'0 0 '+mapSize.w+' '+mapSize.h}>
+      {territories.map(t=>(<g key={t.id}><polygon points={ptsStr(t.points)} fill={t.color||'#7c3aed'} fillOpacity="0.28" stroke={t.color||'#7c3aed'} strokeWidth="3"/><text x={centroid(t.points).x} y={centroid(t.points).y} textAnchor="middle" fill="#fff" fontSize="28" fontWeight="700" style={{paintOrder:'stroke',stroke:'#000',strokeWidth:5}}>{t.name}</text></g>))}
+      {dangerZones.map(t=>(<g key={t.id}><polygon points={ptsStr(t.points)} fill="#dc2626" fillOpacity="0.30" stroke="#ef4444" strokeWidth="3" strokeDasharray="12 8"/><text x={centroid(t.points).x} y={centroid(t.points).y} textAnchor="middle" fill="#fecaca" fontSize="26" fontWeight="700" style={{paintOrder:'stroke',stroke:'#000',strokeWidth:5}}>{'⚠ '+t.name+' ('+(t.level||'médio')+')'}</text></g>))}
+      {routePoints.length>1&&<polyline points={ptsStr(routePoints)} fill="none" stroke="#fbbf24" strokeWidth="6" strokeDasharray="16 10" strokeLinecap="round"/>}
+      {routePoints.map((pt,i)=>(<circle key={'r'+i} cx={pt.x} cy={pt.y} r="10" fill="#f59e0b" stroke="#fff" strokeWidth="3"/>))}
+      {draftPoints.length>1&&<polyline points={ptsStr(draftPoints)} fill="rgba(124,58,237,0.18)" stroke="#a78bfa" strokeWidth="4" strokeDasharray="8 6"/>}
+      {draftPoints.map((pt,i)=>(<circle key={'d'+i} cx={pt.x} cy={pt.y} r="8" fill="#a78bfa" stroke="#fff" strokeWidth="2"/>))}
+      {fogPath&&<path d={fogPath} fillRule="evenodd" fill="#020617" fillOpacity={mode==='master'?0.45:0.86}/>}
+    </svg>
+    {partyToken&&<div key="party" className="absolute z-20 pointer-events-none flex flex-col items-center" style={{left:partyToken.x,top:partyToken.y,transform:'translate(-50%,-100%)'}}><div className="w-12 h-12 rounded-full bg-amber-400 border-4 border-white shadow-xl flex items-center justify-center text-2xl">🧭</div><span className="mt-1 px-2 py-0.5 rounded bg-black/70 text-amber-200 text-xs font-bold whitespace-nowrap">{partyToken.label||'Grupo'}</span></div>}
+  </>):null;
+
+  const toolBtn=(id,label)=>(<button key={id} onClick={()=>{setAtlasTool(id);setDraftPoints([]);}} className={'px-2 py-1 rounded text-xs font-bold '+(atlasTool===id?'bg-amber-500 text-black':'bg-white/10 text-white hover:bg-white/20')}>{label}</button>);
+  const dayOverlay=dayPhase==='noite'?'rgba(2,6,23,0.45)':dayPhase==='entardecer'?'rgba(249,115,22,0.18)':dayPhase==='amanhecer'?'rgba(251,191,36,0.14)':'transparent';
+  const weatherStyle=atlasWeather==='chuva'||atlasWeather==='tempestade'?{backgroundImage:'repeating-linear-gradient(105deg,transparent 0 18px,rgba(147,197,253,0.35) 18px 20px)',animation:'atlasRain 0.7s linear infinite'}:atlasWeather==='neve'?{backgroundImage:'radial-gradient(circle,rgba(255,255,255,0.9) 2px,transparent 3px)',backgroundSize:'90px 90px',animation:'atlasSnow 6s linear infinite'}:atlasWeather==='neblina'?{background:'linear-gradient(180deg,rgba(203,213,225,0.35),rgba(203,213,225,0.12))'}:{};
+  const atlasPanel=(<>
+    <style key="atlas-style">{'@keyframes atlasRain{from{background-position:0 0}to{background-position:-60px 120px}}@keyframes atlasSnow{from{background-position:0 0}to{background-position:40px 180px}}@media (prefers-reduced-motion: reduce){.atlas-weather{animation:none!important}}'}</style>
+    <div key="day" className="absolute inset-0 pointer-events-none z-[410]" style={{background:dayOverlay}}/>
+    {atlasWeather!=='limpo'&&<div key="weather" className="atlas-weather absolute inset-0 pointer-events-none z-[411]" style={weatherStyle}/>}
+    <div key="panel" className="absolute left-3 top-24 z-[450] w-[248px] max-w-[78vw] max-h-[72vh] overflow-y-auto rounded-xl bg-slate-950/90 border border-white/15 p-3 text-white shadow-2xl" onPointerDown={(e)=>e.stopPropagation()} onClick={(e)=>e.stopPropagation()}>
+      <p className="text-xs font-black tracking-widest text-amber-300 mb-2">ATLAS</p>
+      <p className="text-xs text-slate-300 mb-2">{dayPhase==='noite'?'🌙 Noite':dayPhase==='entardecer'?'🌇 Entardecer':dayPhase==='amanhecer'?'🌅 Amanhecer':'☀️ Dia'} · {atlasWeather}</p>
+      {routePoints.length>1&&<p className="text-xs mb-2">🧭 Rota: <b>{routeKm.toFixed(1)} km</b> · ≈ {routeHours<1?Math.round(routeHours*60)+' min':routeHours.toFixed(1)+' h'} de viagem</p>}
+      {territories.length>0&&<p className="text-xs text-slate-300 mb-1">Territórios: {territories.map(t=>t.name).join(', ')}</p>}
+      {dangerZones.length>0&&<p className="text-xs text-red-300 mb-2">Perigo: {dangerZones.map(t=>t.name+' ('+(t.level||'médio')+')').join(', ')}</p>}
+      {mode==='master'&&(<div className="space-y-2">
+        <div className="flex flex-wrap gap-1">{toolBtn('pan','✋ Mover')}{toolBtn('party','🧭 Grupo')}{toolBtn('route','🛣️ Rota')}{toolBtn('fog','🌫️ Névoa')}{toolBtn('territory','🏳️ Território')}{toolBtn('danger','⚠ Perigo')}</div>
+        <p className="text-[11px] text-slate-400">{atlasTool==='party'?'Clique no mapa para posicionar o grupo.':atlasTool==='route'?'Clique para adicionar pontos da rota.':atlasTool==='fog'?'Clique/arraste para revelar ou esconder áreas.':(atlasTool==='territory'||atlasTool==='danger')?'Clique nos cantos da área e finalize.':'Arraste para mover o mapa.'}</p>
+
+        {atlasTool==='route'&&(<div className="space-y-1">
+          <label className="block text-[11px]">Escala (km por unidade)<input type="number" step="0.001" min="0" className="w-full bg-white/10 rounded px-2 py-1" value={atlasRoute.kmPerUnit??0.01} onChange={(e)=>saveAtlas({route:{...atlasRoute,kmPerUnit:Number(e.target.value)}})}/></label>
+          <label className="block text-[11px]">Velocidade média (km/h)<input type="number" step="0.5" min="0.5" className="w-full bg-white/10 rounded px-2 py-1" value={atlasRoute.speedKmh??5} onChange={(e)=>saveAtlas({route:{...atlasRoute,speedKmh:Number(e.target.value)}})}/></label>
+          <button className="px-2 py-1 rounded bg-red-500/80 text-xs font-bold" onClick={()=>saveAtlas({route:{...atlasRoute,points:[]}})}>Limpar rota</button>
+        </div>)}
+        {atlasTool==='fog'&&(<div className="flex flex-wrap gap-1">
+          <button className={'px-2 py-1 rounded text-xs font-bold '+(fogMode==='reveal'?'bg-emerald-500 text-black':'bg-white/10')} onClick={()=>setFogMode('reveal')}>Revelar</button>
+          <button className={'px-2 py-1 rounded text-xs font-bold '+(fogMode==='hide'?'bg-emerald-500 text-black':'bg-white/10')} onClick={()=>setFogMode('hide')}>Esconder</button>
+          <button className="px-2 py-1 rounded bg-white/10 text-xs font-bold" onClick={()=>saveAtlas({fog:{enabled:!atlasFog.enabled,cells:fogCells}})}>{atlasFog.enabled?'Desligar névoa':'Ligar névoa'}</button>
+          <button className="px-2 py-1 rounded bg-red-500/80 text-xs font-bold" onClick={()=>saveAtlas({fog:{enabled:true,cells:[]}})}>Cobrir tudo</button>
+        </div>)}
+        {(atlasTool==='territory'||atlasTool==='danger')&&(<div className="space-y-1">
+          <input className="w-full bg-white/10 rounded px-2 py-1 text-xs" placeholder={atlasTool==='danger'?'Nome da zona de perigo':'Nome do território/facção'} value={zoneName} onChange={(e)=>setZoneName(e.target.value)}/>
+          {atlasTool==='territory'&&<label className="flex items-center gap-2 text-[11px]">Cor<input type="color" value={zoneColor} onChange={(e)=>setZoneColor(e.target.value)}/></label>}
+          {atlasTool==='danger'&&<select className="w-full bg-slate-800 rounded px-2 py-1 text-xs" value={dangerLevel} onChange={(e)=>setDangerLevel(e.target.value)}><option value="baixo">Perigo baixo</option><option value="médio">Perigo médio</option><option value="alto">Perigo alto</option><option value="mortal">Perigo mortal</option></select>}
+          <div className="flex gap-1"><button disabled={draftPoints.length<3} className="px-2 py-1 rounded bg-amber-500 text-black text-xs font-bold disabled:opacity-40" onClick={finishZone}>Finalizar área ({draftPoints.length})</button><button className="px-2 py-1 rounded bg-white/10 text-xs" onClick={()=>setDraftPoints([])}>Cancelar</button></div>
+        </div>)}
+
+        <div className="grid grid-cols-2 gap-1">
+          <select className="bg-slate-800 rounded px-2 py-1 text-xs" value={dayPhase} onChange={(e)=>saveAtlas({dayPhase:e.target.value})}><option value="amanhecer">🌅 Amanhecer</option><option value="dia">☀️ Dia</option><option value="entardecer">🌇 Entardecer</option><option value="noite">🌙 Noite</option></select>
+          <select className="bg-slate-800 rounded px-2 py-1 text-xs" value={atlasWeather} onChange={(e)=>saveAtlas({weather:e.target.value})}><option value="limpo">Limpo</option><option value="chuva">🌧️ Chuva</option><option value="tempestade">⛈️ Tempestade</option><option value="neve">❄️ Neve</option><option value="neblina">🌫️ Neblina</option></select>
+        </div>
+        {territories.map(t=>(<div key={t.id} className="flex justify-between text-xs"><span>🏳️ {t.name}</span><button className="text-red-300" onClick={()=>saveAtlas({territories:territories.filter(x=>x.id!==t.id)})}>excluir</button></div>))}
+        {dangerZones.map(t=>(<div key={t.id} className="flex justify-between text-xs"><span>⚠ {t.name}</span><button className="text-red-300" onClick={()=>saveAtlas({dangerZones:dangerZones.filter(x=>x.id!==t.id)})}>excluir</button></div>))}
+        {partyToken&&<button className="text-xs text-red-300" onClick={()=>saveAtlas({partyToken:null})}>Remover token do grupo</button>}
+      </div>)}
+    </div>
+  </>);
   return (
     <div
       className={
@@ -235,7 +337,7 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
                     'max-w-none shadow-[0_0_100px_rgba(0,0,0,0.5)] border-4 border-orange-900/50'
                   }
                   style={{ width: 'auto', height: 'auto' }}
-                  onLoad={(e) => {
+                  onLoad={(e) => { setMapSize({w:e.currentTarget.naturalWidth||2000,h:e.currentTarget.naturalHeight||2000});
                     // Centralizar mapa inicialmente usando dimensões NATURAIS
                     const img = e.target;
                     setCamera({
@@ -246,7 +348,8 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
                   }}
                 />,
 
-                // Pins (Marcadores)
+                atlasOverlay,
+        // Pins (Marcadores)
                 pins.map((pin) => (
                   <div
                     key={pin.id}
@@ -286,7 +389,8 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
           ]}
         </div>,
 
-        // --- PIN DETAILS OVERLAY ---
+        atlasPanel,
+      // --- PIN DETAILS OVERLAY ---
         selectedPin && (
           <div
             className={

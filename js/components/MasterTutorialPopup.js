@@ -16,7 +16,7 @@ export function MasterTutorialPopup({ onClose }) {
     { id: 'geral', label: '📖 Geral', icon: '👑' },
     { id: 'vtt', label: '🗺️ VTT & Mapas', icon: '📍' },
     { id: 'soundboard', label: '🔊 Som & Clima', icon: '🎼' },
-    { id: 'herois', label: '🏰 Heróis', icon: '🛡️' },
+    { id: 'heróis', label: '🏰 Heróis', icon: '🛡️' },
     { id: 'monstros', label: '🐉 Monstros', icon: '🐙' },
     { id: 'gemini', label: '🤖 Oráculo (Gemini)', icon: '✨' },
   ];
@@ -228,7 +228,7 @@ export function MasterTutorialPopup({ onClose }) {
             </ul>
           </div>
         );
-      case 'herois':
+      case 'heróis':
         return (
           <div className={'space-y-4 text-slate-300 text-sm leading-relaxed'}>
             <p>

@@ -28,7 +28,7 @@ export default function VideoOverlay({ sessionState, isMaster }) {
   return (
     <div style={{ position: 'fixed', right: 16, bottom: 16, zIndex: 9000, width: minimized ? 220 : 'min(480px, 92vw)', background: '#020617', border: '1px solid #334155', borderRadius: 14, overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,.6)', color: '#e2e8f0' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', fontSize: 13, fontWeight: 700 }}>
-        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{video.title || 'Video da cena'}</span>
+        <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{video.title || 'Vídeo da cena'}</span>
         <button onClick={() => setMinimized(!minimized)} title="Minimizar" style={{ background: '#1e293b', color: '#e2e8f0', borderRadius: 8, padding: '4px 8px' }}>{minimized ? '+' : '-'}</button>
         <button onClick={() => setClosedFor(video.url + startedAt)} title="Fechar para mim" style={{ background: '#1e293b', color: '#e2e8f0', borderRadius: 8, padding: '4px 8px' }}>x</button>
       </div>

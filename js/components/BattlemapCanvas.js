@@ -99,7 +99,7 @@ function segmentsIntersect(x1, y1, x2, y2, x3, y3, x4, y4) {
   return t > 0 && t < 1 && u > 0 && u < 1;
 }
 
-// Paredes que bloqueiam visao: parede comum sempre; porta so fechada.
+// Paredes que bloqueiam visão: parede comum sempre; porta so fechada.
 export function blockingWalls(walls) {
   return (walls || []).filter((w) => !(w.isDoor && w.open));
 }

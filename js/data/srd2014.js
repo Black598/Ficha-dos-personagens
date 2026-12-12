@@ -689,7 +689,7 @@ export const SPELLS_BY_CLASS = {
         desc: 'A creature of your choice that you can see within range regains hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs.',
       },
       {
-        id: 'heroism',
+        id: 'heróism',
         name: 'Heroism',
         school: 'Enchantment',
         castTime: '1 action',
@@ -3635,7 +3635,7 @@ export const SPELLS_BY_CLASS = {
         desc: 'Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal an extra 1d4 radiant damage on a hit.',
       },
       {
-        id: 'heroism',
+        id: 'heróism',
         name: 'Heroism',
         school: 'Enchantment',
         castTime: '1 action',

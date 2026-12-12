@@ -1,4 +1,5 @@
 import React from 'react';
+import { CharacterPortrait } from './CharacterPreviewSvg.js';
 import { parseImageUrl } from '../utils.js';
 import { lazyNamed } from '../lazyLoad.js';
 // js/components/LoginView.js
@@ -229,7 +230,7 @@ function LoginViewBase({
                             <div
                               className={`${tree?.color || 'bg-slate-800'} w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl border border-white/10 group-hover:scale-110 transition-transform overflow-hidden shadow-lg`}
                             >
-                              {char.imageUrl ? (
+                              {!char.imageUrl && char.appearance ? <CharacterPortrait character={char} className="absolute inset-0 w-full h-full" /> : null}{char.imageUrl ? (
                                 <img loading="lazy" decoding="async"
                                   src={parseImageUrl(char.imageUrl)} onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                   className={'w-full h-full object-cover'}

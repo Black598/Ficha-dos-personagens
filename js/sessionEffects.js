@@ -19,7 +19,7 @@ export function useSessionEffects({
   setTurnState,
   setSouls,
 }) {
-  // Campanhas descobertas fora do indice, preservadas entre navegacoes.
+  // Campanhas descobertas fora do indice, preservadas entre navegações.
   const discoveredCampaignsRef = useRef(new Map());
 
   // Campanhas
