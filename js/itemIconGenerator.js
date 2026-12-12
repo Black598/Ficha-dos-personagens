@@ -1,6 +1,4 @@
-import firebase from 'firebase/compat/app';
-import 'firebase/compat/auth';
-
+import firebase from './firebaseModular.js';
 const FALLBACK_ICON = '/icons/bau.webp';
 
 export async function generateItemIcon({

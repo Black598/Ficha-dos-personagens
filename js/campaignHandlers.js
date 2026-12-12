@@ -1,3 +1,4 @@
+import { hashRoomPassword, verifyRoomPassword } from './roomPassword.js';
 export function createCampaignHandlers({
   db,
   campaigns,
@@ -55,7 +56,7 @@ export function createCampaignHandlers({
           passwordProvided !== null
             ? passwordProvided
             : prompt('Senha da Sala:');
-        if (passToCheck !== correct) {
+        if (!(await verifyRoomPassword(passToCheck, correct))) {
           if (passwordProvided === null) alert('Senha Incorreta!');
           return false;
         }
@@ -91,7 +92,7 @@ export function createCampaignHandlers({
         .doc('data')
         .collection('global')
         .doc('session')
-        .set({ roomPassword: password }, { merge: true });
+        .set({ roomPassword: await hashRoomPassword(password) }, { merge: true });
     setCurrentAppId(id);
     setView('login');
   };
@@ -125,7 +126,7 @@ export function createCampaignHandlers({
     const correctPassword =
       altSessionSnap?.data()?.roomPassword || sessionSnap?.data()?.roomPassword;
 
-    if (correctPassword && correctPassword !== password) {
+    if (correctPassword && !(await verifyRoomPassword(password, correctPassword))) {
       return alert('Senha da Sala Incorreta!');
     }
 
@@ -179,10 +180,9 @@ export function createCampaignHandlers({
     const campaignName = campaign ? campaign.name : id;
 
     if (correct) {
-      if (
-        prompt(
+      if (!(await verifyRoomPassword(prompt(
           `CUIDADO! Para apagar a sala "${campaignName}", digite a SENHA DA SALA:`
-        ) !== correct
+        , correct)))
       ) {
         return alert('Senha incorreta. Operação cancelada.');
       }

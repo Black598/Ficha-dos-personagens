@@ -1,3 +1,4 @@
+import { uploadMediaFile } from '../mediaUpload.js';
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
 import { parseAudioUrl } from '../utils.js';
@@ -128,12 +129,12 @@ export function PlayerSoundboard({
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const base64 = event.target.result;
+    
+    const __onMedia = (url) => {
+      const base64 = url;
       setNewSound({ ...newSound, url: base64, name: file.name.split('.')[0] });
     };
-    reader.readAsDataURL(file);
+    uploadMediaFile(file).then(__onMedia).catch((e)=>alert(e.message));
   };
 
   const handleAddSound = async () => {

@@ -1,3 +1,4 @@
+import { uploadMediaFile } from '../mediaUpload.js';
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
 
@@ -21,9 +22,9 @@ export function ImageUrlDialog({
   const handleFile = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setUrl(String(reader.result || ''));
-    reader.readAsDataURL(file);
+    
+    reader.onload = () => setUrl(url);
+    uploadMediaFile(file).then(__onMedia).catch((e)=>alert(e.message));
   };
 
   const save = () => {

@@ -1,3 +1,4 @@
+import { verifyRoomPassword } from './roomPassword.js';
 import {
   loadCharacterSheet,
   loadPlayerList,
@@ -87,7 +88,7 @@ export function createCharacterActions({
         const roomPass = sessionSnap.data()?.roomPassword;
         if (
           !roomPass ||
-          prompt('Senha do Mestre (Senha da Sala):') === roomPass
+          await verifyRoomPassword(prompt('Senha do Mestre (Senha da Sala):'), roomPass)
         )
           passCorrect = true;
         else return alert('Senha Incorreta!');

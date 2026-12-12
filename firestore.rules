@@ -1,0 +1,26 @@
+
+rules_version = '2';
+// PROPOSTA — NÃO PUBLICADA. Revisar e publicar manualmente no console do Firebase.
+// Objetivo: endurecer sem quebrar o fluxo atual (visitante anônimo cria herói,
+// jogador salva a ficha, mestre controla a sessão). Ver docs/firestore-rules-proposta.md.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function notTooBig() {
+      // Documentos do Firestore têm limite de 1 MiB; barra base64 gigante.
+      return !('imageUrl' in request.resource.data)
+        || !(request.resource.data.imageUrl is string)
+        || request.resource.data.imageUrl.size() < 800000;
+    }
+    // Estrutura atual do app: artifacts/{appId}/public/data/...
+    match /artifacts/{appId}/public/data/{document=**} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && notTooBig();
+      allow delete: if signedIn();
+    }
+    // Qualquer outro caminho: negado por padrão.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

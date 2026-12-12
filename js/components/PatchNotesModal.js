@@ -4,8 +4,20 @@ const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
     {
+      version: 'v2.12.0',
+      date: '12/12/2026',
+      badge: 'Mais Recente',
+      title: 'Fundação: mais leve e mais seguro',
+      highlights: [
+        'O app ficou mais leve por dentro (Firebase modular), sem mudar nada do que você usa.',
+        'A senha da sala agora é guardada com proteção (hash), nunca em texto puro; mesas antigas continuam entrando com a mesma senha.',
+        'Enviar imagem ou áudio muito grande agora avisa antes de travar a mesa e sugere usar um link; imagens enviadas são otimizadas automaticamente.',
+      ],
+      details: [],
+    },
+    {
       version: 'v2.11.0',
-      date: '12/12/2026', badge: 'Mais Recente', title: 'Atlas Completo, Criador e Celular',
+      date: '12/12/2026',  title: 'Atlas Completo, Criador e Celular',
       highlights: [
         'Atlas completo: o mestre marca onde o grupo está, desenha a rota da viagem com distância e tempo estimado, revela o mapa aos poucos com névoa de exploração e desenha territórios de facções e zonas de perigo.',
         'O atlas também ganhou dia e noite e clima (chuva, tempestade, neve e neblina), tudo sincronizado para a mesa inteira.',

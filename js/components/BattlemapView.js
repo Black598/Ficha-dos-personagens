@@ -1,3 +1,4 @@
+import { uploadMediaFile } from '../mediaUpload.js';
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
@@ -1861,10 +1862,10 @@ function BattlemapViewBase({
                                     onChange={(event) => {
                                       const file = event.target.files?.[0];
                                       if (!file) return;
-                                      const reader = new FileReader();
-                                      reader.onload = () => {
+                                      
+                                      const __onMedia = (url) => {
                                         const val = parseImageUrl(
-                                          String(reader.result || '')
+                                          url
                                         );
                                         const newTokens = tokens.map((tok) =>
                                           tok.id === t.id
@@ -1878,7 +1879,7 @@ function BattlemapViewBase({
                                           },
                                         });
                                       };
-                                      reader.readAsDataURL(file);
+                                      uploadMediaFile(file).then(__onMedia).catch((e)=>alert(e.message));
                                     }}
                                     className={'mt-2 w-full text-[9px] text-slate-400 file:mr-2 file:border-0 file:rounded-lg file:bg-slate-800 file:px-2 file:py-1.5 file:text-slate-200'}
                                   />

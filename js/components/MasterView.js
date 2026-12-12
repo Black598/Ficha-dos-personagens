@@ -1,7 +1,7 @@
-﻿import firebase from 'firebase/compat/app';
+import { hashRoomPassword } from '../roomPassword.js';
+import { uploadMediaFile } from '../mediaUpload.js';
+﻿import firebase from '../firebaseModular.js';
 import { lazyNamed } from '../lazyLoad.js';
-import 'firebase/compat/auth';
-import 'firebase/compat/firestore';
 import React from 'react';
 import { safeParseJSON, parseImageUrl } from '../utils.js';
 const SoulGrimoire = lazyNamed(() => import('./SoulGrimoire.js'), 'SoulGrimoire');
@@ -2733,18 +2733,18 @@ function MasterViewBase({
                                             onChange={(event) => {
                                               const file = event.target.files?.[0];
                                               if (!file) return;
-                                              const reader = new FileReader();
-                                              reader.onload = () => {
+                                              
+                                              const __onMedia = (url) => {
                                                 const imgInput =
                                                   document.getElementById(
                                                     'campaign-image-input-field'
                                                   );
                                                 if (imgInput)
                                                   imgInput.value = String(
-                                                    reader.result || ''
+                                                    url || ''
                                                   );
                                               };
-                                              reader.readAsDataURL(file);
+                                              uploadMediaFile(file).then(__onMedia).catch((e)=>alert(e.message));
                                             }}
                                             className={'max-w-32 text-[10px] text-slate-400 file:mr-2 file:border-0 file:rounded-lg file:bg-slate-800 file:px-2 file:py-2 file:text-slate-200'}
                                           />,
@@ -3023,7 +3023,7 @@ function MasterViewBase({
                                     return;
                                   }
                                   await updateSessionState({
-                                    roomPassword: pass,
+                                    roomPassword: await hashRoomPassword(pass),
                                   });
                                   try {
                                     await updateCampaignListEntry(currentAppId, { hasPassword: true }, {
