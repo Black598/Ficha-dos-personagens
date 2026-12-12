@@ -24,6 +24,7 @@ function LandingViewBase({
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [joinCampId, setJoinCampId] = useState('');
   const [joinPassword, setJoinPassword] = useState('');
+  const [joinError, setJoinError] = useState("");
   const [passwordModalCamp, setPasswordModalCamp] = useState(null); // Campanha aguardando senha ao clicar
   const [enteredPassword, setEnteredPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
@@ -233,7 +234,7 @@ function LandingViewBase({
 
                 // Botão Login / Criar Conta (se for anônimo)
                 isAnonymous ? (
-                  <button
+            <button
                     onClick={onOpenAuth}
                     className={
                       'px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-2'
@@ -951,7 +952,7 @@ function LandingViewBase({
                           <input
                             type={'text'}
                             value={joinCampId}
-                            onChange={(e) => setJoinCampId(e.target.value)}
+                            onChange={(e) => { setJoinCampId(e.target.value); setJoinError(""); }}
                             placeholder={'ex: rpg-aventura-maldita'}
                             className={
                               'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white font-mono text-sm outline-none transition-colors'
@@ -971,7 +972,7 @@ function LandingViewBase({
                           <input
                             type={'password'}
                             value={joinPassword}
-                            onChange={(e) => setJoinPassword(e.target.value)}
+                            onChange={(e) => { setJoinPassword(e.target.value); setJoinError(""); }}
                             placeholder={'Vazio se a sala for pública'}
                             className={
                               'w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl p-3 text-white font-semibold text-sm outline-none transition-colors'
@@ -987,7 +988,7 @@ function LandingViewBase({
                         onClick={async () => {
                           if (!joinCampId.trim())
                             return alert('Digite o ID da campanha.');
-                          const __ok=await importCampaign(joinCampId.trim(), joinPassword); if(__ok===false) return;
+                          setJoinError(""); const __ok=await importCampaign(joinCampId.trim(), joinPassword); if (__ok === false) { setJoinError("Campanha não encontrada ou senha incorreta. Confira o ID e a senha e tente de novo."); return; } if(__ok===false) return;
                           setIsJoinModalOpen(false);
                         }}
                         className={
@@ -997,6 +998,7 @@ function LandingViewBase({
                         {'Entrar na Campanha ▶'}
                       </button>,
 
+                  joinError ? (<div role="alert" className="rounded-xl border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm font-bold text-red-200">{joinError}</div>) : null,
                       <button
                         onClick={() => {
                           if (!joinCampId.trim())

@@ -36,6 +36,7 @@ const defaultPericias = {
   Sobrevivência: { val: '+0', prof: false },
 };
 
+const clampAttribute = (v) => { const n = parseInt(String(v).replace(/[^0-9]/g, ""), 10); if (Number.isNaN(n)) return ""; return String(Math.min(30, Math.max(1, n))); };
 function SheetViewBase({
   characterName,
   characterSheetData,
@@ -1688,7 +1689,7 @@ function SheetViewBase({
                     ],
                     [
                       'Deslocamento',
-                      characterSheetData.recursos?.['Deslocamento'],
+                      (parseFloat(characterSheetData.recursos?.['Deslocamento']) <= 3 ? ((/anão|anao|halfling|gnomo/i.test(characterSheetData.raca || "") ? '7,5m' : '9m')) : characterSheetData.recursos?.['Deslocamento']),
                       'text-emerald-400',
                       '👣',
                       invBonuses.Deslocamento,
@@ -1918,7 +1919,7 @@ function SheetViewBase({
                         e.dataTransfer.getData('text/plain')
                       );
                       if (data && data.val)
-                        updateSheetField('atributos', key, data.val.toString());
+                        updateSheetField('atributos', key, clampAttribute(data.val));
                     } catch (err) {
                       // Fallback para texto puro se necessário
                       const val = e.dataTransfer.getData('text/plain');
@@ -4791,7 +4792,7 @@ function SheetViewBase({
                     >
                       {[
                         <div
-                          className={`max-w-[90%] p-3 rounded-2xl text-[11px] shadow-sm ${m.sender === 'Mestre' ? 'bg-slate-800 text-slate-200 border-l-2 border-purple-500' : 'bg-purple-600 text-white'}`}
+                          className={`max-w-[90%] min-w-0 break-words [overflow-wrap:anywhere] [word-break:break-word] whitespace-pre-wrap p-3 rounded-2xl text-[11px] shadow-sm ${m.sender === 'Mestre' ? 'bg-slate-800 text-slate-200 border-l-2 border-purple-500' : 'bg-purple-600 text-white'}`}
                         >
                           {m.text}
                         </div>,
@@ -5104,7 +5105,7 @@ function SheetViewBase({
                         {[
                           <div
                             className={
-                              'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
+                              'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] [word-break:break-word] min-w-0 break-words [overflow-wrap:anywhere] [word-break:break-word] [overflow-wrap:anywhere] min-w-0 max-w-full'
                             }
                           >
                             {activeSpellPopup.desc || 'Sem descrição.'}
@@ -5158,7 +5159,7 @@ function SheetViewBase({
                     {[
                       <p
                         className={
-                          'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere] min-w-0 max-w-full'
+                          'text-slate-300 text-sm italic leading-normal min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] [word-break:break-word] min-w-0 break-words [overflow-wrap:anywhere] [word-break:break-word] [overflow-wrap:anywhere] min-w-0 max-w-full'
                         }
                       >
                         {activeSpellPopup.desc || 'Sem descrição.'}

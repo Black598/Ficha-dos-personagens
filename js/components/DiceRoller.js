@@ -694,7 +694,7 @@ function DiceRollerBase({
           externalRoll.secret,
           externalRoll.modifier,
           externalRoll.mode,
-          externalRoll.quantity || 1,
+          (externalRoll.quantity > 20 ? (window.alert('Limite de dados: no máximo 20 dados por rolagem. A quantidade foi reduzida para 20.'), 20) : externalRoll.quantity || 1),
           externalRoll.label || ''
         );
       }

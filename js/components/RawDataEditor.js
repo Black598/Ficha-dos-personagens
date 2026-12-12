@@ -2,6 +2,7 @@ import React from 'react';
 // js/components/RawDataEditor.js
 const { useState } = React;
 
+const FIELD_LABELS = { allowEditing: 'Permitir edição', color: 'Cor', colour: 'Cor', inspiration: 'Inspiração', inspiracao: 'Inspiração', name: 'Nome', nome: 'Nome', level: 'Nível', race: 'Raça', class: 'Classe', background: 'Antecedente', alignment: 'Alinhamento', experience: 'Experiência', xp: 'XP', appearance: 'Aparencia', gender: 'Genero', skinColor: 'Cor da pele', max: 'Maximo', used: 'Usado', val: 'Valor', prof: 'Proficiente', attacks: 'Ataques', ataques: 'Ataques' }; const fieldLabel = (k) => FIELD_LABELS[k] || String(k).replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' '); 
 export function RawDataEditor({ data, onSave, onClose }) {
   if (!data) return null;
 
@@ -46,7 +47,7 @@ export function RawDataEditor({ data, onSave, onClose }) {
               >
                 {[
                   <span className={'w-1.5 h-1.5 bg-amber-500 rounded-full'} />,
-                  key,
+                  fieldLabel(key),
                 ]}
               </h4>,
               <div
@@ -77,7 +78,7 @@ export function RawDataEditor({ data, onSave, onClose }) {
                     'text-[7px] text-slate-500 font-black uppercase truncate tracking-widest'
                   }
                 >
-                  {key}
+                  {fieldLabel(key)}
                 </label>,
                 <button
                   className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${value ? 'bg-emerald-500' : 'bg-slate-700'}`}
@@ -95,7 +96,7 @@ export function RawDataEditor({ data, onSave, onClose }) {
         }
 
         const displayValue = isArray
-          ? value.join(', ')
+          ? value.map(v => (v && typeof v === 'object') ? (v.nome || v.name || JSON.stringify(v)) : v).join(', ')
           : value === null || value === undefined
             ? ''
             : value;
@@ -114,16 +115,16 @@ export function RawDataEditor({ data, onSave, onClose }) {
                   'text-[7px] text-slate-500 font-black uppercase mb-1.5 truncate tracking-widest'
                 }
               >
-                {key}
+                {fieldLabel(key)}
               </label>,
               isLongText ? (
                 <textarea
                   type={typeof value === 'number' ? 'number' : undefined}
-                  value={displayValue}
+                  value={displayValue} maxLength={currentPath.includes('atributos') ? 3 : undefined}
                   onChange={(e) => {
                     let val = e.target.value;
 
-                    if (typeof value === 'number') val = Number(val) || 0;
+                    if (typeof value === 'number') val = Number(val) || 0; if (currentPath.includes('atributos')) val = Math.min(30, Math.max(1, Number(val) || 1));
 
                     if (isArray) val = val.split(',').map((s) => s.trim());
 
@@ -138,7 +139,7 @@ export function RawDataEditor({ data, onSave, onClose }) {
                   onChange={(e) => {
                     let val = e.target.value;
 
-                    if (typeof value === 'number') val = Number(val) || 0;
+                    if (typeof value === 'number') val = Number(val) || 0; if (currentPath.includes('atributos')) val = Math.min(30, Math.max(1, Number(val) || 1));
 
                     if (isArray) val = val.split(',').map((s) => s.trim());
 

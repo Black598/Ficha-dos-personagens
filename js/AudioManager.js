@@ -244,12 +244,13 @@ export const AudioManager = {
       try {
         SFX[name]();
       } catch (e) {
-        console.warn('Audio play failed:', e);
+        console.warn('Audio play failed:', e); alert('Não foi possível tocar o áudio. Confira o link e tente de novo.');
       }
     }
   },
 
   playAmbient: (url, id = 'global', volume = 0.5) => {
+    if (url) { let __ok=false; try { const __u=new URL(url); __ok=['http:','https:'].includes(__u.protocol); } catch { __ok=false; } if (!__ok) { alert('Link de áudio inválido. Confira o endereço do áudio e tente de novo.'); return; } }
     const ytId = getYoutubeId(url);
 
     if (ytId) {

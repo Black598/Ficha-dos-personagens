@@ -203,6 +203,7 @@ if (typeof document !== 'undefined') {
   }
 }
 
+const normalizeSpeedMeters = (raw) => { const v = parseFloat(raw && typeof raw === 'object' ? (raw.walk ?? raw.value ?? raw.speed) : raw); if (!v || v <= 3) return '9m'; if (v > 15) return String(Math.round(v * 0.3 * 2) / 2).replace('.0','"') + 'm'; return String(v).replace('.0','"') + 'm'; };
 function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
   useEffect(() => {
     const handleEscape = (event) => {
@@ -1408,6 +1409,8 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
       equipList = goldWalletString;
     }
 
+    if (/escudo|shield/i.test(equipList)) caVal += 2;
+
     // Magias
     const spellSlots = {
       level_1: { max: 0, used: 0 },
@@ -1524,7 +1527,7 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
           }
         : null,
     ].filter(Boolean);
-    const speed = raceObj.speed || '9m';
+    const speed = normalizeSpeedMeters((enrichedRace && enrichedRace.speed) || raceObj.speed);
 
     const translatedTalentsList = [];
     allTraits.forEach((trait, idx) => {
