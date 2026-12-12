@@ -15,8 +15,12 @@ service cloud.firestore {
     // Estrutura atual do app: artifacts/{appId}/public/data/...
     match /artifacts/{appId}/public/data/{document=**} {
       allow read: if signedIn();
-      allow create, update: if signedIn() && notTooBig();
+      allow create, update: if signedIn() && notTooBig() && !('roomPassword' in request.resource.data);
       allow delete: if signedIn();
+    }
+    // Senha da sala NAO fica no Firestore: hash no Worker/R2. Caminho privado negado.
+    match /artifacts/{appId}/private/{document=**} {
+      allow read, write: if false;
     }
     // Qualquer outro caminho: negado por padrão.
     match /{document=**} {

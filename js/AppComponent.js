@@ -142,6 +142,38 @@ export function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isPatchNotesOpen, setIsPatchNotesOpen] = useState(false);
   const [isSpellsModalOpen, setIsSpellsModalOpen] = useState(false);
+    const sessionRestoredRef = useRef(false); const prevViewRef = useRef(null);
+    useEffect(() => {
+        if (sessionRestoredRef.current || loading) return;
+        sessionRestoredRef.current = true;
+        try {
+            const saved = JSON.parse(localStorage.getItem('dd_session') || 'null');
+            if (saved && saved.currentAppId && (saved.view === 'login' || saved.view === 'sheet')) {
+                setCurrentAppId(saved.currentAppId);
+                if (saved.characterName) setCharacterName(saved.characterName);
+                setView(saved.view === 'sheet' && saved.characterName ? 'sheet' : 'login');
+            }
+        } catch (e) {}
+    }, [loading]);
+    useEffect(() => {
+        if (!sessionRestoredRef.current) return;
+        try {
+            if ((view === 'login' || view === 'sheet') && currentAppId) {
+                localStorage.setItem('dd_session', JSON.stringify({ view, currentAppId, characterName }));
+            } else if (view === 'showcase' && (prevViewRef.current === 'login' || prevViewRef.current === 'sheet')) {
+                localStorage.removeItem('dd_session');
+            }
+            if (window.history && window.history.state?.ddView !== view) {
+                window.history.pushState({ ddView: view }, '', window.location.href);
+            }
+        } catch (e) {}
+        prevViewRef.current = view;
+    }, [view, currentAppId, characterName]);
+    useEffect(() => {
+        const onPop = (e) => { if (e.state && e.state.ddView) setView(e.state.ddView); };
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
   const [isManualOpen, setIsManualOpen] = useState(false);
   const [isWarehouseOpen, setIsWarehouseOpen] = useState(false);
 
@@ -557,7 +589,7 @@ export function App() {
     ).toString();
     const sheet = {
       ...characterSheetData,
-      outros: { ...characterSheetData.outros, PO: nextG },
+      outros: { ...characterSheetData.outros, PO: String(Math.max(0, nextG)) },
     };
     setCharacterSheetData(sheet);
     saveCharacter(characterName, { ...characterData, sheetData: sheet });

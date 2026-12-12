@@ -1,4 +1,5 @@
-import { hashRoomPassword, verifyRoomPassword } from './roomPassword.js';
+import { verifyRoomPassword } from './roomPassword.js';
+import { checkRoomPassword, setRoomPasswordOnServer } from './roomPasswordServer.js';
 export function createCampaignHandlers({
   db,
   campaigns,
@@ -43,7 +44,7 @@ export function createCampaignHandlers({
           .doc('session')
           .get();
         if (!snap.exists) throw new Error('session-not-found');
-        correct = snap.data()?.roomPassword;
+        correct = snap.data()?.roomPassword; var __hasPw = snap.data()?.hasPassword===true || !!correct;
       } catch (e) {
         // Sem conseguir confirmar se há senha, não deixar entrar.
         alert(
@@ -51,12 +52,12 @@ export function createCampaignHandlers({
         );
         return false;
       }
-      if (correct) {
+      if (__hasPw) {
         const passToCheck =
           passwordProvided !== null
             ? passwordProvided
             : prompt('Senha da Sala:');
-        if (!(await verifyRoomPassword(passToCheck, correct))) {
+        if (!(await checkRoomPassword(roomId, passToCheck, correct, db.collection('artifacts').doc(roomId).collection('public').doc('data').collection('global').doc('session'), verifyRoomPassword)).ok) {
           if (passwordProvided === null) alert('Senha Incorreta!');
           return false;
         }
@@ -92,7 +93,7 @@ export function createCampaignHandlers({
         .doc('data')
         .collection('global')
         .doc('session')
-        .set({ roomPassword: await hashRoomPassword(password) }, { merge: true });
+        .set({ hasPassword: true }, { merge: true }); const __setPw=await setRoomPasswordOnServer(id,password); if(!__setPw.ok) alert('Campanha criada, mas a senha nao foi gravada no servidor (faca login e defina a senha no Painel do Mestre apos o deploy do Worker).');
     setCurrentAppId(id);
     setView('login');
   };
@@ -123,11 +124,11 @@ export function createCampaignHandlers({
       .doc('session')
       .get()
       .catch(() => null);
-    const correctPassword =
+    const __impHasPw = altSessionSnap?.data()?.hasPassword===true || sessionSnap?.data()?.hasPassword===true; const correctPassword =
       altSessionSnap?.data()?.roomPassword || sessionSnap?.data()?.roomPassword;
 
-    if (correctPassword && !(await verifyRoomPassword(password, correctPassword))) {
-      return alert('Senha da Sala Incorreta!');
+    if ((correctPassword || __impHasPw) && !(await checkRoomPassword(campaignId, password, correctPassword, null, verifyRoomPassword)).ok) {
+      alert('Senha da Sala Incorreta!'); return false;
     }
 
     if (!list.some((c) => c.id === campaignId)) {
@@ -147,7 +148,7 @@ export function createCampaignHandlers({
       list.push({
         id: campaignId,
         name: campaignId.replace('rpg-', '').toUpperCase(),
-        hasPassword: !!correctPassword,
+        hasPassword: !!correctPassword || __impHasPw,
         isPublic: true,
       });
       await db
@@ -175,16 +176,16 @@ export function createCampaignHandlers({
       .collection('global')
       .doc('session')
       .get();
-    const correct = snap.data()?.roomPassword;
+    const correct = snap.data()?.roomPassword; const __delHasPw = snap.data()?.hasPassword===true || !!correct;
     const campaign = campaigns.find((c) => c.id === id);
     const campaignName = campaign ? campaign.name : id;
 
-    if (correct) {
-      if (!(await verifyRoomPassword(prompt(
+    if (__delHasPw) {
+      if (!(await checkRoomPassword(id, prompt(
           `CUIDADO! Para apagar a sala "${campaignName}", digite a SENHA DA SALA:`
         , correct)))
       ) {
-        return alert('Senha incorreta. Operação cancelada.');
+        return alert('Senha incorreta. Operação cancelada.'); return false;
       }
     } else {
       if (

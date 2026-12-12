@@ -1,7 +1,7 @@
 import firebase from '../firebaseModular.js';
 import React from 'react';
 // js/components/AuthModal.js
-const { useState } = React;
+const { useState, useEffect } = React;
 
 export function AuthModal({ isOpen, onClose, onSuccess, auth, db }) {
   const [tab, setTab] = useState('login'); // 'login', 'signup', 'forgot'
@@ -13,7 +13,13 @@ export function AuthModal({ isOpen, onClose, onSuccess, auth, db }) {
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  if (!isOpen) return null;
+  useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e) => { if (e.key === 'Escape') onClose && onClose(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [isOpen, onClose]);
+    if (!isOpen) return null;
 
   const translateFirebaseError = (err) => {
     const code = err?.code || '';
@@ -487,7 +493,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, auth, db }) {
               {[
                 <button
                   type={'button'}
-                  onClick={onClose}
+                  onClick={async()=>{setLoading(true);setError('');try{await auth.signInAnonymously();onSuccess?.();onClose();}catch(e){setError('Nao foi possivel entrar como visitante. Tente novamente.');}finally{setLoading(false);}}}
                   className={
                     'text-[11px] text-slate-500 hover:text-slate-300 font-bold transition-colors'
                   }

@@ -132,7 +132,7 @@ export function useSessionEffects({
               data.campaignName ||
               data.name ||
               id.replace(/^rpg-/, '').replace(/-/g, ' ').toUpperCase(),
-            hasPassword: Boolean(data.roomPassword),
+            hasPassword: data.hasPassword===true || Boolean(data.roomPassword),
           });
         });
 

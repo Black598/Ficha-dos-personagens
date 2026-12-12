@@ -17,7 +17,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
       title: 'Mapa de Batalha VTT',
       subtitle: 'Virtual Tabletop completo',
       description:
-        'Tokens arrastaveis, Fog of War dinâmico com Linha de Visão, auras, régua de distância, pings e Modo Cinema em tela cheia. Suporte a múltiplos mapas simultâneos.',
+        'Tokens arrastáveis, Fog of War dinâmico com Linha de Visão, auras, régua de distância, pings e Modo Cinema em tela cheia. Suporte a múltiplos mapas simultâneos.',
       tags: ['Fog of War', 'Tokens', 'Múltiplos Mapas', 'Modo Cinema'],
       gradient: 'from-indigo-900/80 to-slate-950',
       accent: '#6366f1',

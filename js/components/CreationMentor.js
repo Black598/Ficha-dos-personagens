@@ -391,7 +391,7 @@ export function CreationMentor({
                   wikiResult && (
                     <div
                       className={
-                        'text-[11px] text-slate-300 leading-relaxed whitespace-pre-wrap bg-slate-950/30 p-3 rounded-lg border border-slate-800'
+                        'text-[11px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words [overflow-wrap:anywhere] bg-slate-950/30 p-3 rounded-lg border border-slate-800'
                       }
                     >
                       {wikiResult}

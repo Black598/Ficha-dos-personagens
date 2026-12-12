@@ -1,4 +1,4 @@
-import { hashRoomPassword } from '../roomPassword.js';
+import { setRoomPasswordOnServer } from '../roomPasswordServer.js';
 import { uploadMediaFile } from '../mediaUpload.js';
 ﻿import firebase from '../firebaseModular.js';
 import { lazyNamed } from '../lazyLoad.js';
@@ -3005,7 +3005,7 @@ function MasterViewBase({
                                     : 'Digite para definir uma senha...'
                                 }
                                 key={'room-pass-' + currentAppId + '-' + (sessionState.roomPassword ? 'set' : 'unset')}
-                                defaultValue={sessionState.roomPassword || ''}
+                                defaultValue=""
                                 className={
                                   'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50'
                                 }
@@ -3022,8 +3022,7 @@ function MasterViewBase({
                                     );
                                     return;
                                   }
-                                  await updateSessionState({
-                                    roomPassword: await hashRoomPassword(pass),
+                                  const __pwSet=await setRoomPasswordOnServer(currentAppId,pass); if(!__pwSet.ok){alert('Nao foi possivel gravar a senha no servidor. Faca login (nao visitante) e tente apos o deploy do Worker.');return;} await updateSessionState({ hasPassword: !!pass,
                                   });
                                   try {
                                     await updateCampaignListEntry(currentAppId, { hasPassword: true }, {
@@ -3048,7 +3047,7 @@ function MasterViewBase({
                               >
                                 {'Salvar'}
                               </button>,
-                              sessionState.roomPassword && (
+                              (sessionState.hasPassword || sessionState.roomPassword) && (
                                 <button
                                   onClick={async () => {
                                     if (
@@ -3057,8 +3056,7 @@ function MasterViewBase({
                                       )
                                     )
                                       return;
-                                    await updateSessionState({
-                                      roomPassword: '',
+                                    await setRoomPasswordOnServer(currentAppId,''); await updateSessionState({ hasPassword: false,
                                     });
                                     try {
                                       await updateCampaignListEntry(currentAppId, { hasPassword: false }, {

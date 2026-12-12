@@ -6,7 +6,7 @@ import {
   PlayerTutorialPopup,
   PLAYER_TUTORIAL_VERSION,
 } from './PlayerTutorialPopup.js';
-import { safeParseJSON, parseImageUrl } from '../utils.js';
+import { safeParseJSON, parseImageUrl, cleanTraitText } from '../utils.js';
 import { VisualInventory } from './VisualInventory.js';
 import { PlayerSoundboard } from './PlayerSoundboard.js';
 import DeathScreen from './DeathScreen.js';
@@ -201,7 +201,7 @@ function SheetViewBase({
     const getAttrModifier = (attr) => {
       const attrVal =
         parseInt(characterSheetData.atributos?.[attr.toUpperCase()]) || 10;
-      return Math.floor((attrVal - 10) / 2);
+      return Math.floor((Math.max(1, Math.min(30, attrVal || 10)) - 10) / 2);
     };
 
     const addBonus = (rawKey, rawValStr) => {
@@ -2264,7 +2264,7 @@ function SheetViewBase({
                                       /^(\d+)d(\d+)([+-]\d+)?$/
                                     );
                                     if (match) {
-                                      const qty = parseInt(match[1]) || 1;
+                                      const qty = Math.min(100, parseInt(match[1]) || 1);
                                       const sides = parseInt(match[2]) || 6;
                                       const bonus = parseInt(match[3]) || 0;
                                       triggerExternalRoll(
@@ -2715,7 +2715,8 @@ function SheetViewBase({
                           characterSheetData.outros?.[`desc_talento_${idx}`] ||
                           '';
 
-                        return (
+                        if (talentosAtuais.findIndex((t) => cleanTraitText(t).toLowerCase() === cleanTraitText(talentTitle).toLowerCase()) < idx) return null;
+                      return (
                           <div
                             key={`talent-${idx}-${talentTitle}`}
                             className={
@@ -2755,7 +2756,7 @@ function SheetViewBase({
                                 }
                                 placeholder={'Nova Característica...'}
                                 key={`input-${idx}-${talentTitle}`}
-                                defaultValue={talentTitle}
+                                defaultValue={cleanTraitText(talentTitle)}
                                 onBlur={(e) => {
                                   const newValue = e.target.value;
                                   if (newValue === talentTitle) return;
@@ -2778,7 +2779,7 @@ function SheetViewBase({
                                 }
                                 key={`desc-input-${idx}-${talentDesc}`}
                                 rows={2}
-                                defaultValue={talentDesc}
+                                defaultValue={cleanTraitText(talentDesc)}
                                 onBlur={(e) => {
                                   const newValue = e.target.value;
                                   if (newValue === talentDesc) return;
@@ -4069,7 +4070,7 @@ function SheetViewBase({
                                         /^(\d+)d(\d+)([+-]\d+)?$/
                                       );
                                       if (match) {
-                                        const qty = parseInt(match[1]) || 1;
+                                        const qty = Math.min(100, parseInt(match[1]) || 1);
                                         const sides = parseInt(match[2]) || 6;
                                         const bonus = parseInt(match[3]) || 0;
                                         setTimeout(() => {
@@ -5099,7 +5100,7 @@ function SheetViewBase({
                           {[
                             <div
                               className={
-                                'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap'
+                                'text-slate-200 text-sm italic leading-relaxed max-h-[300px] overflow-y-auto pr-2 custom-scrollbar whitespace-pre-wrap break-words [overflow-wrap:anywhere]'
                               }
                             >
                               {activeSpellPopup.desc || 'Sem descrição.'}
@@ -5153,7 +5154,7 @@ function SheetViewBase({
                       {[
                         <p
                           className={
-                            'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap'
+                            'text-slate-300 text-sm italic leading-normal whitespace-pre-wrap break-words [overflow-wrap:anywhere]'
                           }
                         >
                           {activeSpellPopup.desc || 'Sem descrição.'}

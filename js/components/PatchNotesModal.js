@@ -4,10 +4,23 @@ const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
     {
+        version: 'v2.13.0',
+        date: '12/12/2026',
+        badge: 'Mais Recente',
+        title: 'Correções e limites de segurança',
+        highlights: [
+            'Criar herói não trava mais: se a conexão falhar, aparece o erro e seu preenchimento fica guardado para tentar de novo.',
+            'Recarregar a página mantém você na campanha e na ficha.',
+            'Visitantes não veem mais botões só do mestre, e entrar como visitante ou por ID errado agora dá retorno claro.',
+            'Atributos, vida, ouro e rolagens ganharam limites sensatos para nada quebrar a ficha nem a mesa.',
+            'Chat, nomes longos, mapa sem imagem e textos da ficha ficaram mais legíveis.',
+        ],
+        details: [],
+    },
+    {
       version: 'v2.12.0',
       date: '12/12/2026',
-      badge: 'Mais Recente',
-      title: 'Fundação: mais leve e mais seguro',
+            title: 'Fundação: mais leve e mais seguro',
       highlights: [
         'O app ficou mais leve por dentro (Firebase modular), sem mudar nada do que você usa.',
         'A senha da sala agora é guardada com proteção (hash), nunca em texto puro; mesas antigas continuam entrando com a mesma senha.',
@@ -104,7 +117,7 @@ export const PATCH_NOTES_DATA = [
     date: '08/11/2026',
     title:
       'Manual Oficial da Campanha (D&D 5e), Alquimia Configurável, Armazém & Arsenal do Mestre e Correção de Rolagens',
-    badge: 'v2.8.0',
+    
     highlights: [
       'Compêndio & Manual Completo do Jogador (D&D 5e): Raças, Classes, Combate, Magias e Condições dentro da campanha',
       'Manual Totalmente Customizável pelo Mestre: Adicione seções e regras específicas da sua mesa ou restaure o padrão oficial',
@@ -155,7 +168,7 @@ export const PATCH_NOTES_DATA = [
     date: '08/11/2026',
     title:
       'Dock Flutuante Unificado, Tutorial Interativo para Visitantes & Sessão Persistente de Mestre',
-    badge: 'v2.7.0',
+    
     highlights: [
       'Dock Flutuante Superior Unificado: Substituição completa dos menus antigos do jogador e mestre',
       "Eliminação definitiva de menus sobrepostos com submenu suspenso 'Mais Ações' contextual",

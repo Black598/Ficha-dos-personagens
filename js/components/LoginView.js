@@ -90,7 +90,7 @@ function LoginViewBase({
           </div>
           <div className={'flex items-center gap-3'}>
             {[
-              <button
+              <button style={{ display: isMaster ? undefined : 'none' }}
                 onClick={() => onSelectCharacter('mestre')}
                 className={
                   'bg-purple-950/40 border-2 border-purple-500/60 hover:border-purple-500 rounded-2xl p-3 md:p-4 transition-all group shadow-lg flex items-center gap-2 hover:scale-105 active:scale-95'
@@ -292,7 +292,7 @@ function LoginViewBase({
                         </div>,
                         <h3
                           className={
-                            'text-lg font-black text-white uppercase tracking-tight mb-1 group-hover:text-amber-400 transition-colors'
+                            'text-lg font-black text-white uppercase tracking-tight mb-1 group-hover:text-amber-400 transition-colors truncate max-w-full'
                           }
                         >
                           {char.name}
@@ -425,7 +425,7 @@ function LoginViewBase({
                       >
                         {'✨'}
                       </div>,
-                      <h3
+                      <h3 title={char.name}
                         className={
                           'text-2xl font-black text-white uppercase italic tracking-tight'
                         }

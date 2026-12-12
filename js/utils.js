@@ -632,3 +632,5 @@ export function parseVideoUrl(url) {
   if (/\.(mp4|webm|mov)(\?|#|$)/i.test(u)) return { type: 'file', src: u };
   return { type: 'file', src: u };
 }
+
+export function cleanTraitText(t){return String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/\|XPHB/g,'').replace(/\|PHB/g,'').trim();}

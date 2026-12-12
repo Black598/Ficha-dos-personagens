@@ -1,0 +1,10 @@
+{
+  "name": "Dungeon Delvers",
+  "short_name": "Dungeon Delvers",
+  "description": "Fichas e mesa virtual de RPG",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a"
+}

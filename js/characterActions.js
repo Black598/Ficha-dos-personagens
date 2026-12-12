@@ -1,4 +1,5 @@
 import { verifyRoomPassword } from './roomPassword.js';
+import { checkRoomPassword } from './roomPasswordServer.js';
 import {
   loadCharacterSheet,
   loadPlayerList,
@@ -85,11 +86,10 @@ export function createCharacterActions({
           .collection('global')
           .doc('session')
           .get();
-        const roomPass = sessionSnap.data()?.roomPassword;
+        const roomPass = sessionSnap.data()?.roomPassword; const __hasPw = sessionSnap.data()?.hasPassword===true || !!roomPass;
         if (
-          !roomPass ||
-          await verifyRoomPassword(prompt('Senha do Mestre (Senha da Sala):'), roomPass)
-        )
+          !__hasPw ||
+          (await checkRoomPassword(currentAppId, prompt('Senha do Mestre (Senha da Sala):'), roomPass, null, verifyRoomPassword)).ok)
           passCorrect = true;
         else return alert('Senha Incorreta!');
       }
@@ -259,7 +259,17 @@ export function createCharacterActions({
     if (!hero.sheetData.pericias) hero.sheetData.pericias = defaultPericias;
 
     hero.sheetData.allowEditing = true;
-    await saveCharacter(finalName, hero);
+    hero.atributos = Object.fromEntries(Object.entries(hero.atributos || {}).map(([k,v]) => [k, Math.max(1, Math.min(30, parseInt(v) || 10))])); if (hero.hp) { hero.hp.max = Math.max(1, Math.min(9999, parseInt(hero.hp.max) || 1)); hero.hp.current = Math.max(0, Math.min(hero.hp.max, parseInt(hero.hp.current) || 0)); }
+            try {
+                await Promise.race([
+                    saveCharacter(finalName, hero),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('tempo esgotado ao salvar (15s)')), 15000)),
+                ]);
+            } catch (err) {
+                setIsCreatingCharacter(false);
+                alert('Não foi possível criar o herói: ' + (err && err.message ? err.message : 'erro desconhecido') + '. Seu preenchimento foi mantido; verifique a conexão e tente novamente.');
+                return;
+            }
 
     setIsNewCharacter(true);
     setCharacterName(finalName);

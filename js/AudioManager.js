@@ -293,7 +293,8 @@ export const AudioManager = {
     const audio = new Audio(finalUrl);
     audio.loop = true;
     audio.volume = volume;
-    audio.play().catch((e) => console.error('Erro áudio:', e.message));
+    audio.onerror = () => { delete ambientTracks[id]; console.error('Audio invalido ou inacessivel'); }; setTimeout(() => { if (ambientTracks[id] === audio && audio.readyState < 2) { delete ambientTracks[id]; audio.pause(); console.error('Audio demorou demais para carregar (timeout)'); } }, 12000);
+      audio.play().catch((e) => console.error('Erro áudio:', e.message));
     ambientTracks[id] = audio;
   },
 

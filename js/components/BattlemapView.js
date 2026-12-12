@@ -1222,7 +1222,7 @@ function BattlemapViewBase({
                               {['🐾 Invocar Animal / Pet']}
                             </button>
                           ),
-                          <button
+                          <button style={{ display: mode === 'master' ? undefined : 'none' }}
                             onClick={handleAddNewToken}
                             className={
                               'w-full text-left px-5 py-3 hover:bg-purple-500/10 border-l-2 border-l-transparent hover:border-l-purple-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white transition-all duration-150 border-t border-slate-800/80 mt-1 pt-3'
@@ -1316,7 +1316,7 @@ function BattlemapViewBase({
 <button onClick={() => setDrawMode(drawMode === 'cube' ? null : 'cube')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'cube' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Molde de Cubo']}</button>,
 <button onClick={() => setDrawMode(drawMode === 'freehand' ? null : 'freehand')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'freehand' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Desenho Livre']}</button>,
 <button onClick={() => setDrawMode(drawMode === 'ruler' ? null : 'ruler')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'ruler' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Régua Temporária']}</button>,
-<button onClick={() => setDrawMode(drawMode === 'door' ? null : 'door')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'door' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Porta (mestre)']}</button>,
+<button style={{ display: mode === 'master' ? undefined : 'none' }} onClick={() => setDrawMode(drawMode === 'door' ? null : 'door')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'door' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Porta (mestre)']}</button>,
                           <button
                             onClick={() =>
                               setDrawMode(
@@ -1467,7 +1467,7 @@ function BattlemapViewBase({
                               {['▶️ Passar Vez (Próximo)']}
                             </button>
                           ),
-                          <button
+                          <button style={{ display: mode === 'master' ? undefined : 'none' }}
                             onClick={handleClearDrawings}
                             className={
                               'w-full text-left px-5 py-3 hover:bg-red-500/10 border-l-2 border-l-transparent hover:border-l-red-500 hover:pl-6 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:text-white transition-all duration-150'

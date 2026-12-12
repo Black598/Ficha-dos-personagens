@@ -357,7 +357,7 @@ const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.
                       'absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer group'
                     }
                     style={{ left: `${pin.x}px`, top: `${pin.y}px` }}
-                    onClick={(e) => {
+                        title={pin.title || pin.name || 'Pin'} onClick={(e) => {
                       e.stopPropagation();
                       setSelectedPin(pin);
                     }}

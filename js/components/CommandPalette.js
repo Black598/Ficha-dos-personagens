@@ -608,7 +608,7 @@ function CommandPaletteBase({
     const cleaned = expr.trim().toLowerCase();
     const match = cleaned.match(/^(\d*)d(\d+)([+-]\d+)?/i);
     if (match) {
-      const count = parseInt(match[1]) || 1;
+      const count = parseInt(match[1]) || 1; if (count > 100) { alert('Limite de 100 dados por rolagem.'); return; }
       const sides = parseInt(match[2]) || 20;
       const mod = match[3] ? parseInt(match[3]) : 0;
       rollDice(

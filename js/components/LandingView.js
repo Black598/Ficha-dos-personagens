@@ -388,7 +388,7 @@ function LandingViewBase({
                           >
                             {['📥', 'Entrar por ID / Senha']}
                           </button>,
-                          <button
+                          <button style={{ display: !isAnonymous ? undefined : 'none' }}
                             onClick={() => setIsCreating(true)}
                             className={
                               'p-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20'
@@ -984,10 +984,10 @@ function LandingViewBase({
                   <div className={'space-y-2.5'}>
                     {[
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           if (!joinCampId.trim())
                             return alert('Digite o ID da campanha.');
-                          importCampaign(joinCampId.trim(), joinPassword);
+                          const __ok=await importCampaign(joinCampId.trim(), joinPassword); if(__ok===false) return;
                           setIsJoinModalOpen(false);
                         }}
                         className={

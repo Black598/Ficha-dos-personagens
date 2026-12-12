@@ -1808,6 +1808,8 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
     switch (step) {
       case 0:
         return !!charData.ruleset;
+      case 1:
+        return !!charData.race && (charData.race !== 'custom' || !!(charData.customRaceName || '').trim());
       case 2:
         return !!charData.className;
       case 4:
@@ -2675,7 +2677,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                             </h5>,
                             <div
                               className={
-                                'flex gap-3 overflow-x-auto pb-3 pt-1 custom-scrollbar scroll-smooth'
+                                'flex gap-3 overflow-x-hidden pb-3 pt-1 custom-scrollbar scroll-smooth'
                               }
                             >
                               {Array.from({ length: 20 }, (_, i) => {
@@ -4180,7 +4182,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                   </h4>
                   <p
                     className={'text-xs text-slate-400'}
-                  >{`Seu HP total é calculated com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`}</p>
+                  >{`Seu HP total é calculado com base no nível (${level}), dado de vida da classe (d${hpBase}) e modificador de Constituição (${conModifierText}).`}</p>
                 </div>
                 <div
                   className={
@@ -5551,7 +5553,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
               >
                 <div
                   className={
-                    'flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-auto custom-scrollbar'
+                    'flex-shrink-0 flex gap-1 bg-slate-950 p-1 rounded-lg mb-3 overflow-x-hidden custom-scrollbar'
                   }
                 >
                   {tabsToRender.map((t) => (
