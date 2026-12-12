@@ -231,7 +231,7 @@ function LoginViewBase({
                             >
                               {char.imageUrl ? (
                                 <img loading="lazy" decoding="async"
-                                  src={parseImageUrl(char.imageUrl)}
+                                  src={parseImageUrl(char.imageUrl)} onError={(e) => { e.currentTarget.style.display = 'none'; }}
                                   className={'w-full h-full object-cover'}
                                 />
                               ) : (

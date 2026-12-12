@@ -1120,10 +1120,10 @@ function SheetViewBase({
         // --- CAMADA DE AMBIENTE (CLIMA MULTIPLO) ---
         (() => {
           const activeEnvs = Array.isArray(sessionState?.environment)
-            ? sessionState.environment
-            : sessionState?.environment && sessionState.environment !== 'none'
-              ? [sessionState.environment]
-              : [];
+          ? sessionState.environment
+          : sessionState?.environment && sessionState.environment !== 'none'
+          ? [sessionState.environment]
+          : [];
           if (activeEnvs.length === 0 || activeEnvs.includes('none'))
             return null;
 
@@ -1132,17 +1132,35 @@ function SheetViewBase({
           if (activeEnvs.includes('rain')) tintClass = 'bg-blue-500/10';
           else if (activeEnvs.includes('fog')) tintClass = 'bg-slate-300/10';
           else if (activeEnvs.includes('storm')) tintClass = 'bg-indigo-900/20';
-          else if (activeEnvs.includes('night')) tintClass = 'bg-slate-950/45';
-          else if (activeEnvs.includes('cave')) tintClass = 'bg-black/40';
+          else if (activeEnvs.includes('night')) tintClass = 'bg-slate-950/10';
+          else if (activeEnvs.includes('cave')) tintClass = 'bg-black/10';
+    else if (activeEnvs.includes('blood-moon')) tintClass = 'bg-red-950/10';
+          else if (activeEnvs.includes('dawn')) tintClass = 'bg-amber-400/10';
+    else if (activeEnvs.includes('underwater')) tintClass = 'bg-cyan-900/20';
+    else if (activeEnvs.includes('magic-dust')) tintClass = 'bg-purple-500/10';
 
           const overlays = [];
           overlays.push(
             <div
               key={'env-tint'}
-              className={`absolute inset-0 transition-all duration-[2000ms] ${tintClass}`}
+              className={`absolute inset-0 transition-all duration-[2000ms] ${tintClass} ${(activeEnvs.includes('night') || activeEnvs.includes('cave') || activeEnvs.includes('blood-moon')) ? 'sheet-env-dark' : ''}`}
             />
           );
 
+          if (activeEnvs.includes('night') || activeEnvs.includes('cave') || activeEnvs.includes('blood-moon')) {
+            const vignette = activeEnvs.includes('blood-moon') ? 'radial-gradient(ellipse at center, transparent 52%, rgba(69,10,10,0.42) 100%)' : 'radial-gradient(ellipse at center, transparent 52%, rgba(2,6,23,0.40) 100%)';
+            overlays.push(<div key={'env-vignette'} className={'absolute inset-0 pointer-events-none'} style={{ background: vignette }} />);
+            overlays.push(<style key={'env-night-glow'}>{`div:has(> .sheet-env-dark) { text-shadow: 0 0 7px rgba(147,197,253,0.40), 0 0 2px rgba(147,197,253,0.35); }`}</style>);
+          }
+          if (activeEnvs.includes('underwater')) {
+            overlays.push(
+              <div key={'env-bubbles'} className={'absolute inset-0 pointer-events-none overflow-hidden'}>
+                {Array.from({ length: 18 }).map((_, i) => (
+                  <span key={i} className={'env-bubble'} style={{ left: `${(i * 53) % 100}%`, width: 6 + (i % 5) * 4, height: 6 + (i % 5) * 4, animationDuration: `${9 + (i % 6) * 2.5}s`, animationDelay: `${-(i * 1.7) % 12}s` }} />
+                ))}
+              </div>
+            );
+          }
           if (activeEnvs.includes('storm')) {
             overlays.push(
               <div
@@ -3256,7 +3274,7 @@ function SheetViewBase({
                                   </div>,
                                   <div
                                     className={
-                                      'flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-2xl border border-slate-800'
+                                      'flex items-center gap-2 bg-black/10 px-3 py-1.5 rounded-2xl border border-slate-800'
                                     }
                                   >
                                     {[
@@ -4296,7 +4314,7 @@ function SheetViewBase({
                             key={'prev-page'}
                             disabled={journalPage === 1}
                             onClick={() => changePage(journalPage - 1)}
-                            className={`px-3 py-1 bg-black/20 rounded-lg ${journalPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-black/40'}`}
+                            className={`px-3 py-1 bg-black/10 rounded-lg ${journalPage === 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-black/10'}`}
                           >
                             {'← Anterior'}
                           </button>,
@@ -4304,7 +4322,7 @@ function SheetViewBase({
                             key={'next-page'}
                             disabled={journalPage === 10}
                             onClick={() => changePage(journalPage + 1)}
-                            className={`px-3 py-1 bg-black/20 rounded-lg ${journalPage === 10 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-black/40'}`}
+                            className={`px-3 py-1 bg-black/10 rounded-lg ${journalPage === 10 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-black/10'}`}
                           >
                             {'Próxima →'}
                           </button>,
@@ -4733,7 +4751,7 @@ function SheetViewBase({
                   <button
                     onClick={() => setIsChatOpen(false)}
                     className={
-                      'w-8 h-8 rounded-full bg-black/20 text-white flex items-center justify-center hover:bg-red-500 transition-colors'
+                      'w-8 h-8 rounded-full bg-black/10 text-white flex items-center justify-center hover:bg-red-500 transition-colors'
                     }
                   >
                     {'×'}

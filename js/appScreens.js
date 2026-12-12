@@ -1,5 +1,6 @@
 const SheetView = lazyNamed(() => import('./components/SheetView.js'), 'SheetView');
 import { lazyNamed } from './lazyLoad.js';
+import { MasterKeyPrompt, requestMasterKey } from './components/MasterKeyModal.js';
 import { TreeView } from './components/TreeView.js';
 const MasterView = lazyNamed(() => import('./components/MasterView.js'), 'MasterView');
 import { LoginView } from './components/LoginView.js';
@@ -166,7 +167,7 @@ export function renderAppScreens(app) {
               setView('showcase');
             }}
             onClaimMaster={async () => {
-              const key = prompt('Chave Mestra Global:');
+              const key = await requestMasterKey();
               if (!key) return;
               const snap = await db
                 .collection('artifacts')
@@ -212,6 +213,7 @@ export function renderAppScreens(app) {
             auth={auth}
             db={db}
           />,
+    <MasterKeyPrompt key={'master-key-landing'} />,
           <PatchNotesModal
             key={'patch-notes-modal-landing'}
             isOpen={isPatchNotesOpen}

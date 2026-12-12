@@ -1,4 +1,6 @@
 import React from 'react';
+import VideoOverlay from './components/VideoOverlay.js';
+import { MasterKeyPrompt, requestMasterKey } from './components/MasterKeyModal.js';
 import { lazyNamed } from './lazyLoad.js';
 const DiceRoller = lazyNamed(() => import('./components/DiceRoller.js'), 'DiceRoller');
 import { CreationMentor } from './components/CreationMentor.js';
@@ -18,6 +20,25 @@ import { RestNotificationOverlay } from './components/RestNotificationOverlay.js
 import { CampaignManual } from './components/CampaignManual.js';
 const ItemWarehouse = lazyNamed(() => import('./components/ItemWarehouse.js'), 'ItemWarehouse');
 import { AudioManager } from './AudioManager.js';
+
+class BattlemapErrorBoundary extends React.Component {
+  constructor(props) { super(props); this.state = { hasError: false }; }
+  static getDerivedStateFromError() { return { hasError: true }; }
+  componentDidCatch(error) { console.error('Battlemap error:', error); }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9999, background: '#0f172a', color: '#e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
+          <div style={{ fontSize: 20, fontWeight: 700 }}>O mapa encontrou um problema</div>
+          <div>Recarregue o mapa para continuar. Nenhum dado foi alterado.</div>
+          <button onClick={() => this.setState({ hasError: false })} style={{ padding: '10px 20px', borderRadius: 8, background: '#7c3aed', color: '#fff', fontWeight: 700 }}>Recarregar o mapa</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 
 export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCutscene, stableUpdatePIN, stableSaveCharacterImage, stableUpdateSheetFromObject,
   view,
@@ -60,6 +81,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
   turnState,
   advanceTurn,
   updateCharacterHP,
+  updateCharacterConditions,
   showHandout,
   setShowHandout,
   isMentorOpen,
@@ -91,6 +113,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
     />
   );
   const BattlemapOverlay = isBattlemapOpen && (
+    <BattlemapErrorBoundary>
     <BattlemapView
       key={'map'}
       mode={view === 'master' ? 'master' : 'player'}
@@ -104,8 +127,9 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
       advanceTurn={advanceTurn}
       updateSessionState={updateSessionState}
       onBack={stableNav.isBattlemapOpenFalse}
-      updateCharacterHP={updateCharacterHP}
+      updateCharacterHP={updateCharacterHP} updateCharacterConditions={updateCharacterConditions}
     />
+    </BattlemapErrorBoundary>
   );
   const BargainOverlay = isBargainOpen && (
     <DevilsBargain
@@ -483,6 +507,8 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
       {ManualOverlay}
       {WarehouseOverlay}
       {RestNotification}
+      <MasterKeyPrompt />
+      <VideoOverlay sessionState={sessionState} isMaster={view === 'master'} />
     </React.Fragment>
   );
 

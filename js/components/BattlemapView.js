@@ -1,6 +1,7 @@
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
+import { BattlemapCanvas, tokenAtPoint, wallAtPoint, drawingAtPoint } from './BattlemapCanvas.js';
 
 const { useState, useRef, useEffect } = React;
 
@@ -17,6 +18,7 @@ function BattlemapViewBase({
   turnState,
   advanceTurn,
   updateCharacterHP,
+  updateCharacterConditions,
 }) {
   // Expandimos a lista de monstros para incluir o bestiário da biblioteca
   const bestiary = libraryData.bestiary || [];
@@ -56,6 +58,11 @@ function BattlemapViewBase({
   const [drawMode, setDrawMode] = useState(null);
   const [currentDraw, setCurrentDraw] = useState(null);
   const [drawColor, setDrawColor] = useState('#f59e0b');
+  const [drawWidth, setDrawWidth] = useState(4);
+  const [ruler, setRuler] = useState(null);
+  const [dragInfo, setDragInfo] = useState(null);
+  const [mapSize, setMapSize] = useState({ w: 2000, h: 2000 });
+  const [showInitiative, setShowInitiative] = useState(true);
   const [selectedTokenId, setSelectedTokenId] = useState(null);
   const [hoveredTokenId, setHoveredTokenId] = useState(null);
 
@@ -111,6 +118,12 @@ function BattlemapViewBase({
     offsetX: 0,
     offsetY: 0,
   };
+  useEffect(() => { if (!activeMap?.imageUrl) return; const img = new Image(); img.onload = () => setMapSize({ w: img.naturalWidth || 2000, h: img.naturalHeight || 2000 }); img.src = activeMap.imageUrl; }, [activeMap?.imageUrl]);
+  const isGM = mode === 'master';
+  const gs = activeMap.gridSize || 50;
+  const visibleTokens = (tokens || []).filter((t) => isGM || !t.hidden);
+  const parseImageUrl = (url) => url || '';
+  const getWorldCoords = (clientX, clientY) => { const rect = containerRef.current?.getBoundingClientRect(); if (!rect) return { x: 0, y: 0 }; return { x: (clientX - rect.left - rect.width / 2 - camera.x) / camera.scale + mapSize.w / 2, y: (clientY - rect.top - rect.height / 2 - camera.y) / camera.scale + mapSize.h / 2 }; };
 
   // --- CONTROLES DA CÂMERA ---
   const handleWheel = (e) => {
@@ -141,8 +154,53 @@ function BattlemapViewBase({
     setCamera({ x: newX, y: newY, scale: newScale });
   };
 
-  const handlePointerDown = (e) => {
+  const syncConditionsFromToken = (token, statusList) => {
+    if (!updateCharacterConditions) return;
+    const char = (allCharacters || []).find((c) => c && (c.id === token.characterId || c.name === token.name));
+    if (!char) return;
+    const names = { burning: 'Em chamas', poisoned: 'Envenenado', stunned: 'Atordoado', frozen: 'Congelado', bleeding: 'Sangrando', blessed: 'Abencoado', shielded: 'Protegido', dead: 'Morto' };
+    const existing = Array.isArray(char.conditions) ? char.conditions : [];
+    const kept = existing.filter((c) => !Object.values(names).includes(c.name));
+    const added = (statusList || []).map((key) => ({ id: `cond_${key}`, name: names[key] || key, icon: STATUS_ICONS[key] || '*', color: '#f59e0b', turns: null }));
+    updateCharacterConditions(char.name, [...kept, ...added]);
+  };
+  const updateToken = (id, patch) => updateSessionState({ battlemap: { ...battlemapData, tokens: tokens.map((tok) => (tok.id === id ? { ...tok, ...patch } : tok)) } });
+  const sendPing = (x, y) => {
+    const ping = { id: Date.now(), x, y, sender: mode === 'master' ? 'Mestre' : characterName || 'Visitante', color: mode === 'master' ? '#facc15' : '#38bdf8' };
+    const active = (battlemapData?.pings || []).filter((pp) => Date.now() - pp.id < 3000);
+    updateSessionState({ battlemap: { ...battlemapData, pings: [...active, ping].slice(-8) } });
+  };
+  const toggleDoor = (wall) => {
+    if (mode === 'visitor') { alert('Visitantes nao podem abrir ou fechar portas.'); return; }
+    updateSessionState({ battlemap: { ...battlemapData, walls: (battlemapData.walls || []).map((w) => (w.id === wall.id ? { ...w, open: !w.open } : w)) } });
+  };
+  const handleStageContextMenu = (e) => {
+    e.preventDefault();
+    const { x, y } = getWorldCoords(e.clientX, e.clientY);
+    const token = tokenAtPoint(visibleTokens, x, y, gs);
+    if (token) { setSelectedTokenId(token.id); setContextMenu({ x: e.clientX, y: e.clientY, tokenId: token.id }); return; }
+    const wall = wallAtPoint(battlemapData?.walls || [], x, y, 16);
+    if (wall && wall.isDoor) toggleDoor(wall);
+  };
+  useEffect(() => { const onKey = (e) => { if (e.key === 'Escape') { setRuler(null); setCurrentDraw(null); setDrawMode(null); } }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, []);
+  const handleWheelRef = useRef(handleWheel);
+  handleWheelRef.current = handleWheel;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+    const fn = (ev) => handleWheelRef.current(ev);
+    el.addEventListener('wheel', fn, { passive: false });
+    return () => el.removeEventListener('wheel', fn);
+  }, []);
+  const panRef = useRef(null); const windowPointerRef = useRef(null);
+  const handlePointerDown = (e) => { 
     const isTouch = e.pointerType === 'touch';
+    if (e.button === 2) { e.preventDefault(); return; }
+    if (e.button === 0 && !drawMode) {
+      const wc = getWorldCoords(e.clientX, e.clientY);
+      const hit = tokenAtPoint(visibleTokens, wc.x, wc.y, gs);
+      if (hit) { handleTokenPointerDown(e, hit); return; }
+    }
 
     // Deselecionar token ao clicar no fundo com botão esquerdo
     if (e.button === 0) {
@@ -153,32 +211,17 @@ function BattlemapViewBase({
     if (e.button === 1) {
       e.preventDefault();
       e.stopPropagation();
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
-      const newPing = {
-        id: Date.now(),
-        x: worldX,
-        y: worldY,
-        sender: characterName,
-      };
-      const activePings = (battlemapData?.pings || []).filter(
-        (pingItem) => Date.now() - pingItem.id < 3000
-      );
-      updateSessionState({
-        battlemap: { ...battlemapData, pings: [...activePings, newPing] },
-      });
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
+      sendPing(worldX, worldY);
       return;
     }
 
     // Botão direito do mouse OU toque na tela para arrastar o mapa (removido botão do meio daqui para usar no ping)
-    if (e.button === 2 || (isTouch && !drawMode && !draggingToken)) {
-      setIsDraggingCanvas(true);
-      setDragStart({ x: e.clientX, y: e.clientY });
+    if ((e.button === 0 && !drawMode) || (isTouch && !drawMode && !draggingToken)) {
+      panRef.current = { x: e.clientX, y: e.clientY }; setIsDraggingCanvas(true);
+      panRef.current = { x: e.clientX, y: e.clientY }; panRef.current = { x: e.clientX, y: e.clientY }; setDragStart({ x: e.clientX, y: e.clientY });
     } else if (e.button === 0 && drawMode && !draggingToken) {
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
       if (drawMode === 'eraser') {
         // Borracha apaga tanto desenhos quanto paredes próximas
         const walls = battlemapData?.walls || [];
@@ -211,6 +254,13 @@ function BattlemapViewBase({
             drawings: filteredDrawings,
           },
         });
+      } else if (drawMode === 'ruler' || drawMode === 'measure') {
+        setRuler({ startX: worldX, startY: worldY, endX: worldX, endY: worldY });
+      } else if (drawMode === 'freehand') {
+        setCurrentDraw({ shape: 'freehand', color: drawColor, width: drawWidth, startX: worldX, startY: worldY, endX: worldX, endY: worldY, points: [{ x: worldX, y: worldY }] });
+      } else if (drawMode === 'door') {
+        if (!isGM) { alert('Apenas o mestre pode criar portas.'); return; }
+        setCurrentDraw({ shape: 'door', startX: worldX, startY: worldY, endX: worldX, endY: worldY });
       } else {
         setCurrentDraw({
           shape: drawMode,
@@ -223,9 +273,7 @@ function BattlemapViewBase({
       }
     } else if (e.button === 0 && isFogMode && mode === 'master') {
       setIsPaintingFog(true);
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
       const gs = activeMap.gridSize || 50;
       const gx = Math.floor(worldX / gs);
       const gy = Math.floor(worldY / gs);
@@ -251,7 +299,7 @@ function BattlemapViewBase({
     if (mode !== 'master') {
       const isMine =
         token.name === characterName || token.createdBy === characterName;
-      if (!isMine) {
+      if (mode !== 'master' && !isMine) {
         const currentLock = sessionState.targetLock?.[characterName];
         let nextTargetLock = { ...(sessionState.targetLock || {}) };
         if (currentLock && currentLock.tokenId === token.id) {
@@ -305,11 +353,11 @@ function BattlemapViewBase({
   };
 
   const applyPointerMove = (e) => {
-    if (isDraggingCanvas) {
-      const dx = e.clientX - dragStart.x;
-      const dy = e.clientY - dragStart.y;
+    if (panRef.current) {
+      const dx = e.clientX - panRef.current.x;
+      const dy = e.clientY - panRef.current.y;
       setCamera((prev) => ({ ...prev, x: prev.x + dx, y: prev.y + dy }));
-      setDragStart({ x: e.clientX, y: e.clientY });
+      panRef.current = { x: e.clientX, y: e.clientY }; setDragStart({ x: e.clientX, y: e.clientY });
     } else if (draggingToken) {
       const dx = (e.clientX - draggingToken.startMouseX) / camera.scale;
       const dy = (e.clientY - draggingToken.startMouseY) / camera.scale;
@@ -319,14 +367,10 @@ function BattlemapViewBase({
         y: prev.initY + dy,
       }));
     } else if (currentDraw) {
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
       setCurrentDraw((prev) => ({ ...prev, endX: worldX, endY: worldY }));
     } else if (isPaintingFog) {
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
       const gs = activeMap.gridSize || 50;
       const gx = Math.floor(worldX / gs);
       const gy = Math.floor(worldY / gs);
@@ -357,22 +401,11 @@ function BattlemapViewBase({
     return pending.length ? pending[pending.length - 1].event : null;
   };
 
-  const handlePointerMove = (e) => {
-    const item = { event: e, apply: applyPointerMove };
-    if (isPaintingFog) {
-      pendingPointerMovesRef.current.push(item);
-    } else {
-      pendingPointerMovesRef.current = [item];
-    }
-    if (!pointerMoveRafRef.current) {
-      pointerMoveRafRef.current = requestAnimationFrame(() => {
-        pointerMoveRafRef.current = null;
-        flushPendingPointerMoves();
-      });
-    }
-  };
+  const handlePointerMove = (e) => { applyPointerMove(e); };
 
   const handlePointerUp = (e) => {
+    if (ruler) setRuler(null);
+    setDragInfo(null);
     // Aplica o ultimo movimento pendente antes de soltar, para o token/
     // desenho terminarem exatamente onde o ponteiro parou.
     const lastMoveEvent = flushPendingPointerMoves();
@@ -385,19 +418,19 @@ function BattlemapViewBase({
     }
 
     if (isDraggingCanvas) {
-      setIsDraggingCanvas(false);
+      panRef.current = null; setIsDraggingCanvas(false);
     } else if (draggingToken) {
       const gs = activeMap.gridSize || 50;
       // Snap to Grid (arredonda para o múltiplo de gridSize mais próximo)
       const finalTokenX =
         lastMoveEvent && draggingToken.startMouseX !== undefined
           ? draggingToken.startX +
-            (lastMoveEvent.clientX - draggingToken.startMouseX) / camera.zoom
+            (lastMoveEvent.clientX - draggingToken.startMouseX) / camera.scale
           : draggingToken.x;
       const finalTokenY =
         lastMoveEvent && draggingToken.startMouseY !== undefined
           ? draggingToken.startY +
-            (lastMoveEvent.clientY - draggingToken.startMouseY) / camera.zoom
+            (lastMoveEvent.clientY - draggingToken.startMouseY) / camera.scale
           : draggingToken.y;
       const snappedX = Math.round(finalTokenX / gs) * gs;
       const snappedY = Math.round(finalTokenY / gs) * gs;
@@ -411,12 +444,11 @@ function BattlemapViewBase({
       });
       setDraggingToken(null);
     } else if (currentDraw) {
-      if (currentDraw.shape === 'wall') {
+      if (currentDraw.shape === 'wall' || currentDraw.shape === 'door') {
         const newWalls = [
           ...(battlemapData.walls || []),
           {
-            ...currentDraw,
-            id: `wall_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+            ...currentDraw, shape: 'wall', isDoor: currentDraw.shape === 'door', open: false, id: `wall_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
           },
         ];
         updateSessionState({
@@ -441,9 +473,7 @@ function BattlemapViewBase({
         updateSessionState({ battlemap: { ...battlemapData, fog: localFog } });
       }
     } else if (e.altKey) {
-      const rect = cameraRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const { x: worldX, y: worldY } = getWorldCoords(e.clientX, e.clientY);
       const newPing = {
         id: Date.now(),
         x: worldX,
@@ -615,6 +645,7 @@ function BattlemapViewBase({
   };
 
   const handleAddNewToken = () => {
+    if (mode === 'visitor') { alert('Visitantes nao podem criar tokens. Peca ao mestre ou entre como jogador.'); return; }
     const name = prompt('Nome do Token:');
     if (!name) return;
     const url = prompt('Link da Imagem:');
@@ -1097,7 +1128,7 @@ function BattlemapViewBase({
                         </button>,
                         <div
                           className={
-                            'absolute top-full mt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                            'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                           }
                         >
                           {[
@@ -1142,7 +1173,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full mt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[
@@ -1223,7 +1254,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full mt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[
@@ -1250,6 +1281,11 @@ function BattlemapViewBase({
                               />,
                             ]}
                           </div>,
+<div key={'drawWidth'} className={'px-5 py-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-300'}>
+<span>{['Espessura do traco']}</span>
+<input type={'range'} min={1} max={16} value={drawWidth} onChange={(e) => setDrawWidth(Number(e.target.value))} className={'flex-1'} />
+<span>{drawWidth}</span></div>,
+<button key={'gridType'} onClick={() => { if (!isGM) { alert('Apenas o mestre pode trocar o tipo de grade.'); return; } const next = activeMap.gridType === 'hex' ? 'square' : 'hex'; updateSessionState({ battlemap: { ...battlemapData, maps: (battlemapData.maps || []).map((m) => (m.id === activeMap.id ? { ...m, gridType: next } : m)) } }); }} className={'w-full text-left px-5 py-3 text-[10px] font-black uppercase tracking-widest text-slate-300 hover:bg-amber-500/10'}>{[activeMap.gridType === 'hex' ? 'Grade: Hexagonal (trocar p/ quadrada)' : 'Grade: Quadrada (trocar p/ hexagonal)']}</button>,
                           <button
                             onClick={() =>
                               setDrawMode(drawMode === 'cone' ? null : 'cone')
@@ -1276,6 +1312,10 @@ function BattlemapViewBase({
                           >
                             {['⭕ Molde de Círculo']}
                           </button>,
+<button onClick={() => setDrawMode(drawMode === 'cube' ? null : 'cube')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'cube' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Molde de Cubo']}</button>,
+<button onClick={() => setDrawMode(drawMode === 'freehand' ? null : 'freehand')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'freehand' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Desenho Livre']}</button>,
+<button onClick={() => setDrawMode(drawMode === 'ruler' ? null : 'ruler')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'ruler' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Regua Temporaria']}</button>,
+<button onClick={() => setDrawMode(drawMode === 'door' ? null : 'door')} className={`w-full text-left px-5 py-3 flex items-center gap-3 text-[10px] font-black uppercase tracking-widest hover:bg-amber-500/10 border-l-2 ${drawMode === 'door' ? 'border-l-amber-500 bg-amber-500/5 text-amber-300' : 'border-l-transparent text-slate-300'}`}>{['Porta (mestre)']}</button>,
                           <button
                             onClick={() =>
                               setDrawMode(
@@ -1358,7 +1398,7 @@ function BattlemapViewBase({
                         </button>,
                         <div
                           className={
-                            'absolute top-full mt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                            'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                           }
                         >
                           {[
@@ -1412,7 +1452,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full mt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[
@@ -1538,7 +1578,7 @@ function BattlemapViewBase({
                         className={
                           'text-[9px] font-black text-slate-500 w-12 text-center select-none'
                         }
-                      >{`${Math.round(camera.scale * 100)}%`}</span>,
+                      >{`${Math.round(camera.scale * 100)}% `}</span>,
                     ]}
                   </div>,
                 ]}
@@ -1589,1061 +1629,21 @@ function BattlemapViewBase({
           </div>
         ),
 
-        <div
-          key={'canvas-container'}
-          ref={containerRef}
-          className={`w-full h-full relative outline-none ${isDraggingCanvas ? 'cursor-grabbing' : 'cursor-grab'} overflow-hidden touch-none`}
-          onPointerDown={handlePointerDown}
-          onWheel={handleWheel}
-          onDoubleClick={(e) => {
-            if (drawMode || draggingToken) return;
-            e.preventDefault();
-            e.stopPropagation();
-            const rect = cameraRef.current.getBoundingClientRect();
-            const worldX = (e.clientX - rect.left) / camera.scale;
-            const worldY = (e.clientY - rect.top) / camera.scale;
-            const newPing = {
-              id: Date.now(),
-              x: worldX,
-              y: worldY,
-              sender: characterName,
-            };
-            const activePings = (battlemapData?.pings || []).filter(
-              (p) => Date.now() - p.id < 3000
-            );
-            updateSessionState({
-              battlemap: { ...battlemapData, pings: [...activePings, newPing] },
-            });
-          }}
-        >
-          {[
-            <div
-              key={'camera'}
-              ref={cameraRef}
-              className={'absolute top-1/2 left-1/2 origin-center'}
-              style={{
-                transform: `translate(calc(-50% + ${camera.x}px), calc(-50% + ${camera.y}px)) scale(${camera.scale})`,
-              }}
-            >
-              {[
-                // Mapa (Fundo)
-                activeMap.imageUrl ? (
-                  <img
-                    key={'map-image'}
-                    src={parseImageUrl(activeMap.imageUrl)}
-                    className={'block pointer-events-none'}
-                    style={{
-                      filter: 'drop-shadow(0 0 50px rgba(0,0,0,0.5))',
-                      maxWidth: 'none', // Importante: Impede que o Tailwind/Mobile redimensione o mapa
-                      width: 'auto',
-                    }}
-                    alt={'Mapa'}
-                  />
-                ) : (
-                  <div
-                    className={
-                      'w-[800px] h-[600px] bg-slate-900 border-4 border-dashed border-slate-800 flex items-center justify-center rounded-[3rem]'
-                    }
-                  >
-                    {[
-                      <span
-                        className={
-                          'text-slate-700 font-black text-2xl uppercase tracking-widest'
-                        }
-                      >
-                        {'Vazio'}
-                      </span>,
-                    ]}
-                  </div>
-                ),
-
-                // Malha do Grid (Sobreposta)
-                activeMap.imageUrl && activeMap.gridSize > 0 && (
-                  <div
-                    key={'grid-overlay'}
-                    className={'absolute inset-0 pointer-events-none'}
-                    style={{
-                      backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-                      backgroundSize: `${activeMap.gridSize}px ${activeMap.gridSize}px`,
-                      backgroundPosition: `${activeMap.offsetX}px ${activeMap.offsetY}px`,
-                    }}
-                  />
-                ),
-
-                // --- EFEITOS E DESENHOS ---
-                [...drawings, currentDraw].filter(Boolean).map((d) => {
-                  const dx = d.endX - d.startX;
-                  const dy = d.endY - d.startY;
-                  const distance = Math.sqrt(dx * dx + dy * dy);
-                  const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-                  const gs = activeMap.gridSize || 50;
-                  const cellCount = (distance / gs).toFixed(1);
-                  const distanceFeet = Math.round((distance / gs) * 5); // 5 pés por quadrado
-                  const distanceMeters = ((distance / gs) * 1.5).toFixed(1); // 1.5 metros por quadrado
-
-                  if (d.shape === 'circle') {
-                    return (
-                      <div
-                        key={d.id || 'current'}
-                        onClick={(e) => {
-                          if (drawMode === 'eraser' && d.id) {
-                            e.stopPropagation();
-                            updateSessionState({
-                              battlemap: {
-                                ...battlemapData,
-                                drawings: drawings.filter((x) => x.id !== d.id),
-                              },
-                            });
-                          }
-                        }}
-                        className={`absolute rounded-full border-[3px] opacity-60 bg-white/10 flex items-center justify-center transition-all ${drawMode === 'eraser' ? 'pointer-events-auto cursor-pointer hover:bg-red-500/40 hover:border-red-500 hover:opacity-100 z-50 ring-4 ring-transparent hover:ring-red-500/50' : 'pointer-events-none'}`}
-                        style={{
-                          left: `${d.startX}px`,
-                          top: `${d.startY}px`,
-                          width: `${distance * 2}px`,
-                          height: `${distance * 2}px`,
-                          transform: 'translate(-50%, -50%)',
-                          borderColor: d.color || '#f59e0b',
-                          backgroundColor: d.color ? `${d.color}33` : undefined, // 20% opacity
-                        }}
-                      >
-                        {[
-                          <div
-                            key={'circle-ruler-badge'}
-                            className={
-                              'absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 border-2 border-amber-500/70 px-3 py-1 rounded-xl text-[10px] font-black tracking-widest text-amber-400 whitespace-nowrap shadow-2xl z-50 pointer-events-none select-none text-center'
-                            }
-                          >{`Raio: ${cellCount} Qdr | ${distanceFeet} ft | ${distanceMeters} m`}</div>,
-                        ]}
-                      </div>
-                    );
-                  }
-                  if (d.shape === 'line') {
-                    return (
-                      <div
-                        key={d.id || 'current'}
-                        onClick={(e) => {
-                          if (drawMode === 'eraser' && d.id) {
-                            e.stopPropagation();
-                            updateSessionState({
-                              battlemap: {
-                                ...battlemapData,
-                                drawings: drawings.filter((x) => x.id !== d.id),
-                              },
-                            });
-                          }
-                        }}
-                        className={`absolute origin-left opacity-80 rounded-full flex items-center justify-center transition-all ${drawMode === 'eraser' ? 'pointer-events-auto cursor-pointer hover:bg-red-500 hover:opacity-100 z-50 ring-4 ring-transparent hover:ring-red-500/50' : 'pointer-events-none'}`}
-                        style={{
-                          left: `${d.startX}px`,
-                          top: `${d.startY}px`,
-                          width: `${distance}px`,
-                          height: `${Math.max(10, (activeMap.gridSize || 50) / 2)}px`,
-                          transform: `translateY(-50%) rotate(${angle}deg)`,
-                          backgroundColor: d.color || '#f59e0b',
-                          boxShadow: `0 0 15px ${d.color || '#f59e0b'}`,
-                        }}
-                      >
-                        {[
-                          <div
-                            key={'line-ruler-badge'}
-                            className={
-                              'absolute bg-slate-900 border-2 border-amber-500/70 px-3 py-1 rounded-xl text-[10px] font-black tracking-widest text-amber-400 whitespace-nowrap shadow-2xl z-50 pointer-events-none select-none text-center'
-                            }
-                            style={{
-                              left: '50%',
-                              top: '-25px',
-                              transform: `translate(-50%, -100%) rotate(${-angle}deg)`,
-                            }}
-                          >{`${cellCount} Qdr | ${distanceFeet} ft | ${distanceMeters} m`}</div>,
-                        ]}
-                      </div>
-                    );
-                  }
-                  if (d.shape === 'cone') {
-                    return (
-                      <div
-                        key={d.id || 'current'}
-                        onClick={(e) => {
-                          if (drawMode === 'eraser' && d.id) {
-                            e.stopPropagation();
-                            updateSessionState({
-                              battlemap: {
-                                ...battlemapData,
-                                drawings: drawings.filter((x) => x.id !== d.id),
-                              },
-                            });
-                          }
-                        }}
-                        className={`absolute origin-left flex items-center justify-center transition-all ${drawMode === 'eraser' ? 'pointer-events-auto cursor-pointer hover:bg-red-500/20 hover:opacity-100 z-50 ring-4 ring-transparent hover:ring-red-500/50' : 'pointer-events-none'}`}
-                        style={{
-                          left: `${d.startX}px`,
-                          top: `${d.startY}px`,
-                          width: `${distance}px`,
-                          height: `${distance}px`,
-                          transform: `translateY(-50%) rotate(${angle}deg)`,
-                        }}
-                      >
-                        {[
-                          <div
-                            className={'absolute inset-0 opacity-50'}
-                            style={{
-                              clipPath: 'polygon(0 50%, 100% 0, 100% 100%)',
-                              backgroundColor: d.color || '#f59e0b',
-                            }}
-                          />,
-                          <div
-                            key={'cone-ruler-badge'}
-                            className={
-                              'absolute bg-slate-900 border-2 border-amber-500/70 px-3 py-1 rounded-xl text-[10px] font-black tracking-widest text-amber-400 whitespace-nowrap shadow-2xl z-50 pointer-events-none select-none text-center'
-                            }
-                            style={{
-                              left: '50%',
-                              top: '-25px',
-                              transform: `translate(-50%, -100%) rotate(${-angle}deg)`,
-                            }}
-                          >{`Cone: ${cellCount} Qdr | ${distanceFeet} ft | ${distanceMeters} m`}</div>,
-                        ]}
-                      </div>
-                    );
-                  }
-                }),
-
-                // Paredes (Apenas Master ou levemente visível)
-                [
-                  ...(battlemapData.walls || []),
-                  currentDraw?.shape === 'wall' ? currentDraw : null,
-                ]
-                  .filter(Boolean)
-                  .map((w) => {
-                    const dx = w.endX - w.startX;
-                    const dy = w.endY - w.startY;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
-
-                    if (mode !== 'master' && w.id) return null; // Jogador não vê as linhas de parede
-
-                    return (
-                      <div
-                        key={w.id || 'current_wall'}
-                        className={
-                          'absolute origin-left pointer-events-none rounded-full z-40'
-                        }
-                        style={{
-                          left: `${w.startX}px`,
-                          top: `${w.startY}px`,
-                          width: `${distance}px`,
-                          height: `6px`,
-                          transform: `translateY(-50%) rotate(${angle}deg)`,
-                          backgroundColor: '#3b82f6', // Blue for master
-                          boxShadow: '0 0 10px #3b82f6',
-                          opacity: 0.8,
-                        }}
-                      />
-                    );
-                  }),
-
-                // Tokens
-                [...tokens]
-                  .sort((a, b) => {
-                    if (mode === 'master') return 0;
-                    const aIsMine =
-                      a.name === characterName || a.createdBy === characterName;
-                    const bIsMine =
-                      b.name === characterName || b.createdBy === characterName;
-                    if (aIsMine && !bIsMine) return 1; // Coloca pro final (renderiza por cima)
-                    if (!aIsMine && bIsMine) return -1;
-                    return 0;
-                  })
-                  .map((t) => {
-                    const isDraggingThis =
-                      draggingToken && draggingToken.id === t.id;
-                    const renderToken = isDraggingThis ? draggingToken : t;
-                    const gs = activeMap.gridSize || 50;
-
-                    const isSelected = selectedTokenId === t.id;
-
-                    return (
-                      <div
-                        key={t.id}
-                        className={`absolute group ${isDraggingThis ? 'z-50' : isSelected ? 'z-40' : 'z-10'}`}
-                        style={{
-                          left: `${renderToken.x}px`,
-                          top: `${renderToken.y}px`,
-                          width: `${gs * (t.size || 1)}px`,
-                          height: `${gs * (t.size || 1)}px`,
-                        }}
-                      >
-                        {[
-                          // Aura (renderizada atrás do token, ancorada no centro)
-                          t.auraRadius > 0 && (
-                            <div
-                              key={'aura'}
-                              className={
-                                'absolute rounded-full pointer-events-none opacity-30 animate-pulse-soft border-2'
-                              }
-                              style={{
-                                width: `${t.auraRadius * gs * 2 + gs * (t.size || 1)}px`,
-                                height: `${t.auraRadius * gs * 2 + gs * (t.size || 1)}px`,
-                                top: '50%',
-                                left: '50%',
-                                transform: 'translate(-50%, -50%)',
-                                backgroundColor: t.auraColor || '#3b82f6',
-                                borderColor: t.auraColor || '#3b82f6',
-                                zIndex: -1,
-                              }}
-                            />
-                          ),
-
-                          // Retícula de Marcação de Alvo (Target Lock Reticle)
-                          (() => {
-                            const isTargeted = Object.values(
-                              sessionState.targetLock || {}
-                            ).some((lock) => lock.tokenId === t.id);
-                            if (!isTargeted) return null;
-                            return (
-                              <div
-                                key={'target-lock-reticle'}
-                                className={
-                                  'absolute rounded-full pointer-events-none border-4 border-dashed border-red-500 animate-spin z-30'
-                                }
-                                style={{
-                                  width: `calc(100% + 16px)`,
-                                  height: `calc(100% + 16px)`,
-                                  top: '-8px',
-                                  left: '-8px',
-                                  animationDuration: '8s',
-                                  boxShadow: '0 0 15px rgba(239, 68, 68, 0.4)',
-                                }}
-                              />
-                            );
-                          })(),
-
-                          <div
-                            key={'token-img-container'}
-                            onPointerDown={(e) => handleTokenPointerDown(e, t)}
-                            onMouseEnter={() => {
-                              if (mode === 'master') setHoveredTokenId(t.id);
-                            }}
-                            onMouseLeave={() => {
-                              if (mode === 'master') setHoveredTokenId(null);
-                            }}
-                            onContextMenu={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              if (
-                                mode === 'master' ||
-                                t.name === characterName ||
-                                t.createdBy === characterName
-                              ) {
-                                setContextMenu({
-                                  token: t,
-                                  x: e.clientX,
-                                  y: e.clientY,
-                                });
-                              }
-                            }}
-                            className={`w-full h-full rounded-full border-2 shadow-2xl overflow-hidden cursor-pointer hover:border-amber-500 hover:scale-105 transition-all duration-200 ${
-                              isSelected
-                                ? 'border-amber-500 ring-4 ring-amber-500/30 scale-105 shadow-[0_0_25px_rgba(245,158,11,0.65)]'
-                                : 'border-white/20'
-                            } ${isDraggingThis ? 'border-amber-500 shadow-[0_0_30px_rgba(245,158,11,0.5)]' : ''}`}
-                          >
-                            {[
-                              renderToken.imageUrl ? (
-                                <img
-                                  src={parseImageUrl(renderToken.imageUrl)}
-                                  className={
-                                    'w-full h-full object-cover pointer-events-none'
-                                  }
-                                />
-                              ) : (
-                                <div
-                                  className={
-                                    'w-full h-full bg-slate-800 flex items-center justify-center pointer-events-none'
-                                  }
-                                >
-                                  <span
-                                    className={
-                                      'text-[10px] font-black uppercase text-slate-400'
-                                    }
-                                  >
-                                    {renderToken.name.substring(0, 2)}
-                                  </span>
-                                </div>
-                              ),
-                            ]}
-                          </div>,
-
-                          // UI PARA INIMIGOS / OUTROS JOGADORES (Fica soterrado pela névoa)
-                          !(
-                            mode === 'master' ||
-                            t.name === characterName ||
-                            t.createdBy === characterName
-                          ) && (
-                            <React.Fragment>
-                              {[
-                                <div
-                                  key={'status-markers'}
-                                  className={
-                                    'absolute top-0 right-0 flex flex-wrap-reverse gap-0.5 justify-end pointer-events-none z-20'
-                                  }
-                                >
-                                  {(t.status || []).map((s) => (
-                                    <span
-                                      key={s}
-                                      className={
-                                        'text-lg drop-shadow-md animate-bounce-soft'
-                                      }
-                                      style={{
-                                        animationDelay: `${Math.random()}s`,
-                                      }}
-                                    >
-                                      {STATUS_ICONS[s] || '❓'}
-                                    </span>
-                                  ))}
-                                </div>,
-
-                                <div
-                                  key={'token-name-label'}
-                                  className={
-                                    'absolute top-[104%] left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-sm border border-slate-800/80 px-2.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider text-slate-300 shadow-2xl pointer-events-none z-30 select-none max-w-[130px] truncate text-center'
-                                  }
-                                >
-                                  {renderToken.name}
-                                </div>,
-                              ]}
-                            </React.Fragment>
-                          ),
-                        ]}
-                      </div>
-                    );
-                  }),
-
-                // Névoa de Guerra (Layer Global com Máscara SVG)
-                isFogMode && (
-                  <svg
-                    key={'global-fog-overlay'}
-                    className={'absolute pointer-events-none z-[90]'}
-                    style={{
-                      width: '20000px',
-                      height: '20000px',
-                      left: '-10000px',
-                      top: '-10000px',
-                    }}
-                  >
-                    {[
-                      <defs key={'defs'}>
-                        {[
-                          <filter id={'fog-blur'}>
-                            {[<feGaussianBlur stdDeviation={'12'} />]}
-                          </filter>,
-                          <mask id={'fog-mask'}>
-                            {[
-                              <rect
-                                width={'20000'}
-                                height={'20000'}
-                                fill={'white'}
-                              />,
-
-                              <g filter={'url(#fog-blur)'}>
-                                {[
-                                  // Os jogadores criam buracos pretos na máscara
-                                  ...(() => {
-                                    const maskElements = [];
-                                    const walls = battlemapData.walls || [];
-                                    const gs = activeMap.gridSize || 50;
-
-                                    const intersect = (
-                                      x1,
-                                      y1,
-                                      x2,
-                                      y2,
-                                      x3,
-                                      y3,
-                                      x4,
-                                      y4
-                                    ) => {
-                                      const den =
-                                        (x1 - x2) * (y3 - y4) -
-                                        (y1 - y2) * (x3 - x4);
-                                      if (den === 0) return false;
-                                      const t =
-                                        ((x1 - x3) * (y3 - y4) -
-                                          (y1 - y3) * (x3 - x4)) /
-                                        den;
-                                      const u =
-                                        -(
-                                          (x1 - x2) * (y1 - y3) -
-                                          (y1 - y2) * (x1 - x3)
-                                        ) / den;
-                                      return t > 0 && t < 1 && u > 0 && u < 1;
-                                    };
-
-                                    tokens.forEach((t) => {
-                                      // 1. Isolamento de Visão:
-                                      // Se não for player nem criador, não dá visão global (monstros não iluminam o mapa).
-                                      if (
-                                        t.type !== 'player' &&
-                                        t.createdBy !== characterName
-                                      )
-                                        return;
-                                      // Se for modo player, ele SÓ VÊ o próprio token.
-                                      if (
-                                        mode === 'player' &&
-                                        t.name !== characterName &&
-                                        t.createdBy !== characterName
-                                      )
-                                        return;
-
-                                      // 2. Visão acompanha o arraste em tempo real
-                                      const isDraggingThis =
-                                        draggingToken &&
-                                        draggingToken.id === t.id;
-                                      const actualX = isDraggingThis
-                                        ? draggingToken.x
-                                        : t.x;
-                                      const actualY = isDraggingThis
-                                        ? draggingToken.y
-                                        : t.y;
-
-                                      const tx =
-                                        actualX + (gs * (t.size || 1)) / 2;
-                                      const ty =
-                                        actualY + (gs * (t.size || 1)) / 2;
-
-                                      let vRange = t.visionRadius || 3;
-                                      if (t.visionType === 'ft')
-                                        vRange = vRange / 5;
-                                      if (t.visionType === 'm')
-                                        vRange = vRange / 1.5;
-
-                                      const tokGx = Math.floor(tx / gs);
-                                      const tokGy = Math.floor(ty / gs);
-                                      const maxCells = Math.ceil(vRange);
-
-                                      // 3. Line of Sight (Paredes) - Varre apenas a área próxima
-                                      for (
-                                        let dx = -maxCells;
-                                        dx <= maxCells;
-                                        dx++
-                                      ) {
-                                        for (
-                                          let dy = -maxCells;
-                                          dy <= maxCells;
-                                          dy++
-                                        ) {
-                                          const gx = tokGx + dx;
-                                          const gy = tokGy + dy;
-                                          const centerX = gx * gs + gs / 2;
-                                          const centerY = gy * gs + gs / 2;
-
-                                          // Distância circular
-                                          const dist = Math.sqrt(
-                                            Math.pow(centerX - tx, 2) +
-                                              Math.pow(centerY - ty, 2)
-                                          );
-                                          if (dist <= vRange * gs) {
-                                            // Raycast do centro do token até o centro da célula
-                                            const hitWall = walls.some((w) =>
-                                              intersect(
-                                                tx,
-                                                ty,
-                                                centerX,
-                                                centerY,
-                                                w.startX,
-                                                w.startY,
-                                                w.endX,
-                                                w.endY
-                                              )
-                                            );
-                                            if (!hitWall) {
-                                              maskElements.push(
-                                                <rect
-                                                  key={`vis-${t.id}-${gx}-${gy}`}
-                                                  x={gx * gs + 10000}
-                                                  y={gy * gs + 10000}
-                                                  width={gs + 1.2}
-                                                  height={gs + 1.2}
-                                                  fill={'black'}
-                                                />
-                                              );
-                                            }
-                                          }
-                                        }
-                                      }
-                                    });
-                                    return maskElements;
-                                  })(),
-
-                                  // O Mestre revela blocos específicos manualmente
-                                  ...(localFog !== null
-                                    ? localFog
-                                    : battlemapData.fog || []
-                                  ).map((key) => {
-                                    const [gx, gy] = key.split(',').map(Number);
-                                    const gs = activeMap.gridSize || 50;
-                                    return (
-                                      <rect
-                                        key={`fog-rect-${key}`}
-                                        x={gx * gs + 10000}
-                                        y={gy * gs + 10000}
-                                        width={gs + 1.5}
-                                        height={gs + 1.5}
-                                        fill={'black'}
-                                      />
-                                    );
-                                  }),
-                                ]}
-                              </g>,
-                            ]}
-                          </mask>,
-                        ]}
-                      </defs>,
-                      <rect
-                        width={'20000'}
-                        height={'20000'}
-                        fill={
-                          mode === 'master'
-                            ? 'rgba(0,0,0,0.6)'
-                            : 'rgba(0,0,0,1)'
-                        }
-                        mask={'url(#fog-mask)'}
-                      />,
-                    ]}
-                  </svg>
-                ),
-
-                // UI LAYER SUPREMA (Para não cortar no Fog)
-                tokens.map((t) => {
-                  const isDraggingThis =
-                    draggingToken && draggingToken.id === t.id;
-                  const renderToken = isDraggingThis ? draggingToken : t;
-                  const gs = activeMap.gridSize || 50;
-                  const isSelected = selectedTokenId === t.id;
-                  const canEdit =
-                    mode === 'master' ||
-                    t.name === characterName ||
-                    t.createdBy === characterName;
-
-                  // Se o token for de um jogador, buscamos os dados em tempo real de allCharacters
-                  const associatedChar = allCharacters?.find(
-                    (c) => c.name.toLowerCase() === t.name.toLowerCase()
-                  );
-                  const isPlayerToken =
-                    t.type === 'player' || associatedChar !== undefined;
-
-                  let tokenHp = t.hp;
-                  let tokenMaxHp = t.maxHp;
-
-                  if (isPlayerToken && associatedChar?.sheetData?.recursos) {
-                    const recs = associatedChar.sheetData.recursos;
-                    const pvMax = parseInt(recs['PV Máximo']) || 10;
-                    const pvPerdido = parseInt(recs['PV Perdido']) || 0;
-                    const pvTemp = parseInt(recs['PV Temporário']) || 0;
-                    tokenHp = pvMax - pvPerdido + pvTemp;
-                    tokenMaxHp = pvMax;
-                  } else {
-                    if (tokenHp === undefined)
-                      tokenHp = t.maxHp !== undefined ? t.maxHp : 100;
-                    if (tokenMaxHp === undefined) tokenMaxHp = 100;
-                  }
-
-                  return (
-                    <div
-                      key={`ui-sup-${t.id}`}
-                      className={'absolute z-[100] pointer-events-none'}
-                      style={{
-                        left: `${renderToken.x}px`,
-                        top: `${renderToken.y}px`,
-                        width: `${gs * (t.size || 1)}px`,
-                        height: `${gs * (t.size || 1)}px`,
-                      }}
-                    >
-                      {[
-                        // Tooltip de Mini-Ficha para o Mestre (QoL)
-                        hoveredTokenId === t.id &&
-                          mode === 'master' &&
-                          (() => {
-                            const mData = allAvailableNPCs.find(
-                              (c) =>
-                                (c.name || c.title || '').toLowerCase() ===
-                                t.name.toLowerCase()
-                            );
-                            if (!mData) return null;
-                            return (
-                              <div
-                                key={'mini-fiche-tooltip'}
-                                className={
-                                  'absolute left-[105%] top-0 bg-slate-950/95 backdrop-blur-md border-2 border-indigo-500/40 p-4 rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.9)] pointer-events-none select-none min-w-[200px] max-w-[280px] z-[500] animate-scale-in flex flex-col gap-2'
-                                }
-                              >
-                                {[
-                                  <div
-                                    className={
-                                      'flex justify-between items-start border-b border-slate-800 pb-2 gap-2'
-                                    }
-                                  >
-                                    {[
-                                      <div className={'min-w-0 flex-1'}>
-                                        {[
-                                          <h4
-                                            className={
-                                              'text-xs font-black uppercase text-amber-500 tracking-tighter truncate'
-                                            }
-                                          >
-                                            {mData.name || mData.title}
-                                          </h4>,
-                                          mData.type && (
-                                            <span
-                                              className={
-                                                'text-[7px] font-bold text-slate-500 uppercase tracking-widest mt-0.5 block truncate'
-                                              }
-                                            >
-                                              {mData.type}
-                                            </span>
-                                          ),
-                                        ]}
-                                      </div>,
-                                      mData.cr && (
-                                        <span
-                                          className={
-                                            'bg-amber-600/10 border border-amber-500/20 text-amber-500 text-[8px] font-black uppercase px-1.5 py-0.5 rounded flex-shrink-0'
-                                          }
-                                        >{`CR ${mData.cr}`}</span>
-                                      ),
-                                    ]}
-                                  </div>,
-                                  <div className={'flex gap-2'}>
-                                    {[
-                                      <div
-                                        className={
-                                          'flex-1 bg-red-950/30 border border-red-900/30 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5'
-                                        }
-                                      >
-                                        {[
-                                          <span className={'text-xs'}>
-                                            {'❤️'}
-                                          </span>,
-                                          <span
-                                            className={
-                                              'text-red-400 font-black text-xs'
-                                            }
-                                          >
-                                            {mData.hp || t.hp || '100'}
-                                          </span>,
-                                        ]}
-                                      </div>,
-                                      <div
-                                        className={
-                                          'flex-1 bg-blue-950/30 border border-blue-900/30 rounded-xl px-2 py-1.5 flex items-center justify-center gap-1.5'
-                                        }
-                                      >
-                                        {[
-                                          <span className={'text-xs'}>
-                                            {'🛡️'}
-                                          </span>,
-                                          <span
-                                            className={
-                                              'text-blue-400 font-black text-xs'
-                                            }
-                                          >
-                                            {mData.ca || t.ca || '10'}
-                                          </span>,
-                                        ]}
-                                      </div>,
-                                    ]}
-                                  </div>,
-                                  mData.description && (
-                                    <p
-                                      className={
-                                        'text-[9px] text-slate-400 italic leading-relaxed line-clamp-4 border-t border-slate-800/40 pt-2'
-                                      }
-                                    >
-                                      {mData.description}
-                                    </p>
-                                  ),
-                                ]}
-                              </div>
-                            );
-                          })(),
-
-                        // HUD Rápido do Mestre / Proprietário (Focado em HP)
-                        isSelected && canEdit && (
-                          <div
-                            key={'token-quick-hud'}
-                            className={
-                              'absolute bottom-[108%] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 bg-slate-950/95 backdrop-blur-md border border-amber-500/40 p-2.5 rounded-2xl shadow-[0_15px_40px_rgba(0,0,0,0.8)] pointer-events-auto select-none min-w-[150px] animate-scale-in'
-                            }
-                            onClick={(e) => e.stopPropagation()}
-                            onPointerDown={(e) => e.stopPropagation()}
-                          >
-                            {[
-                              <div
-                                className={
-                                  'w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-0.5'
-                                }
-                              >
-                                {[
-                                  <div
-                                    className={
-                                      'h-full bg-gradient-to-r from-red-600 to-red-500 transition-all duration-300'
-                                    }
-                                    style={{
-                                      width: `${Math.max(0, Math.min(100, (tokenHp / tokenMaxHp) * 100))}%`,
-                                    }}
-                                  />,
-                                ]}
-                              </div>,
-
-                              <div
-                                className={
-                                  'flex justify-between items-center w-full px-1 mt-1 text-[9px] font-black text-slate-300 uppercase tracking-wider'
-                                }
-                              >
-                                {[
-                                  <span className={'text-red-400 font-bold'}>
-                                    {'❤️ PV'}
-                                  </span>,
-                                  <span
-                                    className={'font-black'}
-                                  >{`${tokenHp} / ${tokenMaxHp}`}</span>,
-                                ]}
-                              </div>,
-
-                              <div className={'flex items-center gap-1 mt-1'}>
-                                {[
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (isPlayerToken && updateCharacterHP) {
-                                        updateCharacterHP(t.name, -5);
-                                      } else {
-                                        const cur =
-                                          t.hp !== undefined ? t.hp : 100;
-                                        const newVal = Math.max(0, cur - 5);
-                                        const newTokens = tokens.map((tok) =>
-                                          tok.id === t.id
-                                            ? { ...tok, hp: newVal }
-                                            : tok
-                                        );
-                                        updateSessionState({
-                                          battlemap: {
-                                            ...battlemapData,
-                                            tokens: newTokens,
-                                          },
-                                        });
-                                      }
-                                    }}
-                                    className={
-                                      'w-7 h-7 bg-red-950/40 hover:bg-red-600/20 border border-red-500/30 hover:border-red-500 text-red-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center'
-                                    }
-                                  >
-                                    {'-5'}
-                                  </button>,
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (isPlayerToken && updateCharacterHP) {
-                                        updateCharacterHP(t.name, -1);
-                                      } else {
-                                        const cur =
-                                          t.hp !== undefined ? t.hp : 100;
-                                        const newVal = Math.max(0, cur - 1);
-                                        const newTokens = tokens.map((tok) =>
-                                          tok.id === t.id
-                                            ? { ...tok, hp: newVal }
-                                            : tok
-                                        );
-                                        updateSessionState({
-                                          battlemap: {
-                                            ...battlemapData,
-                                            tokens: newTokens,
-                                          },
-                                        });
-                                      }
-                                    }}
-                                    className={
-                                      'w-7 h-7 bg-red-950/40 hover:bg-red-600/20 border border-red-500/30 hover:border-red-500 text-red-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center'
-                                    }
-                                  >
-                                    {'-1'}
-                                  </button>,
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (isPlayerToken && updateCharacterHP) {
-                                        updateCharacterHP(t.name, 1);
-                                      } else {
-                                        const cur =
-                                          t.hp !== undefined ? t.hp : 100;
-                                        const max =
-                                          t.maxHp !== undefined ? t.maxHp : 100;
-                                        const newVal = Math.min(max, cur + 1);
-                                        const newTokens = tokens.map((tok) =>
-                                          tok.id === t.id
-                                            ? { ...tok, hp: newVal }
-                                            : tok
-                                        );
-                                        updateSessionState({
-                                          battlemap: {
-                                            ...battlemapData,
-                                            tokens: newTokens,
-                                          },
-                                        });
-                                      }
-                                    }}
-                                    className={
-                                      'w-7 h-7 bg-emerald-950/40 hover:bg-emerald-600/20 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center'
-                                    }
-                                  >
-                                    {'+1'}
-                                  </button>,
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (isPlayerToken && updateCharacterHP) {
-                                        updateCharacterHP(t.name, 5);
-                                      } else {
-                                        const cur =
-                                          t.hp !== undefined ? t.hp : 100;
-                                        const max =
-                                          t.maxHp !== undefined ? t.maxHp : 100;
-                                        const newVal = Math.min(max, cur + 5);
-                                        const newTokens = tokens.map((tok) =>
-                                          tok.id === t.id
-                                            ? { ...tok, hp: newVal }
-                                            : tok
-                                        );
-                                        updateSessionState({
-                                          battlemap: {
-                                            ...battlemapData,
-                                            tokens: newTokens,
-                                          },
-                                        });
-                                      }
-                                    }}
-                                    className={
-                                      'w-7 h-7 bg-emerald-950/40 hover:bg-emerald-600/20 border border-emerald-500/30 hover:border-emerald-500 text-emerald-400 rounded-lg text-[9px] font-black transition-all flex items-center justify-center'
-                                    }
-                                  >
-                                    {'+5'}
-                                  </button>,
-                                ]}
-                              </div>,
-
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const amt = prompt(
-                                    'Insira a quantidade de Dano (-) ou Cura (+):'
-                                  );
-                                  if (amt !== null && !isNaN(parseInt(amt))) {
-                                    const val = parseInt(amt);
-                                    if (isPlayerToken && updateCharacterHP) {
-                                      updateCharacterHP(t.name, val);
-                                    } else {
-                                      const cur =
-                                        t.hp !== undefined ? t.hp : 100;
-                                      const max =
-                                        t.maxHp !== undefined ? t.maxHp : 100;
-                                      const newVal = Math.max(
-                                        0,
-                                        Math.min(max, cur + val)
-                                      );
-                                      const newTokens = tokens.map((tok) =>
-                                        tok.id === t.id
-                                          ? { ...tok, hp: newVal }
-                                          : tok
-                                      );
-                                      updateSessionState({
-                                        battlemap: {
-                                          ...battlemapData,
-                                          tokens: newTokens,
-                                        },
-                                      });
-                                    }
-                                  }
-                                }}
-                                className={
-                                  'w-full bg-slate-900/60 hover:bg-amber-600 hover:text-slate-950 border border-slate-800 text-slate-300 text-[8px] font-black uppercase py-1.5 rounded-lg transition-all text-center tracking-wider mt-1 flex items-center justify-center gap-1'
-                                }
-                              >
-                                {'⚡ Dano / Cura'}
-                              </button>,
-                            ]}
-                          </div>
-                        ),
-
-                        <div
-                          key={'status-markers'}
-                          className={
-                            'absolute top-0 right-0 flex flex-wrap-reverse gap-0.5 justify-end pointer-events-none z-20'
-                          }
-                        >
-                          {(t.status || []).map((s) => (
-                            <span
-                              key={s}
-                              className={
-                                'text-lg drop-shadow-md animate-bounce-soft'
-                              }
-                              style={{ animationDelay: `${Math.random()}s` }}
-                            >
-                              {STATUS_ICONS[s] || '❓'}
-                            </span>
-                          ))}
-                        </div>,
-
-                        // Nome do Token (oculto para o próprio jogador)
-                        (mode === 'master' || t.name !== characterName) && (
-                          <div
-                            key={'token-name-label'}
-                            className={
-                              'absolute top-[104%] left-1/2 -translate-x-1/2 bg-slate-950/90 backdrop-blur-sm border border-slate-800/80 px-2.5 py-0.5 rounded-md text-[8px] font-black uppercase tracking-wider text-slate-300 group-hover:text-amber-400 group-hover:border-amber-500/30 shadow-2xl pointer-events-none z-30 transition-all duration-200 select-none max-w-[130px] truncate text-center'
-                            }
-                          >
-                            {renderToken.name}
-                          </div>
-                        ),
-                      ]}
-                    </div>
-                  );
-                }),
-
-                // Pings
-                (battlemapData?.pings || []).map((p) => (
-                  <div
-                    key={p.id}
-                    className={'absolute pointer-events-none z-[100]'}
-                    style={{ left: `${p.x}px`, top: `${p.y}px` }}
-                  >
-                    {[
-                      <div
-                        className={
-                          'w-10 h-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-amber-500 animate-ping-strong'
-                        }
-                      />,
-                      <div
-                        className={
-                          'absolute top-6 left-0 -translate-x-1/2 bg-amber-500 text-slate-900 text-[8px] font-black px-1.5 py-0.5 rounded uppercase whitespace-nowrap shadow-lg'
-                        }
-                      >
-                        {p.sender}
-                      </div>,
-                    ]}
-                  </div>
-                )),
-              ]}
-            </div>,
-          ]}
+        <div key={'stage'} ref={containerRef} className={`w-full h-full relative outline-none ${isDraggingCanvas ? 'cursor-grabbing' : 'cursor-grab'} overflow-hidden touch-none`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp}  onContextMenu={handleStageContextMenu} onDoubleClick={(e) => { if (drawMode || draggingToken) return; e.preventDefault(); e.stopPropagation(); const { x, y } = getWorldCoords(e.clientX, e.clientY); sendPing(x, y); }}>
+          <BattlemapCanvas scene={{ camera, activeMap: { ...activeMap, imageUrl: parseImageUrl(activeMap.imageUrl) }, mapSize, gs, tokens: visibleTokens.map((t) => ({ ...t, imageUrl: parseImageUrl(t.imageUrl), ...(draggingToken && t.id === draggingToken.id ? { x: draggingToken.x, y: draggingToken.y } : {}) })), drawings, walls: battlemapData.walls || [], fogCells: localFog ?? battlemapData.fog ?? [], fogEnabled: isFogMode, isGM, mode, characterName, selectedTokenId, hoveredTokenId, targets: sessionState.targetLock || {}, characters: allCharacters, turnState, currentDraw, ruler, dragInfo, pings: (battlemapData.pings || []).filter((pp) => Date.now() - pp.id < 3000), gridType: activeMap.gridType || 'square' }} />
+          {showInitiative && turnState?.initiativeOrder?.length > 0 && (<div className={'absolute top-2 left-2 z-20 max-w-[220px] rounded-xl border border-amber-500/40 bg-black/75 backdrop-blur px-3 py-2 text-white shadow-xl'} onPointerDown={(e) => e.stopPropagation()}>
+            <div className={'flex items-center justify-between gap-2 mb-1'}><span className={'text-[11px] font-black uppercase tracking-wider text-amber-300'}>Iniciativa</span><button type={'button'} className={'text-[11px] text-zinc-300'} onClick={() => setShowInitiative(false)}>ocultar</button></div>
+            <ol className={'space-y-0.5 max-h-56 overflow-y-auto'}>{turnState.initiativeOrder.map((entry, i) => { const name = typeof entry === 'string' ? entry : entry.name || entry.characterName || entry.id; const active = turnState.activeChar === name || turnState.currentIndex === i; return (<li key={`${name}-${i}`} className={`flex justify-between gap-2 rounded px-1.5 py-0.5 text-xs ${active ? 'bg-amber-500/30 font-black text-amber-100' : 'text-zinc-200'}`}><span>{name}</span>{entry?.initiative != null && <span>{entry.initiative}</span>}</li>); })}</ol>
+            {mode !== 'visitor' && advanceTurn && (<button type={'button'} className={'mt-2 w-full rounded-lg bg-amber-600 hover:bg-amber-500 px-2 py-1 text-xs font-black'} onClick={(e) => { e.stopPropagation(); advanceTurn(); }}>Proximo turno</button>)}
+          </div>)}
+          {!showInitiative && turnState?.initiativeOrder?.length > 0 && (<button type={'button'} className={'absolute top-2 left-2 z-20 rounded-lg border border-amber-500/40 bg-black/75 px-2 py-1 text-[11px] font-black text-amber-300'} onPointerDown={(e) => e.stopPropagation()} onClick={() => setShowInitiative(true)}>Iniciativa</button>)}
         </div>,
 
         // --- CONTEXT MENU OVERLAY (Configuração de Token) ---
         contextMenu && (
           <div
             key={'context-menu-overlay'}
-            className={`fixed inset-0 z-[500] bg-slate-950/20 backdrop-blur-[2px] ${window.innerWidth < 640 ? 'flex items-center justify-center p-4' : ''}`}
+            className={`fixed inset-0 z-[500] bg-slate-950/20 backdrop-blur-[2px] flex items-center justify-center p-4`}
             onClick={() => setContextMenu(null)}
             onContextMenu={(e) => {
               e.preventDefault();
@@ -2653,23 +1653,9 @@ function BattlemapViewBase({
             {[
               <div
                 className={
-                  'bg-slate-900/95 backdrop-blur-xl border border-amber-500/50 rounded-3xl p-5 md:p-6 shadow-3xl flex flex-col gap-4 w-full sm:w-80 max-h-[85vh] overflow-y-auto animate-slide-up hide-scrollbar'
+                  'bg-slate-900/95 backdrop-blur-xl border border-amber-500/50 rounded-3xl p-5 md:p-6 shadow-3xl flex flex-col gap-4 w-full sm:w-80 max-h-[calc(100vh-32px)] overflow-y-auto animate-slide-up hide-scrollbar'
                 }
-                style={
-                  window.innerWidth < 640
-                    ? {}
-                    : {
-                        position: 'absolute',
-                        top: Math.max(
-                          20,
-                          Math.min(contextMenu.y, window.innerHeight - 500)
-                        ),
-                        left: Math.max(
-                          20,
-                          Math.min(contextMenu.x, window.innerWidth - 350)
-                        ),
-                      }
-                }
+                style={{ maxHeight: 'calc(100vh - 32px)' }}
                 onClick={(e) => e.stopPropagation()}
               >
                 {[
@@ -2690,7 +1676,7 @@ function BattlemapViewBase({
                   </h3>,
 
                   (() => {
-                    const t = contextMenu.token;
+                    const t = (tokens || []).find((tk) => tk.id === contextMenu.tokenId) || visibleTokens.find((tk) => tk.id === contextMenu.tokenId) || contextMenu.token || null;
                     const canEdit =
                       mode === 'master' ||
                       t.name === characterName ||
@@ -3004,6 +1990,13 @@ function BattlemapViewBase({
                             }
                           >
                             {[
+<div key={'elevation'} className={'px-3 py-2 border-b border-slate-800'}>
+<p className={'text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1'}>{['Elevacao / Voo (ft)']}</p>
+<div className={'flex items-center gap-2'}>
+<button disabled={!canEdit} onClick={() => updateToken(t.id, { elevation: Math.max(0, (Number(t.elevation) || 0) - 5) })} className={'px-2 py-1 rounded bg-slate-800 text-white text-xs font-black'}>-5</button>
+<input type={'number'} step={5} disabled={!canEdit} value={Number(t.elevation) || 0} onChange={(e) => updateToken(t.id, { elevation: Number(e.target.value) || 0 })} className={'w-20 bg-black/40 border border-slate-700 rounded px-2 py-1 text-white text-xs text-center'} />
+<button disabled={!canEdit} onClick={() => updateToken(t.id, { elevation: (Number(t.elevation) || 0) + 5 })} className={'px-2 py-1 rounded bg-slate-800 text-white text-xs font-black'}>+5</button>
+</div></div>,
                               <div
                                 className={'flex justify-between items-center'}
                               >

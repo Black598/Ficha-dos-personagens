@@ -1,4 +1,4 @@
-import firebase from 'firebase/compat/app';
+﻿import firebase from 'firebase/compat/app';
 import { lazyNamed } from '../lazyLoad.js';
 import 'firebase/compat/auth';
 import 'firebase/compat/firestore';
@@ -17,6 +17,7 @@ import { MasterVault } from './MasterVault.js';
 import { LootManager } from './LootManager.js';
 import { ModernNavDock } from './ModernNavDock.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
+import { AudioManager } from '../AudioManager.js';
 
 const { useState } = React;
 
@@ -1623,7 +1624,7 @@ function MasterViewBase({
                 ]}
               </div>,
               <div className={'max-h-[250px] overflow-y-auto'}>
-                {rollHistory.map((roll) => (
+                {(Array.isArray(rollHistory) ? rollHistory : []).map((roll) => (
                   <div
                     key={roll.id}
                     className={
@@ -3338,3 +3339,4 @@ function MasterViewBase({
 
 // Memoizado (perf rodada 2): evita re-render quando as props nao mudam.
 export const MasterView = React.memo(MasterViewBase);
+

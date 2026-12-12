@@ -3,10 +3,30 @@ import React from 'react';
 const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
-  {
-    version: 'v2.9.0',
+    {
+    version: 'v2.10.0',
     date: '11/12/2026',
     badge: 'Mais Recente',
+    title: 'Battlemap em Canvas + Atlas',
+    highlights: [
+      'O mapa de batalha foi refeito em canvas: mais leve e rapido, com os mesmos mapas, tokens, paredes, nevoa e moldes de area de sempre.',
+      'Regua temporaria, distancia ao arrastar token, desenho a mao livre, molde de cubo e grade hexagonal opcional.',
+      'Portas nas paredes que abrem e fecham, elevacao/voo por token e iniciativa dentro do mapa.',
+      'As condicoes do token acompanham a ficha do personagem.',
+      'Correcoes: o Painel do Mestre voltou a abrir e as imagens dos herois voltaram a carregar na selecao.',
+      'Correcoes: o chat voltou a mostrar os icones certos, o mapa nao fica mais em branco ao clicar num token e arrastar os personagens voltou a funcionar.',
+      'Acesso Master agora abre uma janela propria para digitar a senha, em vez da caixinha do navegador.',
+      'Video sincronizado: o mestre pode tocar um video (YouTube, Drive publico ou arquivo) e todos assistem juntos, com pausa e busca.',
+      'Atmosfera: a noite ficou bem mais leve (escuro so nas bordas e letras com brilho neon, ficha sempre legivel), chegaram Amanhecer Dourado, Subaquatico (com bolhas subindo!) e Poeira Magica.',
+      'Mapa: arrastar os tokens voltou a funcionar (o mestre move todos, cada jogador move o seu), o menu de acoes nao fecha mais sozinho, a configuracao do token nao sai mais da tela e os nomes ficaram menores, abaixo dos tokens.',
+      'Atlas: pinos no lugar certo, zoom seguindo o cursor e botao Centralizar mapa.',
+    ],
+    details: [],
+  },
+{
+    version: 'v2.9.0',
+    date: '11/12/2026',
+    
     title: 'Site Muito Mais Rápido, Som Ambiente Corrigido & Soundpad Confiável',
     highlights: [
       'O site carrega muito mais rápido, principalmente no celular: as telas mais pesadas só carregam quando você realmente abre cada uma.',

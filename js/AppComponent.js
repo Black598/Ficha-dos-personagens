@@ -24,6 +24,7 @@ import { useAudioChatEffects } from './audioChatEffects.js';
 import { createCharacterActions } from './characterActions.js';
 import { createCampaignHandlers } from './campaignHandlers.js';
 import { useRemainingEffects } from './remainingEffects.js';
+import { LoadingScreen } from './components/LoadingScreen.js';
 
 if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 else firebase.app();
@@ -676,7 +677,6 @@ export function App() {
   const stableOnEnterRoom = useStableCallback(onEnterRoom);
   const stableOnUpdateSheet = useStableCallback(onUpdateSheet);
   const stableRollDice = useStableCallback(rollDice);
-  const stableRollHistory = useStableCallback(rollHistory);
   const stableSaveCharacter = useStableCallback(saveCharacter);
   const stableSendChatMessage = useStableCallback(sendChatMessage);
   const stableUpdateCharacterConditions = useStableCallback(updateCharacterConditions);
@@ -940,6 +940,7 @@ export function App() {
       turnState,
       advanceTurn,
       updateCharacterHP: stableUpdateCharacterHP,
+    updateCharacterConditions: stableUpdateCharacterConditions,
       showHandout,
       setShowHandout,
       isMentorOpen,
@@ -986,7 +987,7 @@ export function App() {
     auth,
     db,
     allCharacters,
-    rollHistory: stableRollHistory,
+    rollHistory,
     updateCharacterXP: stableUpdateCharacterXP,
     updateCharacterConditions: stableUpdateCharacterConditions,
     updateCharacterHP: stableUpdateCharacterHP,

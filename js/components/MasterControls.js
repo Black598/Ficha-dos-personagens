@@ -1,4 +1,5 @@
 import React from 'react';
+import VideoControls from './VideoControls.js';
 import { AudioManager } from '../AudioManager.js';
 import { parseImageUrl } from '../utils.js';
 
@@ -139,7 +140,10 @@ export function MasterControls({ sessionState, updateSessionState }) {
     { id: 'fire', icon: '🔥', label: 'Fogo' },
     { id: 'sandstorm', icon: '🏜️', label: 'Areia' },
     { id: 'petals', icon: '🌸', label: 'Pétalas' },
-    { id: 'night', icon: '🌙', label: 'Noite' },
+    { id: 'dawn', label: 'Amanhecer', name: 'Amanhecer Dourado', icon: '🌅', desc: 'Luz dourada suave nas bordas' },
+  { id: 'underwater', label: 'Subaquático', name: 'Subaquatico', icon: '🌊', desc: 'Tom azul ondulado leve' },
+  { id: 'magic-dust', label: 'Poeira Mágica', name: 'Poeira Magica', icon: '✨', desc: 'Brilhos magicos flutuantes' },
+  { id: 'night', icon: '🌙', label: 'Noite' },
     { id: 'blood-moon', icon: '🌑', label: 'Lua Sangue' },
     { id: 'poison', icon: '☣️', label: 'Veneno' },
   ];
@@ -300,6 +304,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                 key={'content-audio'}
                 className={'space-y-6 animate-fade-in-fast'}
               >
+        <VideoControls sessionState={sessionState} updateSessionState={updateSessionState} />
                 {[
                   <div className={'flex justify-between items-center'}>
                     {[

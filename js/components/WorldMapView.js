@@ -29,16 +29,19 @@ function WorldMapViewBase({
     'https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&q=80&w=2000'; // Placeholder Atlas
 
   // --- ZOOM ---
-  const handleWheel = (e) => {
-    e.preventDefault();
-    const zoomSpeed = 0.001;
-    const delta = -e.deltaY;
-    const newScale = Math.min(
-      Math.max(camera.scale + delta * zoomSpeed, 0.1),
-      5
-    );
-    setCamera((prev) => ({ ...prev, scale: newScale }));
+    const clampCamera = (cam) => {
+    const el = containerRef.current; const img = mapRef.current;
+    if (!el || !img) return cam;
+    const margin = 160;
+    const w = (img.offsetWidth || 2000) * cam.scale, h = (img.offsetHeight || 2000) * cam.scale;
+    return { ...cam, x: Math.min(el.clientWidth - margin, Math.max(margin - w, cam.x)), y: Math.min(el.clientHeight - margin, Math.max(margin - h, cam.y)) };
   };
+  const zoomAt = (clientX, clientY, factor) => {
+    const rect = containerRef.current?.getBoundingClientRect(); if (!rect) return;
+    setCamera((prev) => { const scale = Math.min(4, Math.max(0.1, prev.scale * factor)); const wx = (clientX - rect.left - prev.x) / prev.scale; const wy = (clientY - rect.top - prev.y) / prev.scale; return clampCamera({ scale, x: clientX - rect.left - wx * scale, y: clientY - rect.top - wy * scale }); });
+  };
+  const resetCamera = () => { const el = containerRef.current; const img = mapRef.current; if (!el || !img) { setCamera({ x: 0, y: 0, scale: 1 }); return; } const scale = Math.min(el.clientWidth / (img.offsetWidth || el.clientWidth), el.clientHeight / (img.offsetHeight || el.clientHeight), 1) || 1; setCamera({ scale, x: (el.clientWidth - (img.offsetWidth || 0) * scale) / 2, y: (el.clientHeight - (img.offsetHeight || 0) * scale) / 2 }); };
+const handleWheel = (e) => { e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.1 : 0.9); };
 
   // --- PAN ---
   const handlePointerDown = (e) => {
@@ -52,9 +55,7 @@ function WorldMapViewBase({
       setDragStart({ x: e.clientX, y: e.clientY });
     } else if (e.button === 0 && isAddingPin) {
       // Adicionar novo Pin
-      const rect = mapRef.current.getBoundingClientRect();
-      const worldX = (e.clientX - rect.left) / camera.scale;
-      const worldY = (e.clientY - rect.top) / camera.scale;
+      const rect = containerRef.current.getBoundingClientRect(); const worldX = (e.clientX - rect.left - camera.x) / camera.scale; const worldY = (e.clientY - rect.top - camera.y) / camera.scale;
 
       const name = prompt('Nome do Local:');
       if (!name) {
@@ -83,7 +84,7 @@ function WorldMapViewBase({
     if (isDragging) {
       const dx = e.clientX - dragStart.x;
       const dy = e.clientY - dragStart.y;
-      setCamera((prev) => ({ ...prev, x: prev.x + dx, y: prev.y + dy }));
+      setCamera((prev) => clampCamera({ ...prev, x: prev.x + dx, y: prev.y + dy }));
       setDragStart({ x: e.clientX, y: e.clientY });
     }
   };

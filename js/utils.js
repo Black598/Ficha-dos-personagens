@@ -13,14 +13,12 @@ export const safeParseJSON = (str, fallback = []) => {
     return fallback;
   }
 };
-
 export const levelToRoman = (lv) => {
   if (lv === 1) return 'I';
   if (lv === 2) return 'II';
   if (lv === 3) return 'III';
   return lv;
 };
-
 // --- FUNÇÕES DE BUSCA E FILTRO ---
 export function getCharacterByName(players, name) {
   const possibleKeys = ['Nome', 'Player', 'Personagem', 'Name'];
@@ -32,39 +30,29 @@ export function getCharacterByName(players, name) {
   }
   return null;
 }
-
 // --- CÁLCULOS DE ATRIBUTOS E MAGIA ---
 export function calcularStatsMagia(proficienciaStr, atributoValor) {
   const prof = parseInt(proficienciaStr.replace('+', '')) || 0;
   const attr = parseInt(atributoValor) || 10;
   const mod = Math.floor((attr - 10) / 2);
-
   return {
     Modificador: mod >= 0 ? `+${mod}` : `${mod}`,
     Salvaguarda: (8 + prof + mod).toString(),
     'Bônus de Ataque': prof + mod >= 0 ? `+${prof + mod}` : `${prof + mod}`,
   };
 }
-
 // --- PROCESSAMENTO DE PLANILHAS (CSV/API) ---
 export function extractSpreadsheetId(url) {
   if (!url || typeof url !== 'string') return null;
   const match = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
   return match ? match[1] : null;
 }
-
 export function parseImageUrl(url) {
   if (!url || typeof url !== 'string' || url.trim() === '') return '';
   let finalUrl = url.trim();
   const driveId =
     finalUrl.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] ||
-    finalUrl.match(
-      /(?:drive|docs)\.google\.com\/[^#]*[?&]id=([a-zA-Z0-9_-]+)/
-    )?.[1] ||
-    finalUrl.match(
-      /lh3\.googleusercontent\.com\/(?:u\/\d+\/)?d\/([a-zA-Z0-9_-]+)/
-    )?.[1];
-
+    finalUrl.match(/(?:drive|docs)\.google\.com\/[^#]*[?&]id=([a-zA-Z0-9_-]+)/)?.[1];
   if (driveId)
     return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
   if (/^[a-zA-Z0-9_-]{20,}$/.test(finalUrl)) {
@@ -72,11 +60,9 @@ export function parseImageUrl(url) {
   }
   return finalUrl;
 }
-
 export function parseAudioUrl(url) {
   if (!url || typeof url !== 'string' || url.trim() === '') return '';
   let finalUrl = url.trim();
-
   // Google Drive direct download hack
   const driveMatch = finalUrl.match(
     /drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/
@@ -84,7 +70,6 @@ export function parseAudioUrl(url) {
   if (driveMatch) {
     return `https://docs.google.com/uc?export=download&id=${driveMatch[1]}`;
   }
-
   // Dropbox direct link hack
   if (finalUrl.includes('dropbox.com')) {
     return finalUrl
@@ -92,11 +77,9 @@ export function parseAudioUrl(url) {
       .replace('?dl=0', '')
       .replace('?dl=1', '');
   }
-
   // Discord CDN links usually work directly
   return finalUrl;
 }
-
 // A função parseCSV é complexa porque precisa lidar com a estrutura específica da planilha de personagem, que tem dados organizados em linhas e colunas fixas. Ela extrai informações como atributos, magias, ataques, etc., com base na posição dos dados na planilha.
 export function parseCSV(csvText) {
   // Detect separator dynamically (comma, semicolon, or tab)
@@ -109,14 +92,12 @@ export function parseCSV(csvText) {
     const commaCount = (sampleLines.join('\n').match(/,/g) || []).length;
     const semiCount = (sampleLines.join('\n').match(/;/g) || []).length;
     const tabCount = (sampleLines.join('\n').match(/\t/g) || []).length;
-
     if (semiCount > commaCount && semiCount > tabCount) {
       separator = ';';
     } else if (tabCount > commaCount && tabCount > semiCount) {
       separator = '\t';
     }
   }
-
   const splitRow = (row) => {
     const escapedSep =
       separator === '\t' ? '\\t' : separator === '|' ? '\\|' : separator;
@@ -125,9 +106,7 @@ export function parseCSV(csvText) {
       .split(re)
       .map((c) => c.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
   };
-
   const rows = csvText.split(/\r?\n/).map(splitRow);
-
   // --- CONFIGURAÇÃO DE MAGIAS E DESCRIÇÕES (BUSCA DINÂMICA INTELIGENTE) ---
   const listaNiveisInfo = [
     { nivel: 'Infusões', anchor: 'Infusão', header: 'Infusão' },
@@ -142,15 +121,12 @@ export function parseCSV(csvText) {
     { nivel: 'Círculo 8', anchor: 'NV8', header: 'Magia' },
     { nivel: 'Círculo 9', anchor: 'NV9', header: 'Magia' },
   ];
-
   const descricoesMagias = {};
   const magiasData = {};
-
   listaNiveisInfo.forEach(({ nivel, anchor, header }) => {
     let anchorR = -1;
     let anchorC = -1;
     const nomesNivel = [];
-
     // 1. Procurar Onde o "NVX" está na planilha
     for (let r = 0; r < rows.length; r++) {
       const idx = rows[r].findIndex(
@@ -165,16 +141,13 @@ export function parseCSV(csvText) {
         break;
       }
     }
-
     if (anchorR !== -1) {
       // 2. Procurar na "vizinhança de baixo" pela real coluna da palavra 'Magia', 'Truque' ou 'Infusão'
       let headerR = -1;
       let nameCol = anchorC; // fallback
-
       for (let offsetR = 1; offsetR <= 5; offsetR++) {
         const rowTest = rows[anchorR + offsetR];
         if (!rowTest) continue;
-
         for (let offsetC = -4; offsetC <= 6; offsetC++) {
           const testCol = anchorC + offsetC;
           if (
@@ -192,7 +165,6 @@ export function parseCSV(csvText) {
         }
         if (headerR !== -1) break;
       }
-
       if (headerR !== -1) {
         // 3. Varrer as mágicas nos espaços corretos debaixo do Sub-titulo!
         let count = 0;
@@ -200,9 +172,7 @@ export function parseCSV(csvText) {
         for (let r = headerR + 1; r <= headerR + 10; r++) {
           const rowSpell = rows[r];
           if (!rowSpell) break;
-
           const spellName = rowSpell[nameCol]?.trim() || '';
-
           // Quebrar a roda de busca se ele achar um próximo NVX logo em baixo (ex: espaço vazio entre NVs)
           if (
             spellName &&
@@ -224,7 +194,6 @@ export function parseCSV(csvText) {
           ) {
             break;
           }
-
           if (spellName === '-' || spellName === '') {
             nomesNivel.push('');
             descricoesMagias[`spell_desc_${nivel}_${count}`] = '';
@@ -252,12 +221,10 @@ export function parseCSV(csvText) {
         }
       }
     }
-
     // Garantir que devolva vazio no react pra nao dar crash
     while (nomesNivel.length < 4) nomesNivel.push('');
     magiasData[nivel] = nomesNivel;
   });
-
   // Captura de Talentos (Coluna B, linha 115+)
   const descricoesExtras = {};
   for (let i = 0; i < 8; i++) {
@@ -265,7 +232,6 @@ export function parseCSV(csvText) {
     const colunasLimpas = rows[rowIndex]?.filter((c) => c.trim() !== '') || [];
     descricoesExtras[`desc_talento_${i}`] = colunasLimpas[1] || '';
   }
-
   // Busca Dinâmica de Perícias (Ultra robusta com suporte a português, inglês, acentos e diferentes layouts)
   const normalizeStr = (str) => {
     if (!str || typeof str !== 'string') return '';
@@ -275,7 +241,6 @@ export function parseCSV(csvText) {
       .toLowerCase()
       .trim();
   };
-
   const periciasMap = {
     Acrobacia: ['acrobacia', 'acrobatics'],
     Arcanismo: ['arcanismo', 'arcana'],
@@ -296,31 +261,25 @@ export function parseCSV(csvText) {
     Religião: ['religiao', 'religion', 'religião'],
     Sobrevivência: ['sobrevivencia', 'survival'],
   };
-
   const periciasDinamicas = {};
-
   Object.keys(periciasMap).forEach((nomePericia) => {
     // Inicia com valores padrão caso não encontre
     periciasDinamicas[nomePericia] = { val: '+0', prof: false };
     const synonyms = periciasMap[nomePericia];
-
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       if (!row) continue;
-
       // Procura a coluna que bate com qualquer sinônimo em formato normalizado (ignora acentos)
       const cIndex = row.findIndex((cell) => {
         if (!cell || typeof cell !== 'string') return false;
         const normalizedCell = normalizeStr(cell);
         return synonyms.some((syn) => normalizeStr(syn) === normalizedCell);
       });
-
       if (cIndex !== -1) {
         // Achou a perícia! Busca os arredores para achar o MOD (número) e a PRO (marcação de proficiência)
         let val = '+0';
         let prof = false;
         const offsets = [-1, -2, 1, 2, -3, 3];
-
         // 1. Tenta achar o modificador (um número inteiro)
         let foundVal = false;
         for (const offset of offsets) {
@@ -334,7 +293,6 @@ export function parseCSV(csvText) {
             }
           }
         }
-
         // 2. Tenta achar a proficiência (X, O, true, sim, marcações, etc)
         for (const offset of offsets) {
           const idx = cIndex + offset;
@@ -356,7 +314,6 @@ export function parseCSV(csvText) {
             }
           }
         }
-
         // Fallback para o layout original se não achar o modificador nos arredores dinâmicos
         if (!foundVal && cIndex >= 2) {
           val = row[cIndex - 1]?.trim() || '+0';
@@ -369,7 +326,6 @@ export function parseCSV(csvText) {
             proStr === '●' ||
             proStr === '✔';
         }
-
         periciasDinamicas[nomePericia] = { val, prof };
         break; // Já achou essa perícia, vai para a próxima
       }
@@ -391,7 +347,6 @@ export function parseCSV(csvText) {
     }
     return undefined;
   };
-
   // Acha Atributos
   const getAtributo = (label, isScore) => {
     for (let r = 0; r < rows.length; r++) {
@@ -405,7 +360,6 @@ export function parseCSV(csvText) {
     }
     return undefined;
   };
-
   // Acha moedas "PO", "PP", "PC"
   const findMoney = (coinLabel) => {
     for (let r = 0; r < rows.length; r++) {
@@ -419,7 +373,6 @@ export function parseCSV(csvText) {
     }
     return '0';
   };
-
   // Acha Talentos (procura CARACTERÍSTICAS E TALENTOS e pega o texto da linha seguinte)
   let talentosStr = '';
   for (let r = 0; r < rows.length; r++) {
@@ -441,11 +394,9 @@ export function parseCSV(csvText) {
     }
   }
   const talentosArray = talentosStr.split('/').filter((t) => t.trim() !== '');
-
   // Acha Equipamento (procurando INVENTÁRIO ou SABEDORIA PASSIVA)
   let inventarioIndexStart = -1;
   let inventarioIndexEnd = rows.length;
-
   for (let r = 0; r < rows.length; r++) {
     if (
       rows[r].some(
@@ -475,7 +426,6 @@ export function parseCSV(csvText) {
       }
     }
   }
-
   const equipamentoItems = [];
   if (inventarioIndexStart !== -1) {
     for (let r = inventarioIndexStart; r < inventarioIndexEnd; r++) {
@@ -493,7 +443,6 @@ export function parseCSV(csvText) {
     }
   }
   const equipamentoStr = equipamentoItems.join(', ');
-
   return {
     isBase: rows[1]?.[0]?.toLowerCase() === 'base',
     info: {
@@ -575,7 +524,6 @@ export function parseCSV(csvText) {
     ),
   };
 }
-
 export async function loadSheetViaCSV(spreadsheetId) {
   const csvUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv`;
   const resp = await fetch(csvUrl);
@@ -584,32 +532,23 @@ export async function loadSheetViaCSV(spreadsheetId) {
 }
 export async function loadCharacterSheet(url) {
   const spreadsheetId = extractSpreadsheetId(url);
-
   if (!spreadsheetId) {
     console.error('Não foi possível extrair o ID da URL:', url);
     return null;
   }
   let data = await loadSheetViaCSV(spreadsheetId);
-  if (!data || Object.keys(data).length === 0) {
-    data = await loadSheetViaAPI(spreadsheetId);
-  }
   return data;
 }
-
 export async function loadPlayerList() {
   const spreadsheetId = '1vS2Z6_qsuHaGqT4_rmUzdnW_wVI524x7rMloOYcXvL8';
   const csvUrl = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&gid=0`;
-
   try {
     const response = await fetch(csvUrl);
     const csvText = await response.text();
-
     const lines = csvText.split(/\r?\n/).filter((line) => line.trim() !== '');
     if (lines.length === 0) return [];
-
     // Log dos cabeçalhos reais que o Google enviou
     const headers = lines[0].split(',').map((h) => h.trim());
-
     const data = lines.slice(1).map((line) => {
       const values = line.split(',');
       const rowObject = {};
@@ -618,7 +557,6 @@ export async function loadPlayerList() {
       });
       return rowObject;
     });
-
     return data;
   } catch (error) {
     console.error('❌ Erro ao carregar planilha mestre:', error);
@@ -627,7 +565,6 @@ export async function loadPlayerList() {
 }
 export async function firebaseCreateHero(db, appId, heroData) {
   const newId = heroData.name.toLowerCase();
-
   // Referência do documento
   const charRef = db
     .collection('artifacts')
@@ -636,7 +573,6 @@ export async function firebaseCreateHero(db, appId, heroData) {
     .doc('data')
     .collection('characters')
     .doc(newId);
-
   await charRef.set(heroData);
   return true;
 }
@@ -645,14 +581,12 @@ export async function updateSheetViaScript(scriptUrl, spreadsheetId, data) {
     console.error('Sincronização abortada: Webhook ou ID da planilha ausente.');
     return false;
   }
-
   try {
     const payload = {
       action: 'UPDATE',
       spreadsheetId: spreadsheetId,
       data: data,
     };
-
     await fetch(scriptUrl, {
       method: 'POST',
       mode: 'no-cors', // Necessário para Scripts do Google
@@ -665,29 +599,36 @@ export async function updateSheetViaScript(scriptUrl, spreadsheetId, data) {
     return false;
   }
 }
-
 export async function createCharacterInDrive(scriptUrl, charName, playerName) {
   if (!scriptUrl) {
     console.error('Criação abortada: Webhook ausente.');
     return null;
   }
-
   try {
     // Usamos GET para evitar erros de CORS ao ler a resposta do Google Script
     const url = new URL(scriptUrl);
     url.searchParams.append('action', 'CREATE');
     url.searchParams.append('charName', charName);
     url.searchParams.append('player', playerName);
-
     const response = await fetch(url.toString(), {
       method: 'GET',
       redirect: 'follow',
     });
-
     const result = await response.json();
     return result;
   } catch (error) {
     console.error('❌ Erro ao criar no Drive:', error);
     return null;
   }
+}
+
+export function parseVideoUrl(url) {
+  if (!url || typeof url !== 'string') return null;
+  const u = url.trim();
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  if (yt) return { type: 'youtube', id: yt[1], src: 'https://www.youtube.com/embed/' + yt[1] };
+  const drive = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || u.match(/(?:drive|docs)\.google\.com\/[^#]*[?&]id=([a-zA-Z0-9_-]+)/);
+  if (drive) return { type: 'drive', id: drive[1], src: 'https://drive.google.com/file/d/' + drive[1] + '/preview' };
+  if (/\.(mp4|webm|mov)(\?|#|$)/i.test(u)) return { type: 'file', src: u };
+  return { type: 'file', src: u };
 }

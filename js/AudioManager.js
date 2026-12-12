@@ -24,7 +24,7 @@ window.onYouTubeIframeAPIReady = () => {
   playerDiv.style.display = 'none';
   document.body.appendChild(playerDiv);
 
-  ytPlayer = new YT.Player('yt-player-hidden', {
+  ytPlayer = new window.YT.Player('yt-player-hidden', {
     height: '0',
     width: '0',
     events: {
