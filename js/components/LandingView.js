@@ -82,7 +82,7 @@ function LandingViewBase({
     if (!acc[cId]) {
       acc[cId] = {
         campaignId: cId,
-        campaignName: hero.campaignName || 'Campanha Desconhecida',
+        campaignImageUrl: hero.campaignImageUrl || "", campaignName: hero.campaignName || 'Campanha Desconhecida',
         heroes: [],
       };
     }
@@ -765,7 +765,7 @@ function LandingViewBase({
                                       'text-base font-black text-white uppercase tracking-wider'
                                     }
                                   >
-                                    {campGroup.campaignName}
+                                    {campGroup.campaignImageUrl ? <img src={campGroup.campaignImageUrl} alt="" className="inline-block w-9 h-9 mr-2 rounded-lg object-cover align-middle border border-amber-500/40" /> : null}{campGroup.campaignName}
                                   </h3>,
                                   <span key="k770-35"
                                     className={

@@ -22,9 +22,7 @@ export function ImageUrlDialog({
   const handleFile = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    
-    reader.onload = () => setUrl(url);
-    uploadMediaFile(file).then(__onMedia).catch((e)=>alert(e.message));
+    uploadMediaFile(file).then(setUrl).catch((e)=>alert(e.message));
   };
 
   const save = () => {

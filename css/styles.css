@@ -2694,3 +2694,24 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .env-bubble { animation: none !important; opacity: 0 !important; }
 }
+/* Redesign criador 13/12/2026 */
+.ccw-hidden{display:none!important}
+.ccw-level-step{max-width:980px;margin:0 auto;padding:8px 4px 24px}
+.ccw-step-title{font-size:28px;font-weight:900;color:#f5c542;margin:4px 0}
+.ccw-step-sub{color:#d6d3d1;margin:6px 0 14px;line-height:1.5}
+.ccw-level-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(0,0,0,.35));border:1px solid rgba(245,197,66,.45);border-radius:18px;padding:18px}
+.ccw-level-big{font-size:56px;font-weight:950;color:#f5c542;min-width:76px;text-align:center}
+.ccw-level-range{flex:1;accent-color:#f5c542;height:28px;cursor:pointer}
+.ccw-level-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.ccw-level-stats>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+.ccw-level-stats span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#a8a29e}
+.ccw-level-stats strong{font-size:22px;color:#fff}
+.ccw-level-h4{color:#f5c542;font-weight:900;margin:18px 0 8px}
+.ccw-feature-card{background:rgba(255,255,255,.06);border:1px solid rgba(245,197,66,.25);border-radius:14px;padding:12px 14px;margin:8px 0;color:#e7e5e4}
+.ccw-feature-card p{white-space:pre-line;line-height:1.55;margin-top:6px}
+.ccw-progression{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;cursor:grab;scrollbar-width:thin;touch-action:pan-x}
+.ccw-progression:active{cursor:grabbing}
+.ccw-prog-card{flex:0 0 170px;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:12px;color:#e7e5e4}
+.ccw-prog-card.active{border-color:#f5c542;background:rgba(245,197,66,.16)}
+.ccw-prog-card span,.ccw-prog-card strong,.ccw-prog-card small{display:block;margin:3px 0}
+button{white-space:normal}

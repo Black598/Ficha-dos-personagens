@@ -39,11 +39,23 @@ function ModernNavDockBase({
   onOpenPin,
   onRequestDelete,
   onRest,
+  campaignImageUrl,
 }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
+  const dockStorageKey = "dd-dock-quick-" + (isMaster ? "mestre" : "jogador") + "-" + "local";
+  const dockDefaultQuick = ["mapa", "atlas", "grimorio", "biblioteca", "mercado", "audio"];
+  const [quickIds, setQuickIds] = useState(() => { try { const v = JSON.parse(localStorage.getItem(dockStorageKey)); return Array.isArray(v) && v.length ? v : dockDefaultQuick; } catch (e) { return dockDefaultQuick; } });
+  const [editingDock, setEditingDock] = useState(false);
+  useEffect(() => { try { localStorage.setItem(dockStorageKey, JSON.stringify(quickIds)); } catch (e) { void e; } }, [quickIds, dockStorageKey]);
+  useEffect(() => { const map = { Mapa: "mapa", Atlas: "atlas", "Grimório": "grimorio", Biblioteca: "biblioteca", Mercado: "mercado", "Áudio": "audio" }; document.querySelectorAll("button[title]").forEach((el) => { const id = map[(el.textContent || "").trim()]; if (id) el.style.display = quickIds.includes(id) ? "" : "none"; }); }, [quickIds, isMenuOpen, isCollapsed]);
+  const dockCatalog = [
+    { id: "mapa", label: "Mapa" }, { id: "atlas", label: "Atlas", action: onOpenWorldMap }, { id: "grimorio", label: "Grimório", action: onOpenSpells }, { id: "biblioteca", label: "Biblioteca", action: onOpenLibrary }, { id: "mercado", label: "Mercado / Loja", action: onOpenShop }, { id: "audio", label: "Áudio" },
+    { id: "manual", label: "Manual", action: onOpenManual }, { id: "chat", label: "Mensagens", action: onOpenChat }, { id: "armazem", label: "Armazém", action: onOpenWarehouse, masterOnly: true }, { id: "cofre", label: "Cofre", action: onOpenVault }, { id: "config", label: "Configurações", action: onOpenSettings }, { id: "tema", label: "Tema", action: onOpenThemeModal }, { id: "tutorial", label: "Tutorial", action: onOpenTutorial }, { id: "descanso", label: "Descanso", action: onRest },
+  ].filter((i) => !i.masterOnly || isMaster);
+  const toggleQuick = (id) => setQuickIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
   const menuRef = useRef(null);
 
   useEffect(() => {
@@ -424,16 +436,18 @@ function ModernNavDockBase({
                                   ? 'Ferramentas do Mestre'
                                   : 'Ações do Personagem'}
                               </span>,
-                              <span key="k427-31" className={'text-[10px] text-amber-500'}>
+                              campaignImageUrl ? <img src={campaignImageUrl} alt="" className="w-8 h-8 rounded-lg object-cover border border-amber-500/50" /> : null,<span key="k427-31" className={'text-[10px] text-amber-500'}>
                                 {isMaster ? '👑 DM' : '🛡️ Herói'}
                               </span>,
                             ]}
                           </div>,
 
-                          // --- ITENS DE MESTRE ---
+                          <div className="mb-3 rounded-xl border border-amber-500/30 bg-black/40 p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-amber-300">Personalizar menu</span><button type="button" onClick={() => setEditingDock(!editingDock)} className="text-xs px-2 py-1 rounded bg-amber-500/20 text-amber-200">{editingDock ? "Concluir" : "Editar"}</button></div>{editingDock && (<div className="mt-2"><p className="text-[11px] text-stone-400 mb-2">Escolha o que fica no acesso rápido do dock; o restante continua no MAIS. Salvo neste navegador, por papel e campanha/personagem.</p><div className="flex flex-wrap gap-1.5">{dockCatalog.map((i) => (<button key={i.id} type="button" onClick={() => toggleQuick(i.id)} className={quickIds.includes(i.id) ? "px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-black" : "px-2 py-1 rounded-full text-[11px] bg-white/10 text-stone-300"}>{quickIds.includes(i.id) ? "★ " : "☆ "}{i.label}</button>))}</div><button type="button" onClick={() => setQuickIds(dockDefaultQuick)} className="mt-2 text-[11px] underline text-stone-400">Restaurar padrão</button></div>)}</div>,
+        // --- ITENS DE MESTRE ---
                           isMaster && [
                             // Armazém e Arsenal do Mestre
-            <div key={'cat-navegacao'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Navegação</div>,
+            
+<div key={'cat-navegacao'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Navegação</div>,
             onOpenBattlemap && (
               <button
                 key={'opt-battlemap'}

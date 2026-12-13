@@ -139,6 +139,8 @@ function MasterViewBase({
   onUnlinkCharacter,
 }) {
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsTab, setSettingsTab] = useState("campanha");
+  React.useEffect(() => { document.querySelectorAll("[data-settings-tab]").forEach((el) => { el.style.display = settingsTab === "todas" || el.getAttribute("data-settings-tab") === settingsTab ? "" : "none"; }); }, [settingsTab]);
   const [showTutorial, setShowTutorial] = useState(
     () =>
       localStorage.getItem('has_seen_master_tutorial') !==
@@ -1715,7 +1717,7 @@ function MasterViewBase({
             }}
           />
         ),
-        <ModernNavDock
+        <ModernNavDock campaignImageUrl={(sessionState && sessionState.campaignImageUrl) || ""}
           key={'master-nav-dock'}
           isMaster={true}
           characterName={'Mestre'}
@@ -2435,6 +2437,7 @@ function MasterViewBase({
                       >
                         {'⚙️ Configurações'}
                       </h2>,
+<div className="flex flex-wrap gap-2 mb-4">{[["campanha","🏰 Campanha"],["visibilidade","👁️ Visibilidade"],["jogadores","🧙 Jogadores e Ações"],["todas","📋 Todas"]].map(([id, label]) => (<button key={id} type="button" onClick={() => setSettingsTab(id)} className={settingsTab === id ? "px-3 py-2 rounded-lg text-sm font-bold bg-amber-500 text-black" : "px-3 py-2 rounded-lg text-sm bg-white/10 text-stone-300 hover:bg-white/20"}>{label}</button>))}</div>,
                       <button key="k2438-23"
                         onClick={() => setShowSettings(false)}
                         className={'text-slate-500 hover:text-white text-3xl'}
@@ -2640,7 +2643,7 @@ function MasterViewBase({
                           '';
 
                         return (
-                          <div
+                          <div data-settings-tab="campanha"
                             className={
                               'bg-slate-950/60 p-6 rounded-2xl border border-amber-500/30 space-y-4'
                             }
@@ -2876,7 +2879,7 @@ function MasterViewBase({
                         };
 
                         return (
-                          <div
+                          <div data-settings-tab="visibilidade"
                             className={
                               'bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-4'
                             }
@@ -3236,7 +3239,7 @@ function MasterViewBase({
 
         // --- BARRA DE AÇÕES EM MASSA ---
         selectedChars.length > 0 && (
-          <div
+          <div data-settings-tab="jogadores"
             key={'bulk-actions-bar'}
             className={
               'fixed bottom-10 left-1/2 -translate-x-1/2 z-[400] bg-slate-900/95 backdrop-blur-xl border border-amber-500/50 p-4 rounded-[2rem] shadow-3xl animate-slide-up flex flex-wrap items-center justify-center gap-6'

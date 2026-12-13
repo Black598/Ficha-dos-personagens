@@ -1,3 +1,4 @@
+import { cleanFeatureText, translateFeatureName } from "../utils/featureText.js";
 import firebase from '../firebaseModular.js';
 import React from 'react';
 import { AudioManager } from '../AudioManager.js';
@@ -760,7 +761,7 @@ function SheetViewBase({
     if (!newData.info) newData.info = {};
     if (!newData.recursos) newData.recursos = {};
 
-    newData.info['Nome do Personagem'] = formData['Nome do Personagem'];
+        newData.info['Nome do Personagem'] = formData['Nome do Personagem'];
     newData.info['Classe'] = formData['Classe'];
     newData.info['Raça'] = formData['Raça'];
     newData.info['Antecedente'] = formData['Antecedente'];
@@ -1355,7 +1356,7 @@ function SheetViewBase({
                     'text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1'
                   }
                 >
-                  {'Nome do Personagem'}
+<img src={(characterSheetData.info && (characterSheetData.info.avatarUrl || characterSheetData.info.imageUrl)) || characterSheetData.avatarUrl || "/favicon-192.png"} alt="" className="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-amber-500/50" />,
                 </p>
                 <p
                   className={
@@ -1444,6 +1445,7 @@ function SheetViewBase({
                   </p>
                   <p className={'text-[10px] font-bold text-amber-500'}>
                     {characterSheetData.info?.['XP'] || '0'}
+<div className="mt-2"><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-amber-500" style={{ width: Math.min(100, Math.max(0, ((xpAtual - ([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível']) - 1] || 0)) / ((([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível'])] || xpAtual) - ([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível']) - 1] || 0)) || 1)) * 100)) + "%" }} /></div><p className="text-[11px] text-stone-400 mt-1">{xpAtual} XP{podeSubirNivel ? " — pronto para subir de nível!" : ""}</p>{podeSubirNivel ? <button type="button" onClick={() => prepareLevelUp()} className="mt-1 px-2 py-1 rounded bg-amber-500 text-black text-xs font-bold">⬆️ Subir de nível</button> : null}</div>,
                   </p>
                 </div>
                 <div
@@ -2723,7 +2725,7 @@ function SheetViewBase({
                         if (talentosAtuais.findIndex((t) => cleanTraitText(t).toLowerCase() === cleanTraitText(talentTitle).toLowerCase()) < idx) return null;
                         return (
                           <div
-                            key={`talent-${idx}-${talentTitle}`}
+                            key={`talent-${idx}-${translateFeatureName(talentTitle)}`}
                             className={
                               'bg-slate-950/50 p-4 rounded-3xl border border-slate-800 group focus-within:border-purple-500/50 transition-all relative'
                             }
@@ -2760,7 +2762,7 @@ function SheetViewBase({
                                   'bg-transparent text-slate-100 font-bold text-sm uppercase outline-none focus:text-purple-400 block w-full pr-10'
                                 }
                                 placeholder={'Nova Característica...'}
-                                key={`input-${idx}-${talentTitle}`}
+                                key={`input-${idx}-${translateFeatureName(talentTitle)}`}
                                 defaultValue={cleanTraitText(talentTitle)}
                                 onBlur={(e) => {
                                   const newValue = e.target.value;
@@ -2784,7 +2786,7 @@ function SheetViewBase({
                                 }
                                 key={`desc-input-${idx}-${talentDesc}`}
                                 rows={2}
-                                defaultValue={cleanTraitText(talentDesc)}
+                                defaultValue={cleanFeatureText(talentDesc)}
                                 onBlur={(e) => {
                                   const newValue = e.target.value;
                                   if (newValue === talentDesc) return;

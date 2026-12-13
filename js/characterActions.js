@@ -266,7 +266,7 @@ export function createCharacterActions({
                     new Promise((_, reject) => setTimeout(() => reject(new Error('tempo esgotado ao salvar (15s)')), 15000)),
                 ]);
             } catch (err) {
-                setIsCreatingCharacter(false);
+                setIsCreating(false); setCreatingCharacter(false);
                 alert('Não foi possível criar o herói: ' + (err && err.message ? err.message : 'erro desconhecido') + '. Seu preenchimento foi mantido; verifique a conexão e tente novamente.');
                 return;
             }

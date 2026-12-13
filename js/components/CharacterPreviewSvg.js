@@ -157,7 +157,7 @@ export function getRaceSkinTones(raceId) {
     );
   }
   if (raceId === 'changeling' || raceId === 'plasmoid') return UNIVERSAL_SKIN_TONES;
-  const moldKey = RACE_MOLD_BY_ID[raceId] || 'human';
+  const moldKey = RACE_MOLD_GROUPS[raceId] ? raceId : RACE_MOLD_BY_ID[raceId] || 'human';
   const dragonbornSubtype = {
     'dragonborn--chromatic-': 'dragon-chromatic-',
     'dragonborn--metallic-': 'dragon-metallic-',
@@ -387,7 +387,7 @@ function CharacterPreviewSvgBase({
       ? selectedSkinColor
       : boneTones[1]
     : selectedSkinColor;
-  const moldKey = RACE_MOLD_BY_ID[raceId] || 'human';
+  const moldKey = RACE_MOLD_GROUPS[raceId] ? raceId : RACE_MOLD_BY_ID[raceId] || 'human';
   const dollEntry = DOLLS[moldKey] || DOLLS.human;
   const dollRaw = dollEntry ? dollEntry[gender] || dollEntry.male : null;
   const dollSkinIds = DOLL_SKIN_ID[moldKey] || DOLL_SKIN_ID.human || {};

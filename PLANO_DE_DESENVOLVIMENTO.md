@@ -9,8 +9,8 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 | Sprint       | Foco Principal                                                       |    Status    |
 | :----------- | :------------------------------------------------------------------- | :----------: |
 | **Sprint 1** | Showcase Inicial, Autenticação Firebase, Gestão de Vínculo de Fichas | ✅ Concluída |
-| **Sprint 2** | Reformulação Visual Glassmorphism & Command Palette Global           | 🎯 Planejada |
-| **Sprint 3** | Gerador de Mapas & Dungeons Procedural                               |  ⏳ Backlog  |
+| Sprint 2 | Reformulação Visual Glassmorphism & Command Palette Global | Concluída |
+| Sprint 3 | Gerador de Mapas & Dungeons Procedural | Backlog (Opção A) |
 
 ---
 
@@ -21,6 +21,18 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [ ] Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT (com opção sugerida de áudio posicional por aproximação no battlemap).
 
 ---
+
+## Entregas recentes (dez/2026, desde a última atualização)
+
+- [x] **Battlemap em canvas (v2.10)** e **Atlas (v2.11)**.
+- [x] **Fundação Firebase modular, upload para R2 e senha da sala no servidor (v2.12-v2.13)**.
+- [x] **Level-up e receitas com conquista (v2.14)**.
+- [x] **Menu do mestre categorizado e popup de mensagem (v2.15)**.
+- [x] **Roller rápido, presets, histórico e tela-mesa (v2.17)**, com correções.
+- [x] **Keys do React e regra no-undef do ESLint ligada** (3 identificadores não definidos corrigidos).
+- [x] **Menu flutuante personalizável** (dock rápido x MAIS, por usuário, com reset) e **configurações em abas**.
+- [x] **Logo da campanha visível** (card da lista e cabeçalho/dock da mesa) e **favicon** do site.
+- [x] **Redesign do criador de personagem**: classe, passo de nível, atributos com novos métodos, antecedentes, magias, retrato pelo preview e molde de raça personalizada corrigido.
 
 ## ✅ Entregas Recentes (Sprint 3 - Versão v2.8.0)
 
@@ -153,6 +165,27 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ---
 
+### Novas ideias (13/12/2026)
+
+- [ ] **Colisão entre dados 3D** — opcional; o usuário achou satisfatório como está.
+- [ ] **PWA / app instalável** — adiado pelo usuário.
+- [ ] **Migração dos sons antigos grandes para R2** — descartado/adiado; não precisa agora.
+- [ ] **Suíte Playwright de regressões** — checklist já existe, falta automatizar.
+
+### Comparativo com VTTs famosos — o que eles têm e o Dungeon Delvers ainda não (13/12/2026)
+
+Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy Grounds que ainda faltam no Dungeon Delvers:
+
+- [ ] **Compendium com drag-and-drop (destaque do usuário)** — arrastar magia, item ou monstro direto do compendium para a ficha, sem copiar/editar manualmente.
+- [ ] **Iluminação dinâmica** — paredes que bloqueiam visão, luz e movimento; luz por token; darkvision; portas secretas e trancadas.
+- [ ] **Efeitos automáticos de combate** — vantagem, resistência e condições com duração aplicados sozinhos, sem ajuste manual a cada turno.
+- [ ] **Tabelas roláveis** — tabelas de loot, encontros, nomes etc. com rolagem integrada e resultado no chat/log.
+- [ ] **Voice/video/screen share nativos** — já existe como estudo no backlog acima (item "Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT"); registrado aqui também como lacuna no comparativo com os VTTs famosos.
+- [ ] **Detecção automática de paredes/fog no mapa** — detectar paredes e portas ao importar o mapa para montar fog of war e iluminação sem traçar tudo à mão.
+- [ ] **Character vault** — levar o personagem entre campanhas/mesas, sem recriar a ficha.
+- [ ] **Chat avançado** — whisper (mensagem privada), emote, falar como NPC e macros de rolagem/ação.
+- [ ] **Cartas/decks** — baralhos e cartas (comprar, revelar e descartar) para sistemas e mecânicas que usam cartas.
+
 ## 📚 Histórico de Recursos Já Implementados
 
 <details>
@@ -177,5 +210,5 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ---
 
-**Última Atualização:** 05/11/2026  
+**Última Atualização:** 13/12/2026  
 **Status da Versão:** Estável & Homologada ✅

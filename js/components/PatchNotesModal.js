@@ -3,6 +3,21 @@ import React from 'react';
 const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
+  {
+    version: 'v2.18.0',
+    date: '13/12/2026',
+    badge: 'Mais Recente',
+    title: 'Menu personalizável, criador redesenhado e ficha nova',
+    highlights: [
+      'Menu flutuante personalizável: escolha o que fica no acesso rápido e o que fica no MAIS, com reset para o padrão.',
+      'Configurações do mestre em abas (Campanha, Visibilidade, Jogadores e Ações).',
+      'Logo da campanha agora aparece no card da lista e no cabeçalho da mesa; o site ganhou favicon.',
+      'Criador redesenhado: passo dedicado de nível com progressão 1–20 arrastável, novos métodos de atributos (rola 8 tira 2 menores e 4d6), antecedentes e magias mais legíveis e retrato pelo boneco.',
+      'Molde de raça personalizada corrigido para os 17 grupos.',
+      'Ficha com foto e nome no cabeçalho, barra de XP com botão de subir de nível e características sem HTML cru e em português.',
+    ],
+    details: [],
+  },
   { version: 'v2.17.0', date: '12/12/2026', badge: 'Mais Recente', title: 'Dados mais rapidos: rolagem rapida, presets e historico da mesa', highlights: ['Os dados 3D carregam sob demanda e sao pre-carregados em segundo plano, sem pesar a abertura da mesa.', 'Novo botao D20 Rapido (Alt+R): role 1d20+5, 2d6+3, vantagem e presets sem abrir a pagina dos dados.', 'Presets ficam salvos neste aparelho e rolam em um clique.', 'As ultimas 20 rolagens da mesa ficam visiveis no painel rapido, com quem rolou e o resultado.', 'Cena 3D em cache entre aberturas e animacao mais curta; limite de 20 dados por rolagem mantido, com alerta visivel.'], details: [] },
   { version: "v2.16.0", date: "12/12/2026", badge: "Mais Recente", title: "Correções: erros visíveis, deslocamento, CA e chat", highlights: ["Falhas agora mostram erro claro: ID de campanha inexistente, link de áudio inválido e dados acima do limite.", "Deslocamento corrigido (humano 9m), CA da revisão soma o escudo, palavra gigante não estoura mais o chat, editor visual com rótulos em português e atributo limitado a 3 caracteres (1-30)."], details: [] },
   { version: "v2.15.0", date: "12/12/2026", badge: "Atualização", title: "Menu do mestre organizado e aviso de mensagem", highlights: ["O menu MAIS do mestre agora é dividido em categorias (Navegação, Itens, Biblioteca, Mensagens, Mesa e Configurações), com Alquimia e Forja visíveis em Itens — sem precisar da busca.", "Quando um jogador manda mensagem, o mestre vê um aviso no canto da tela com quem mandou e um trecho do texto; clicar abre as Mensagens da Mesa."], details: [] },

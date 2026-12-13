@@ -1,3 +1,4 @@
+import { cleanFeatureText, translateFeatureName } from "../utils/featureText.js";
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
 import { SRD2014 } from '../data/srd2014.js';
@@ -1815,17 +1816,19 @@ function CharacterCreatorWizardBase({ onClose, onCreate, isCreating }) {
         return !!charData.race && (charData.race !== 'custom' || !!(charData.customRaceName || '').trim());
       case 2:
         return !!charData.className;
-      case 4:
+      case 3:
+        return !!currentClass;
+      case 5:
         return (
           !!charData.background &&
           charData.skills.length >= (currentClass?.skillsChoices || 0)
         );
-      case 5:
+      case 6:
         return (
           charData.hpMethod === 'average' ||
           (charData.hpMethod === 'rolled' && typeof charData.hp === 'number')
         );
-      case 8:
+      case 9:
         return !!charData.identity.name.trim();
       default:
         return true;
@@ -2796,6 +2799,26 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
         );
       }
       case 3: {
+        const level3 = Math.min(20, Math.max(1, Number(charData.level) || 1));
+        const prof3 = 2 + Math.floor((level3 - 1) / 4);
+        const hitDie3 = (currentClass && (currentClass.hitDie || currentClass.hpBase)) || 8;
+        const hp3 = hitDie3 + Math.max(0, level3 - 1) * (Math.floor(hitDie3 / 2) + 1);
+        const feats3 = ((currentClass && currentClass.features) || []).filter((f) => Number(f.level) === level3);
+        const setLevel3 = (v) => setCharData((prev) => ({ ...prev, level: Math.min(20, Math.max(1, Number(v) || 1)) }));
+        return (<div className="ccw-level-step">
+          <h3 className="ccw-step-title">📈 Nível do personagem</h3>
+          <p className="ccw-step-sub">Mova a barra e veja o que você ganha a cada nível em {(currentClass && (currentClass.namePt || currentClass.name)) || "sua classe"}.</p>
+          <div className="ccw-level-hero"><span className="ccw-level-big">{level3}</span><input type="range" min="1" max="20" step="1" value={level3} onChange={(e) => setLevel3(e.target.value)} className="ccw-level-range" /></div>
+          <div className="ccw-level-stats"><div><span>PV estimado</span><strong>{hp3}</strong></div><div><span>Proficiência</span><strong>+{prof3}</strong></div><div><span>Dado de vida</span><strong>d{hitDie3}</strong></div><div><span>Classe</span><strong>{(currentClass && (currentClass.namePt || currentClass.name)) || "—"}</strong></div></div>
+          <h4 className="ccw-level-h4">Você ganha no nível {level3}</h4>
+          {feats3.length ? feats3.map((f, i) => (<div key={i} className="ccw-feature-card"><strong>{translateFeatureName(f.name || f.title || "Característica")}</strong>{(f.description || f.desc) ? <p>{cleanFeatureText(f.description || f.desc)}</p> : null}</div>)) : <p className="ccw-step-sub">Nenhuma característica nova neste nível — você ganha PV e avança na progressão.</p>}
+          <h4 className="ccw-level-h4">Progressão 1–20 · arraste para o lado</h4>
+          <div className="ccw-progression" onPointerDown={(e) => { const el = e.currentTarget; el.dataset.dragX = e.clientX; el.dataset.dragScroll = el.scrollLeft; el.setPointerCapture(e.pointerId); }} onPointerMove={(e) => { const el = e.currentTarget; if (el.dataset.dragX) el.scrollLeft = Number(el.dataset.dragScroll) - (e.clientX - Number(el.dataset.dragX)); }} onPointerUp={(e) => { delete e.currentTarget.dataset.dragX; }} onPointerCancel={(e) => { delete e.currentTarget.dataset.dragX; }}>
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((lv) => { const fs = ((currentClass && currentClass.features) || []).filter((f) => Number(f.level) === lv); return (<button key={lv} type="button" onClick={() => setLevel3(lv)} className={lv === level3 ? "ccw-prog-card active" : "ccw-prog-card"}><span>Nível {lv}</span><strong>+{2 + Math.floor((lv - 1) / 4)} prof.</strong>{fs.slice(0, 3).map((f, i) => <small key={i}>{translateFeatureName(f.name || f.title || "")}</small>)}</button>); })}
+          </div>
+        </div>);
+      }
+      case 4: {
         const getPointBuyCost = (score) => {
           if (score <= 8) return 0;
           if (score === 9) return 1;
@@ -2832,6 +2855,10 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           setupDnd(vals);
         };
 
+        const setAbilityMethod = (method) => setCharData((prev) => ({ ...prev, abilityMethod: method }));
+        const originApplies = charData.originBonusApplicable !== false && !(charData.raceAbilityBonuses && Object.keys(charData.raceAbilityBonuses).length);
+        const roll4d6Top = () => { const d = [0,0,0,0].map(() => 1 + Math.floor(Math.random() * 6)).sort((a, b) => a - b); return d[1] + d[2] + d[3]; };
+        const genMethod = (method) => { setAbilityMethod(method); if (method === 'roll8') setupDnd(Array.from({ length: 8 }, roll4d6Top).sort((a, b) => b - a).slice(0, 6)); if (method === '4d6') setupDnd(Array.from({ length: 6 }, roll4d6Top)); };
         const setupDnd = (values) => {
           const items = values.map((v, i) => ({
             id: `dnd-${i}`,
@@ -2941,10 +2968,11 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                   setCharData({ ...charData, abilityMethod: 'roll' });
                   if (rollPool.length === 0) handleRollAll();
                 }}
-                className={`flex-1 py-3 border-2 rounded-xl font-bold transition-all ${charData.abilityMethod === 'roll' ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`}
+                className={`flex-1 py-3 border-2 rounded-xl font-bold transition-all ${['roll', 'roll8', '4d6'].includes(charData.abilityMethod) ? 'border-amber-500 bg-amber-900/50 shadow-lg shadow-amber-900/20 text-white' : 'bg-slate-800 border-slate-700 hover:border-slate-500 text-slate-400'}`}
               >
                 {'Rolar Dados'}
               </button>
+<button type="button" onClick={() => genMethod('roll8')} className={charData.abilityMethod === 'roll8' ? "px-3 py-2 rounded-lg text-sm font-bold bg-amber-500 text-black" : "px-3 py-2 rounded-lg text-sm bg-white/10 text-stone-300"}>🎲 Rola 8, tira os 2 menores</button>,<button type="button" onClick={() => genMethod('4d6')} className={charData.abilityMethod === '4d6' ? "px-3 py-2 rounded-lg text-sm font-bold bg-amber-500 text-black" : "px-3 py-2 rounded-lg text-sm bg-white/10 text-stone-300"}>🎲 4d6 descarta o menor</button>,<p className="text-sm text-amber-200 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">Método ativo: <strong>{{ pointbuy: "Compra de pontos", standard: "Valores padrão", roll: "Rolar dados", roll8: "Rola 8, tira os 2 menores", '4d6': "4d6 descarta o menor" }[charData.abilityMethod] || charData.abilityMethod}</strong> — arraste os valores para redistribuir entre os atributos.</p>,
             </div>
             <div className={'ccw-step-cols flex gap-8'}>
               <div className={'ccw-attrs-grid flex-1 grid grid-cols-2 gap-4'}>
@@ -2952,8 +2980,8 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                   const assignedItem = dndItems.find(
                     (i) => i.location === attr
                   );
-                  const isDndMode =
-                    charData.abilityMethod === 'roll' ||
+        const isDndMode =
+                    ['roll', 'roll8', '4d6'].includes(charData.abilityMethod) ||
                     charData.abilityMethod === 'standard';
                   const bonus = charData.abilityBonuses?.[attr] || 0;
                   const totalScore = charData.abilityScores[attr] + bonus;
@@ -3192,7 +3220,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                     </p>
                   </div>
                 )}
-                {(charData.abilityMethod === 'roll' ||
+                {(['roll', 'roll8', '4d6'].includes(charData.abilityMethod) ||
                   charData.abilityMethod === 'standard') && (
                   <div
                     className={
@@ -3206,7 +3234,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                         'text-slate-400 font-bold mb-4 uppercase text-sm tracking-wider'
                       }
                     >
-                      {charData.abilityMethod === 'roll'
+                      {['roll', 'roll8', '4d6'].includes(charData.abilityMethod)
                         ? 'Valores Rolados'
                         : 'Conjunto Padrão'}
                     </h4>
@@ -3240,7 +3268,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                           ))
                       )}
                     </div>
-                    {charData.abilityMethod === 'roll' && (
+                    {['roll', 'roll8', '4d6'].includes(charData.abilityMethod) && (
                       <button
                         onClick={handleRollAll}
                         className={
@@ -3261,8 +3289,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                     </p>
                   </div>
                 )}
-                <div
-                  className={
+                <div style={{ display: originApplies ? undefined : 'none' }}                   className={
                     'bg-slate-800/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3'
                   }
                 >
@@ -3433,7 +3460,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 4: {
+      case 5: {
         // Puxa as características com base no idioma e antecedente selecionados
         let bgCharacteristics = {
           traits: [],
@@ -4140,7 +4167,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 5: {
+      case 6: {
         const conModifier = Math.floor((charData.abilityScores.CON - 10) / 2);
         const hpBase = currentClass?.hpBase || 8;
         const level = charData.level || 1;
@@ -4568,7 +4595,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 6: {
+      case 7: {
         const className = charData.className || 'Fighter';
         const classTitle = currentClass?.name || 'Classe';
         const bgTitle =
@@ -4899,7 +4926,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 7: {
+      case 8: {
         const SPELL_TRANSLATIONS = {
           'acid-splash': 'Esguicho Ácido',
           'chill-touch': 'Toque Gelado',
@@ -5802,7 +5829,8 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                       >
                         {limits.maxCantrips > 0 && (
                           <div>
-                            <div
+                            <input type="search" placeholder="🔍 Buscar magia por nome ou escola..." className="w-full px-3 py-2 rounded-lg bg-black/40 border border-amber-500/40 text-stone-100 mb-3" onChange={(e) => { const q = e.target.value.toLowerCase(); document.querySelectorAll("button").forEach((el) => { if (el.closest(".ccw-spells") && el.textContent.length > 20) el.style.display = el.textContent.toLowerCase().includes(q) ? "" : "none"; }); }} />,
+<div
                               className={
                                 'flex justify-between text-[8px] font-bold uppercase tracking-wider'
                               }
@@ -6106,7 +6134,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 8: {
+      case 9: {
         const AVATARS = [
           {
             id: 'wizard',
@@ -6321,7 +6349,8 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                   >
                     {'Escolha um Retrato ou Insira uma URL'}
                   </label>
-                  <div className={'grid grid-cols-6 gap-2 mb-3'}>
+                  <div className="ccw-portrait-default"><p><strong>Retrato padrão:</strong> o boneco montado nas suas escolhas. Imagem customizada é opcional.</p><button type="button" className="px-3 py-2 rounded-lg bg-amber-500 text-black font-bold" onClick={() => { const svg = document.querySelector(".ccw-preview-stage svg"); if (svg) { const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); setCharData((prev) => ({ ...prev, identity: { ...prev.identity, avatarUrl: url } })); } }}>Usar o boneco como retrato</button></div>,
+<div className={'grid grid-cols-6 gap-2 mb-3'}>
                     {AVATARS.map((av) => (
                       <button
                         key={av.id}
@@ -6569,7 +6598,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
           </div>
         );
       }
-      case 9: {
+      case 10: {
         const finalSheet = buildSheetData();
         const reviewItem = (label, value) => (
           <div key={label} className={'ccw-review-item'}>
@@ -6762,17 +6791,18 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
   const STEPS = [
     { id: 0, title: 'Livro de Regras', icon: '📚' },
     { id: 1, title: 'Raça & Linhagem', icon: '🧬' },
-    { id: 2, title: 'Classe e Nível', icon: '⚔️' },
-    { id: 3, title: 'Atributos', icon: '🎲' },
-    { id: 4, title: 'Antecedentes', icon: '📜' },
-    { id: 5, title: 'Evolução', icon: '⚡' },
-    { id: 6, title: 'Mochila', icon: '🎒' },
-    { id: 7, title: 'Magias', icon: '🔮' },
-    { id: 8, title: 'Identidade', icon: '🎭' },
+    { id: 2, title: 'Classe', icon: '⚔️' },
+    { id: 3, label: "Nível", icon: "📈", subtitle: "Progressão da classe" },
+    { id: 4, title: 'Atributos', icon: '🎲' },
+    { id: 5, title: 'Antecedentes', icon: '📜' },
+    { id: 6, title: 'Evolução', icon: '⚡' },
+    { id: 7, title: 'Mochila', icon: '🎒' },
+    { id: 8, title: 'Magias', icon: '🔮' },
+    { id: 9, title: 'Identidade', icon: '🎭' },
   ];
 
   const activeSteps = STEPS.filter(
-    (step) => step.id !== 7 || hasSpellcasting(charData.className)
+    (step) => step.id !== 8 || hasSpellcasting(charData.className)
   );
   const isReviewStep = currentStep >= STEPS.length;
   const currentStepInfo = isReviewStep
@@ -7072,7 +7102,7 @@ charData.race === 'custom' && (<div className="mb-4"><p className="text-xs font-
                       {'✕'}
                     </button>
                   </header>
-                  <div
+<div
                     className={
                       'p-6 overflow-y-auto custom-scrollbar text-sm text-slate-300 leading-relaxed flex-1 bg-slate-900/60 bg-desc-details'
                     }

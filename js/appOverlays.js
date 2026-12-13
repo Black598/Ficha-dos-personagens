@@ -464,7 +464,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
   );
 
   const NavDockOverlay = view === 'character' && !isBattlemapOpen && (
-    <ModernNavDock
+    <ModernNavDock campaignImageUrl={(sessionState && sessionState.campaignImageUrl) || ""}
       key={'modern-nav-dock'}
       isMaster={false}
       characterName={characterName}

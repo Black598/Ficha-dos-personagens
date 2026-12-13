@@ -633,4 +633,4 @@ export function parseVideoUrl(url) {
   return { type: 'file', src: u };
 }
 
-export function cleanTraitText(t){return String(t||'').replace(/<br\s*\/?>/gi,'\n').replace(/\|XPHB/g,'').replace(/\|PHB/g,'').trim();}
+export function cleanTraitText(t) { return String(t || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/li>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/Subclass feature/gi, 'Característica de subclasse').replace(/You gain a feature from your ([A-Za-z ]+) Subclass\./g, 'Você ganha uma característica da sua subclasse de $1.').replace(/\s+\n/g, '\n').trim(); }
