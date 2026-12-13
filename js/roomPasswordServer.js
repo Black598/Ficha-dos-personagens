@@ -2,6 +2,7 @@
 import firebase from './firebaseModular.js';
 const base=()=>String(import.meta.env?.VITE_ICON_WORKER_URL||'').replace(/\/$/,'');
 async function idToken(){try{const u=firebase.auth().currentUser;return u?await u.getIdToken():'';}catch{return '';}}
+export async function getRoomPasswordSetupStatus(){return {configured:Boolean(base()),loggedIn:Boolean(await idToken())};}
 async function post(path,body){
  const b=base(); if(!b) return {unavailable:true};
  try{

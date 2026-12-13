@@ -2420,13 +2420,13 @@ function MasterViewBase({
             {[
               <div key="k2419-15"
                 className={
-                  'bg-slate-900/95 backdrop-blur-md border-2 border-slate-800 rounded-[3rem] p-10 max-w-lg w-full shadow-3xl max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col'
+                  'bg-slate-900/95 backdrop-blur-md border-2 border-slate-800 rounded-3xl p-6 sm:p-8 max-w-3xl w-full shadow-3xl max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col'
                 }
               >
                 {[
                   <div key="k2425-19"
                     className={
-                      'flex justify-between items-center mb-10 shrink-0'
+                      'flex flex-col gap-4 mb-6 shrink-0 relative'
                     }
                   >
                     {[
@@ -2437,19 +2437,19 @@ function MasterViewBase({
                       >
                         {'⚙️ Configurações'}
                       </h2>,
-<div className="flex flex-wrap gap-2 mb-4">{[["campanha","🏰 Campanha"],["visibilidade","👁️ Visibilidade"],["jogadores","🧙 Jogadores e Ações"],["todas","📋 Todas"]].map(([id, label]) => (<button key={id} type="button" onClick={() => setSettingsTab(id)} className={settingsTab === id ? "px-3 py-2 rounded-lg text-sm font-bold bg-amber-500 text-black" : "px-3 py-2 rounded-lg text-sm bg-white/10 text-stone-300 hover:bg-white/20"}>{label}</button>))}</div>,
+<div className="flex flex-wrap gap-1 border-b border-amber-500/30">{[["campanha","🏰 Campanha"],["visibilidade","👁️ Visibilidade"],["jogadores","🧙 Jogadores e Ações"],["todas","📋 Todas"]].map(([id, label]) => (<button key={id} type="button" onClick={() => setSettingsTab(id)} className={settingsTab === id ? "px-4 py-2.5 rounded-t-lg text-xs font-black uppercase tracking-wider bg-amber-500 text-black" : "px-4 py-2.5 rounded-t-lg text-xs font-bold uppercase tracking-wider bg-white/5 text-stone-300 hover:bg-white/15"}>{label}</button>))}</div>,
                       <button key="k2438-23"
                         onClick={() => setShowSettings(false)}
-                        className={'text-slate-500 hover:text-white text-3xl'}
+                        className={'absolute top-0 right-0 text-slate-500 hover:text-white text-3xl leading-none'}
                       >
                         {'×'}
                       </button>,
                     ]}
                   </div>,
 
-                  <div key="k2447-19" className={'space-y-8 flex-1'}>
+                  <div key="k2447-19" className={'space-y-8 flex-1 overflow-y-auto pr-1 max-h-[62vh]'}>
                     {[
-                      <div key="k2449-23"
+                      <div data-settings-tab="campanha" key="k2449-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800'
                         }
@@ -2492,7 +2492,7 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div key="k2492-23"
+                      <div data-settings-tab="campanha" key="k2492-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between animate-fade-in'
                         }
@@ -2523,7 +2523,7 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div key="k2523-23"
+                      <div data-settings-tab="campanha" key="k2523-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 space-y-4 animate-fade-in'
                         }
@@ -2587,7 +2587,7 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div key="k2587-23"
+                      <div data-settings-tab="campanha" key="k2587-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between'
                         }
@@ -2783,13 +2783,13 @@ function MasterViewBase({
                                                   currentAppId,
                                                   (entry) => ({
                                                     name: newName,
-                                                    imageUrl: newImgUrl,
+                                                    imageUrl: newImgUrl, campaignImageUrl: newImgUrl,
                                                     hasPassword: entry.hasPassword ?? currentCamp?.hasPassword ?? true,
                                                   }),
                                                   {
                                                     id: currentAppId,
                                                     name: newName,
-                                                    imageUrl: newImgUrl,
+                                                    imageUrl: newImgUrl, campaignImageUrl: newImgUrl,
                                                     hasPassword: currentCamp?.hasPassword ?? true,
                                                   },
                                                 );
@@ -3233,13 +3233,14 @@ function MasterViewBase({
                   </div>,
                 ]}
               </div>,
-            ]}
+            <div key="settings-footer" className={'flex justify-end gap-3 pt-4 mt-4 border-t border-white/10 shrink-0'}>{[<button key="settings-close" onClick={() => setShowSettings(false)} className={'px-6 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-black uppercase tracking-wider'}>{'Fechar'}</button>]}</div>,
+        ]}
           </div>
         ),
 
         // --- BARRA DE AÇÕES EM MASSA ---
         selectedChars.length > 0 && (
-          <div data-settings-tab="jogadores"
+          <div
             key={'bulk-actions-bar'}
             className={
               'fixed bottom-10 left-1/2 -translate-x-1/2 z-[400] bg-slate-900/95 backdrop-blur-xl border border-amber-500/50 p-4 rounded-[2rem] shadow-3xl animate-slide-up flex flex-wrap items-center justify-center gap-6'

@@ -3,6 +3,59 @@ import React from 'react';
 const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
+  { version: 'v2.18.7', date: '13/12/2026', title: 'Dock com muitos favoritos', items: ['Com muitos favoritos, o dock respeita a largura da tela: os botões rolam na horizontal de forma discreta e o MAIS continua sempre visível.','Cada item do menu tem ícone e cor próprios no mesmo padrão visual dos botões antigos (Mensagens, Armazém, Cofre, Configurações, Tema e os demais).'] },
+
+  { version: 'v2.18.6', date: '13/12/2026', title: 'Favoritos do dock e painel MAIS', items: ['O acesso rápido do dock agora mostra exatamente os itens favoritados com ação, em qualquer combinação: favoritar adiciona, desfavoritar remove — inclusive Mapa, Atlas, Grimório, Biblioteca, Mercado/Loja e Áudio.','Painel do MAIS com altura máxima e rolagem interna, sem cortar o próprio conteúdo nem travar a página.'] },
+
+  { version: 'v2.18.5', date: '13/12/2026', title: 'Header da ficha, configurações e favoritos do dock', items: ['Nome do jogador embaixo do nome do personagem e barra de XP larga embaixo das informações, com XP atual/próximo nível.','Nível e proficiência em destaque; clicar neles ou na barra de XP abre a progressão dos próximos níveis (características, atributo/talento, espaços de magia e proficiência).','Configurações do mestre em estilo menu de jogo: título limpo, abas horizontais no topo, conteúdo rolável e rodapé com Fechar.','Abas de Configurações filtram de verdade: cada aba mostra só suas seções e Todas mostra tudo, sem seção órfã.','Favoritos do menu personalizado viram botões rápidos no dock (incluindo Tema) e desfavoritar remove.'] },
+
+  {
+    version: 'v2.18.4',
+    date: '13/12/2026',
+    badge: 'Mais Recente',
+    title: 'Foto do personagem no cabeçalho e GIF animado',
+    highlights: [
+      'O cabeçalho da ficha agora lê a foto real do personagem (characterImageUrl) acima do nome, com links do Drive tratados; o d20 só aparece se não houver foto.',
+      'Layout do cabeçalho alinhado, sem buracos, e gênero/cor da pele vazios escondidos.',
+      'A foto do personagem aceita GIF animado por arquivo ou link, sem compressão que mata a animação (se o arquivo for grande demais, o aviso explica o limite).',
+    ],
+    details: [],
+  },
+  {
+    version: 'v2.18.3',
+    date: '13/12/2026',
+    badge: 'Mais Recente',
+    title: 'Personalizar menu fecha ao concluir',
+    highlights: [
+      'Ao clicar em Concluir no painel Personalizar menu, o painel e o menu MAIS fecham de vez.',
+      'Itens promovidos para o acesso rápido agora aparecem como botões no dock, inclusive os que antes só ficavam no MAIS (manual, chat, armazém, cofre etc.).',
+      'As escolhas do menu continuam salvas no navegador, inclusive ao restaurar o padrão.',
+    ],
+    details: [],
+  },
+  {
+    version: 'v2.18.2',
+    date: '13/12/2026',
+    badge: 'Mais Recente',
+    title: 'Foto na ficha, imagem da mesa e senha ao criar',
+    highlights: [
+      'O cabeçalho da ficha mostra a foto do personagem (o d20 só aparece se não houver foto), com campos vazios escondidos.',
+      'Os cards de campanha mostram a imagem da mesa; o castelo só aparece se a mesa não tiver imagem. O botão de copiar ID saiu dos cards — quem passa o ID é o mestre (a busca por ID continua).',
+      'Criar mesa com senha agora avisa antes se você não estiver logado ou se o Worker de senha não estiver configurado, em vez de criar e falhar depois.',
+    ],
+    details: [],
+  },
+  {
+    version: 'v2.18.1',
+    date: '13/12/2026',
+    badge: 'Mais Recente',
+    title: 'Lista de campanhas mais limpa',
+    highlights: [
+      'A tela inicial não mostra mais o ID da sala nos cards — só o nome da campanha.',
+      'Busca na lista de campanhas por nome ou pelo ID da sala; o botão Entrar por ID continua funcionando.',
+    ],
+    details: [],
+  },
   {
     version: 'v2.18.0',
     date: '13/12/2026',

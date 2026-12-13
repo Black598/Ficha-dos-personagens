@@ -29,6 +29,7 @@ function LandingViewBase({
   const [enteredPassword, setEnteredPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
+  const [roomSearch, setRoomSearch] = useState('');
   const [showOnboarding, setShowOnboarding] = useState(() => {
     return localStorage.getItem('has_seen_onboarding_tour_v1') !== 'true';
   });
@@ -94,7 +95,10 @@ function LandingViewBase({
   // - Master Global vê todas as salas (públicas e privadas).
   // - Usuários comuns/visitantes veem todas as campanhas públicas (isPublic !== false).
   // - Salas privadas só aparecem para quem já possui herói nela ou pelo Mestre.
-  const visibleCampaigns = campaigns.filter((camp) => {
+  const roomSearchTerm = roomSearch.trim().toLowerCase();
+  const visibleCampaigns = campaigns.filter(camp => {
+    const matchesRoomSearch = !roomSearchTerm || (camp.name || '').toLowerCase().includes(roomSearchTerm) || String(camp.id || '').toLowerCase().includes(roomSearchTerm);
+    if (!matchesRoomSearch) return false;
     if (isMaster) return true;
     const userHasChar = myCharacters.some((h) => h.campaignId === camp.id);
     if (userHasChar) return true;
@@ -381,7 +385,8 @@ function LandingViewBase({
                       </p>,
                       <div key="k382-23" className={'flex items-center gap-2'}>
                         {[
-                          <button key="k384-27"
+                          <input key="room-search" type="search" value={roomSearch} onChange={(e) => setRoomSearch(e.target.value)} placeholder="Buscar por nome ou ID" aria-label="Buscar campanha por nome ou ID" className={'px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60 min-w-[170px]'} />,
+                      <button key="k384-27"
                             onClick={() => setIsJoinModalOpen(true)}
                             className={
                               'p-2.5 px-4 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 hover:border-indigo-500/60 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm'
@@ -437,7 +442,7 @@ function LandingViewBase({
                           >
                             {[
                               // Imagem de Fundo / Banner da Campanha
-                              camp.imageUrl && (
+                              (camp.campaignImageUrl || camp.imageUrl) && (
                                 <div
                                   className={
                                     'absolute inset-0 z-0 overflow-hidden pointer-events-none rounded-3xl'
@@ -445,7 +450,7 @@ function LandingViewBase({
                                 >
                                   {[
                                     <img key="k447-37" loading="lazy" decoding="async"
-                                      src={parseImageUrl(camp.imageUrl)}
+                                      src={parseImageUrl((camp.campaignImageUrl || camp.imageUrl))}
                                       className={
                                         'w-full h-full object-cover opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-500 filter brightness-90'
                                       }
@@ -473,7 +478,7 @@ function LandingViewBase({
                                     }
                                   >
                                     {[
-                                      camp.imageUrl ? (
+                                      (camp.campaignImageUrl || camp.imageUrl) ? (
                                         <div
                                           className={`w-12 h-12 rounded-2xl overflow-hidden border transition-all duration-300 group-hover:scale-110 shrink-0 shadow-lg ${
                                             isCurrent
@@ -482,7 +487,7 @@ function LandingViewBase({
                                           }`}
                                         >
                                           <img loading="lazy" decoding="async"
-                                            src={parseImageUrl(camp.imageUrl)}
+                                            src={parseImageUrl((camp.campaignImageUrl || camp.imageUrl))}
                                             className={
                                               'w-full h-full object-cover'
                                             }
@@ -573,31 +578,7 @@ function LandingViewBase({
                                     className={'flex items-center gap-2 mt-1.5'}
                                   >
                                     {[
-                                      <button key="k576-39"
-                                        onClick={(e) =>
-                                          handleCopyId(e, camp.id)
-                                        }
-                                        className={
-                                          'text-[10px] font-mono text-slate-400 hover:text-white bg-slate-950/60 px-2 py-0.5 rounded-md border border-slate-800 transition-all flex items-center gap-1 active:scale-95'
-                                        }
-                                        title={
-                                          'Clique para copiar o ID da sala'
-                                        }
-                                      >
-                                        {[
-                                          <span key="k588-43" className={'text-slate-500'}>
-                                            {'ID:'}
-                                          </span>,
-                                          <span key="k591-43" className={'font-bold'}>
-                                            {camp.id}
-                                          </span>,
-                                          <span key="k594-43"
-                                            className={'text-[10px] ml-0.5'}
-                                          >
-                                            {copiedId === camp.id ? '✅' : '📋'}
-                                          </span>,
-                                        ]}
-                                      </button>,
+                                      
                                     ]}
                                   </div>,
 

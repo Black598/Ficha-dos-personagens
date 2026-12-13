@@ -27,10 +27,10 @@ export async function uploadMediaFile(file){
   if(!file) throw new Error('Nenhum arquivo selecionado.');
   const uploaded=await tryWorkerUpload(file);
   if(uploaded) return uploaded;
-  const isImage=(file.type||'').startsWith('image/');
-  const dataUrl=isImage?await compressImage(file):await readDataUrl(file);
+  const isImage=(file.type||'').startsWith('image/');const isGif=(file.type==='image/gif')||/\.gif$/i.test(file.name||'');
+  const dataUrl=(isImage && !isGif)?await compressImage(file):await readDataUrl(file);
   if(dataUrl.length>MAX_DATA_URL){
-    throw new Error('Arquivo grande demais para salvar na mesa (limite de 1 MiB por documento do Firestore). Use uma imagem/áudio menor ou cole um link externo (URL/Drive) em vez de enviar o arquivo.');
+    throw new Error('Arquivo grande demais para salvar na mesa (GIF animado não é comprimido para não perder a animação) (limite de 1 MiB por documento do Firestore). Use uma imagem/áudio menor ou cole um link externo (URL/Drive) em vez de enviar o arquivo.');
   }
   return dataUrl;
 }

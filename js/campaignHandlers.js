@@ -1,5 +1,5 @@
 import { verifyRoomPassword } from './roomPassword.js';
-import { checkRoomPassword, setRoomPasswordOnServer } from './roomPasswordServer.js';
+import { checkRoomPassword, setRoomPasswordOnServer, getRoomPasswordSetupStatus } from './roomPasswordServer.js';
 export function createCampaignHandlers({
   db,
   campaigns,
@@ -69,6 +69,7 @@ export function createCampaignHandlers({
   };
 
   const createNewCampaign = async (name, password = '') => {
+    if (password) { const __pwStatus = await getRoomPasswordSetupStatus(); if (!__pwStatus.loggedIn) { alert('Para criar uma mesa com senha, faça login primeiro: visitante não consegue gravar a senha no servidor. Entre na sua conta e tente de novo, ou crie a mesa sem senha.'); return; } if (!__pwStatus.configured) { alert('A senha não pode ser gravada: o Worker de senha não está configurado neste build (VITE_ICON_WORKER_URL). Crie a mesa sem senha ou configure a URL do Worker e faça um novo deploy.'); return; } }
     const id = 'rpg-' + name.toLowerCase().replace(/[^a-z0-9]/g, '-');
     const doc = await db
       .collection('artifacts')
@@ -93,7 +94,7 @@ export function createCampaignHandlers({
         .doc('data')
         .collection('global')
         .doc('session')
-        .set({ hasPassword: true }, { merge: true }); const __setPw=await setRoomPasswordOnServer(id,password); if(!__setPw.ok) alert('Campanha criada, mas a senha nao foi gravada no servidor (faca login e defina a senha no Painel do Mestre apos o deploy do Worker).');
+        .set({ hasPassword: true }, { merge: true }); const __setPw=await setRoomPasswordOnServer(id,password); if(!__setPw.ok) alert(__setPw.reason === 'sem_login' ? 'Campanha criada, mas a senha não foi gravada: você não estava logado. Faça login e defina a senha no Painel do Mestre.' : __setPw.reason === 'unavailable' ? 'Campanha criada, mas a senha não foi gravada: o Worker de senha está indisponível ou não configurado neste build (VITE_ICON_WORKER_URL). Defina a senha no Painel do Mestre após configurar.' : 'Campanha criada, mas a senha não foi gravada no servidor. Defina a senha no Painel do Mestre.');
     setCurrentAppId(id);
     setView('login');
   };

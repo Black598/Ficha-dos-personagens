@@ -50,10 +50,10 @@ function ModernNavDockBase({
   const [quickIds, setQuickIds] = useState(() => { try { const v = JSON.parse(localStorage.getItem(dockStorageKey)); return Array.isArray(v) && v.length ? v : dockDefaultQuick; } catch (e) { return dockDefaultQuick; } });
   const [editingDock, setEditingDock] = useState(false);
   useEffect(() => { try { localStorage.setItem(dockStorageKey, JSON.stringify(quickIds)); } catch (e) { void e; } }, [quickIds, dockStorageKey]);
-  useEffect(() => { const map = { Mapa: "mapa", Atlas: "atlas", "Grimório": "grimorio", Biblioteca: "biblioteca", Mercado: "mercado", "Áudio": "audio" }; document.querySelectorAll("button[title]").forEach((el) => { const id = map[(el.textContent || "").trim()]; if (id) el.style.display = quickIds.includes(id) ? "" : "none"; }); }, [quickIds, isMenuOpen, isCollapsed]);
+  const dockColors = {"amber":"bg-amber-950/40 hover:bg-amber-900/60 text-amber-300 border-amber-500/30 hover:border-amber-500/60","sky":"bg-sky-950/40 hover:bg-sky-900/60 text-sky-300 border-sky-500/30 hover:border-sky-500/60","emerald":"bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 border-emerald-500/30 hover:border-emerald-500/60","orange":"bg-orange-950/40 hover:bg-orange-900/60 text-orange-300 border-orange-500/30 hover:border-orange-500/60","yellow":"bg-yellow-950/40 hover:bg-yellow-900/60 text-yellow-300 border-yellow-500/30 hover:border-yellow-500/60","indigo":"bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border-indigo-500/30 hover:border-indigo-500/60","fuchsia":"bg-fuchsia-950/40 hover:bg-fuchsia-900/60 text-fuchsia-300 border-fuchsia-500/30 hover:border-fuchsia-500/60","teal":"bg-teal-950/40 hover:bg-teal-900/60 text-teal-300 border-teal-500/30 hover:border-teal-500/60","violet":"bg-violet-950/40 hover:bg-violet-900/60 text-violet-300 border-violet-500/30 hover:border-violet-500/60"};
   const dockCatalog = [
-    { id: "mapa", label: "Mapa" }, { id: "atlas", label: "Atlas", action: onOpenWorldMap }, { id: "grimorio", label: "Grimório", action: onOpenSpells }, { id: "biblioteca", label: "Biblioteca", action: onOpenLibrary }, { id: "mercado", label: "Mercado / Loja", action: onOpenShop }, { id: "audio", label: "Áudio" },
-    { id: "manual", label: "Manual", action: onOpenManual }, { id: "chat", label: "Mensagens", action: onOpenChat }, { id: "armazem", label: "Armazém", action: onOpenWarehouse, masterOnly: true }, { id: "cofre", label: "Cofre", action: onOpenVault }, { id: "config", label: "Configurações", action: onOpenSettings }, { id: "tema", label: "Tema", action: onOpenThemeModal }, { id: "tutorial", label: "Tutorial", action: onOpenTutorial }, { id: "descanso", label: "Descanso", action: onRest },
+    { id: "mapa", label: "Mapa", icon: "🗺️", color: "amber", action: onOpenBattlemap }, { id: "atlas", label: "Atlas", icon: "🌍", color: "sky", action: onOpenWorldMap }, { id: "grimorio", label: "Grimório", icon: "🔮", color: "violet", action: onOpenSpells }, { id: "biblioteca", label: "Biblioteca", icon: "📚", color: "teal", action: onOpenLibrary }, { id: "mercado", label: "Mercado / Loja", icon: "🛒", color: "emerald", action: onOpenShop }, { id: "audio", label: "Áudio", icon: "🎵", color: "fuchsia", action: onOpenAudioSettings },
+    { id: "manual", label: "Manual", icon: "📜", color: "sky", action: onOpenManual }, { id: "chat", label: "Mensagens", icon: "💬", color: "emerald", action: onOpenChat }, { id: "armazem", label: "Armazém", icon: "📦", color: "orange", action: onOpenWarehouse, masterOnly: true }, { id: "cofre", label: "Cofre", icon: "🔐", color: "yellow", action: onOpenVault }, { id: "config", label: "Configurações", icon: "⚙️", color: "indigo", action: onOpenSettings || onOpenThemeModal }, { id: "tema", label: "Tema", icon: "🎨", color: "fuchsia", action: onOpenThemeModal || onOpenSettings }, { id: "tutorial", label: "Tutorial", icon: "🎓", color: "teal", action: onOpenTutorial }, { id: "descanso", label: "Descanso", icon: "🏕️", color: "violet", action: onRest },
   ].filter((i) => !i.masterOnly || isMaster);
   const toggleQuick = (id) => setQuickIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
   const menuRef = useRef(null);
@@ -118,7 +118,7 @@ function ModernNavDockBase({
       >
       {[
         <div key="k108-9"
-          className={`w-full bg-slate-900/90 hover:bg-slate-900/98 backdrop-blur-2xl border border-white/10 rounded-2xl md:rounded-[2rem] p-2 md:px-4 md:py-2.5 shadow-[0_15px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2 md:gap-3 pointer-events-auto transition-all ${
+          className={`w-full bg-slate-900/90 hover:bg-slate-900/98 backdrop-blur-2xl border border-white/10 rounded-2xl md:rounded-[2rem] p-2 md:px-4 md:py-2.5 shadow-[0_15px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2 md:gap-3 min-w-0 pointer-events-auto transition-all ${
             isScrolled
               ? 'border-amber-500/30 shadow-[0_15px_40px_rgba(0,0,0,0.9)]'
               : ''
@@ -152,7 +152,7 @@ function ModernNavDockBase({
                         onClick={() => {
                           if (onUpdateImage) setIsImageDialogOpen(true);
                         }}
-                        className={`w-8 h-8 md:w-9 md:h-9 rounded-xl max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain border border-amber-500/40 shadow-inner flex items-center justify-center bg-slate-800 relative group/avatar ${onUpdateImage ? 'cursor-pointer hover:border-amber-400' : ''}`}
+                        className={`w-8 h-8 md:w-9 md:h-9 rounded-xl border border-amber-500/40 shadow-inner flex items-center justify-center bg-slate-800 relative group/avatar ${onUpdateImage ? 'cursor-pointer hover:border-amber-400' : ''}`}
                         title={
                           onUpdateImage
                             ? 'Clique para alterar a imagem do personagem'
@@ -256,17 +256,17 @@ function ModernNavDockBase({
 
             <div key="k245-13"
               className={
-                'flex items-center gap-1 md:gap-1.5 flex-shrink-0 relative'
+                'flex items-center gap-1 md:gap-1.5 flex-1 min-w-0 justify-end relative'
               }
               ref={menuRef}
             >
-              {[
+              {[<div key="dock-scroll" className={'flex items-center gap-1 md:gap-1.5 min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'}>{[
                 // Mapa de Batalha (VTT)
-                onOpenBattlemap && (
+                onOpenBattlemap && quickIds.includes('mapa') && (
                   <button
                     onClick={onOpenBattlemap}
                     className={
-                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-500/30 hover:border-emerald-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
+                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-500/30 hover:border-emerald-500/60 flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
                     }
                     title={'Mapa de Batalha (VTT Tático)'}
                   >
@@ -284,11 +284,11 @@ function ModernNavDockBase({
                 ),
 
                 // Atlas Mundial
-                onOpenWorldMap && (
+                onOpenWorldMap && quickIds.includes('atlas') && (
                   <button
                     onClick={onOpenWorldMap}
                     className={
-                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-sky-950/40 hover:bg-sky-900/60 text-sky-400 border border-sky-500/30 hover:border-sky-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
+                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-sky-950/40 hover:bg-sky-900/60 text-sky-400 border border-sky-500/30 hover:border-sky-500/60 flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
                     }
                     title={'Atlas Global do Mundo'}
                   >
@@ -306,11 +306,11 @@ function ModernNavDockBase({
                 ),
 
                 // Magias Oficiais do Sistema
-                onOpenSpells && (
+                onOpenSpells && quickIds.includes('grimorio') && (
                   <button
                     onClick={onOpenSpells}
                     className={
-                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 border border-purple-500/30 hover:border-purple-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
+                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-purple-950/40 hover:bg-purple-900/60 text-purple-300 border border-purple-500/30 hover:border-purple-500/60 flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
                     }
                     title={'Grimório de Magias do Sistema'}
                   >
@@ -328,11 +328,11 @@ function ModernNavDockBase({
                 ),
 
                 // Biblioteca / Bestiário
-                onOpenLibrary && (
+                onOpenLibrary && quickIds.includes('biblioteca') && (
                   <button
                     onClick={onOpenLibrary}
                     className={
-                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 text-amber-400 border border-amber-500/30 hover:border-amber-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
+                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-amber-950/40 hover:bg-amber-900/60 text-amber-400 border border-amber-500/30 hover:border-amber-500/60 flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
                     }
                     title={'Biblioteca, Bestiário e Lore'}
                   >
@@ -350,11 +350,11 @@ function ModernNavDockBase({
                 ),
 
                 // Loja (se habilitada ou Mestre)
-                (isMaster || isShopEnabled) && onOpenShop && (
+                (isMaster || isShopEnabled) && onOpenShop && quickIds.includes('mercado') && (
                   <button
                     onClick={onOpenShop}
                     className={
-                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-yellow-950/40 hover:bg-yellow-900/60 text-yellow-400 border border-yellow-500/30 hover:border-yellow-500/60 flex items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
+                      'p-2 md:px-3 md:py-1.5 rounded-xl bg-yellow-950/40 hover:bg-yellow-900/60 text-yellow-400 border border-yellow-500/30 hover:border-yellow-500/60 flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm'
                     }
                     title={'Mercado & Loja de Itens'}
                   >
@@ -372,7 +372,7 @@ function ModernNavDockBase({
                 ),
 
                 // Sons / Áudio
-                onOpenAudioSettings && (
+                onOpenAudioSettings && quickIds.includes('audio') && (
                   <button
                     onClick={onOpenAudioSettings}
                     className={
@@ -384,10 +384,11 @@ function ModernNavDockBase({
                   </button>
                 ),
 
-                <div key="k375-17" className={'relative'}>
+                dockCatalog.filter((item) => item.action && quickIds.includes(item.id) && !['mapa','atlas','grimorio','biblioteca','mercado','audio'].includes(item.id)).map((item) => (<button key={'quick-' + item.id} onClick={() => { item.action(); setIsMenuOpen(false); setEditingDock(false); }} title={item.label} className={'p-2 md:px-3 md:py-1.5 rounded-xl border flex shrink-0 items-center gap-1.5 text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-sm '+(dockColors[item.color]||dockColors.amber)}><span className={'text-sm md:text-base'}>{item.icon}</span><span className={'hidden xl:inline text-[10px] font-black uppercase tracking-wider'}>{item.label}</span></button>)),
+]}</div>,<div key="k375-17" className={'relative shrink-0'}>
                   {[
                     <button key="k377-21"
-                      onClick={() => setIsMenuOpen((prev) => !prev)}
+                      onClick={() => { setEditingDock(false); setIsMenuOpen((prev) => !prev); }}
                       className={`p-2 md:px-3 md:py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition-all hover:scale-105 active:scale-95 shadow-sm relative ${
                         isMenuOpen
                           ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-amber-500/20'
@@ -417,7 +418,7 @@ function ModernNavDockBase({
                     isMenuOpen && (
                       <div
                         className={
-                          'absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-2 z-[500] animate-slide-up flex flex-col gap-1 overflow-hidden'
+                          'absolute right-0 top-full mt-2 w-[min(20rem,calc(100vw-2rem))] md:w-80 bg-slate-900/95 backdrop-blur-2xl border border-slate-800 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] p-2 z-[500] animate-slide-up flex flex-col gap-1 overflow-y-auto overscroll-contain max-h-[calc(100dvh-7rem)]'
                         }
                       >
                         {[
@@ -442,7 +443,7 @@ function ModernNavDockBase({
                             ]}
                           </div>,
 
-                          <div className="mb-3 rounded-xl border border-amber-500/30 bg-black/40 p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-amber-300">Personalizar menu</span><button type="button" onClick={() => setEditingDock(!editingDock)} className="text-xs px-2 py-1 rounded bg-amber-500/20 text-amber-200">{editingDock ? "Concluir" : "Editar"}</button></div>{editingDock && (<div className="mt-2"><p className="text-[11px] text-stone-400 mb-2">Escolha o que fica no acesso rápido do dock; o restante continua no MAIS. Salvo neste navegador, por papel e campanha/personagem.</p><div className="flex flex-wrap gap-1.5">{dockCatalog.map((i) => (<button key={i.id} type="button" onClick={() => toggleQuick(i.id)} className={quickIds.includes(i.id) ? "px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-black" : "px-2 py-1 rounded-full text-[11px] bg-white/10 text-stone-300"}>{quickIds.includes(i.id) ? "★ " : "☆ "}{i.label}</button>))}</div><button type="button" onClick={() => setQuickIds(dockDefaultQuick)} className="mt-2 text-[11px] underline text-stone-400">Restaurar padrão</button></div>)}</div>,
+                          <div className="mb-3 rounded-xl border border-amber-500/30 bg-black/40 p-3"><div className="flex items-center justify-between gap-2"><span className="text-xs font-bold uppercase tracking-wider text-amber-300">Personalizar menu</span><button type="button" onClick={() => editingDock ? (setEditingDock(false), setIsMenuOpen(false)) : setEditingDock(true)} className="text-xs px-2 py-1 rounded bg-amber-500/20 text-amber-200">{editingDock ? "Concluir" : "Editar"}</button></div>{editingDock && (<div className="mt-2"><p className="text-[11px] text-stone-400 mb-2">Escolha o que fica no acesso rápido do dock; o restante continua no MAIS. Salvo neste navegador, por papel e campanha/personagem.</p><div className="flex flex-wrap gap-1.5">{dockCatalog.filter((i) => i.action).map((i) => (<button key={i.id} type="button" onClick={() => toggleQuick(i.id)} className={quickIds.includes(i.id) ? "px-2 py-1 rounded-full text-[11px] font-bold bg-amber-500 text-black" : "px-2 py-1 rounded-full text-[11px] bg-white/10 text-stone-300"}>{quickIds.includes(i.id) ? "★ " : "☆ "}{i.icon} {i.label}</button>))}</div><button type="button" onClick={() => setQuickIds(dockDefaultQuick)} className="mt-2 text-[11px] underline text-stone-400">Restaurar padrão</button></div>)}</div>,
         // --- ITENS DE MESTRE ---
                           isMaster && [
                             // Armazém e Arsenal do Mestre

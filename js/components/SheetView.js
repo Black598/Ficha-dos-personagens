@@ -183,6 +183,7 @@ function SheetViewBase({
   const [showSoundboard, setShowSoundboard] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [showThemeModal, setShowThemeModal] = useState(false);
+  const [showProgression, setShowProgression] = useState(false);
   const [isDeathScreenOpen, setDeathScreenOpen] = useState(false);
   const [deathRollModifier] = useState(0);
 
@@ -1345,10 +1346,10 @@ function SheetViewBase({
               'bg-slate-900 border-2 border-slate-800 p-4 md:p-6 rounded-[2rem] md:rounded-[2.5rem] shadow-xl'
             }
           >
-            <div className={'grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6'}>
+            <div className={'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start'}>
               <div
                 className={
-                  'flex flex-col justify-center border-r border-slate-800 pr-4 col-span-2 md:col-span-1 pb-4 md:pb-0 border-b md:border-b-0'
+                  'flex flex-col items-center text-center justify-center gap-1 border-r border-slate-800 pr-4 col-span-2 md:col-span-1 pb-4 md:pb-0 border-b md:border-b-0'
                 }
               >
                 <p
@@ -1356,7 +1357,7 @@ function SheetViewBase({
                     'text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1'
                   }
                 >
-<img src={(characterSheetData.info && (characterSheetData.info.avatarUrl || characterSheetData.info.imageUrl)) || characterSheetData.avatarUrl || "/favicon-192.png"} alt="" className="w-24 h-24 rounded-2xl object-cover mx-auto border-2 border-amber-500/50" />,
+<img src={parseImageUrl(characterImageUrl || (characterSheetData.info && (characterSheetData.info.avatarUrl || characterSheetData.info.imageUrl)) || characterSheetData.imageUrl || characterSheetData.avatarUrl || characterSheetData.info?.portraitUrl || "/favicon-192.png")} alt="" className="w-28 h-28 shrink-0 rounded-2xl object-cover mx-auto border-2 border-amber-500/50" />,
                 </p>
                 <p
                   className={
@@ -1364,7 +1365,7 @@ function SheetViewBase({
                   }
                 >
                   {characterSheetData.info?.['Nome do Personagem'] || '---'}
-                </p>
+                </p><p className={'text-xs text-slate-400 mt-1'}>{characterSheetData.info?.['Jogador'] ? 'Jogador: ' + characterSheetData.info['Jogador'] : ''}</p>
               </div>
               <div className={'space-y-4'}>
                 <div>
@@ -1458,7 +1459,7 @@ function SheetViewBase({
                   >
                     {'Nível'}
                   </p>
-                  <p className={'text-[10px] font-black text-white'}>
+                  <p onClick={() => setShowProgression(true)} title={'Ver progressão'} className={'text-2xl font-black text-white bg-white/10 border border-white/20 rounded-xl px-3 py-1 cursor-pointer hover:border-amber-400'}>
                     {characterSheetData.info?.['Nivel'] || '1'}
                   </p>
                 </div>
@@ -1475,7 +1476,7 @@ function SheetViewBase({
                     >
                       {'Proficiência'}
                     </p>,
-                    <p className={'text-[10px] font-black text-amber-400'}>
+                    <p onClick={() => setShowProgression(true)} title={'Ver progressão'} className={'cursor-pointer text-2xl font-black text-amber-300 bg-amber-500/10 border border-amber-500/40 rounded-xl px-3 py-1'}>
                       {(() => {
                         const level =
                           parseInt(characterSheetData.info?.['Nivel']) || 1;
@@ -1493,7 +1494,7 @@ function SheetViewBase({
               }
             >
               {[
-                <div key={'gender'}>
+                <div key={'gender'} className={characterSheetData.info?.['Gênero'] && characterSheetData.info['Gênero'] !== '---' ? '' : 'hidden'}>
                   <p
                     className={
                       'text-[8px] font-black text-slate-500 uppercase mb-1'
@@ -1505,7 +1506,7 @@ function SheetViewBase({
                     {characterSheetData.info?.['Gênero'] || '---'}
                   </p>
                 </div>,
-                <div key={'skin'} className={'flex items-center gap-2'}>
+                <div key={'skin'} className={'flex items-center gap-2' + (characterSheetData.info?.['Cor da pele'] && characterSheetData.info['Cor da pele'] !== '---' ? '' : ' hidden')}>
                   <span
                     className={
                       'h-5 w-5 rounded-full border border-white/30 shadow-inner'
@@ -1532,7 +1533,29 @@ function SheetViewBase({
               ]}
             </div>
           </div>
-          <div className={'grid grid-cols-1 lg:grid-cols-12 gap-8'}>
+          ﻿<div key="xp-wide" onClick={() => setShowProgression(true)} title="Ver progressão" className={'mt-4 cursor-pointer rounded-2xl border border-amber-500/30 bg-slate-950/60 p-4 hover:border-amber-400/60'}>
+{(() => { const lim=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
+const nv=Math.min(20,Math.max(1,parseInt(characterSheetData.info?.['Nível'])||1)); const xp=parseInt(String(characterSheetData.info?.['XP']||'0').replace(/[^0-9]/g,''))||0;
+const atual=lim[nv-1]||0; const prox=nv>=20?null:lim[nv]; const pct=prox?Math.min(100,Math.max(0,((xp-atual)/(prox-atual))*100)):100;
+return (<div><div className={'flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-300 mb-2'}>
+<span>{'Experiência — Nível '+nv}</span><span className={'text-amber-300'}>{prox?(xp.toLocaleString('pt-BR')+' / '+prox.toLocaleString('pt-BR')+' XP (faltam '+(prox-xp).toLocaleString('pt-BR')+')'):(xp.toLocaleString('pt-BR')+' XP — nível máximo')}</span></div>
+<div className={'h-4 w-full rounded-full bg-white/10 overflow-hidden'}><div className={'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all'} style={{width:pct+'%'}}></div></div>
+<p className={'text-[10px] text-slate-500 mt-1'}>{'Clique para ver o que você ganha nos próximos níveis'}</p></div>); })()}</div>,
+
+﻿{showProgression && (<div key="progression-modal" className={'fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4'} onClick={() => setShowProgression(false)}>
+<div className={'max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-500/30 bg-slate-950 p-6'} onClick={(e)=>e.stopPropagation()}>
+<div className={'mb-4 flex items-start justify-between gap-4'}><div><h3 className={'text-xl font-black text-white'}>{'Progressão — '+(characterSheetData.info?.['Classe']||'Classe')}</h3>
+<p className={'text-xs text-slate-400'}>{'O que você ganha nos próximos níveis'}</p></div>
+<button onClick={() => setShowProgression(false)} className={'text-2xl leading-none text-slate-400 hover:text-white'}>{'×'}</button></div>
+{(() => { const nv=Math.min(20,Math.max(1,parseInt(characterSheetData.info?.['Nível'])||1)); const classe=characterSheetData.info?.['Classe']; const niveis=[];
+for(let n=nv+1;n<=Math.min(20,nv+5);n++){ const feats=classFeaturesFor(classe,n)||[]; const slots=mergeSpellSlots(characterSheetData.magias?.slots,classe,n);
+niveis.push(<div key={'prog-'+n} className={'mb-3 rounded-2xl border border-white/10 bg-white/5 p-4'}>
+<p className={'font-black text-amber-300'}>{'Nível '+n+' — proficiência +'+profForLevel(n)+(isAsiLevel(classe,n)?' • Aumento de atributo ou talento':'')}</p>
+{feats.length?<ul className={'mt-2 list-disc pl-5 text-sm text-slate-200'}>{feats.map((f,i)=><li key={i}>{f}</li>)}</ul>:<p className={'mt-1 text-sm text-slate-400'}>{'Sem característica nova automática neste nível.'}</p>}
+{slots.gains?.length?<p className={'mt-2 text-sm text-cyan-300'}>{'Espaços de magia: '+slots.gains.join(', ')}</p>:null}</div>); }
+return niveis.length?niveis:<p className={'text-slate-300'}>{'Você já está no nível máximo.'}</p>; })()}</div></div>)},
+
+<div className={'grid grid-cols-1 lg:grid-cols-12 gap-8'}>
             <div
               className={
                 'lg:col-span-4 bg-slate-900 border-2 border-amber-500/20 p-6 rounded-[2.5rem] shadow-xl flex flex-col justify-center'

@@ -171,6 +171,41 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [ ] **PWA / app instalável** — adiado pelo usuário.
 - [ ] **Migração dos sons antigos grandes para R2** — descartado/adiado; não precisa agora.
 - [ ] **Suíte Playwright de regressões** — checklist já existe, falta automatizar.
+- [ ] **Gerador de mapa procedural** — gerar mapas (masmorras, tavernas, florestas etc.) automaticamente a partir de parâmetros, para usar direto no battlemap.
+- [ ] **Pets/familiares/montarias** — companheiros vinculados ao personagem, com ficha/resumo próprio e token no mapa (ver também a Opção B acima).
+- [ ] **Zonas de perigo/auras** — áreas no battlemap com efeito (dano, condição, bônus) para quem entrar ou permanecer nelas (ver também a Opção C acima).
+- [ ] **Importar ficha de outros VTTs** — importar personagens do Roll20/Foundry para o Dungeon Delvers sem recriar a ficha à mão.
+- [ ] **Exportar campanha inteira (backup portátil)** — baixar a campanha completa (fichas, mapas, handouts, log) em arquivo para backup e restauração.
+- [ ] **Replay/resumo automático da sessão** — gerar resumo da sessão a partir do log (rolagens, dano, eventos) ao final do jogo.
+- [ ] **Encontros pré-montados reutilizáveis** — salvar encontros (monstros, mapa, iniciativa) para reaproveitar em outras sessões/campanhas.
+- [ ] **Música por cena** — trilha associada a cada cena/mapa, tocando automaticamente ao trocar de cena.
+- [ ] **Clima afetando combate** — chuva, vento, neblina etc. com efeitos mecânicos (visibilidade, movimento, testes) aplicados no combate.
+- [ ] **Loja do mestre com estoque limitado e preço dinâmico** — loja gerenciada pelo mestre, com quantidade limitada por item e preços que variam.
+- [ ] **Modo espectador** — assistir à sessão sem jogar, vendo mapa e log sem controlar personagem.
+- [ ] **Loot dividido automático entre o grupo** — dividir moedas e itens do loot entre os personagens do grupo automaticamente, sem conta manual.
+- [ ] **NPC com memória** — IA do NPC lembra as conversas anteriores, com memória separada por jogador.
+- [ ] **Mapa com camadas** — camadas do mapa (ex.: telhado) somem ao entrar no local, revelando o interior.
+- [ ] **Conquistas da campanha** — conquistas/achievements da campanha além das receitas já existentes.
+- [ ] **Calendário do mundo** — calendário próprio do mundo com eventos marcados e fases das luas.
+- [ ] **Crafting cooperativo** — dois jogadores trabalhando juntos na mesma receita.
+- [ ] **Mesa com tema por campanha** — tema visual (cores, fundo, molduras) próprio de cada campanha/mesa.
+- [ ] **Mapa desenhado à mão dentro do VTT** — desenhar o mapa direto no battlemap, sem precisar de imagem externa.
+- [ ] **Ficha impressa/PDF** — exportar a ficha do personagem em PDF pronta para imprimir.
+- [ ] **Atalhos de teclado configuráveis** — cada usuário define suas teclas de atalho do VTT.
+- [ ] **Histórico de dano/cura por personagem** — estatísticas da campanha: quanto cada personagem causou, sofreu e curou ao longo do tempo.
+- [ ] **Portas/armadilhas interativas clicáveis** — portas e armadilhas no mapa que respondem ao clique (abrir, disparar, desarmar).
+- [ ] **Relógio de sessão com pausa** — cronômetro do tempo real da sessão, com pausar/retomar (diferente do relógio dia/noite do mundo já implementado).
+- [ ] **Iniciativa com empate/reações e lembrete de concentração** — desempate na iniciativa, uso de reações no turno dos outros e lembrete de teste de concentração ao sofrer dano.
+- [ ] **Token com animação** — animações de idle, ataque e dano nos tokens do battlemap.
+- [ ] **Sons de token** — sons próprios por token/criatura ao mover, atacar ou sofrer dano.
+- [ ] **Facções com reputação por jogador** — reputação de cada jogador/personagem com as facções do mundo.
+- [ ] **Modo offline para preparar sessão** — preparar mapas, encontros e notas sem internet e sincronizar depois.
+- [ ] **Rolagem secreta do mestre com reveal** — mestre rola em segredo e revela o resultado quando quiser.
+- [ ] **Destino/inspiração compartilhada do grupo** — reserva comum de destino/inspiração que qualquer jogador do grupo pode gastar.
+- [ ] **Gerador de NPC/loja/cidade com um clique** — gerar loja e cidade inteiras com um clique, ampliando o gerador de NPCs que já existe.
+- [ ] **Trilha sonora adaptativa** — a música muda sozinha conforme a situação (ex.: entrar em combate), além da música por cena.
+- [ ] **Notificação no celular quando for o turno** — avisar o jogador no celular quando chegar o turno dele.
+- [ ] **Modo solo com NPCs de IA** — jogar sozinho com NPCs controlados por IA.
 
 ### Comparativo com VTTs famosos — o que eles têm e o Dungeon Delvers ainda não (13/12/2026)
 
