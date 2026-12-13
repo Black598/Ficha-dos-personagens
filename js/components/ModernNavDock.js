@@ -75,21 +75,21 @@ function ModernNavDockBase({
         }
       >
         {[
-          <button
+          <button key="k78-11"
             onClick={() => setIsCollapsed(false)}
             className={
               'bg-slate-900/90 hover:bg-slate-800 text-amber-400 border border-amber-500/40 backdrop-blur-xl px-4 py-2 rounded-full flex items-center gap-2 text-xs font-black uppercase tracking-wider shadow-[0_10px_30px_rgba(0,0,0,0.6)] hover:scale-105 transition-all'
             }
           >
             {[
-              <span className={'text-base'}>{'🧭'}</span>,
-              <span>{'Menu Rápido'}</span>,
+              <span key="k85-15" className={'text-base'}>{'🧭'}</span>,
+              <span key="k86-15">{'Menu Rápido'}</span>,
               hasNewMessage && (
                 <span
                   className={'w-2 h-2 rounded-full bg-red-500 animate-pulse'}
                 />
               ),
-              <span className={'text-[10px] text-slate-400 font-mono ml-1'}>
+              <span key="k92-15" className={'text-[10px] text-slate-400 font-mono ml-1'}>
                 {'▼'}
               </span>,
             ]}
@@ -105,7 +105,7 @@ function ModernNavDockBase({
       className={`fixed top-2 md:top-3 left-1/2 -translate-x-1/2 z-[400] w-[98%] max-w-6xl transition-all duration-300 pointer-events-none`}
       >
       {[
-        <div
+        <div key="k108-9"
           className={`w-full bg-slate-900/90 hover:bg-slate-900/98 backdrop-blur-2xl border border-white/10 rounded-2xl md:rounded-[2rem] p-2 md:px-4 md:py-2.5 shadow-[0_15px_40px_rgba(0,0,0,0.7)] flex items-center justify-between gap-2 md:gap-3 pointer-events-auto transition-all ${
             isScrolled
               ? 'border-amber-500/30 shadow-[0_15px_40px_rgba(0,0,0,0.9)]'
@@ -113,9 +113,9 @@ function ModernNavDockBase({
           }`}
         >
           {[
-            <div className={'flex items-center gap-2 md:gap-2.5 flex-shrink-0'}>
+            <div key="k116-13" className={'flex items-center gap-2 md:gap-2.5 flex-shrink-0'}>
               {[
-                <button
+                <button key="k118-17"
                   onClick={onBack}
                   className={
                     'w-8 h-8 md:w-9 md:h-9 bg-slate-800/80 hover:bg-red-600/20 hover:text-red-400 text-slate-300 rounded-xl border border-white/5 hover:border-red-500/40 flex items-center justify-center text-sm md:text-base transition-all hover:scale-105 active:scale-95 shadow-sm'
@@ -125,7 +125,7 @@ function ModernNavDockBase({
                   {'⬅️'}
                 </button>,
 
-                <div className={'flex items-center gap-2'}>
+                <div key="k128-17" className={'flex items-center gap-2'}>
                   {[
                     isMaster ? (
                       <div
@@ -174,16 +174,16 @@ function ModernNavDockBase({
                         ]}
                       </div>
                     ),
-                    <div className={'hidden sm:block text-left'}>
+                    <div key="k177-21" className={'hidden sm:block text-left'}>
                       {[
-                        <p
+                        <p key="k179-25"
                           className={
                             'text-xs md:text-sm font-black text-white leading-tight uppercase tracking-tight truncate max-w-[120px]'
                           }
                         >
                           {isMaster ? 'Mestre' : characterName || 'Herói'}
                         </p>,
-                        <p
+                        <p key="k186-25"
                           className={
                             'text-[9px] font-bold text-amber-500/90 uppercase tracking-widest leading-none truncate max-w-[120px]'
                           }
@@ -199,25 +199,25 @@ function ModernNavDockBase({
               ]}
             </div>,
 
-            <div className={'flex-1 max-w-xs md:max-w-md mx-1'}>
+            <div key="k202-13" className={'flex-1 max-w-xs md:max-w-md mx-1'}>
               {[
-                <button
+                <button key="k204-17"
                   onClick={onOpenSearch}
                   className={
                     'w-full bg-slate-950/60 hover:bg-slate-950/90 border border-white/10 hover:border-amber-500/50 px-2.5 md:px-3 py-1.5 md:py-2 rounded-xl md:rounded-2xl flex items-center justify-between text-left transition-all group shadow-inner'
                   }
                 >
                   {[
-                    <div className={'flex items-center gap-2 min-w-0'}>
+                    <div key="k211-21" className={'flex items-center gap-2 min-w-0'}>
                       {[
-                        <span
+                        <span key="k213-25"
                           className={
                             'text-amber-500 text-xs md:text-sm group-hover:scale-110 transition-transform'
                           }
                         >
                           {'🔍'}
                         </span>,
-                        <span
+                        <span key="k220-25"
                           className={
                             'text-slate-400 group-hover:text-slate-200 text-[11px] md:text-xs font-semibold truncate'
                           }
@@ -226,15 +226,15 @@ function ModernNavDockBase({
                         </span>,
                       ]}
                     </div>,
-                    <div
+                    <div key="k229-21"
                       className={
                         'hidden md:flex items-center gap-1 text-[9px] font-black text-slate-400 bg-slate-900 border border-slate-700/80 px-1.5 py-0.5 rounded-lg flex-shrink-0'
                       }
                     >
                       {[
-                        <span>{'Ctrl'}</span>,
-                        <span>{'+'}</span>,
-                        <span>{'K'}</span>,
+                        <span key="k235-25">{'Ctrl'}</span>,
+                        <span key="k236-25">{'+'}</span>,
+                        <span key="k237-25">{'K'}</span>,
                       ]}
                     </div>,
                   ]}
@@ -242,7 +242,7 @@ function ModernNavDockBase({
               ]}
             </div>,
 
-            <div
+            <div key="k245-13"
               className={
                 'flex items-center gap-1 md:gap-1.5 flex-shrink-0 relative'
               }
@@ -259,8 +259,8 @@ function ModernNavDockBase({
                     title={'Mapa de Batalha (VTT Tático)'}
                   >
                     {[
-                      <span className={'text-sm md:text-base'}>{'🗺️'}</span>,
-                      <span
+                      <span key="k262-23" className={'text-sm md:text-base'}>{'🗺️'}</span>,
+                      <span key="k263-23"
                         className={
                           'hidden xl:inline text-[10px] font-black uppercase tracking-wider'
                         }
@@ -281,8 +281,8 @@ function ModernNavDockBase({
                     title={'Atlas Global do Mundo'}
                   >
                     {[
-                      <span className={'text-sm md:text-base'}>{'🌍'}</span>,
-                      <span
+                      <span key="k284-23" className={'text-sm md:text-base'}>{'🌍'}</span>,
+                      <span key="k285-23"
                         className={
                           'hidden xl:inline text-[10px] font-black uppercase tracking-wider'
                         }
@@ -303,8 +303,8 @@ function ModernNavDockBase({
                     title={'Grimório de Magias do Sistema'}
                   >
                     {[
-                      <span className={'text-sm md:text-base'}>{'📖'}</span>,
-                      <span
+                      <span key="k306-23" className={'text-sm md:text-base'}>{'📖'}</span>,
+                      <span key="k307-23"
                         className={
                           'hidden xl:inline text-[10px] font-black uppercase tracking-wider'
                         }
@@ -325,8 +325,8 @@ function ModernNavDockBase({
                     title={'Biblioteca, Bestiário e Lore'}
                   >
                     {[
-                      <span className={'text-sm md:text-base'}>{'📚'}</span>,
-                      <span
+                      <span key="k328-23" className={'text-sm md:text-base'}>{'📚'}</span>,
+                      <span key="k329-23"
                         className={
                           'hidden xl:inline text-[10px] font-black uppercase tracking-wider'
                         }
@@ -347,8 +347,8 @@ function ModernNavDockBase({
                     title={'Mercado & Loja de Itens'}
                   >
                     {[
-                      <span className={'text-sm md:text-base'}>{'🛒'}</span>,
-                      <span
+                      <span key="k350-23" className={'text-sm md:text-base'}>{'🛒'}</span>,
+                      <span key="k351-23"
                         className={
                           'hidden xl:inline text-[10px] font-black uppercase tracking-wider'
                         }
@@ -372,9 +372,9 @@ function ModernNavDockBase({
                   </button>
                 ),
 
-                <div className={'relative'}>
+                <div key="k375-17" className={'relative'}>
                   {[
-                    <button
+                    <button key="k377-21"
                       onClick={() => setIsMenuOpen((prev) => !prev)}
                       className={`p-2 md:px-3 md:py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-black uppercase tracking-wider transition-all hover:scale-105 active:scale-95 shadow-sm relative ${
                         isMenuOpen
@@ -384,8 +384,8 @@ function ModernNavDockBase({
                       title={'Mais Opções e Ferramentas'}
                     >
                       {[
-                        <span className={'text-sm md:text-base'}>{'⚙️'}</span>,
-                        <span className={'hidden md:inline text-[10px]'}>
+                        <span key="k387-25" className={'text-sm md:text-base'}>{'⚙️'}</span>,
+                        <span key="k388-25" className={'hidden md:inline text-[10px]'}>
                           {'Mais'}
                         </span>,
                         hasNewMessage && (
@@ -395,7 +395,7 @@ function ModernNavDockBase({
                             }
                           />
                         ),
-                        <span className={'text-[9px] font-mono'}>
+                        <span key="k398-25" className={'text-[9px] font-mono'}>
                           {isMenuOpen ? '▲' : '▼'}
                         </span>,
                       ]}
@@ -409,13 +409,13 @@ function ModernNavDockBase({
                         }
                       >
                         {[
-                          <div
+                          <div key="k412-27"
                             className={
                               'px-3 py-1.5 border-b border-slate-800 flex items-center justify-between'
                             }
                           >
                             {[
-                              <span
+                              <span key="k418-31"
                                 className={
                                   'text-[9px] font-black uppercase tracking-widest text-slate-400'
                                 }
@@ -424,7 +424,7 @@ function ModernNavDockBase({
                                   ? 'Ferramentas do Mestre'
                                   : 'Ações do Personagem'}
                               </span>,
-                              <span className={'text-[10px] text-amber-500'}>
+                              <span key="k427-31" className={'text-[10px] text-amber-500'}>
                                 {isMaster ? '👑 DM' : '🛡️ Herói'}
                               </span>,
                             ]}
@@ -439,10 +439,10 @@ function ModernNavDockBase({
                 key={'opt-battlemap'}
                 onClick={() => {
                   onOpenBattlemap();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🗺️'}</span>, 'Mapa de Batalha',]}
+                {[<span key="k445-19" className="text-lg">{'🗺️'}</span>, 'Mapa de Batalha',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Mesa</span>
               </button>
             ),
@@ -451,10 +451,10 @@ function ModernNavDockBase({
                 key={'opt-worldmap'}
                 onClick={() => {
                   onOpenWorldMap();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🌍'}</span>, 'Atlas do Mundo',]}
+                {[<span key="k457-19" className="text-lg">{'🌍'}</span>, 'Atlas do Mundo',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Mundo</span>
               </button>
             ),
@@ -463,10 +463,10 @@ function ModernNavDockBase({
                 key={'opt-search'}
                 onClick={() => {
                   onOpenSearch();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🔍'}</span>, 'Busca Global',]}
+                {[<span key="k469-19" className="text-lg">{'🔍'}</span>, 'Busca Global',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Ctrl K</span>
               </button>
             ),
@@ -476,10 +476,10 @@ function ModernNavDockBase({
                 key={'opt-alchemy'}
                 onClick={() => {
                   onOpenCrafting('alchemy');
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'⚗️'}</span>, 'Alquimia',]}
+                {[<span key="k482-19" className="text-lg">{'⚗️'}</span>, 'Alquimia',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Poções</span>
               </button>
             ),
@@ -488,10 +488,10 @@ function ModernNavDockBase({
                 key={'opt-forge'}
                 onClick={() => {
                   onOpenCrafting('forge');
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🔨'}</span>, 'Forja',]}
+                {[<span key="k494-19" className="text-lg">{'🔨'}</span>, 'Forja',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Equipamentos</span>
               </button>
             ),
@@ -507,7 +507,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'📦'}</span>,
+                                  <span key="k510-35" className={'text-base'}>{'📦'}</span>,
                                   'Armazém de Itens & Imagens',
                                 ]}
                               </button>
@@ -517,10 +517,10 @@ function ModernNavDockBase({
                 key={'opt-shop'}
                 onClick={() => {
                   onOpenShop();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🛒'}</span>, 'Loja para Jogadores',]}
+                {[<span key="k523-19" className="text-lg">{'🛒'}</span>, 'Loja para Jogadores',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Loja</span>
               </button>
             ),
@@ -536,7 +536,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🔒'}</span>,
+                                  <span key="k539-35" className={'text-base'}>{'🔒'}</span>,
                                   'Cofre do Mestre',
                                 ]}
                               </button>
@@ -553,7 +553,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'👿'}</span>,
+                                  <span key="k556-35" className={'text-base'}>{'👿'}</span>,
                                   'Barganha do Diabo',
                                 ]}
                               </button>
@@ -569,15 +569,15 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <div className={'flex items-center gap-2'}>
+                                  <div key="k572-35" className={'flex items-center gap-2'}>
                                     {[
-                                      <span className={'text-base'}>
+                                      <span key="k574-39" className={'text-base'}>
                                         {isShopEnabled ? '✅' : '❌'}
                                       </span>,
                                       'Loja para Jogadores',
                                     ]}
                                   </div>,
-                                  <span
+                                  <span key="k580-35"
                                     className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md ${isShopEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}
                                   >
                                     {isShopEnabled ? 'Ativada' : 'Desativada'}
@@ -591,10 +591,10 @@ function ModernNavDockBase({
                 key={'opt-library'}
                 onClick={() => {
                   onOpenLibrary();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'📚'}</span>, 'Biblioteca',]}
+                {[<span key="k597-19" className="text-lg">{'📚'}</span>, 'Biblioteca',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Livros</span>
               </button>
             ),
@@ -610,7 +610,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'📖'}</span>,
+                                  <span key="k613-35" className={'text-base'}>{'📖'}</span>,
                                   'Manual de Regras (D&D 5e)',
                                 ]}
                               </button>
@@ -620,10 +620,10 @@ function ModernNavDockBase({
                 key={'opt-spells'}
                 onClick={() => {
                   onOpenSpells();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'✨'}</span>, 'Magias',]}
+                {[<span key="k626-19" className="text-lg">{'✨'}</span>, 'Magias',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Grimório</span>
               </button>
             ),
@@ -640,7 +640,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'💬'}</span>,
+                                  <span key="k643-35" className={'text-base'}>{'💬'}</span>,
                                   'Mensagens da Mesa',
                                   hasNewMessage && (
                                     <span
@@ -667,7 +667,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'👤'}</span>,
+                                  <span key="k670-35" className={'text-base'}>{'👤'}</span>,
                                   'Gerar NPC com IA',
                                 ]}
                               </button>
@@ -685,7 +685,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'⚙️'}</span>,
+                                  <span key="k688-35" className={'text-base'}>{'⚙️'}</span>,
                                   'Configurações da Campanha',
                                 ]}
                               </button>
@@ -695,10 +695,10 @@ function ModernNavDockBase({
                 key={'opt-audio'}
                 onClick={() => {
                   onOpenAudioSettings();
-                  setMoreOpen(false);
+                  setIsMenuOpen(false);
                 }}
                 className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-bold text-white/85 transition hover:bg-white/10 hover:text-white" >
-                {[<span className="text-lg">{'🎧'}</span>, 'Áudio da Mesa',]}
+                {[<span key="k701-19" className="text-lg">{'🎧'}</span>, 'Áudio da Mesa',]}
                 <span className="ml-auto text-[10px] font-semibold text-white/35">Som</span>
               </button>
             ),
@@ -714,7 +714,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'❓'}</span>,
+                                  <span key="k717-35" className={'text-base'}>{'❓'}</span>,
                                   'Tutorial do Mestre',
                                 ]}
                               </button>
@@ -761,7 +761,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'📖'}</span>,
+                                  <span key="k764-35" className={'text-base'}>{'📖'}</span>,
                                   'Manual de Regras (D&D 5e)',
                                 ]}
                               </button>
@@ -780,7 +780,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🧠'}</span>,
+                                  <span key="k783-35" className={'text-base'}>{'🧠'}</span>,
                                   'O Mentor (Regras & D&D)',
                                 ]}
                               </button>
@@ -799,7 +799,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'⭐'}</span>,
+                                  <span key="k802-35" className={'text-base'}>{'⭐'}</span>,
                                   'Árvore de Talentos',
                                 ]}
                               </button>
@@ -818,7 +818,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🧪'}</span>,
+                                  <span key="k821-35" className={'text-base'}>{'🧪'}</span>,
                                   'Alquimia & Forja',
                                 ]}
                               </button>
@@ -837,7 +837,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'👺'}</span>,
+                                  <span key="k840-35" className={'text-base'}>{'👺'}</span>,
                                   'Barganhas',
                                 ]}
                               </button>
@@ -856,7 +856,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🎲'}</span>,
+                                  <span key="k859-35" className={'text-base'}>{'🎲'}</span>,
                                   'Skins de Dados 3D',
                                 ]}
                               </button>
@@ -875,7 +875,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🎨'}</span>,
+                                  <span key="k878-35" className={'text-base'}>{'🎨'}</span>,
                                   'Tema da Ficha',
                                 ]}
                               </button>
@@ -894,7 +894,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'💤'}</span>,
+                                  <span key="k897-35" className={'text-base'}>{'💤'}</span>,
                                   'Descanso Longo',
                                 ]}
                               </button>
@@ -913,7 +913,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🔒'}</span>,
+                                  <span key="k916-35" className={'text-base'}>{'🔒'}</span>,
                                   'Definir PIN de Bloqueio',
                                 ]}
                               </button>
@@ -932,7 +932,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'❓'}</span>,
+                                  <span key="k935-35" className={'text-base'}>{'❓'}</span>,
                                   'Ajuda / Tutorial',
                                 ]}
                               </button>
@@ -951,7 +951,7 @@ function ModernNavDockBase({
                                 }
                               >
                                 {[
-                                  <span className={'text-base'}>{'🗑️'}</span>,
+                                  <span key="k954-35" className={'text-base'}>{'🗑️'}</span>,
                                   'Solicitar Exclusão da Ficha',
                                 ]}
                               </button>
@@ -963,7 +963,7 @@ function ModernNavDockBase({
                   ]}
                 </div>,
 
-                <button
+                <button key="k966-17"
                   onClick={() => setIsCollapsed(true)}
                   className={
                     'p-2 rounded-xl bg-slate-800/40 hover:bg-slate-800 text-slate-500 hover:text-slate-300 text-xs transition-all'

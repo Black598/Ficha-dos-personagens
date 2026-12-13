@@ -27,26 +27,26 @@ export function MasterTutorialPopup({ onClose }) {
         return (
           <div className={'space-y-6 text-slate-300 text-sm leading-relaxed'}>
             {[
-              <p className={'text-purple-400 font-bold'}>
+              <p key="k30-15" className={'text-purple-400 font-bold'}>
                 {
                   '✨ Versão 3.0 - Painel de Áudio Customizável, Órbitas Celestiais & Climas Sincronizados'
                 }
               </p>,
 
-              <div
+              <div key="k36-15"
                 className={
                   'bg-amber-900/20 border border-amber-500/30 p-4 rounded-xl shadow-lg'
                 }
               >
                 {[
-                  <h4
+                  <h4 key="k42-19"
                     className={
                       'text-amber-400 font-bold mb-2 flex items-center gap-2'
                     }
                   >
                     {'🔊 Customização Premium de Som (QoL)'}
                   </h4>,
-                  <p className={'text-xs'}>
+                  <p key="k49-19" className={'text-xs'}>
                     {
                       'Mestres e Jogadores agora têm total autonomia sonora! No botão de Engrenagem (⚙️) -> Sons, abra o novo modal para silenciar ou definir links customizados (MP3/WAV/YouTube) para ações específicas como rolagem de dados, dano, cura, moedas e mais!'
                     }
@@ -54,20 +54,20 @@ export function MasterTutorialPopup({ onClose }) {
                 ]}
               </div>,
 
-              <div
+              <div key="k57-15"
                 className={
                   'bg-purple-900/20 border border-purple-500/30 p-4 rounded-xl shadow-lg'
                 }
               >
                 {[
-                  <h4
+                  <h4 key="k63-19"
                     className={
                       'text-purple-400 font-bold mb-2 flex items-center gap-2'
                     }
                   >
                     {'🔇 Filtro de Soundpad Alheio'}
                   </h4>,
-                  <p className={'text-xs'}>
+                  <p key="k70-19" className={'text-xs'}>
                     {
                       "Controle se deseja ouvir reproduções disparadas pelo soundpad de outros jogadores. Ideal para manter o foco em momentos dramáticos ou de roleplay sério, bastando desmarcar 'Ouvir Soundpad dos outros Jogadores' no seu painel de áudio local!"
                     }
@@ -75,20 +75,20 @@ export function MasterTutorialPopup({ onClose }) {
                 ]}
               </div>,
 
-              <div
+              <div key="k78-15"
                 className={
                   'bg-blue-900/20 border border-blue-500/30 p-4 rounded-xl shadow-lg'
                 }
               >
                 {[
-                  <h4
+                  <h4 key="k84-19"
                     className={
                       'text-blue-400 font-bold mb-2 flex items-center gap-2'
                     }
                   >
                     {'🌌 Climas Combinados & Órbitas Tridimensionais'}
                   </h4>,
-                  <p className={'text-xs'}>
+                  <p key="k91-19" className={'text-xs'}>
                     {
                       'O mestre agora pode ativar múltiplos climas simultâneos de uma só vez (ex: Noite + Névoa + Chuva). E os climas Noturnos e de Lua de Sangue agora contam com esferas lunares 3D que orbitam de forma suave pelo fundo da tela, atrás das fichas para uma experiência visual deslumbrante!'
                     }

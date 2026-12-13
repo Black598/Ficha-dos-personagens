@@ -61,7 +61,7 @@ function LoginViewBase({
             <div>
               <div className={'flex items-center gap-2'}>
                 {[
-                  <h1
+                  <h1 key="k64-19"
                     className={
                       'text-2xl md:text-3xl font-black text-white tracking-tighter uppercase italic'
                     }
@@ -90,7 +90,7 @@ function LoginViewBase({
           </div>
           <div className={'flex items-center gap-3'}>
             {[
-              <button style={{ display: isMaster ? undefined : 'none' }}
+              <button key="k93-15" style={{ display: isMaster ? undefined : 'none' }}
                 onClick={() => onSelectCharacter('mestre')}
                 className={
                   'bg-purple-950/40 border-2 border-purple-500/60 hover:border-purple-500 rounded-2xl p-3 md:p-4 transition-all group shadow-lg flex items-center gap-2 hover:scale-105 active:scale-95'
@@ -105,7 +105,7 @@ function LoginViewBase({
                 </span>
                 {Crown}
               </button>,
-              <button
+              <button key="k108-15"
                 onClick={onOpenMentor}
                 className={
                   'bg-indigo-600/20 border-2 border-indigo-500/50 hover:border-indigo-500 rounded-2xl p-3 md:p-4 transition-all shadow-lg flex items-center gap-2 animate-pulse-soft hover:scale-105 active:scale-95'
@@ -131,7 +131,7 @@ function LoginViewBase({
           }
         >
           {[
-            <h2
+            <h2 key="k134-13"
               className={
                 'text-xl md:text-2xl font-black text-white uppercase tracking-tight italic flex items-center gap-3'
               }
@@ -139,7 +139,7 @@ function LoginViewBase({
               <span className={'text-amber-500'}>{Users}</span>
               {' Heróis da Campanha'}
             </h2>,
-            <p className={'text-xs text-slate-400 font-medium'}>
+            <p key="k142-13" className={'text-xs text-slate-400 font-medium'}>
               {user && !user.isAnonymous
                 ? 'Personagens vinculados ficam protegidos e salvos na sua conta.'
                 : 'Dica: faça login para vincular seus personagens permanentemente.'}
@@ -221,13 +221,13 @@ function LoginViewBase({
                   }`}
                 >
                   {[
-                    <div className={'text-left'}>
+                    <div key="k224-21" className={'text-left'}>
                       {[
-                        <div
+                        <div key="k226-25"
                           className={'flex justify-between items-start mb-4'}
                         >
                           {[
-                            <div
+                            <div key="k230-29"
                               className={`${tree?.color || 'bg-slate-800'} w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl border border-white/10 group-hover:scale-110 transition-transform overflow-hidden shadow-lg`}
                             >
                               {!char.imageUrl && char.appearance ? <CharacterPortrait character={char} className="absolute inset-0 w-full h-full" /> : null}{char.imageUrl ? (
@@ -239,7 +239,7 @@ function LoginViewBase({
                                 char.name[0].toUpperCase()
                               )}
                             </div>,
-                            <div className={'flex flex-col items-end gap-1.5'}>
+                            <div key="k242-29" className={'flex flex-col items-end gap-1.5'}>
                               {[
                                 char.pin && (
                                   <span
@@ -290,22 +290,22 @@ function LoginViewBase({
                             </div>,
                           ]}
                         </div>,
-                        <h3 title={char.name} className={
+                        <h3 key="k293-25" title={char.name} className={
                             'text-lg font-black text-white uppercase tracking-tight mb-1 group-hover:text-amber-400 transition-colors truncate max-w-full'
                           }
                         >
                           {char.name}
                         </h3>,
-                        <p
+                        <p key="k299-25"
                           className={
                             'text-xs font-bold text-amber-500 uppercase tracking-widest mb-3'
                           }
                         >
                           {classLabel || '⚠️ Sem classe'}
                         </p>,
-                        <div className={'flex items-center gap-2 flex-wrap'}>
+                        <div key="k306-25" className={'flex items-center gap-2 flex-wrap'}>
                           {[
-                            <div
+                            <div key="k308-29"
                               className={
                                 'bg-slate-950/60 px-2 py-1 rounded-lg border border-slate-800/50 w-fit'
                               }
@@ -326,7 +326,7 @@ function LoginViewBase({
                       ]}
                     </div>,
 
-                    <div
+                    <div key="k329-21"
                       className={
                         'mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2'
                       }
@@ -409,35 +409,35 @@ function LoginViewBase({
             }}
           >
             {[
-              <div
+              <div key="k412-15"
                 className={
                   'bg-slate-900 border-2 border-amber-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-lg w-full shadow-[0_25px_80px_rgba(0,0,0,0.9)] animate-slide-up'
                 }
               >
                 {[
-                  <div className={'text-center mb-6'}>
+                  <div key="k418-19" className={'text-center mb-6'}>
                     {[
-                      <div
+                      <div key="k420-23"
                         className={
                           'w-14 h-14 rounded-3xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-3xl mx-auto mb-3'
                         }
                       >
                         {'✨'}
                       </div>,
-                      <h3 className={'text-2xl font-black text-white uppercase italic tracking-tight'
+                      <h3 key="k427-23" className={'text-2xl font-black text-white uppercase italic tracking-tight'
                         }
                       >
                         {'Criar Novo Personagem'}
                       </h3>,
-                      <p className={'text-xs text-slate-400 font-medium mt-1'}>
+                      <p key="k432-23" className={'text-xs text-slate-400 font-medium mt-1'}>
                         {'Qual sistema de RPG você irá jogar nesta ficha?'}
                       </p>,
                     ]}
                   </div>,
 
-                  <div className={'space-y-3 mb-6'}>
+                  <div key="k438-19" className={'space-y-3 mb-6'}>
                     {[
-                      <button
+                      <button key="k440-23"
                         onClick={() => {
                           setIsSystemChoiceModalOpen(false);
                           onCreateCharacter(null); // Abre o Charactermancer 5e
@@ -447,23 +447,23 @@ function LoginViewBase({
                         }
                       >
                         {[
-                          <div
+                          <div key="k450-27"
                             className={
                               'w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform'
                             }
                           >
                             {'🐉'}
                           </div>,
-                          <div>
+                          <div key="k457-27">
                             {[
-                              <h4
+                              <h4 key="k459-31"
                                 className={
                                   'text-sm font-black text-white group-hover:text-amber-400 uppercase tracking-tight'
                                 }
                               >
                                 {'D&D 5ª Edição (2014 & 2024)'}
                               </h4>,
-                              <p
+                              <p key="k466-31"
                                 className={
                                   'text-[11px] text-slate-400 leading-tight mt-0.5'
                                 }
@@ -477,7 +477,7 @@ function LoginViewBase({
                         ]}
                       </button>,
 
-                      <button
+                      <button key="k480-23"
                         onClick={() => {
                           setIsSystemChoiceModalOpen(false);
                           setIsGenericCreatorOpen(true);
@@ -487,23 +487,23 @@ function LoginViewBase({
                         }
                       >
                         {[
-                          <div
+                          <div key="k490-27"
                             className={
                               'w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl shrink-0 group-hover:scale-110 transition-transform'
                             }
                           >
                             {'📜'}
                           </div>,
-                          <div>
+                          <div key="k497-27">
                             {[
-                              <h4
+                              <h4 key="k499-31"
                                 className={
                                   'text-sm font-black text-white group-hover:text-indigo-300 uppercase tracking-tight'
                                 }
                               >
                                 {'Outros Sistemas / Ficha Livre'}
                               </h4>,
-                              <p
+                              <p key="k506-31"
                                 className={
                                   'text-[11px] text-slate-400 leading-tight mt-0.5'
                                 }
@@ -519,7 +519,7 @@ function LoginViewBase({
                     ]}
                   </div>,
 
-                  <button
+                  <button key="k522-19"
                     onClick={() => setIsSystemChoiceModalOpen(false)}
                     className={
                       'w-full py-2.5 text-slate-500 hover:text-slate-300 font-bold uppercase text-[10px] tracking-wider transition-colors'

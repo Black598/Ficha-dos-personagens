@@ -282,23 +282,23 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
           {[
             <div key={'logo'} className={'flex items-center gap-3'}>
               {[
-                <div
+                <div key="k285-17"
                   className={
                     'w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center text-xl font-black shadow-lg shadow-amber-500/30'
                   }
                 >
                   {'⚔️'}
                 </div>,
-                <div>
+                <div key="k292-17">
                   {[
-                    <div
+                    <div key="k294-21"
                       className={
                         'text-white font-black text-lg uppercase tracking-tighter leading-none'
                       }
                     >
                       {'Dungeon Delvers'}
                     </div>,
-                    <div
+                    <div key="k301-21"
                       className={
                         'text-amber-500 text-[9px] font-black uppercase tracking-[0.2em]'
                       }
@@ -319,7 +319,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                       'px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 rounded-xl hover:bg-slate-800 transition-all flex items-center gap-1.5'
                     }
                   >
-                    {[<span>{'📜'}</span>, <span>{'Patch Notes'}</span>]}
+                    {[<span key="k322-23">{'📜'}</span>, <span key="k322-44">{'Patch Notes'}</span>]}
                   </button>
                 ),
                 isAnonymous && (
@@ -332,7 +332,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                     {'🔐 Login'}
                   </button>
                 ),
-                <button
+                <button key="k335-17"
                   onClick={onEnter}
                   className={
                     'px-4 py-2 text-[11px] font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-105 active:scale-95'
@@ -359,10 +359,10 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
               }
             >
               {[
-                <span
+                <span key="k362-17"
                   className={'w-2 h-2 rounded-full bg-amber-400 animate-pulse'}
                 />,
-                <span
+                <span key="k365-17"
                   className={
                     'text-amber-400 text-[11px] font-black uppercase tracking-widest'
                   }
@@ -381,7 +381,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
               {[
                 'Sua Mesa. ',
                 <br key={'br1'} />,
-                <span
+                <span key="k384-17"
                   className={
                     'bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-400 bg-clip-text text-transparent'
                   }
@@ -407,7 +407,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
               className={'flex flex-col sm:flex-row items-center gap-3 mt-2'}
             >
               {[
-                <button
+                <button key="k410-17"
                   onClick={onOpenAuth}
                   className={
                     'px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black uppercase tracking-wider text-sm rounded-2xl shadow-xl shadow-amber-500/30 transition-all hover:scale-105 active:scale-95 flex items-center gap-2'
@@ -416,7 +416,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                   {['🛡️', ' Criar Conta Grátis']}
                 </button>,
 
-                <button
+                <button key="k419-17"
                   onClick={onEnter}
                   className={
                     'px-8 py-4 bg-slate-900/80 hover:bg-slate-800 text-white border border-white/10 hover:border-amber-500/40 font-black uppercase tracking-wider text-sm rounded-2xl transition-all hover:scale-105 active:scale-95 flex items-center gap-2'
@@ -434,10 +434,10 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
               {STATS.map((s) => (
                 <div key={s.label} className={'text-center'}>
                   {[
-                    <div
+                    <div key="k437-21"
                       className={'text-2xl font-black text-white'}
                     >{`${s.icon} ${s.num}`}</div>,
-                    <div
+                    <div key="k440-21"
                       className={
                         'text-[10px] text-slate-500 font-bold uppercase tracking-widest'
                       }
@@ -458,14 +458,14 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
           {[
             <div key={'sec-title'} className={'text-center mb-6'}>
               {[
-                <p
+                <p key="k461-17"
                   className={
                     'text-slate-500 text-[11px] font-black uppercase tracking-widest mb-1'
                   }
                 >
                   {'Explore as funcionalidades'}
                 </p>,
-                <h2
+                <h2 key="k468-17"
                   className={
                     'text-2xl font-black text-white uppercase tracking-tight'
                   }
@@ -512,9 +512,9 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                   {[
                     <div key={'text-side'} className={'flex-1 min-w-0'}>
                       {[
-                        <div className={'flex items-center gap-3 mb-4'}>
+                        <div key="k515-25" className={'flex items-center gap-3 mb-4'}>
                           {[
-                            <div
+                            <div key="k517-29"
                               className={
                                 'w-14 h-14 rounded-2xl flex items-center justify-center text-3xl border'
                               }
@@ -525,14 +525,14 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                             >
                               {feature.emoji}
                             </div>,
-                            <div>
+                            <div key="k528-29">
                               {[
-                                <div
+                                <div key="k530-33"
                                   className={`text-[11px] font-black uppercase tracking-widest mb-0.5 ${feature.accentLight}`}
                                 >
                                   {feature.subtitle}
                                 </div>,
-                                <h3
+                                <h3 key="k535-33"
                                   className={
                                     'text-2xl md:text-3xl font-black text-white uppercase tracking-tight leading-tight'
                                   }
@@ -544,7 +544,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                           ]}
                         </div>,
 
-                        <p
+                        <p key="k547-25"
                           className={
                             'text-slate-300 text-sm md:text-base leading-relaxed mb-5 font-medium'
                           }
@@ -552,7 +552,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                           {feature.description}
                         </p>,
 
-                        <div className={'flex flex-wrap gap-2'}>
+                        <div key="k555-25" className={'flex flex-wrap gap-2'}>
                           {feature.tags.map((tag) => (
                             <span
                               key={tag}
@@ -590,8 +590,8 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                           }}
                         >
                           {[
-                            <span className={'text-2xl'}>{item.icon}</span>,
-                            <span
+                            <span key="k593-29" className={'text-2xl'}>{item.icon}</span>,
+                            <span key="k594-29"
                               className={
                                 'text-[10px] font-black text-slate-300 uppercase leading-tight'
                               }
@@ -620,7 +620,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
               className={'flex items-center justify-center gap-4 mt-5'}
             >
               {[
-                <button
+                <button key="k623-17"
                   onClick={prevSlide}
                   className={
                     'w-10 h-10 rounded-full bg-slate-900 border border-white/10 hover:border-amber-500/40 text-slate-400 hover:text-white flex items-center justify-center transition-all hover:scale-110 active:scale-95'
@@ -629,7 +629,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                   {'‹'}
                 </button>,
 
-                <div className={'flex items-center gap-1.5'}>
+                <div key="k632-17" className={'flex items-center gap-1.5'}>
                   {FEATURES.map((f, i) => (
                     <button
                       key={f.id}
@@ -650,7 +650,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                   ))}
                 </div>,
 
-                <button
+                <button key="k653-17"
                   onClick={nextSlide}
                   className={
                     'w-10 h-10 rounded-full bg-slate-900 border border-white/10 hover:border-amber-500/40 text-slate-400 hover:text-white flex items-center justify-center transition-all hover:scale-110 active:scale-95'
@@ -700,14 +700,14 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
           {[
             <div key={'grid-header'} className={'text-center mb-8'}>
               {[
-                <h2
+                <h2 key="k703-17"
                   className={
                     'text-2xl font-black text-white uppercase tracking-tight'
                   }
                 >
                   {'Tudo em Um Só Lugar'}
                 </h2>,
-                <p className={'text-slate-500 text-sm mt-1'}>
+                <p key="k710-17" className={'text-slate-500 text-sm mt-1'}>
                   {
                     'Sem plugins externos, sem instalação — funciona direto no navegador'
                   }
@@ -744,15 +744,15 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                   }
                 >
                   {[
-                    <div className={'text-2xl mb-2'}>{icon}</div>,
-                    <div
+                    <div key="k747-21" className={'text-2xl mb-2'}>{icon}</div>,
+                    <div key="k748-21"
                       className={
                         'text-white font-black text-sm uppercase tracking-tight group-hover:text-amber-400 transition-colors'
                       }
                     >
                       {title}
                     </div>,
-                    <div className={'text-slate-500 text-[11px] mt-0.5'}>
+                    <div key="k755-21" className={'text-slate-500 text-[11px] mt-0.5'}>
                       {desc}
                     </div>,
                   ]}
@@ -767,35 +767,35 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
           className={'relative z-10 px-4 pb-16 text-center'}
         >
           {[
-            <div
+            <div key="k770-13"
               className={
                 'max-w-2xl mx-auto bg-gradient-to-br from-amber-950/40 to-slate-900/80 border border-amber-500/30 rounded-[2.5rem] p-8 md:p-12 shadow-2xl'
               }
             >
               {[
-                <div className={'text-5xl mb-4'}>{'⚔️'}</div>,
-                <h2
+                <div key="k776-17" className={'text-5xl mb-4'}>{'⚔️'}</div>,
+                <h2 key="k777-17"
                   className={
                     'text-3xl font-black text-white uppercase tracking-tighter mb-3'
                   }
                 >
                   {[
                     'Pronto para ',
-                    <span className={'text-amber-400'}>{'Aventurar?'}</span>,
+                    <span key="k784-21" className={'text-amber-400'}>{'Aventurar?'}</span>,
                   ]}
                 </h2>,
-                <p className={'text-slate-400 text-sm mb-6 max-w-md mx-auto'}>
+                <p key="k787-17" className={'text-slate-400 text-sm mb-6 max-w-md mx-auto'}>
                   {
                     'Crie uma conta grátis para salvar seus personagens e acessar de qualquer dispositivo, ou entre como visitante para explorar agora mesmo.'
                   }
                 </p>,
-                <div
+                <div key="k792-17"
                   className={
                     'flex flex-col sm:flex-row items-center justify-center gap-3'
                   }
                 >
                   {[
-                    <button
+                    <button key="k798-21"
                       onClick={onOpenAuth}
                       className={
                         'px-8 py-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase tracking-wider text-sm rounded-2xl shadow-xl shadow-amber-500/30 transition-all hover:scale-105 active:scale-95 w-full sm:w-auto'
@@ -803,7 +803,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                     >
                       {'🛡️ Criar Conta Grátis'}
                     </button>,
-                    <button
+                    <button key="k806-21"
                       onClick={onEnter}
                       className={
                         'px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white border border-white/10 font-black uppercase tracking-wider text-sm rounded-2xl transition-all hover:scale-105 active:scale-95 w-full sm:w-auto'
@@ -823,7 +823,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
           className={'relative z-10 border-t border-white/5 py-6 text-center'}
         >
           {[
-            <p
+            <p key="k826-13"
               className={
                 'text-slate-600 text-[11px] font-bold uppercase tracking-widest'
               }

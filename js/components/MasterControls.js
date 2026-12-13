@@ -238,8 +238,8 @@ export function MasterControls({ sessionState, updateSessionState }) {
               }`}
             >
               {[
-                <span className={'text-lg'}>{'🔊'}</span>,
-                <span className={'hidden md:inline'}>{'Áudio'}</span>,
+                <span key="k241-17" className={'text-lg'}>{'🔊'}</span>,
+                <span key="k242-17" className={'hidden md:inline'}>{'Áudio'}</span>,
               ]}
             </button>,
             <button
@@ -255,8 +255,8 @@ export function MasterControls({ sessionState, updateSessionState }) {
               }`}
             >
               {[
-                <span className={'text-lg'}>{'🕒'}</span>,
-                <span className={'hidden md:inline'}>{'Tempo'}</span>,
+                <span key="k258-17" className={'text-lg'}>{'🕒'}</span>,
+                <span key="k259-17" className={'hidden md:inline'}>{'Tempo'}</span>,
               ]}
             </button>,
             <button
@@ -272,8 +272,8 @@ export function MasterControls({ sessionState, updateSessionState }) {
               }`}
             >
               {[
-                <span className={'text-lg'}>{'⛅'}</span>,
-                <span className={'hidden md:inline'}>{'Clima'}</span>,
+                <span key="k275-17" className={'text-lg'}>{'⛅'}</span>,
+                <span key="k276-17" className={'hidden md:inline'}>{'Clima'}</span>,
               ]}
             </button>,
             <button
@@ -289,8 +289,8 @@ export function MasterControls({ sessionState, updateSessionState }) {
               }`}
             >
               {[
-                <span className={'text-lg'}>{'📝'}</span>,
-                <span className={'hidden md:inline'}>{'Notas'}</span>,
+                <span key="k292-17" className={'text-lg'}>{'📝'}</span>,
+                <span key="k293-17" className={'hidden md:inline'}>{'Notas'}</span>,
               ]}
             </button>,
           ]}
@@ -306,7 +306,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
               >
         <VideoControls sessionState={sessionState} updateSessionState={updateSessionState} />
                 {[
-                  <div className={'flex justify-between items-center'}>
+                  <div key="k309-19" className={'flex justify-between items-center'}>
                     {[
                       <h3
                         key={'soundboard-title'}
@@ -319,9 +319,9 @@ export function MasterControls({ sessionState, updateSessionState }) {
                           'Atmosferas',
                         ]}
                       </h3>,
-                      <div className={'flex items-center gap-2 flex-wrap'}>
+                      <div key="k322-23" className={'flex items-center gap-2 flex-wrap'}>
                         {[
-                          <button
+                          <button key="k324-27"
                             onClick={() => {
                               if (!atmospheres.length) return;
                               const randomTrack =
@@ -352,7 +352,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                               {'⏹ Parar'}
                             </button>
                           ),
-                          <button
+                          <button key="k355-27"
                             onClick={addCustomAtmosphere}
                             className={
                               'w-7 h-7 bg-emerald-900/30 text-emerald-500 rounded-lg flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-all text-lg'
@@ -400,7 +400,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                       return (
                         <div key={track.id} className={'relative group'}>
                           {[
-                            <button
+                            <button key="k403-29"
                               onClick={() => toggleAtmosphere(track)}
                               className={`w-full p-3 rounded-2xl flex flex-col items-center justify-center gap-2 transition-all border ${
                                 isActive
@@ -488,18 +488,18 @@ export function MasterControls({ sessionState, updateSessionState }) {
                     className={'relative pt-4 border-t border-slate-800/80'}
                   >
                     {[
-                      <div className={'flex items-center justify-between mb-4'}>
+                      <div key="k491-23" className={'flex items-center justify-between mb-4'}>
                         {[
-                          <h3
+                          <h3 key="k493-27"
                             className={
                               'text-[10px] font-black uppercase tracking-[0.4em] text-slate-500'
                             }
                           >
                             {'Efeitos Sonoros'}
                           </h3>,
-                          <div className={'flex items-center gap-2'}>
+                          <div key="k500-27" className={'flex items-center gap-2'}>
                             {[
-                              <button
+                              <button key="k502-31"
                                 onClick={() => {
                                   const url = prompt(
                                     'Cole a URL do arquivo de som (MP3/WAV/etc):'
@@ -524,22 +524,22 @@ export function MasterControls({ sessionState, updateSessionState }) {
                               >
                                 {'+ Som'}
                               </button>,
-                              <button
+                              <button key="k527-31"
                                 onClick={() => setIsSfxMenuOpen(!isSfxMenuOpen)}
                                 className={`w-10 h-10 rounded-xl flex flex-col items-center justify-center gap-1 transition-all ${isSfxMenuOpen ? 'bg-emerald-600/25 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
                               >
                                 {[
-                                  <div
+                                  <div key="k532-35"
                                     className={
                                       'w-5 h-0.5 bg-current rounded-full'
                                     }
                                   />,
-                                  <div
+                                  <div key="k537-35"
                                     className={
                                       'w-5 h-0.5 bg-current rounded-full'
                                     }
                                   />,
-                                  <div
+                                  <div key="k542-35"
                                     className={
                                       'w-5 h-0.5 bg-current rounded-full'
                                     }
@@ -670,25 +670,25 @@ export function MasterControls({ sessionState, updateSessionState }) {
                     }
                   >
                     {[
-                      <div className={'flex items-center justify-between'}>
+                      <div key="k673-23" className={'flex items-center justify-between'}>
                         {[
-                          <div className={'flex flex-col'}>
+                          <div key="k675-27" className={'flex flex-col'}>
                             {[
-                              <span
+                              <span key="k677-31"
                                 className={
                                   'text-[8px] font-black text-slate-600 uppercase tracking-widest'
                                 }
                               >
                                 {'Tempo Passado'}
                               </span>,
-                              <div
+                              <div key="k684-31"
                                 className={
                                   'flex items-center text-3xl font-black text-amber-500 tracking-tighter'
                                 }
                               >
                                 {[
                                   'Dia ',
-                                  <input
+                                  <input key="k691-35"
                                     type={'number'}
                                     min={1}
                                     value={sessionState?.day || 1}
@@ -705,16 +705,16 @@ export function MasterControls({ sessionState, updateSessionState }) {
                               </div>,
                             ]}
                           </div>,
-                          <div className={'flex flex-col text-right'}>
+                          <div key="k708-27" className={'flex flex-col text-right'}>
                             {[
-                              <span
+                              <span key="k710-31"
                                 className={
                                   'text-[8px] font-black text-slate-600 uppercase tracking-widest'
                                 }
                               >
                                 {'Hora Atual'}
                               </span>,
-                              <input
+                              <input key="k717-31"
                                 type={'text'}
                                 value={localTime}
                                 placeholder={'08:00'}
@@ -755,13 +755,13 @@ export function MasterControls({ sessionState, updateSessionState }) {
                           </div>,
                         ]}
                       </div>,
-                      <div
+                      <div key="k758-23"
                         className={
                           'grid grid-cols-4 gap-2 border-t border-slate-800 pt-4'
                         }
                       >
                         {[
-                          <button
+                          <button key="k764-27"
                             onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
@@ -792,7 +792,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                           >
                             {'+ 10m'}
                           </button>,
-                          <button
+                          <button key="k795-27"
                             onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
@@ -823,7 +823,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                           >
                             {'+ 1h'}
                           </button>,
-                          <button
+                          <button key="k826-27"
                             onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =
@@ -859,7 +859,7 @@ export function MasterControls({ sessionState, updateSessionState }) {
                               '+ 4h (D. Curto)',
                             ]}
                           </button>,
-                          <button
+                          <button key="k862-27"
                             onClick={() => {
                               let currentDay = sessionState?.day || 1;
                               let oldTime =

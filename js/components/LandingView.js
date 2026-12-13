@@ -128,9 +128,9 @@ function LandingViewBase({
           }
         >
           {[
-            <div className={'flex items-center gap-3.5'}>
+            <div key="k131-13" className={'flex items-center gap-3.5'}>
               {[
-                <div
+                <div key="k133-17"
                   className={
                     'w-11 h-11 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0'
                   }
@@ -149,11 +149,11 @@ function LandingViewBase({
                   )}
                 </div>,
 
-                <div className={'text-left'}>
+                <div key="k152-17" className={'text-left'}>
                   {[
-                    <div className={'flex items-center gap-2'}>
+                    <div key="k154-21" className={'flex items-center gap-2'}>
                       {[
-                        <h3
+                        <h3 key="k156-25"
                           className={
                             'text-sm md:text-base font-black text-white leading-tight uppercase tracking-tight'
                           }
@@ -185,7 +185,7 @@ function LandingViewBase({
                         ),
                       ]}
                     </div>,
-                    <p
+                    <p key="k188-21"
                       className={
                         'text-[10px] text-slate-400 font-medium truncate max-w-[200px] md:max-w-xs'
                       }
@@ -199,9 +199,9 @@ function LandingViewBase({
               ]}
             </div>,
 
-            <div className={'flex items-center gap-2 flex-wrap'}>
+            <div key="k202-13" className={'flex items-center gap-2 flex-wrap'}>
               {[
-                <button
+                <button key="k204-17"
                   onClick={() => setShowOnboarding(true)}
                   className={
                     'px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95'
@@ -209,8 +209,8 @@ function LandingViewBase({
                   title={'Ver passo a passo de como usar o VTT'}
                 >
                   {[
-                    <span>{'🧭'}</span>,
-                    <span className={'hidden sm:inline'}>{'Como'}</span>,
+                    <span key="k212-21">{'🧭'}</span>,
+                    <span key="k213-21" className={'hidden sm:inline'}>{'Como'}</span>,
                     'Usar',
                   ]}
                 </button>,
@@ -225,8 +225,8 @@ function LandingViewBase({
                     title={'Ver notas de atualização e novidades'}
                   >
                     {[
-                      <span>{'📜'}</span>,
-                      <span className={'hidden sm:inline'}>{'Patch'}</span>,
+                      <span key="k228-23">{'📜'}</span>,
+                      <span key="k229-23" className={'hidden sm:inline'}>{'Patch'}</span>,
                       'Notes',
                     ]}
                   </button>
@@ -240,7 +240,7 @@ function LandingViewBase({
                       'px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all hover:scale-105 active:scale-95 flex items-center gap-2'
                     }
                   >
-                    {[<span>{'🔐'}</span>, 'Entrar / Criar Conta']}
+                    {[<span key="k243-23">{'🔐'}</span>, 'Entrar / Criar Conta']}
                   </button>
                 ) : (
                   <button
@@ -250,7 +250,7 @@ function LandingViewBase({
                     }
                     title={'Sair da conta atual'}
                   >
-                    {[<span>{'🚪'}</span>, 'Sair']}
+                    {[<span key="k253-23">{'🚪'}</span>, 'Sair']}
                   </button>
                 ),
               ]}
@@ -263,30 +263,30 @@ function LandingViewBase({
           className={'max-w-5xl w-full flex flex-col gap-8 relative z-10'}
         >
           {[
-            <div
+            <div key="k266-13"
               className={
                 'flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4'
               }
             >
               {[
-                <div
+                <div key="k272-17"
                   onClick={handleSecretTitleClick}
                   className={'cursor-pointer select-none'}
                   title={'Painel de Aventuras'}
                 >
                   {[
-                    <div
+                    <div key="k278-21"
                       className={
                         'inline-flex items-center gap-2 px-3.5 py-1.5 bg-amber-500/10 rounded-full border border-amber-500/30 mb-2'
                       }
                     >
                       {[
-                        <span
+                        <span key="k284-25"
                           className={
                             'w-2 h-2 rounded-full bg-amber-400 animate-pulse'
                           }
                         />,
-                        <span
+                        <span key="k289-25"
                           className={
                             'text-amber-400 text-xs font-black uppercase tracking-widest'
                           }
@@ -295,14 +295,14 @@ function LandingViewBase({
                         </span>,
                       ]}
                     </div>,
-                    <h1
+                    <h1 key="k298-21"
                       className={
                         'text-3xl md:text-5xl font-black text-white italic uppercase tracking-tighter'
                       }
                     >
                       {[
                         'Painel de ',
-                        <span
+                        <span key="k305-25"
                           className={
                             'bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent'
                           }
@@ -314,13 +314,13 @@ function LandingViewBase({
                   ]}
                 </div>,
 
-                <div
+                <div key="k317-17"
                   className={
                     'flex p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto'
                   }
                 >
                   {[
-                    <button
+                    <button key="k323-21"
                       onClick={() => setActiveTab('campaigns')}
                       className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
                         activeTab === 'campaigns'
@@ -329,16 +329,16 @@ function LandingViewBase({
                       }`}
                     >
                       {[
-                        <span>{'🏰'}</span>,
+                        <span key="k332-25">{'🏰'}</span>,
                         'Campanhas',
-                        <span
+                        <span key="k334-25"
                           className={`text-[10px] px-1.5 py-0.2 rounded-md ${activeTab === 'campaigns' ? 'bg-slate-900/30 text-slate-950' : 'bg-slate-800 text-slate-400'}`}
                         >
                           {visibleCampaigns.length}
                         </span>,
                       ]}
                     </button>,
-                    <button
+                    <button key="k341-21"
                       onClick={() => setActiveTab('my-heroes')}
                       className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
                         activeTab === 'my-heroes'
@@ -347,9 +347,9 @@ function LandingViewBase({
                       }`}
                     >
                       {[
-                        <span>{'👤'}</span>,
+                        <span key="k350-25">{'👤'}</span>,
                         'Meus Heróis',
-                        <span
+                        <span key="k352-25"
                           className={`text-[10px] px-1.5 py-0.2 rounded-md ${activeTab === 'my-heroes' ? 'bg-slate-900/30 text-slate-950' : 'bg-slate-800 text-slate-400'}`}
                         >
                           {myCharacters.length}
@@ -368,20 +368,20 @@ function LandingViewBase({
                 className={'space-y-6 animate-fade-in'}
               >
                 {[
-                  <div
+                  <div key="k371-19"
                     className={
                       'flex flex-wrap items-center justify-between gap-3 bg-slate-900/50 p-4 rounded-2xl border border-slate-800/80'
                     }
                   >
                     {[
-                      <p className={'text-xs font-bold text-slate-400'}>
+                      <p key="k377-23" className={'text-xs font-bold text-slate-400'}>
                         {isMaster
                           ? '👑 Visualização Master Global: Você possui acesso irrestrito a todas as salas do servidor.'
                           : 'Selecione uma campanha para entrar ou insira o ID de uma nova sala.'}
                       </p>,
-                      <div className={'flex items-center gap-2'}>
+                      <div key="k382-23" className={'flex items-center gap-2'}>
                         {[
-                          <button
+                          <button key="k384-27"
                             onClick={() => setIsJoinModalOpen(true)}
                             className={
                               'p-2.5 px-4 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 hover:border-indigo-500/60 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm'
@@ -389,7 +389,7 @@ function LandingViewBase({
                           >
                             {['📥', 'Entrar por ID / Senha']}
                           </button>,
-                          <button style={{ display: !isAnonymous ? undefined : 'none' }}
+                          <button key="k392-27" style={{ display: !isAnonymous ? undefined : 'none' }}
                             onClick={() => setIsCreating(true)}
                             className={
                               'p-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-all flex items-center gap-2 shadow-lg shadow-amber-500/20'
@@ -402,7 +402,7 @@ function LandingViewBase({
                     ]}
                   </div>,
 
-                  <div
+                  <div key="k405-19"
                     className={
                       'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6'
                     }
@@ -444,13 +444,13 @@ function LandingViewBase({
                                   }
                                 >
                                   {[
-                                    <img loading="lazy" decoding="async"
+                                    <img key="k447-37" loading="lazy" decoding="async"
                                       src={parseImageUrl(camp.imageUrl)}
                                       className={
                                         'w-full h-full object-cover opacity-20 group-hover:opacity-40 group-hover:scale-105 transition-all duration-500 filter brightness-90'
                                       }
                                     />,
-                                    <div
+                                    <div key="k453-37"
                                       className={
                                         'absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/40'
                                       }
@@ -459,15 +459,15 @@ function LandingViewBase({
                                 </div>
                               ),
 
-                              <div
+                              <div key="k462-31"
                                 className={
                                   'absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10'
                                 }
                               />,
 
-                              <div className={'relative z-10'}>
+                              <div key="k468-31" className={'relative z-10'}>
                                 {[
-                                  <div
+                                  <div key="k470-35"
                                     className={
                                       'flex justify-between items-start mb-3'
                                     }
@@ -502,7 +502,7 @@ function LandingViewBase({
                                         </div>
                                       ),
 
-                                      <div
+                                      <div key="k505-39"
                                         className={
                                           'flex flex-wrap items-center gap-1.5 justify-end'
                                         }
@@ -545,7 +545,7 @@ function LandingViewBase({
                                             </span>
                                           ),
 
-                                          <span
+                                          <span key="k548-43"
                                             className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-lg border ${
                                               camp.id === 'rpg-default'
                                                 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
@@ -561,7 +561,7 @@ function LandingViewBase({
                                     ]}
                                   </div>,
 
-                                  <h3
+                                  <h3 key="k564-35"
                                     className={
                                       'text-lg font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight line-clamp-1 mt-1'
                                     }
@@ -569,11 +569,11 @@ function LandingViewBase({
                                     {camp.name}
                                   </h3>,
 
-                                  <div
+                                  <div key="k572-35"
                                     className={'flex items-center gap-2 mt-1.5'}
                                   >
                                     {[
-                                      <button
+                                      <button key="k576-39"
                                         onClick={(e) =>
                                           handleCopyId(e, camp.id)
                                         }
@@ -585,13 +585,13 @@ function LandingViewBase({
                                         }
                                       >
                                         {[
-                                          <span className={'text-slate-500'}>
+                                          <span key="k588-43" className={'text-slate-500'}>
                                             {'ID:'}
                                           </span>,
-                                          <span className={'font-bold'}>
+                                          <span key="k591-43" className={'font-bold'}>
                                             {camp.id}
                                           </span>,
-                                          <span
+                                          <span key="k594-43"
                                             className={'text-[10px] ml-0.5'}
                                           >
                                             {copiedId === camp.id ? '✅' : '📋'}
@@ -607,8 +607,8 @@ function LandingViewBase({
                                       className={'mt-3.5 p-2.5 bg-violet-950/40 border border-violet-500/40 rounded-2xl flex items-center gap-2.5 shadow-sm'}
                                     >
                                       {[
-                                        <span className={'text-base'}>{'👑'}</span>,
-                                        <span className={'text-[10px] font-black text-violet-300 uppercase tracking-wide leading-tight'}>
+                                        <span key="k610-41" className={'text-base'}>{'👑'}</span>,
+                                        <span key="k611-41" className={'text-[10px] font-black text-violet-300 uppercase tracking-wide leading-tight'}>
                                           {'(você é o mestre dessa campanha)'}
                                         </span>,
                                       ]}
@@ -622,19 +622,19 @@ function LandingViewBase({
                                       }
                                     >
                                       {[
-                                        <span className={'text-base'}>
+                                        <span key="k625-41" className={'text-base'}>
                                           {'👤'}
                                         </span>,
-                                        <div
+                                        <div key="k628-41"
                                           className={'flex flex-col text-left'}
                                         >
                                           {[
-                                            <span
+                                            <span key="k632-45"
                                               className={
                                                 'text-[10px] font-black text-emerald-300 uppercase tracking-wide leading-tight'
                                               }
                                             >{`${userHeroesInCamp.length} herói(s) seu(s)`}</span>,
-                                            <span
+                                            <span key="k637-45"
                                               className={
                                                 'text-[9px] text-emerald-400/80 font-medium truncate max-w-[180px]'
                                               }
@@ -651,19 +651,19 @@ function LandingViewBase({
                                 ]}
                               </div>,
 
-                              <div
+                              <div key="k654-31"
                                 className={
                                   'mt-5 pt-3.5 border-t border-slate-800/80 flex items-center justify-between'
                                 }
                               >
                                 {[
-                                  <span
+                                  <span key="k660-35"
                                     className={
                                       'text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5'
                                     }
                                   >
                                     {[
-                                      <span
+                                      <span key="k666-39"
                                         className={`w-2 h-2 rounded-full ${isCurrent ? 'bg-amber-400 animate-ping' : camp.hasPassword !== false ? 'bg-amber-500' : 'bg-emerald-400'}`}
                                       />,
                                       isCurrent
@@ -673,7 +673,7 @@ function LandingViewBase({
                                           : 'Pronta para Jogar',
                                     ]}
                                   </span>,
-                                  <button
+                                  <button key="k676-35"
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleCardClick();
@@ -683,8 +683,8 @@ function LandingViewBase({
                                     }
                                   >
                                     {[
-                                      <span>{'Entrar'}</span>,
-                                      <span>{'▶'}</span>,
+                                      <span key="k686-39">{'Entrar'}</span>,
+                                      <span key="k687-39">{'▶'}</span>,
                                     ]}
                                   </button>,
                                 ]}
@@ -710,23 +710,23 @@ function LandingViewBase({
                       }
                     >
                       {[
-                        <div
+                        <div key="k713-25"
                           className={
                             'w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl'
                           }
                         >
                           {'🧙‍♂️'}
                         </div>,
-                        <div>
+                        <div key="k720-25">
                           {[
-                            <h3
+                            <h3 key="k722-29"
                               className={
                                 'text-xl font-black text-white uppercase italic tracking-tight'
                               }
                             >
                               {'Nenhum Herói Vinculado'}
                             </h3>,
-                            <p
+                            <p key="k729-29"
                               className={
                                 'text-xs text-slate-400 max-w-md mx-auto mt-1'
                               }
@@ -737,7 +737,7 @@ function LandingViewBase({
                             </p>,
                           ]}
                         </div>,
-                        <button
+                        <button key="k740-25"
                           onClick={() => setActiveTab('campaigns')}
                           className={
                             'px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl transition-all shadow-lg'
@@ -751,30 +751,30 @@ function LandingViewBase({
                     Object.values(heroesByCampaign).map((campGroup) => (
                       <div key={campGroup.campaignId} className={'space-y-4'}>
                         {[
-                          <div
+                          <div key="k754-27"
                             className={
                               'flex items-center justify-between border-b border-slate-800 pb-2'
                             }
                           >
                             {[
-                              <div className={'flex items-center gap-2.5'}>
+                              <div key="k760-31" className={'flex items-center gap-2.5'}>
                                 {[
-                                  <span className={'text-xl'}>{'🏰'}</span>,
-                                  <h3
+                                  <span key="k762-35" className={'text-xl'}>{'🏰'}</span>,
+                                  <h3 key="k763-35"
                                     className={
                                       'text-base font-black text-white uppercase tracking-wider'
                                     }
                                   >
                                     {campGroup.campaignName}
                                   </h3>,
-                                  <span
+                                  <span key="k770-35"
                                     className={
                                       'text-[10px] font-mono text-slate-500'
                                     }
                                   >{`(${campGroup.campaignId})`}</span>,
                                 ]}
                               </div>,
-                              <button
+                              <button key="k777-31"
                                 onClick={() =>
                                   onEnterRoom(campGroup.campaignId)
                                 }
@@ -787,7 +787,7 @@ function LandingViewBase({
                             ]}
                           </div>,
 
-                          <div
+                          <div key="k790-27"
                             className={
                               'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
                             }
@@ -800,13 +800,13 @@ function LandingViewBase({
                                 }
                               >
                                 {[
-                                  <div
+                                  <div key="k803-35"
                                     className={
                                       'flex items-center gap-3 min-w-0'
                                     }
                                   >
                                     {[
-                                      <div
+                                      <div key="k809-39"
                                         className={
                                           'w-12 h-12 rounded-2xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-xl overflow-hidden shadow-inner flex-shrink-0'
                                         }
@@ -822,16 +822,16 @@ function LandingViewBase({
                                           '👤'
                                         )}
                                       </div>,
-                                      <div className={'min-w-0'}>
+                                      <div key="k825-39" className={'min-w-0'}>
                                         {[
-                                          <h4
+                                          <h4 key="k827-43"
                                             className={
                                               'text-sm font-black text-white group-hover:text-amber-400 transition-colors uppercase tracking-tight truncate'
                                             }
                                           >
                                             {hero.characterName}
                                           </h4>,
-                                          <p
+                                          <p key="k834-43"
                                             className={
                                               'text-[10px] font-bold text-amber-500 uppercase tracking-widest truncate'
                                             }
@@ -840,7 +840,7 @@ function LandingViewBase({
                                       </div>,
                                     ]}
                                   </div>,
-                                  <button
+                                  <button key="k843-35"
                                     onClick={() =>
                                       onSelectHeroDirectly(
                                         campGroup.campaignId,
@@ -865,16 +865,16 @@ function LandingViewBase({
               </div>
             ),
 
-            <footer
+            <footer key="k868-13"
               className={
                 'mt-8 pt-4 border-t border-slate-900/80 flex flex-wrap items-center justify-between gap-4 text-[11px] text-slate-600 select-none'
               }
             >
               {[
-                <span>
+                <span key="k874-17">
                   {'VTT RPG System • Todas as salas salvas em nuvem'}
                 </span>,
-                <button
+                <button key="k877-17"
                   onClick={onClaimMaster}
                   className={
                     'hover:text-slate-400 transition-colors font-mono flex items-center gap-1.5 opacity-30 hover:opacity-100'
@@ -882,8 +882,8 @@ function LandingViewBase({
                   style={{display:"none"}}
                 >
                   {[
-                    <span className={'text-xs'}>{'🗝️'}</span>,
-                    <span>{'Acesso Master'}</span>,
+                    <span key="k885-21" className={'text-xs'}>{'🗝️'}</span>,
+                    <span key="k886-21">{'Acesso Master'}</span>,
                   ]}
                 </button>,
               ]}
@@ -903,31 +903,31 @@ function LandingViewBase({
             }}
           >
             {[
-              <div
+              <div key="k906-15"
                 className={
                   'bg-slate-900 border border-indigo-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_20px_70px_rgba(0,0,0,0.9)] animate-slide-up'
                 }
               >
                 {[
-                  <div className={'flex items-center gap-3 mb-6'}>
+                  <div key="k912-19" className={'flex items-center gap-3 mb-6'}>
                     {[
-                      <div
+                      <div key="k914-23"
                         className={
                           'w-11 h-11 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-2xl'
                         }
                       >
                         {'📥'}
                       </div>,
-                      <div>
+                      <div key="k921-23">
                         {[
-                          <h3
+                          <h3 key="k923-27"
                             className={
                               'text-xl font-black text-white uppercase italic tracking-tighter'
                             }
                           >
                             {'Entrar em Campanha'}
                           </h3>,
-                          <p
+                          <p key="k930-27"
                             className={
                               'text-[10px] text-slate-400 font-bold uppercase'
                             }
@@ -938,18 +938,18 @@ function LandingViewBase({
                       </div>,
                     ]}
                   </div>,
-                  <div className={'space-y-4 mb-6'}>
+                  <div key="k941-19" className={'space-y-4 mb-6'}>
                     {[
-                      <div>
+                      <div key="k943-23">
                         {[
-                          <label
+                          <label key="k945-27"
                             className={
                               'text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block'
                             }
                           >
                             {'ID da Campanha'}
                           </label>,
-                          <input
+                          <input key="k952-27"
                             type={'text'}
                             value={joinCampId}
                             onChange={(e) => { setJoinCampId(e.target.value); setJoinError(""); }}
@@ -960,16 +960,16 @@ function LandingViewBase({
                           />,
                         ]}
                       </div>,
-                      <div>
+                      <div key="k963-23">
                         {[
-                          <label
+                          <label key="k965-27"
                             className={
                               'text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block'
                             }
                           >
                             {'Senha da Sala (Se houver)'}
                           </label>,
-                          <input
+                          <input key="k972-27"
                             type={'password'}
                             value={joinPassword}
                             onChange={(e) => { setJoinPassword(e.target.value); setJoinError(""); }}
@@ -982,9 +982,9 @@ function LandingViewBase({
                       </div>,
                     ]}
                   </div>,
-                  <div className={'space-y-2.5'}>
+                  <div key="k985-19" className={'space-y-2.5'}>
                     {[
-                      <button
+                      <button key="k987-23"
                         onClick={async () => {
                           if (!joinCampId.trim())
                             return alert('Digite o ID da campanha.');
@@ -999,7 +999,7 @@ function LandingViewBase({
                       </button>,
 
                   joinError ? (<div role="alert" className="rounded-xl border border-red-500/50 bg-red-500/10 px-3 py-2 text-sm font-bold text-red-200">{joinError}</div>) : null,
-                      <button
+                      <button key="k1002-23"
                         onClick={() => {
                           if (!joinCampId.trim())
                             return alert(
@@ -1015,7 +1015,7 @@ function LandingViewBase({
                         {'✉️ Solicitar Acesso ao Mestre'}
                       </button>,
 
-                      <button
+                      <button key="k1018-23"
                         onClick={() => setIsJoinModalOpen(false)}
                         className={
                           'w-full py-2 text-slate-500 hover:text-slate-300 font-bold uppercase text-[10px] transition-colors'
@@ -1043,31 +1043,31 @@ function LandingViewBase({
             }}
           >
             {[
-              <div
+              <div key="k1046-15"
                 className={
                   'bg-slate-900 border border-amber-500/30 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_20px_70px_rgba(0,0,0,0.9)] animate-slide-up'
                 }
               >
                 {[
-                  <div className={'flex items-center gap-3 mb-6'}>
+                  <div key="k1052-19" className={'flex items-center gap-3 mb-6'}>
                     {[
-                      <div
+                      <div key="k1054-23"
                         className={
                           'w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl'
                         }
                       >
                         {'🏰'}
                       </div>,
-                      <div>
+                      <div key="k1061-23">
                         {[
-                          <h3
+                          <h3 key="k1063-27"
                             className={
                               'text-xl font-black text-white uppercase italic tracking-tighter'
                             }
                           >
                             {'Nova Campanha'}
                           </h3>,
-                          <p
+                          <p key="k1070-27"
                             className={
                               'text-[10px] text-slate-500 font-bold uppercase'
                             }
@@ -1078,7 +1078,7 @@ function LandingViewBase({
                       </div>,
                     ]}
                   </div>,
-                  <form
+                  <form key="k1081-19"
                     onSubmit={(e) => {
                       e.preventDefault();
                       const name = e.target.campName.value;
@@ -1090,18 +1090,18 @@ function LandingViewBase({
                     }}
                   >
                     {[
-                      <div className={'space-y-4 mb-6'}>
+                      <div key="k1093-23" className={'space-y-4 mb-6'}>
                         {[
-                          <div>
+                          <div key="k1095-27">
                             {[
-                              <label
+                              <label key="k1097-31"
                                 className={
                                   'text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block'
                                 }
                               >
                                 {'Nome da Campanha'}
                               </label>,
-                              <input
+                              <input key="k1104-31"
                                 name={'campName'}
                                 required={true}
                                 placeholder={'ex: A Maldição de Strahd'}
@@ -1111,16 +1111,16 @@ function LandingViewBase({
                               />,
                             ]}
                           </div>,
-                          <div>
+                          <div key="k1114-27">
                             {[
-                              <label
+                              <label key="k1116-31"
                                 className={
                                   'text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5 block'
                                 }
                               >
                                 {'Senha da Sala (Opcional)'}
                               </label>,
-                              <input
+                              <input key="k1123-31"
                                 name={'campPass'}
                                 type={'password'}
                                 placeholder={'Vazio para sala aberta'}
@@ -1132,7 +1132,7 @@ function LandingViewBase({
                           </div>,
                         ]}
                       </div>,
-                      <div className={'flex gap-3'}>
+                      <div key="k1135-23" className={'flex gap-3'}>
                         {[
                           <button
                             key={'btn-cancel'}
@@ -1175,31 +1175,31 @@ function LandingViewBase({
             }}
           >
             {[
-              <div
+              <div key="k1178-15"
                 className={
                   'bg-slate-900 border border-amber-500/40 rounded-[2.5rem] p-6 md:p-8 max-w-sm w-full shadow-[0_25px_80px_rgba(0,0,0,0.95)] animate-slide-up'
                 }
               >
                 {[
-                  <div className={'flex items-center gap-3.5 mb-6'}>
+                  <div key="k1184-19" className={'flex items-center gap-3.5 mb-6'}>
                     {[
-                      <div
+                      <div key="k1186-23"
                         className={
                           'w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-2xl text-amber-400'
                         }
                       >
                         {'🔒'}
                       </div>,
-                      <div>
+                      <div key="k1193-23">
                         {[
-                          <h3
+                          <h3 key="k1195-27"
                             className={
                               'text-lg font-black text-white uppercase italic tracking-tight line-clamp-1'
                             }
                           >
                             {passwordModalCamp.name}
                           </h3>,
-                          <p
+                          <p key="k1202-27"
                             className={
                               'text-[10px] text-amber-400 font-bold uppercase tracking-wider'
                             }
@@ -1211,7 +1211,7 @@ function LandingViewBase({
                     ]}
                   </div>,
 
-                  <form
+                  <form key="k1214-19"
                     onSubmit={async (e) => {
                       e.preventDefault();
                       setPasswordError('');
@@ -1225,16 +1225,16 @@ function LandingViewBase({
                     }}
                   >
                     {[
-                      <div className={'space-y-2 mb-6'}>
+                      <div key="k1228-23" className={'space-y-2 mb-6'}>
                         {[
-                          <label
+                          <label key="k1230-27"
                             className={
                               'text-[10px] font-black text-slate-400 uppercase tracking-widest block'
                             }
                           >
                             {'Digite a Senha da Sala'}
                           </label>,
-                          <input
+                          <input key="k1237-27"
                             type={'password'}
                             autoFocus={true}
                             required={true}
@@ -1260,9 +1260,9 @@ function LandingViewBase({
                         ]}
                       </div>,
 
-                      <div className={'flex gap-2.5'}>
+                      <div key="k1263-23" className={'flex gap-2.5'}>
                         {[
-                          <button
+                          <button key="k1265-27"
                             type={'button'}
                             onClick={() => setPasswordModalCamp(null)}
                             className={
@@ -1271,7 +1271,7 @@ function LandingViewBase({
                           >
                             {'Cancelar'}
                           </button>,
-                          <button
+                          <button key="k1274-27"
                             type={'submit'}
                             className={
                               'flex-1 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black uppercase text-xs rounded-xl shadow-lg shadow-amber-500/20 transition-all hover:scale-[1.02] active:scale-95'

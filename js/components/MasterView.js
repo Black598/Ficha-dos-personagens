@@ -272,9 +272,9 @@ function MasterViewBase({
                     }
                   >
                     {[
-                      <span>{'🔗'}</span>,
+                      <span key="k275-23">{'🔗'}</span>,
                       'Solicitações de Vínculo de Heróis',
-                      <span
+                      <span key="k277-23"
                         className={
                           'px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 text-[10px] border border-indigo-500/40'
                         }
@@ -340,7 +340,7 @@ function MasterViewBase({
                               >
                                 {[
                                   'Quer vincular a: ',
-                                  <span className={'text-amber-400 font-black'}>
+                                  <span key="k343-35" className={'text-amber-400 font-black'}>
                                     {char.claimRequest?.name ||
                                       char.claimRequest?.email}
                                   </span>,
@@ -782,7 +782,7 @@ function MasterViewBase({
                                               }
                                             >
                                               {[
-                                                <span
+                                                <span key="k785-49"
                                                   className={
                                                     'text-[9px] text-emerald-300 font-bold'
                                                   }
@@ -831,19 +831,19 @@ function MasterViewBase({
                                   }
                                 >
                                   {[
-                                    <div className={'min-w-0'}>
+                                    <div key="k834-37" className={'min-w-0'}>
                                       {[
-                                        <p
+                                        <p key="k836-41"
                                           className={
                                             'text-[9px] font-black uppercase text-amber-400 tracking-wider flex items-center gap-1.5'
                                           }
                                         >
                                           {[
-                                            <span>{'⚡'}</span>,
+                                            <span key="k842-45">{'⚡'}</span>,
                                             'Solicitação de Vínculo Pendente',
                                           ]}
                                         </p>,
-                                        <p
+                                        <p key="k846-41"
                                           className={
                                             'text-xs font-black text-white truncate mt-0.5'
                                           }
@@ -863,13 +863,13 @@ function MasterViewBase({
                                         ),
                                       ]}
                                     </div>,
-                                    <div
+                                    <div key="k866-37"
                                       className={
                                         'flex items-center gap-2 shrink-0 self-end sm:self-auto'
                                       }
                                     >
                                       {[
-                                        <button
+                                        <button key="k872-41"
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             onApproveClaim &&
@@ -884,7 +884,7 @@ function MasterViewBase({
                                         >
                                           {['✓', 'Aprovar']}
                                         </button>,
-                                        <button
+                                        <button key="k887-41"
                                           onClick={(e) => {
                                             e.stopPropagation();
                                             onRejectClaim &&
@@ -948,7 +948,7 @@ function MasterViewBase({
                                     }
                                   >
                                     {[
-                                      <span>
+                                      <span key="k951-39">
                                         {char.sheetData?.allowEditing
                                           ? '🔓'
                                           : '✓'}
@@ -1418,7 +1418,7 @@ function MasterViewBase({
                     className={'grid grid-cols-2 gap-2 mb-2'}
                   >
                     {[
-                      <button
+                      <button key="k1421-23"
                         onClick={() => {
                           const players = allCharacters
                             .filter(
@@ -1444,7 +1444,7 @@ function MasterViewBase({
                       >
                         {'🧙 Add Jogadores'}
                       </button>,
-                      <button
+                      <button key="k1447-23"
                         onClick={() => {
                           const activeTokens =
                             sessionState.battlemap?.tokens || [];
@@ -1568,7 +1568,7 @@ function MasterViewBase({
                                   'w-10 bg-slate-900 border border-slate-800 rounded-lg text-[10px] font-black text-center text-amber-500 focus:border-amber-500 outline-none'
                                 }
                               />,
-                              <button
+                              <button key="k1571-31"
                                 onClick={() => {
                                   const newOrder = (
                                     turnState?.initiativeOrder || []
@@ -1601,20 +1601,20 @@ function MasterViewBase({
             }
           >
             {[
-              <div
+              <div key="k1604-15"
                 className={
                   'p-5 border-b border-slate-800 flex justify-between items-center'
                 }
               >
                 {[
-                  <span
+                  <span key="k1610-19"
                     className={
                       'text-[10px] text-slate-500 uppercase font-black'
                     }
                   >
                     {'🎲 Rolagens'}
                   </span>,
-                  <button
+                  <button key="k1617-19"
                     onClick={clearRollHistory}
                     className={
                       'text-[9px] text-red-500 uppercase font-bold hover:text-red-400 transition-colors'
@@ -1624,7 +1624,7 @@ function MasterViewBase({
                   </button>,
                 ]}
               </div>,
-              <div className={'max-h-[250px] overflow-y-auto'}>
+              <div key="k1627-15" className={'max-h-[250px] overflow-y-auto'}>
                 {(Array.isArray(rollHistory) ? rollHistory : []).map((roll) => (
                   <div
                     key={roll.id}
@@ -1633,10 +1633,10 @@ function MasterViewBase({
                     }
                   >
                     {[
-                      <span className={'font-bold text-slate-400'}>
+                      <span key="k1636-23" className={'font-bold text-slate-400'}>
                         {roll.playerName}
                       </span>,
-                      <span className={'font-black text-white'}>
+                      <span key="k1639-23" className={'font-black text-white'}>
                         {roll.result}
                       </span>,
                     ]}
@@ -1814,13 +1814,13 @@ function MasterViewBase({
                             }
                           >
                             {[
-                              <span>{'☰ Arrastar:'}</span>,
+                              <span key="k1817-31">{'☰ Arrastar:'}</span>,
                               ALL_BLOCKS.find((b) => b.id === blockId)?.label ||
                                 blockId,
                             ]}
                           </div>
                         ),
-                        <div
+                        <div key="k1823-25"
                           className={
                             guiEditMode
                               ? 'pointer-events-none opacity-60 mt-4'
@@ -1869,13 +1869,13 @@ function MasterViewBase({
                             }
                           >
                             {[
-                              <span>{'☰ Arrastar:'}</span>,
+                              <span key="k1872-31">{'☰ Arrastar:'}</span>,
                               ALL_BLOCKS.find((b) => b.id === blockId)?.label ||
                                 blockId,
                             ]}
                           </div>
                         ),
-                        <div
+                        <div key="k1878-25"
                           className={
                             guiEditMode
                               ? 'pointer-events-none opacity-60 mt-4'
@@ -1927,13 +1927,13 @@ function MasterViewBase({
                         }
                       >
                         {[
-                          <span>{'☰ Arrastar:'}</span>,
+                          <span key="k1930-27">{'☰ Arrastar:'}</span>,
                           ALL_BLOCKS.find((b) => b.id === blockId)?.label ||
                             blockId,
                         ]}
                       </div>
                     ),
-                    <div
+                    <div key="k1936-21"
                       className={
                         guiEditMode ? 'pointer-events-none opacity-60 mt-4' : ''
                       }
@@ -1968,20 +1968,20 @@ function MasterViewBase({
                 }
               >
                 {[
-                  <div
+                  <div key="k1971-19"
                     className={
                       'bg-purple-900/40 p-5 flex justify-between items-center'
                     }
                   >
                     {[
-                      <h3
+                      <h3 key="k1977-23"
                         className={
                           'text-purple-300 font-black uppercase text-[10px]'
                         }
                       >
                         {'🔮 Oráculo'}
                       </h3>,
-                      <button
+                      <button key="k1984-23"
                         onClick={() => setOracleOpen(false)}
                         className={'text-purple-400 text-2xl'}
                       >
@@ -1989,7 +1989,7 @@ function MasterViewBase({
                       </button>,
                     ]}
                   </div>,
-                  <div className={'flex-grow overflow-y-auto p-5 space-y-4'}>
+                  <div key="k1992-19" className={'flex-grow overflow-y-auto p-5 space-y-4'}>
                     {oracleMessages.map((m, i) => (
                       <div
                         key={i}
@@ -1999,7 +1999,7 @@ function MasterViewBase({
                       </div>
                     ))}
                   </div>,
-                  <div className={'p-4 bg-slate-950'}>
+                  <div key="k2002-19" className={'p-4 bg-slate-950'}>
                     <input
                       value={oracleInput}
                       onChange={(e) => setOracleInput(e.target.value)}
@@ -2024,20 +2024,20 @@ function MasterViewBase({
           }
         >
           {[
-            <div
+            <div key="k2027-13"
               className={
                 'bg-slate-900/90 backdrop-blur border border-purple-500/20 px-4 py-1.5 rounded-xl shadow-lg flex items-center gap-3'
               }
             >
               {[
-                <span
+                <span key="k2033-17"
                   className={
                     'text-purple-400 text-[9px] font-black uppercase tracking-widest'
                   }
                 >
                   {'Bônus:'}
                 </span>,
-                <button
+                <button key="k2040-17"
                   onClick={() => setLocalModifier((m) => m - 1)}
                   className={
                     'w-6 h-6 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg border border-slate-700 text-xs'
@@ -2045,12 +2045,12 @@ function MasterViewBase({
                 >
                   {'-'}
                 </button>,
-                <span
+                <span key="k2048-17"
                   className={'text-white font-black text-sm w-8 text-center'}
                 >
                   {localModifier >= 0 ? `+${localModifier}` : localModifier}
                 </span>,
-                <button
+                <button key="k2053-17"
                   onClick={() => setLocalModifier((m) => m + 1)}
                   className={
                     'w-6 h-6 bg-slate-800 hover:bg-slate-700 text-white font-black rounded-lg border border-slate-700 text-xs'
@@ -2058,7 +2058,7 @@ function MasterViewBase({
                 >
                   {'+'}
                 </button>,
-                <button
+                <button key="k2061-17"
                   onClick={() => setLocalModifier(0)}
                   className={
                     'text-[8px] text-slate-500 hover:text-white ml-2 uppercase font-bold'
@@ -2069,13 +2069,13 @@ function MasterViewBase({
               ]}
             </div>,
 
-            <div
+            <div key="k2072-13"
               className={
                 'bg-slate-900/90 backdrop-blur border border-amber-500/20 px-3 py-2 rounded-2xl shadow-lg flex items-center gap-2'
               }
             >
               {[
-                <span
+                <span key="k2078-17"
                   className={
                     'text-amber-500 text-[9px] font-black uppercase tracking-widest mr-1'
                   }
@@ -2098,13 +2098,13 @@ function MasterViewBase({
               ]}
             </div>,
 
-            <div
+            <div key="k2101-13"
               className={
                 'bg-slate-900 border-2 border-amber-500/40 p-4 rounded-[2rem] shadow-2xl flex items-center gap-3'
               }
             >
               {[
-                <button
+                <button key="k2107-17"
                   onClick={() => setSecretMode(!secretMode)}
                   className={`w-10 h-10 rounded-xl flex items-center justify-center ${secretMode ? 'bg-red-600' : 'bg-slate-800'}`}
                   title={'Alternar modo secreto'}
@@ -2147,21 +2147,21 @@ function MasterViewBase({
             }
           >
             {[
-              <div
+              <div key="k2150-15"
                 className={
                   'w-full max-w-4xl h-[38rem] bg-slate-900/95 backdrop-blur-md border-2 border-purple-500/30 rounded-[3rem] shadow-3xl flex overflow-hidden'
                 }
               >
                 {[
-                  <div
+                  <div key="k2156-19"
                     className={
                       'w-64 bg-slate-950/50 border-r border-slate-800 flex flex-col'
                     }
                   >
                     {[
-                      <div className={'p-6 border-b border-slate-800'}>
+                      <div key="k2162-23" className={'p-6 border-b border-slate-800'}>
                         {[
-                          <h3
+                          <h3 key="k2164-27"
                             className={
                               'text-[10px] font-black uppercase tracking-widest text-slate-500'
                             }
@@ -2170,20 +2170,20 @@ function MasterViewBase({
                           </h3>,
                         ]}
                       </div>,
-                      <div className={'flex-1 overflow-y-auto p-2 space-y-1'}>
+                      <div key="k2173-23" className={'flex-1 overflow-y-auto p-2 space-y-1'}>
                         {[
-                          <button
+                          <button key="k2175-27"
                             onClick={() => setSelectedChatPlayer('all')}
                             className={`w-full p-4 rounded-2xl text-left transition-all flex items-center gap-3 ${selectedChatPlayer === 'all' ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
                           >
                             {[
-                              <span className={'text-lg'}>{'🌍'}</span>,
-                              <div>
+                              <span key="k2180-31" className={'text-lg'}>{'🌍'}</span>,
+                              <div key="k2181-31">
                                 {[
-                                  <p className={'text-xs font-black uppercase'}>
+                                  <p key="k2183-35" className={'text-xs font-black uppercase'}>
                                     {'Todos'}
                                   </p>,
-                                  <p className={'text-[8px] opacity-70'}>
+                                  <p key="k2186-35" className={'text-[8px] opacity-70'}>
                                     {'Mensagem Geral'}
                                   </p>,
                                 ]}
@@ -2205,10 +2205,10 @@ function MasterViewBase({
                                 className={`w-full p-4 rounded-2xl text-left transition-all flex items-center gap-3 ${selectedChatPlayer === player ? 'bg-purple-600 text-white shadow-lg' : 'text-slate-400 hover:bg-slate-800'}`}
                               >
                                 {[
-                                  <span className={'text-lg'}>{'👤'}</span>,
-                                  <div className={'flex-1 min-w-0'}>
+                                  <span key="k2208-35" className={'text-lg'}>{'👤'}</span>,
+                                  <div key="k2209-35" className={'flex-1 min-w-0'}>
                                     {[
-                                      <p
+                                      <p key="k2211-39"
                                         className={
                                           'text-xs font-black uppercase truncate'
                                         }
@@ -2235,22 +2235,22 @@ function MasterViewBase({
                     ]}
                   </div>,
 
-                  <div className={'flex-1 flex flex-col bg-slate-900'}>
+                  <div key="k2238-19" className={'flex-1 flex flex-col bg-slate-900'}>
                     {[
-                      <div
+                      <div key="k2240-23"
                         className={
                           'p-6 bg-gradient-to-r from-purple-700 to-indigo-800 flex justify-between items-center text-white'
                         }
                       >
                         {[
-                          <div>
+                          <div key="k2246-27">
                             {[
-                              <h3
+                              <h3 key="k2248-31"
                                 className={
                                   'font-black uppercase tracking-widest text-sm'
                                 }
                               >{`Chat: ${selectedChatPlayer === 'all' ? 'TODOS' : selectedChatPlayer}`}</h3>,
-                              <p
+                              <p key="k2253-31"
                                 className={
                                   'text-[8px] font-bold text-purple-200 uppercase'
                                 }
@@ -2259,7 +2259,7 @@ function MasterViewBase({
                               </p>,
                             ]}
                           </div>,
-                          <button
+                          <button key="k2262-27"
                             onClick={() => setShowChat(false)}
                             className={
                               'w-10 h-10 rounded-full bg-black/20 hover:bg-red-500 transition-colors flex items-center justify-center'
@@ -2269,7 +2269,7 @@ function MasterViewBase({
                           </button>,
                         ]}
                       </div>,
-                      <div
+                      <div key="k2272-23"
                         className={
                           'flex-1 overflow-y-auto p-6 space-y-4 bg-slate-950/20 flex flex-col custom-scrollbar'
                         }
@@ -2287,12 +2287,12 @@ function MasterViewBase({
                               className={`flex flex-col ${m.sender === 'Mestre' ? 'items-end' : 'items-start'}`}
                             >
                               {[
-                                <div
+                                <div key="k2290-33"
                                   className={`max-w-[85%] p-4 rounded-3xl text-xs ${m.sender === 'Mestre' ? 'bg-purple-600 text-white rounded-tr-none shadow-lg shadow-purple-900/20' : 'bg-slate-800 text-slate-200 border-l-4 border-purple-500 rounded-tl-none'}`}
                                 >
                                   {m.text}
                                 </div>,
-                                <span
+                                <span key="k2295-33"
                                   className={
                                     'text-[8px] text-slate-600 uppercase mt-2 font-black px-2'
                                   }
@@ -2303,13 +2303,13 @@ function MasterViewBase({
                             </div>
                           ))}
                       </div>,
-                      <div
+                      <div key="k2306-23"
                         className={
                           'p-6 bg-slate-950 border-t border-slate-800 flex gap-3'
                         }
                       >
                         {[
-                          <input
+                          <input key="k2312-27"
                             value={chatInput}
                             onChange={(e) => setChatInput(e.target.value)}
                             onKeyDown={(e) =>
@@ -2333,7 +2333,7 @@ function MasterViewBase({
                               'flex-1 bg-slate-900 border border-slate-800 rounded-2xl px-6 py-4 text-xs text-white outline-none focus:border-purple-500/50 transition-all shadow-inner'
                             }
                           />,
-                          <button
+                          <button key="k2336-27"
                             onClick={() => {
                               if (chatInput.trim()) {
                                 sendChatMessage(
@@ -2416,26 +2416,26 @@ function MasterViewBase({
             }
           >
             {[
-              <div
+              <div key="k2419-15"
                 className={
                   'bg-slate-900/95 backdrop-blur-md border-2 border-slate-800 rounded-[3rem] p-10 max-w-lg w-full shadow-3xl max-h-[90vh] overflow-y-auto custom-scrollbar flex flex-col'
                 }
               >
                 {[
-                  <div
+                  <div key="k2425-19"
                     className={
                       'flex justify-between items-center mb-10 shrink-0'
                     }
                   >
                     {[
-                      <h2
+                      <h2 key="k2431-23"
                         className={
                           'text-2xl font-black uppercase italic tracking-tighter text-white'
                         }
                       >
                         {'⚙️ Configurações'}
                       </h2>,
-                      <button
+                      <button key="k2438-23"
                         onClick={() => setShowSettings(false)}
                         className={'text-slate-500 hover:text-white text-3xl'}
                       >
@@ -2444,24 +2444,24 @@ function MasterViewBase({
                     ]}
                   </div>,
 
-                  <div className={'space-y-8 flex-1'}>
+                  <div key="k2447-19" className={'space-y-8 flex-1'}>
                     {[
-                      <div
+                      <div key="k2449-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800'
                         }
                       >
                         {[
-                          <p
+                          <p key="k2455-27"
                             className={
                               'text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2'
                             }
                           >
                             {'Regra de Geração de Atributos'}
                           </p>,
-                          <div className={'flex gap-2'}>
+                          <div key="k2462-27" className={'flex gap-2'}>
                             {[
-                              <input
+                              <input key="k2464-31"
                                 id={'attr-rule-input'}
                                 placeholder={'Ex: 8d20 descarta 2 menores...'}
                                 defaultValue={sessionState.attributeRule}
@@ -2469,7 +2469,7 @@ function MasterViewBase({
                                   'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-amber-500/50'
                                 }
                               />,
-                              <button
+                              <button key="k2472-31"
                                 onClick={() => {
                                   const rule =
                                     document.getElementById(
@@ -2489,29 +2489,29 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div
+                      <div key="k2492-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between animate-fade-in'
                         }
                       >
                         {[
-                          <div>
+                          <div key="k2498-27">
                             {[
-                              <p
+                              <p key="k2500-31"
                                 className={
                                   'text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1'
                                 }
                               >
                                 {'Edição de Interface (GUI)'}
                               </p>,
-                              <p className={'text-[9px] text-slate-400'}>
+                              <p key="k2507-31" className={'text-[9px] text-slate-400'}>
                                 {
                                   'Habilitar arrastar e soltar para reorganizar os blocos.'
                                 }
                               </p>,
                             ]}
                           </div>,
-                          <button
+                          <button key="k2514-27"
                             onClick={() => setGuiEditMode(!guiEditMode)}
                             className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-all ${guiEditMode ? 'bg-purple-600 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)]' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}
                           >
@@ -2520,20 +2520,20 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div
+                      <div key="k2523-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 space-y-4 animate-fade-in'
                         }
                       >
                         {[
-                          <p
+                          <p key="k2529-27"
                             className={
                               'text-[10px] font-black text-slate-500 uppercase tracking-widest'
                             }
                           >
                             {'Módulos Ativos na Tela'}
                           </p>,
-                          <div className={'grid grid-cols-2 gap-2'}>
+                          <div key="k2536-27" className={'grid grid-cols-2 gap-2'}>
                             {ALL_BLOCKS.map((block) => {
                               const layout =
                                 sessionState.masterLayout || DEFAULT_LAYOUT;
@@ -2549,7 +2549,7 @@ function MasterViewBase({
                                   }
                                 >
                                   {[
-                                    <input
+                                    <input key="k2552-37"
                                       type={'checkbox'}
                                       checked={isVisible}
                                       onChange={() => {
@@ -2569,7 +2569,7 @@ function MasterViewBase({
                                         'rounded border-slate-800 text-purple-600 focus:ring-purple-500 bg-slate-900'
                                       }
                                     />,
-                                    <span
+                                    <span key="k2572-37"
                                       className={
                                         'text-[9px] font-bold text-slate-300 uppercase tracking-wider'
                                       }
@@ -2584,22 +2584,22 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div
+                      <div key="k2587-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800 flex items-center justify-between'
                         }
                       >
                         {[
-                          <div>
+                          <div key="k2593-27">
                             {[
-                              <p
+                              <p key="k2595-31"
                                 className={
                                   'text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1'
                                 }
                               >
                                 {'ID da Campanha Atual'}
                               </p>,
-                              <p
+                              <p key="k2602-31"
                                 className={
                                   'text-xs font-mono text-amber-500 font-bold'
                                 }
@@ -2608,7 +2608,7 @@ function MasterViewBase({
                               </p>,
                             ]}
                           </div>,
-                          <button
+                          <button key="k2611-27"
                             onClick={() => {
                               navigator.clipboard.writeText(currentAppId);
                               alert(
@@ -2646,19 +2646,19 @@ function MasterViewBase({
                             }
                           >
                             {[
-                              <div>
+                              <div key="k2649-31">
                                 {[
-                                  <p
+                                  <p key="k2651-35"
                                     className={
                                       'text-[10px] font-black text-amber-400 uppercase tracking-widest flex items-center gap-1.5'
                                     }
                                   >
                                     {[
-                                      <span>{'🎨'}</span>,
+                                      <span key="k2657-39">{'🎨'}</span>,
                                       'Identidade Visual da Campanha',
                                     ]}
                                   </p>,
-                                  <p
+                                  <p key="k2661-35"
                                     className={
                                       'text-[9px] text-slate-400 mt-0.5'
                                     }
@@ -2669,18 +2669,18 @@ function MasterViewBase({
                                   </p>,
                                 ]}
                               </div>,
-                              <div className={'space-y-3'}>
+                              <div key="k2672-31" className={'space-y-3'}>
                                 {[
-                                  <div className={'space-y-1'}>
+                                  <div key="k2674-35" className={'space-y-1'}>
                                     {[
-                                      <label
+                                      <label key="k2676-39"
                                         className={
                                           'text-[9px] font-black text-slate-400 uppercase tracking-wider'
                                         }
                                       >
                                         {'Nome da Campanha'}
                                       </label>,
-                                      <input
+                                      <input key="k2683-39"
                                         id={'campaign-name-input-field'}
                                         type={'text'}
                                         defaultValue={initialCampName}
@@ -2693,9 +2693,9 @@ function MasterViewBase({
                                       />,
                                     ]}
                                   </div>,
-                                  <div className={'space-y-1'}>
+                                  <div key="k2696-35" className={'space-y-1'}>
                                     {[
-                                      <label
+                                      <label key="k2698-39"
                                         className={
                                           'text-[9px] font-black text-slate-400 uppercase tracking-wider'
                                         }
@@ -2711,9 +2711,9 @@ function MasterViewBase({
                                           />
                                         </div>
                                       ) : null,
-                                      <div className={'flex gap-2'}>
+                                      <div key="k2714-39" className={'flex gap-2'}>
                                         {[
-                                          <input
+                                          <input key="k2716-43"
                                             id={'campaign-image-input-field'}
                                             type={'text'}
                                             defaultValue={''}
@@ -2728,7 +2728,7 @@ function MasterViewBase({
                                               'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50'
                                             }
                                           />,
-                                          <input
+                                          <input key="k2731-43"
                                             type={'file'}
                                             accept={'image/*'}
                                             autoComplete={'off'}
@@ -2750,7 +2750,7 @@ function MasterViewBase({
                                             }}
                                             className={'max-w-32 text-[10px] text-slate-400 file:mr-2 file:border-0 file:rounded-lg file:bg-slate-800 file:px-2 file:py-2 file:text-slate-200'}
                                           />,
-                                          <button
+                                          <button key="k2753-43"
                                             onClick={async () => {
                                               const nameInput =
                                                 document.getElementById(
@@ -2817,13 +2817,13 @@ function MasterViewBase({
                                       }
                                     >
                                       {[
-                                        <img loading="lazy" decoding="async"
+                                        <img key="k2820-41" loading="lazy" decoding="async"
                                           src={parseImageUrl(initialCampImage)}
                                           className={
                                             'w-full h-full object-cover opacity-80'
                                           }
                                         />,
-                                        <span
+                                        <span key="k2826-41"
                                           className={
                                             'absolute bottom-1.5 left-2 text-[8px] font-black uppercase bg-slate-950/80 px-2 py-0.5 rounded text-amber-400 border border-amber-500/30'
                                           }
@@ -2882,20 +2882,20 @@ function MasterViewBase({
                             }
                           >
                             {[
-                              <div
+                              <div key="k2885-31"
                                 className={'flex items-center justify-between'}
                               >
                                 {[
-                                  <div>
+                                  <div key="k2889-35">
                                     {[
-                                      <p
+                                      <p key="k2891-39"
                                         className={
                                           'text-[10px] font-black text-amber-400 uppercase tracking-widest'
                                         }
                                       >
                                         {'Visibilidade no Painel Principal'}
                                       </p>,
-                                      <p
+                                      <p key="k2898-39"
                                         className={
                                           'text-[9px] text-slate-400 mt-0.5'
                                         }
@@ -2906,7 +2906,7 @@ function MasterViewBase({
                                       </p>,
                                     ]}
                                   </div>,
-                                  <span
+                                  <span key="k2909-35"
                                     className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-lg border ${
                                       isPublic
                                         ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
@@ -2920,9 +2920,9 @@ function MasterViewBase({
                                 ]}
                               </div>,
 
-                              <div className={'flex gap-2'}>
+                              <div key="k2923-31" className={'flex gap-2'}>
                                 {[
-                                  <button
+                                  <button key="k2925-35"
                                     onClick={() =>
                                       updateCampaignVisibility(true)
                                     }
@@ -2935,7 +2935,7 @@ function MasterViewBase({
                                     {['🌐', 'Tornar Pública']}
                                   </button>,
 
-                                  <button
+                                  <button key="k2938-35"
                                     onClick={() =>
                                       updateCampaignVisibility(false)
                                     }
@@ -2954,24 +2954,24 @@ function MasterViewBase({
                         );
                       })(),
 
-                      <div
+                      <div key="k2957-23"
                         className={
                           'bg-slate-950/60 p-6 rounded-2xl border border-slate-800 space-y-4'
                         }
                       >
                         {[
-                          <div className={'flex items-center justify-between'}>
+                          <div key="k2963-27" className={'flex items-center justify-between'}>
                             {[
-                              <div>
+                              <div key="k2965-31">
                                 {[
-                                  <p
+                                  <p key="k2967-35"
                                     className={
                                       'text-[10px] font-black text-amber-400 uppercase tracking-widest'
                                     }
                                   >
                                     {'Proteção por Senha da Sala (Jogadores)'}
                                   </p>,
-                                  <p
+                                  <p key="k2974-35"
                                     className={
                                       'text-[9px] text-slate-400 mt-0.5'
                                     }
@@ -2982,7 +2982,7 @@ function MasterViewBase({
                                   </p>,
                                 ]}
                               </div>,
-                              <span
+                              <span key="k2985-31"
                                 className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-lg border ${
                                   sessionState.roomPassword
                                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
@@ -2996,7 +2996,7 @@ function MasterViewBase({
                             ]}
                           </div>,
 
-                          <div className={'flex gap-2'}>
+                          <div key="k2999-27" className={'flex gap-2'}>
                             {[
                               <input
                                 id={'room-pass-input-unique'}
@@ -3012,7 +3012,7 @@ function MasterViewBase({
                                   'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-amber-500/50'
                                 }
                               />,
-                              <button
+                              <button key="k3015-31"
                                 onClick={async () => {
                                   const input = document.getElementById(
                                     'room-pass-input-unique'
@@ -3088,27 +3088,27 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div
+                      <div key="k3091-23"
                         className={
                           'bg-slate-950/60 p-6 rounded-2xl border border-amber-500/30 space-y-3'
                         }
                       >
                         {[
-                          <div className={'flex items-center justify-between'}>
+                          <div key="k3097-27" className={'flex items-center justify-between'}>
                             {[
-                              <div>
+                              <div key="k3099-31">
                                 {[
-                                  <p
+                                  <p key="k3101-35"
                                     className={
                                       'text-[10px] font-black text-amber-400 uppercase tracking-widest flex items-center gap-1.5'
                                     }
                                   >
                                     {[
-                                      <span>{'👑'}</span>,
+                                      <span key="k3107-39">{'👑'}</span>,
                                       'Mestre Desta Campanha (Sessão Automática)',
                                     ]}
                                   </p>,
-                                  <p
+                                  <p key="k3111-35"
                                     className={
                                       'text-[9px] text-slate-400 mt-0.5'
                                     }
@@ -3142,27 +3142,27 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div
+                      <div key="k3145-23"
                         className={
                           'bg-slate-950/50 p-6 rounded-2xl border border-slate-800'
                         }
                       >
                         {[
-                          <p
+                          <p key="k3151-27"
                             className={
                               'text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1'
                             }
                           >
                             {'Alterar Senha de Mestre'}
                           </p>,
-                          <p className={'text-[9px] text-slate-400 mb-4'}>
+                          <p key="k3158-27" className={'text-[9px] text-slate-400 mb-4'}>
                             {
                               'Senha usada para autenticar novos mestres ou computadores nesta sala.'
                             }
                           </p>,
-                          <div className={'flex gap-2'}>
+                          <div key="k3163-27" className={'flex gap-2'}>
                             {[
-                              <input
+                              <input key="k3165-31"
                                 id={'master-pass-input'}
                                 type={'password'}
                                 autoComplete={'new-password'}
@@ -3171,7 +3171,7 @@ function MasterViewBase({
                                   'flex-grow bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-xs text-white outline-none focus:border-amber-500/50'
                                 }
                               />,
-                              <button
+                              <button key="k3174-31"
                                 onClick={() => {
                                   const pass =
                                     document.getElementById(
@@ -3198,16 +3198,16 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <div className={'border-t border-slate-800 pt-8'}>
+                      <div key="k3201-23" className={'border-t border-slate-800 pt-8'}>
                         {[
-                          <h3
+                          <h3 key="k3203-27"
                             className={
                               'text-red-500 font-black uppercase text-[10px] tracking-widest mb-4'
                             }
                           >
                             {'☢️ Zona de Perigo'}
                           </h3>,
-                          <button
+                          <button key="k3210-27"
                             onClick={() => deleteCampaign(currentAppId)}
                             className={
                               'w-full bg-red-900/20 hover:bg-red-600 text-red-500 hover:text-white font-black py-4 rounded-2xl uppercase text-[10px] tracking-widest transition-all border border-red-500/30'
@@ -3218,7 +3218,7 @@ function MasterViewBase({
                         ]}
                       </div>,
 
-                      <button
+                      <button key="k3221-23"
                         onClick={() => setShowSettings(false)}
                         className={
                           'w-full bg-slate-800 hover:bg-slate-700 text-slate-400 font-black py-4 rounded-2xl uppercase text-[10px] tracking-widest transition-all'
@@ -3243,27 +3243,27 @@ function MasterViewBase({
             }
           >
             {[
-              <div
+              <div key="k3246-15"
                 className={
                   'px-4 border-r border-slate-800 flex flex-col items-center'
                 }
               >
                 {[
-                  <span
+                  <span key="k3252-19"
                     className={
                       'text-[8px] font-black text-slate-500 uppercase tracking-widest'
                     }
                   >
                     {'Selecionados'}
                   </span>,
-                  <span
+                  <span key="k3259-19"
                     className={'text-lg font-black text-amber-500'}
                   >{`${selectedChars.length} Heróis`}</span>,
                 ]}
               </div>,
-              <div className={'flex gap-2'}>
+              <div key="k3264-15" className={'flex gap-2'}>
                 {[
-                  <button
+                  <button key="k3266-19"
                     onClick={() => {
                       const val = prompt(
                         'Valor de DANO para aplicar a todos selecionados:'
@@ -3283,7 +3283,7 @@ function MasterViewBase({
                   >
                     {'💥 Dano em Massa'}
                   </button>,
-                  <button
+                  <button key="k3286-19"
                     onClick={() => {
                       const val = prompt(
                         'Valor de CURA para aplicar a todos selecionados:'
@@ -3303,7 +3303,7 @@ function MasterViewBase({
                   >
                     {'✨ Cura em Massa'}
                   </button>,
-                  <button
+                  <button key="k3306-19"
                     onClick={() => {
                       const val = prompt('Quanto de XP para todos?');
                       if (val) {
@@ -3319,7 +3319,7 @@ function MasterViewBase({
                   >
                     {'💎 Dar XP'}
                   </button>,
-                  <button
+                  <button key="k3322-19"
                     onClick={() => setSelectedChars([])}
                     className={
                       'bg-slate-800 px-4 py-2 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:bg-slate-700 transition-all'

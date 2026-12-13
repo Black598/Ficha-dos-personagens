@@ -31,6 +31,19 @@ function DiceRollerBase({
   const [tabletopActive, setTabletopActive] = React.useState(false);
   const hiderTimeoutRef = React.useRef(null);
 
+  // Esc encerra o overlay tabletop e o modal 3D. Cliques passam pelo overlay
+  // (pointer-events-none), entao ele nunca bloqueia a UI.
+  React.useEffect(() => {
+    if (!isRollingModalOpen && !tabletopActive) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (tabletopActive) setTabletopActive(false);
+      if (isRollingModalOpen && typeof setRollingModalOpen === 'function') setRollingModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isRollingModalOpen, tabletopActive, setRollingModalOpen]);
+
   // --- COSMÉTICOS (Dice Skins) ---
   const [diceSkin, setDiceSkin] = React.useState(
     localStorage.getItem('diceSkin') || 'padrao'
@@ -82,12 +95,12 @@ function DiceRollerBase({
 
     setVisibleRolls((prev) => {
       if (prev.find((r) => r.id === latestRoll.id)) return prev;
-      return [latestRoll, ...prev].slice(0, 4);
+      return [latestRoll, ...prev].slice(0, 3);
     });
-    const timer = setTimeout(() => {
+    setTimeout(() => {
       setVisibleRolls((prev) => prev.filter((r) => r.id !== latestRoll.id));
-    }, 2500);
-    return () => clearTimeout(timer);
+    }, 6000);
+    return undefined; // sem cleanup: limpar aqui cancelava o dismiss dos cards anteriores e eles empilhavam para sempre
   }, [recentRolls?.[0]?.id, characterName, isFirstLoad]);
 
   // --- 3D ENGINE ---
@@ -171,7 +184,7 @@ function DiceRollerBase({
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5)); // canvas fullscreen: 1.5 basta e alivia a GPU
     container.appendChild(renderer.domElement);
       sceneCacheRef.current = { renderer, camera, scene };
       const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { const c = canvasContainerRef.current; if (!c) return; const w = c.clientWidth || width; const h = c.clientHeight || height; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }) : null;
@@ -305,6 +318,16 @@ function DiceRollerBase({
         let t = Math.min((time - rollStartTime) / rollDuration, 1.0);
         activeDice.forEach((die) => {
           const { group, velocity } = die;
+          // Quica nas bordas da viewport e depois assenta na grade.
+          if (die.posVel && t < 0.7) {
+            group.position.x += die.posVel.x;
+            group.position.y += die.posVel.y;
+            if (Math.abs(group.position.x) > die.boundsX) { group.position.x = Math.sign(group.position.x) * die.boundsX; die.posVel.x *= -1; }
+            if (Math.abs(group.position.y) > die.boundsY) { group.position.y = Math.sign(group.position.y) * die.boundsY; die.posVel.y *= -1; }
+          } else if (die.home) {
+            group.position.x += (die.home.x - group.position.x) * 0.12;
+            group.position.y += (die.home.y - group.position.y) * 0.12;
+          }
           group.rotation.x += velocity.x * (1 - t) * 10;
           group.rotation.y += velocity.y * (1 - t) * 10;
           group.rotation.z += velocity.z * (1 - t) * 10;
@@ -404,8 +427,17 @@ function DiceRollerBase({
       activeDice = [];
 
       // Shrink dice as quantity grows so they all fit on screen
-      const radius =
-        numDice <= 1 ? 3.5 : numDice <= 3 ? 2.8 : numDice <= 6 ? 2.2 : 1.7;
+      // A tela e a mesa: grade adaptativa contida na viewport. Camera z=15,
+      // fov 45 => altura visivel em z=0 de 2*15*tan(22.5 graus).
+      const aspect = tabletopMode ? window.innerWidth / window.innerHeight : (container.clientHeight ? container.clientWidth / container.clientHeight : 1.5);
+      const viewH = 2 * 15 * Math.tan((45 * Math.PI) / 360);
+      const viewW = viewH * aspect;
+      const cols = Math.max(1, Math.ceil(Math.sqrt(numDice * aspect)));
+      const rows = Math.max(1, Math.ceil(numDice / cols));
+      const cellW = (viewW * 0.94) / cols;
+      const cellH = (viewH * 0.9) / rows;
+      const baseRadius = (numDice <= 1 ? 3.5 : numDice <= 3 ? 2.8 : numDice <= 6 ? 2.2 : 1.7) * (tabletopMode ? 0.68 : 1); // mesa=tela: dados menores, numero legivel
+      const radius = Math.min(baseRadius, cellW / 2.15, cellH / 2.15);
 
       const isD100 = sides === 100;
 
@@ -489,25 +521,36 @@ function DiceRollerBase({
           case 20:
             return new THREE.IcosahedronGeometry(radius, 0);
           case 100:
-            return new THREE.IcosahedronGeometry(radius, 2);
+            return new THREE.IcosahedronGeometry(radius, 1) // d100: 80 faces (era 320), bem menos labels/draw calls;
           default:
             return new THREE.BoxGeometry(radius, radius, radius);
         }
       }
 
+      // Compartilhado entre os dados do mesmo tipo nesta rolagem:
+      // geometria, faces, texturas, materiais e plano do label uma vez so.
+      const sharedGeometry = createDiceGeometry(sides, radius);
+      const sharedFacesData = getFacesData(sharedGeometry).filter(
+        (f) => sides !== 2 || Math.abs(f.normal.y) > 0.9
+      );
+      const textureCache = {};
+      const labelMaterialCache = {};
+      let sharedLabelSize = sides === 2 ? radius * 1.8 : radius * 0.9;
+      if (sides === 4) sharedLabelSize = radius * 1.0;
+      if (sides === 12) sharedLabelSize = radius * 0.7;
+      if (sides === 20) sharedLabelSize = radius * 0.6;
+      if (isD100) sharedLabelSize = radius * 0.35;
+      const sharedPlaneGeometry = new THREE.PlaneGeometry(sharedLabelSize, sharedLabelSize);
       for (let d = 0; d < numDice; d++) {
         let dieGroup = new THREE.Group();
         scene.add(dieGroup);
         // Each die gets its OWN geometry instance to avoid shared state issues
-        const dieGeometry = createDiceGeometry(sides, radius);
-        const dieMesh = new THREE.Mesh(dieGeometry, material.clone());
+        const dieGeometry = sharedGeometry;
+        const dieMesh = new THREE.Mesh(dieGeometry, material);
         dieGroup.add(dieMesh);
 
-        const dieFacesData = getFacesData(dieGeometry).filter(
-          (f) => sides !== 2 || Math.abs(f.normal.y) > 0.9
-        );
+        const dieFacesData = sharedFacesData;
 
-        const textureCache = {};
         const getCachedTexture = (val, alt) => {
           const key = `${val}-${alt}`;
           if (!textureCache[key])
@@ -528,26 +571,29 @@ function DiceRollerBase({
           }
         }
         values = values.sort(() => Math.random() - 0.5);
+        // d100 detalhe 1 tem 80 faces: garante o resultado entre elas.
+        const rawIdx = values.indexOf(rawRoll);
+        if (rawIdx >= dieFacesData.length) {
+          const swapIdx = Math.floor(Math.random() * dieFacesData.length);
+          values[rawIdx] = values[swapIdx];
+          values[swapIdx] = rawRoll;
+        }
 
         let targetNormal = new THREE.Vector3();
         dieFacesData.forEach((f, idx) => {
           if (idx >= values.length) return;
           const val = values[idx];
           const tex = getCachedTexture(val, sides === 2);
-          const planeMat = new THREE.MeshBasicMaterial({
-            map: tex,
-            transparent: true,
-            opacity: 0.95,
-            depthWrite: false,
-            color: 0xffffff,
-          });
-          let size = sides === 2 ? radius * 1.8 : radius * 0.9;
-          if (sides === 4) size = radius * 1.0;
-          if (sides === 12) size = radius * 0.7;
-          if (sides === 20) size = radius * 0.6;
-          if (isD100) size = radius * 0.35; // Smaller numbers for many faces
-          const planeGeo = new THREE.PlaneGeometry(size, size);
-          const plane = new THREE.Mesh(planeGeo, planeMat);
+          const planeMat =
+            labelMaterialCache[val] ||
+            (labelMaterialCache[val] = new THREE.MeshBasicMaterial({
+              map: tex,
+              transparent: true,
+              opacity: 0.95,
+              depthWrite: false,
+              color: 0xffffff,
+            }));
+          const plane = new THREE.Mesh(sharedPlaneGeometry, planeMat);
           plane.position.copy(f.center).multiplyScalar(1.01);
           plane.lookAt(f.center.clone().add(f.normal));
           dieGroup.add(plane);
@@ -560,14 +606,18 @@ function DiceRollerBase({
           (Math.random() - 0.5) * 0.5,
           (Math.random() - 0.5) * 0.5
         );
-        // Position dice in a row centered on screen
-        if (numDice > 1) {
-          const spacing = radius * 2.4;
-          const totalWidth = spacing * (numDice - 1);
-          dieGroup.position.x = -totalWidth / 2 + d * spacing;
-          dieGroup.position.y = 0;
-          velocity.x += (d - (numDice - 1) / 2) * 0.05;
-        }
+        // Posicao final em grade; nasce deslocado e quica nas bordas da tela.
+        const col = d % cols;
+        const row = Math.floor(d / cols);
+        const rowCount = Math.min(cols, numDice - row * cols);
+        const homeX = (col - (rowCount - 1) / 2) * cellW;
+        const homeY = ((rows - 1) / 2 - row) * cellH;
+        const boundsX = Math.max(0, viewW / 2 - radius);
+        const boundsY = Math.max(0, viewH / 2 - radius);
+        dieGroup.position.x = Math.max(-boundsX, Math.min(boundsX, homeX + (Math.random() - 0.5) * cellW));
+        dieGroup.position.y = Math.max(-boundsY, Math.min(boundsY, homeY + (Math.random() - 0.5) * cellH));
+        const posVel = { x: (Math.random() - 0.5) * 0.3, y: (Math.random() - 0.5) * 0.3 }; // dado menor, quique mais vivo
+        if (numDice > 1) velocity.x += (d - (numDice - 1) / 2) * 0.05;
 
         // Calculate target rotation to make the rolled face point to the camera (Z axis)
         const targetQuaternion = new THREE.Quaternion().setFromUnitVectors(
@@ -583,6 +633,10 @@ function DiceRollerBase({
 
         activeDice.push({
           group: dieGroup,
+          home: { x: homeX, y: homeY },
+          posVel,
+          boundsX,
+          boundsY,
           targetNormal,
           targetQuaternion,
           velocity,
@@ -752,7 +806,7 @@ function DiceRollerBase({
                 {[
                   <header key={'header'} className={'text-center'}>
                     {[
-                      <h1
+                      <h1 key="k795-23"
                         className={
                           'text-4xl font-black bg-gradient-to-r from-amber-400 to-amber-600 bg-clip-text text-transparent uppercase tracking-widest'
                         }
@@ -804,16 +858,16 @@ function DiceRollerBase({
                         }
                       >
                         {[
-                          <div className={'flex items-center gap-3'}>
+                          <div key="k847-27" className={'flex items-center gap-3'}>
                             {[
-                              <span
+                              <span key="k849-31"
                                 className={
                                   'text-[10px] font-black text-indigo-400 uppercase tracking-widest'
                                 }
                               >
                                 {'🎨 Material:'}
                               </span>,
-                              <select
+                              <select key="k856-31"
                                 value={diceSkin}
                                 onChange={(e) => setDiceSkin(e.target.value)}
                                 className={
@@ -821,38 +875,38 @@ function DiceRollerBase({
                                 }
                               >
                                 {[
-                                  <option value={'padrao'}>
+                                  <option key="k864-35" value={'padrao'}>
                                     {'Plástico Padrão'}
                                   </option>,
-                                  <option value={'metal'}>
+                                  <option key="k867-35" value={'metal'}>
                                     {'Aço Polido'}
                                   </option>,
-                                  <option value={'cristal'}>
+                                  <option key="k870-35" value={'cristal'}>
                                     {'Cristal Mágico'}
                                   </option>,
-                                  <option value={'magma'}>
+                                  <option key="k873-35" value={'magma'}>
                                     {'Magma Fervente'}
                                   </option>,
                                 ]}
                               </select>,
                             ]}
                           </div>,
-                          <div className={'flex items-center gap-3'}>
+                          <div key="k880-27" className={'flex items-center gap-3'}>
                             {[
-                              <span
+                              <span key="k882-31"
                                 className={
                                   'text-[10px] font-black text-indigo-400 uppercase tracking-widest'
                                 }
                               >
                                 {'🖌️ Cor do Dado:'}
                               </span>,
-                              <div
+                              <div key="k889-31"
                                 className={
                                   'relative w-8 h-8 rounded-full overflow-hidden border-2 border-slate-700 hover:border-indigo-500 transition-colors'
                                 }
                               >
                                 {[
-                                  <input
+                                  <input key="k895-35"
                                     type={'color'}
                                     value={diceColor}
                                     onChange={(e) =>
@@ -976,7 +1030,7 @@ function DiceRollerBase({
                                 }
                               >
                                 {[
-                                  <input
+                                  <input key="k1019-35"
                                     type={'radio'}
                                     name={'rollMode'}
                                     value={'normal'}
@@ -994,7 +1048,7 @@ function DiceRollerBase({
                                 }
                               >
                                 {[
-                                  <input
+                                  <input key="k1037-35"
                                     type={'radio'}
                                     name={'rollMode'}
                                     value={'vantagem'}
@@ -1014,7 +1068,7 @@ function DiceRollerBase({
                                 }
                               >
                                 {[
-                                  <input
+                                  <input key="k1057-35"
                                     type={'radio'}
                                     name={'rollMode'}
                                     value={'desvantagem'}
@@ -1129,19 +1183,19 @@ function DiceRollerBase({
               !isRollingModalOpen && (
                 <div
                   key={'tabletop-canvas'}
-                  className={`fixed inset-0 z-[250] pointer-events-none flex flex-col items-center justify-center -translate-y-20 transition-all duration-1000 ${tabletopActive ? 'opacity-100' : 'opacity-0'}`}
+                  className={`fixed inset-0 z-[250] pointer-events-none transition-all duration-1000 ${tabletopActive ? 'opacity-100' : 'opacity-0'}`}
                 >
                   {[
                     <div
                       key={'canvas'}
                       ref={canvasContainerRef}
-                      className={'w-[600px] h-[400px] relative z-10'}
+                      className={'absolute inset-0 w-full h-full'}
                     />,
                     <div
                       key={'label'}
                       ref={diceLabelRef}
                       className={
-                        'dice-label text-purple-400 font-bold tracking-widest text-lg uppercase h-8 mt-4'
+                        'dice-label absolute top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-none bg-slate-900/80 border border-purple-500/40 rounded-full px-4 py-1 text-purple-300 font-bold tracking-widest text-sm uppercase whitespace-nowrap'
                       }
                     />,
                   ]}
@@ -1175,12 +1229,12 @@ function DiceRollerBase({
                         }
                       >
                         {[
-                          <span
+                          <span key="k1218-27"
                             className={
                               'text-[8px] text-slate-400 font-black uppercase'
                             }
                           >{`d${s}`}</span>,
-                          <span
+                          <span key="k1223-27"
                             className={
                               'text-sm md:text-lg font-black leading-none'
                             }
@@ -1190,8 +1244,8 @@ function DiceRollerBase({
                         ]}
                       </button>
                     )),
-                    <div className={'h-px bg-slate-700 my-1 w-full'} />,
-                    <button
+                    <div key="k1233-21" className={'h-px bg-slate-700 my-1 w-full'} />,
+                    <button key="k1234-21"
                       onClick={() => setRollingModalOpen(true)}
                       className={
                         'w-10 h-10 md:w-12 md:h-12 flex items-center justify-center bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all'
@@ -1215,8 +1269,10 @@ function DiceRollerBase({
           {visibleRolls.map((roll) => (
             <div
               key={roll.id || Math.random()}
+                onClick={() => setVisibleRolls(prev => prev.filter(r => r.id !== roll.id))}
+                title='Clique para descartar'
               className={
-                'bg-slate-900/95 border-2 border-amber-500 p-5 rounded-2xl shadow-2xl animate-bounce-in min-w-[140px]'
+                'bg-slate-900/95 border-2 border-amber-500 p-5 rounded-2xl shadow-2xl animate-bounce-in min-w-[140px] pointer-events-auto cursor-pointer'
               }
             >
               <div
