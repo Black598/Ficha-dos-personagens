@@ -48,7 +48,7 @@ export function useRemainingEffects({
         const isM = characterName.toLowerCase() === 'mestre';
         const filtered = isM ? rolls : rolls.filter((r) => !r.secret);
         setRollHistory(filtered);
-        setRecentRolls(filtered.slice(0, 5));
+        setRecentRolls(filtered.slice(0, 20));
       });
     return () => unsub();
   }, [user, characterName, currentAppId]);

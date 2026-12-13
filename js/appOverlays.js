@@ -4,7 +4,7 @@ import React from 'react';
 import VideoOverlay from './components/VideoOverlay.js';
 import { MasterKeyPrompt, requestMasterKey } from './components/MasterKeyModal.js';
 import { lazyNamed } from './lazyLoad.js';
-const DiceRoller = lazyNamed(() => import('./components/DiceRoller.js'), 'DiceRoller');
+import { DiceOverlayGate } from './components/DiceOverlayGate.js';
 import { CreationMentor } from './components/CreationMentor.js';
 const LibraryView = lazyNamed(() => import('./components/LibraryView.js'), 'LibraryView');
 const BattlemapView = lazyNamed(() => import('./components/BattlemapView.js'), 'BattlemapView');
@@ -247,7 +247,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
   const DiceOverlay = (view === 'sheet' ||
     view === 'character' ||
     view === 'master') && (
-    <DiceRoller
+    <DiceOverlayGate
       key={'dice'}
       rollDice={rollDice}
       recentRolls={recentRolls}

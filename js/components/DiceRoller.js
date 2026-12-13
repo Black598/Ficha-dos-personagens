@@ -17,6 +17,8 @@ function DiceRollerBase({
 
   // Refs for 3D elements
   const canvasContainerRef = React.useRef(null);
+  const sceneCacheRef = React.useRef(null);
+  const renderPausedRef = React.useRef(false);
   const diceLabelRef = React.useRef(null);
   const modifierRef = React.useRef(null);
   const rollModeRef = React.useRef('normal');
@@ -109,7 +111,7 @@ function DiceRollerBase({
     let activeDice = [];
         startAnimationLoop();
     let rollStartTime = 0;
-    const rollDuration = 1200;
+    const rollDuration = 850;
     let currentRollData = {};
     let particles = [];
 
@@ -171,6 +173,10 @@ function DiceRollerBase({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+      sceneCacheRef.current = { renderer, camera, scene };
+      const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { const c = canvasContainerRef.current; if (!c) return; const w = c.clientWidth || width; const h = c.clientHeight || height; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }) : null;
+      if (resizeObserver) resizeObserver.observe(container);
+      sceneCacheRef.current.resizeObserver = resizeObserver;
 
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
@@ -342,7 +348,7 @@ function DiceRollerBase({
         }
       }
 
-      renderer.render(scene, camera);
+      if (!renderPausedRef.current) renderer.render(scene, camera);
     if (isRolling || particles.length > 0) {
       animationFrameId = requestAnimationFrame(animate);
     }
@@ -639,7 +645,7 @@ function DiceRollerBase({
           setTabletopActive(false);
           activeDice.forEach((d) => scene.remove(d.group));
           activeDice = [];
-        }, 4000);
+        }, 2200);
       }
     }
 
@@ -660,13 +666,28 @@ function DiceRollerBase({
           m.dispose();
         });
       });
-      renderer.dispose();
+      if (sceneCacheRef.current && sceneCacheRef.current.resizeObserver) sceneCacheRef.current.resizeObserver.disconnect();
+          sceneCacheRef.current = null;
+          renderer.dispose();
       if (typeof renderer.forceContextLoss === 'function') {
         renderer.forceContextLoss();
       }
         container.removeChild(renderer.domElement);
     };
-  }, [isRollingModalOpen, tabletopMode]);
+  }, [tabletopMode]);
+  // Cache da cena: ao fechar/abrir, reaproveita renderer/cena e so move o canvas
+  // para o novo container (modal <-> bandeja), ajustando o tamanho. Render pausa fechado.
+  React.useEffect(() => {
+    renderPausedRef.current = !isRollingModalOpen && !tabletopActive;
+    const cache = sceneCacheRef.current; const container = canvasContainerRef.current;
+    if (cache && container && cache.renderer.domElement.parentElement !== container) {
+      container.appendChild(cache.renderer.domElement);
+      const w = container.clientWidth || 600; const h = container.clientHeight || 400;
+      cache.renderer.setSize(w, h); cache.camera.aspect = w / h; cache.camera.updateProjectionMatrix();
+      if (cache.resizeObserver) { cache.resizeObserver.disconnect(); cache.resizeObserver.observe(container); }
+      cache.renderer.render(cache.scene, cache.camera);
+    }
+  }, [isRollingModalOpen, tabletopActive]);
 
   // Keep global quantity ref in sync with React state
   React.useEffect(() => {
