@@ -281,7 +281,7 @@ export function createCharacterActions({
     setCreatingCharacter(false);
   };
 
-  const onUpdateSheet = async (newData) => {
+  const onUpdateSheet = async (newData) => { const vaultMatch = String(currentAppId || '').match(/^cofre-([A-Za-z0-9]+)--(.+)$/); if (vaultMatch) { setCharacterSheetData(newData); await db.collection('users').doc(vaultMatch[1]).collection('characters').doc(vaultMatch[2]).set({ sheetData: newData, name: characterName, updatedAt: Date.now() }, { merge: true }); return; }
     setCharacterSheetData(newData);
     await db
       .collection('artifacts')

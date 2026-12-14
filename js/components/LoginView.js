@@ -1,4 +1,5 @@
 import React from 'react';
+import { VaultImportButton } from './CharacterVault.js';
 import { CharacterPortrait } from './CharacterPreviewSvg.js';
 import { parseImageUrl } from '../utils.js';
 import { lazyNamed } from '../lazyLoad.js';
@@ -14,6 +15,7 @@ function LoginViewBase({
   isCreating,
   TALENT_TREES,
   iconMap,
+  db,
   currentAppId,
   createNewCampaign,
   onBackToLanding,
@@ -151,6 +153,7 @@ function LoginViewBase({
             'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6'
           }
         >
+          <div className={'flex min-h-[240px] items-center justify-center rounded-[2rem] border-2 border-dashed border-amber-500/60 bg-slate-900/70 p-6'}><VaultImportButton db={db} user={user} campaignId={currentAppId} /></div>
           <button
             onClick={() => setIsSystemChoiceModalOpen(true)}
             className={

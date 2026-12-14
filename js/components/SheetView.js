@@ -569,7 +569,7 @@ function SheetViewBase({
   // Lógica de Level Up
   const xpAtual = parseInt(charData.info?.['XP']) || 0;
   const nivelAtual = parseInt(charData.info?.['Nivel']) || 1;
-  const xpNecessario = nivelAtual * 1000;
+  const xpNecessario = nivelAtual * 1000 + nivelAtual * 100; // (nível × 1000) + (nível × 100); ex.: nível 5 = 5.500 XP
   const podeSubirNivel = xpAtual >= xpNecessario;
 
   const handleAttributeChange = (attr, delta) => {
@@ -1343,10 +1343,10 @@ function SheetViewBase({
         >
           <div
             className={
-              'bg-slate-900 border-2 border-slate-800 p-4 md:p-6 rounded-[2rem] md:rounded-[2.5rem] shadow-xl'
+              'bg-slate-900 border-2 border-slate-800 p-3 md:p-4 rounded-3xl md:rounded-[2rem] shadow-xl'
             }
           >
-            <div className={'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start'}>
+            <div className={'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start'}>
               <div
                 className={
                   'flex flex-col items-center text-center justify-center gap-1 border-r border-slate-800 pr-4 col-span-2 md:col-span-1 pb-4 md:pb-0 border-b md:border-b-0'
@@ -1357,17 +1357,17 @@ function SheetViewBase({
                     'text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1'
                   }
                 >
-<img src={parseImageUrl(characterImageUrl || (characterSheetData.info && (characterSheetData.info.avatarUrl || characterSheetData.info.imageUrl)) || characterSheetData.imageUrl || characterSheetData.avatarUrl || characterSheetData.info?.portraitUrl || "/favicon-192.png")} alt="" className="w-28 h-28 shrink-0 rounded-2xl object-cover mx-auto border-2 border-amber-500/50" />,
+<img src={parseImageUrl(characterImageUrl || (characterSheetData.info && (characterSheetData.info.avatarUrl || characterSheetData.info.imageUrl)) || characterSheetData.imageUrl || characterSheetData.avatarUrl || characterSheetData.info?.portraitUrl || "/favicon-192.png")} alt="" className="w-20 h-20 md:w-24 md:h-24 shrink-0 rounded-2xl object-cover mx-auto border-2 border-amber-500/50" />,
                 </p>
                 <p
                   className={
-                    'text-xl md:text-2xl font-black text-amber-400 tracking-tighter'
+                    'text-lg md:text-xl font-black text-amber-400 tracking-tighter'
                   }
                 >
                   {characterSheetData.info?.['Nome do Personagem'] || '---'}
                 </p><p className={'text-xs text-slate-400 mt-1'}>{characterSheetData.info?.['Jogador'] ? 'Jogador: ' + characterSheetData.info['Jogador'] : ''}</p>
               </div>
-              <div className={'space-y-4'}>
+              <div className={'space-y-2'}>
                 <div>
                   <p
                     className={
@@ -1393,7 +1393,7 @@ function SheetViewBase({
                   </p>
                 </div>
               </div>
-              <div className={'space-y-4'}>
+              <div className={'space-y-2'}>
                 <div>
                   <p
                     className={
@@ -1421,37 +1421,12 @@ function SheetViewBase({
               </div>
               <div
                 className={
-                  'space-y-3 bg-slate-950/50 p-3 rounded-2xl border border-slate-800'
+                  'space-y-2 bg-slate-950/50 p-3 rounded-2xl border border-slate-800'
                 }
               >
-                <div className={'flex justify-between'}>
-                  <p
-                    className={'text-[8px] font-black text-slate-500 uppercase'}
-                  >
-                    {'Jogador'}
-                  </p>
-                  <p className={'text-[10px] font-bold text-white'}>
-                    {characterSheetData.info?.['Jogador'] || '---'}
-                  </p>
-                </div>
                 <div
                   className={
-                    'flex justify-between border-t border-slate-800 pt-2'
-                  }
-                >
-                  <p
-                    className={'text-[8px] font-black text-slate-500 uppercase'}
-                  >
-                    {'XP'}
-                  </p>
-                  <p className={'text-[10px] font-bold text-amber-500'}>
-                    {characterSheetData.info?.['XP'] || '0'}
-<div className="mt-2"><div className="h-2 rounded-full bg-white/10 overflow-hidden"><div className="h-full bg-amber-500" style={{ width: Math.min(100, Math.max(0, ((xpAtual - ([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível']) - 1] || 0)) / ((([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível'])] || xpAtual) - ([0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000][parseInt(characterSheetData.info && characterSheetData.info['Nível']) - 1] || 0)) || 1)) * 100)) + "%" }} /></div><p className="text-[11px] text-stone-400 mt-1">{xpAtual} XP{podeSubirNivel ? " — pronto para subir de nível!" : ""}</p>{podeSubirNivel ? <button type="button" onClick={() => prepareLevelUp()} className="mt-1 px-2 py-1 rounded bg-amber-500 text-black text-xs font-bold">⬆️ Subir de nível</button> : null}</div>,
-                  </p>
-                </div>
-                <div
-                  className={
-                    'flex justify-between border-t border-slate-800 pt-2'
+                    'flex justify-between items-center'
                   }
                 >
                   <p
@@ -1490,7 +1465,7 @@ function SheetViewBase({
             </div>
             <div
               className={
-                'mt-4 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-slate-800 pt-4'
+                'mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-800 pt-4'
               }
             >
               {[
@@ -1533,21 +1508,22 @@ function SheetViewBase({
               ]}
             </div>
           </div>
-          ﻿<div key="xp-wide" onClick={() => setShowProgression(true)} title="Ver progressão" className={'mt-4 cursor-pointer rounded-2xl border border-amber-500/30 bg-slate-950/60 p-4 hover:border-amber-400/60'}>
-{(() => { const lim=[0,300,900,2700,6500,14000,23000,34000,48000,64000,85000,100000,120000,140000,165000,195000,225000,265000,305000,355000];
-const nv=Math.min(20,Math.max(1,parseInt(characterSheetData.info?.['Nível'])||1)); const xp=parseInt(String(characterSheetData.info?.['XP']||'0').replace(/[^0-9]/g,''))||0;
-const atual=lim[nv-1]||0; const prox=nv>=20?null:lim[nv]; const pct=prox?Math.min(100,Math.max(0,((xp-atual)/(prox-atual))*100)):100;
+          ﻿<div key="xp-wide" onClick={() => setShowProgression(true)} title="Ver progressão" className={'mt-3 cursor-pointer rounded-2xl border border-amber-500/30 bg-slate-950/60 p-3 hover:border-amber-400/60'}>
+{(() => { const nv = Math.min(20, Math.max(1, parseInt((characterSheetData.info?.['Nivel'] ?? characterSheetData.info?.['Nível'])) || 1));
+const xp = parseInt(String(characterSheetData.info?.['XP'] || '0').replace(/\D/g, '')) || 0;
+const prox = nv >= 20 ? null : nv * 1000 + nv * 100; // (nível × 1000) + (nível × 100); ex.: nível 5 = 5.500 XP
+const pct = prox ? Math.min(100, Math.max(0, (xp / prox) * 100)) : 100;
 return (<div><div className={'flex flex-wrap justify-between gap-2 text-xs font-bold text-slate-300 mb-2'}>
-<span>{'Experiência — Nível '+nv}</span><span className={'text-amber-300'}>{prox?(xp.toLocaleString('pt-BR')+' / '+prox.toLocaleString('pt-BR')+' XP (faltam '+(prox-xp).toLocaleString('pt-BR')+')'):(xp.toLocaleString('pt-BR')+' XP — nível máximo')}</span></div>
+<span>{'Experiência — Nível '+nv}</span><span className={'text-amber-300'}>{prox?(xp.toLocaleString('pt-BR')+' / '+prox.toLocaleString('pt-BR')+' XP (faltam '+Math.max(0,prox-xp).toLocaleString('pt-BR')+')'):(xp.toLocaleString('pt-BR')+' XP — nível máximo')}</span></div>
 <div className={'h-4 w-full rounded-full bg-white/10 overflow-hidden'}><div className={'h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all'} style={{width:pct+'%'}}></div></div>
-<p className={'text-[10px] text-slate-500 mt-1'}>{'Clique para ver o que você ganha nos próximos níveis'}</p></div>); })()}</div>,
+{prox && xp >= prox ? <button type={'button'} onClick={(e) => { e.stopPropagation(); prepareLevelUp(); }} className={'mt-2 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black text-xs font-black'}>{'Subir de nível'}</button> : null}<p className={'text-[10px] text-slate-500 mt-1'}>{'Clique para ver o que você ganha nos próximos níveis'}</p></div>); })()}</div>,
 
 ﻿{showProgression && (<div key="progression-modal" className={'fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-4'} onClick={() => setShowProgression(false)}>
 <div className={'max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-amber-500/30 bg-slate-950 p-6'} onClick={(e)=>e.stopPropagation()}>
 <div className={'mb-4 flex items-start justify-between gap-4'}><div><h3 className={'text-xl font-black text-white'}>{'Progressão — '+(characterSheetData.info?.['Classe']||'Classe')}</h3>
 <p className={'text-xs text-slate-400'}>{'O que você ganha nos próximos níveis'}</p></div>
 <button onClick={() => setShowProgression(false)} className={'text-2xl leading-none text-slate-400 hover:text-white'}>{'×'}</button></div>
-{(() => { const nv=Math.min(20,Math.max(1,parseInt(characterSheetData.info?.['Nível'])||1)); const classe=characterSheetData.info?.['Classe']; const niveis=[];
+{(() => { const nv=Math.min(20,Math.max(1,parseInt((characterSheetData.info?.['Nivel'] ?? characterSheetData.info?.['Nível']))||1)); const classe=characterSheetData.info?.['Classe']; const niveis=[];
 for(let n=nv+1;n<=Math.min(20,nv+5);n++){ const feats=classFeaturesFor(classe,n)||[]; const slots=mergeSpellSlots(characterSheetData.magias?.slots,classe,n);
 niveis.push(<div key={'prog-'+n} className={'mb-3 rounded-2xl border border-white/10 bg-white/5 p-4'}>
 <p className={'font-black text-amber-300'}>{'Nível '+n+' — proficiência +'+profForLevel(n)+(isAsiLevel(classe,n)?' • Aumento de atributo ou talento':'')}</p>
@@ -3045,7 +3021,7 @@ return niveis.length?niveis:<p className={'text-slate-300'}>{'Você já está no
             ]}
           </div>
           <div
-            key={'grimoire-section'}
+            key={'grimoire-section'} id={'secao-grimorio-magias'} data-section={'spells'} style={{scrollMarginTop:'6rem'}}
             className={'mt-12 space-y-8 border-t border-slate-800 pt-12'}
           >
             {[

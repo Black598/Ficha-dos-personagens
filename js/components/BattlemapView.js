@@ -62,7 +62,7 @@ function BattlemapViewBase({
   const [drawWidth, setDrawWidth] = useState(4);
   const [ruler, setRuler] = useState(null);
   const [dragInfo, setDragInfo] = useState(null);
-  const [mapSize, setMapSize] = useState({ w: 2000, h: 2000 });
+  const [mapSize, setMapSize] = useState({ w: 2000, h: 2000 }); const [mapImageError, setMapImageError] = useState(false);
   const [showInitiative, setShowInitiative] = useState(true);
   const [selectedTokenId, setSelectedTokenId] = useState(null);
   const [hoveredTokenId, setHoveredTokenId] = useState(null);
@@ -119,11 +119,11 @@ function BattlemapViewBase({
     offsetX: 0,
     offsetY: 0,
   };
-  useEffect(() => { if (!activeMap?.imageUrl) return; const img = new Image(); img.onload = () => setMapSize({ w: img.naturalWidth || 2000, h: img.naturalHeight || 2000 }); img.src = activeMap.imageUrl; }, [activeMap?.imageUrl]);
+  useEffect(() => { if (!activeMap?.imageUrl) { setMapImageError(false); return; } const img = new Image(); img.onload = () => { const w = img.naturalWidth || 2000; const h = img.naturalHeight || 2000; setMapSize({ w, h }); setMapImageError(false); const rect = containerRef.current && containerRef.current.getBoundingClientRect(); if (rect && rect.width && rect.height) { const fit = Math.max(0.1, Math.min(1, Math.min(rect.width / w, rect.height / h))); setCamera((prev) => ({ ...prev, x: 0, y: 0, scale: fit })); } }; img.onerror = () => setMapImageError(true); img.src = parseImageUrl(activeMap.imageUrl); }, [activeMap?.imageUrl]);
   const isGM = mode === 'master';
   const gs = activeMap.gridSize || 50;
   const visibleTokens = (tokens || []).filter((t) => isGM || !t.hidden);
-  const parseImageUrl = (url) => url || '';
+  
   const getWorldCoords = (clientX, clientY) => { const rect = containerRef.current?.getBoundingClientRect(); if (!rect) return { x: 0, y: 0 }; return { x: (clientX - rect.left - rect.width / 2 - camera.x) / camera.scale + mapSize.w / 2, y: (clientY - rect.top - rect.height / 2 - camera.y) / camera.scale + mapSize.h / 2 }; };
 
   // --- CONTROLES DA CÂMERA ---
@@ -1631,7 +1631,8 @@ function BattlemapViewBase({
         ),
 
         <div key={'stage'} ref={containerRef} className={`w-full h-full relative outline-none ${isDraggingCanvas ? 'cursor-grabbing' : 'cursor-grab'} overflow-hidden touch-none`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp}  onContextMenu={handleStageContextMenu} onDoubleClick={(e) => { if (drawMode || draggingToken) return; e.preventDefault(); e.stopPropagation(); const { x, y } = getWorldCoords(e.clientX, e.clientY); sendPing(x, y); }}>
-          <BattlemapCanvas scene={{ camera, activeMap: { ...activeMap, imageUrl: parseImageUrl(activeMap.imageUrl) }, mapSize, gs, tokens: visibleTokens.map((t) => ({ ...t, imageUrl: parseImageUrl(t.imageUrl), ...(draggingToken && t.id === draggingToken.id ? { x: draggingToken.x, y: draggingToken.y } : {}) })), drawings, walls: battlemapData.walls || [], fogCells: localFog ?? battlemapData.fog ?? [], fogEnabled: isFogMode, isGM, mode, characterName, selectedTokenId, hoveredTokenId, targets: sessionState.targetLock || {}, characters: allCharacters, turnState, currentDraw, ruler, dragInfo, pings: (battlemapData.pings || []).filter((pp) => Date.now() - pp.id < 3000), gridType: activeMap.gridType || 'square' }} />
+          {mapImageError && <div role={'alert'} className={'fixed left-1/2 top-20 z-[600] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border border-red-500/50 bg-red-950/95 px-4 py-3 text-sm font-bold text-red-200 shadow-2xl'}>{'A imagem do mapa não carregou. Confira o link salvo do mapa (Drive precisa estar como qualquer pessoa com o link) ou reenvie a imagem pelo painel do mestre.'}</div>}
+        <BattlemapCanvas scene={{ camera, activeMap: { ...activeMap, imageUrl: parseImageUrl(activeMap.imageUrl) }, mapSize, gs, tokens: visibleTokens.map((t) => ({ ...t, imageUrl: parseImageUrl(t.imageUrl), ...(draggingToken && t.id === draggingToken.id ? { x: draggingToken.x, y: draggingToken.y } : {}) })), drawings, walls: battlemapData.walls || [], fogCells: localFog ?? battlemapData.fog ?? [], fogEnabled: isFogMode, isGM, mode, characterName, selectedTokenId, hoveredTokenId, targets: sessionState.targetLock || {}, characters: allCharacters, turnState, currentDraw, ruler, dragInfo, pings: (battlemapData.pings || []).filter((pp) => Date.now() - pp.id < 3000), gridType: activeMap.gridType || 'square' }} />
           {showInitiative && turnState?.initiativeOrder?.length > 0 && (<div className={'absolute top-2 left-2 z-20 max-w-[220px] rounded-xl border border-amber-500/40 bg-black/75 backdrop-blur px-3 py-2 text-white shadow-xl'} onPointerDown={(e) => e.stopPropagation()}>
             <div className={'flex items-center justify-between gap-2 mb-1'}><span className={'text-[11px] font-black uppercase tracking-wider text-amber-300'}>Iniciativa</span><button type={'button'} className={'text-[11px] text-zinc-300'} onClick={() => setShowInitiative(false)}>ocultar</button></div>
             <ol className={'space-y-0.5 max-h-56 overflow-y-auto'}>{turnState.initiativeOrder.map((entry, i) => { const name = typeof entry === 'string' ? entry : entry.name || entry.characterName || entry.id; const active = turnState.activeChar === name || turnState.currentIndex === i; return (<li key={`${name}-${i}`} className={`flex justify-between gap-2 rounded px-1.5 py-0.5 text-xs ${active ? 'bg-amber-500/30 font-black text-amber-100' : 'text-zinc-200'}`}><span>{name}</span>{entry?.initiative != null && <span>{entry.initiative}</span>}</li>); })}</ol>

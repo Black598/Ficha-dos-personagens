@@ -1,4 +1,5 @@
 import { setRoomPasswordOnServer } from '../roomPasswordServer.js';
+import { VaultImportButton } from './CharacterVault.js';
 import { uploadMediaFile } from '../mediaUpload.js';
 ﻿import firebase from '../firebaseModular.js';
 import { lazyNamed } from '../lazyLoad.js';
@@ -125,6 +126,8 @@ function MasterViewBase({
   clearLoot,
   generateNPC,
   updateMasterPassword,
+  db,
+  user,
   currentAppId,
   deleteCampaign,
   onOpenShop,
@@ -2624,6 +2627,7 @@ function MasterViewBase({
                           >
                             {['📋', 'Copiar ID']}
                           </button>,
+            <VaultImportButton key={'vault-import'} db={db} user={user} campaignId={currentAppId} />,
                         ]}
                       </div>,
 

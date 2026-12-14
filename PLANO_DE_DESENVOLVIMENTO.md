@@ -217,7 +217,7 @@ Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy 
 - [ ] **Tabelas roláveis** — tabelas de loot, encontros, nomes etc. com rolagem integrada e resultado no chat/log.
 - [ ] **Voice/video/screen share nativos** — já existe como estudo no backlog acima (item "Estudo: Voice chat, video chat e compartilhamento de tela nativo no VTT"); registrado aqui também como lacuna no comparativo com os VTTs famosos.
 - [ ] **Detecção automática de paredes/fog no mapa** — detectar paredes e portas ao importar o mapa para montar fog of war e iluminação sem traçar tudo à mão.
-- [ ] **Character vault** — levar o personagem entre campanhas/mesas, sem recriar a ficha.
+- [x] **Character vault** — levar o personagem entre campanhas/mesas, sem recriar a ficha.
 - [ ] **Chat avançado** — whisper (mensagem privada), emote, falar como NPC e macros de rolagem/ação.
 - [ ] **Cartas/decks** — baralhos e cartas (comprar, revelar e descartar) para sistemas e mecânicas que usam cartas.
 
@@ -247,3 +247,8 @@ Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy 
 
 **Última Atualização:** 13/12/2026  
 **Status da Versão:** Estável & Homologada ✅
+
+### 13/12/2026 — Cofre de Personagens (v2.19.0)
+
+- Item **Character vault** saiu do backlog: área Meus Personagens/Cofre na aba Meus Heróis (logado), criação sem mesa com o criador visual salvando em `users/{uid}/characters`, abertura/edição da ficha do cofre, cópia automática das fichas já vinculadas à conta e levar/copiar do cofre para uma campanha. Sem migração destrutiva; personagens de campanha seguem como antes.
+- Upload de GIF/arquivo pelo Worker/R2 quando `VITE_ICON_WORKER_URL` está configurado (original no R2, só URL no Firestore, limite claro de 8 MiB).

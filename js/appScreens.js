@@ -200,6 +200,8 @@ export function renderAppScreens(app) {
                 `Solicitação enviada ao mestre da campanha "${camp?.name || campId}".`
               );
             }}
+            db={db}
+            onOpenVaultCharacter={(char) => { setCurrentAppId('cofre-' + (user && user.uid) + '--' + char.id); setCharacterName(char.name); setCharacterSheetData(char.sheetData || {}); setView('sheet'); }}
             onSelectHeroDirectly={(campId, charName) => {
               setCurrentAppId(campId);
               selectCharacter(charName);
@@ -225,7 +227,7 @@ export function renderAppScreens(app) {
   if (routerTarget === 'master')
     return (
       <div key={'mw'} className={isBattlemapOpen ? 'perf-behind-overlay' : undefined}>
-        <MasterView
+        <MasterView db={db} user={user}
           allCharacters={allCharacters}
           rollHistory={rollHistory}
           onBack={stableNav.viewLogin}
@@ -428,7 +430,7 @@ export function renderAppScreens(app) {
 
   return (
     <div key={'lw-wrap'}>
-      <LoginView
+      <LoginView db={db}
         allCharacters={allCharacters}
         onSelectCharacter={selectCharacter}
         onCreateCharacter={createNewCharacter}

@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef } from 'react';
+import { parseImageUrl } from '../utils.js';
 
 // Battlemap em canvas unico.
 // Coordenadas do mundo = pixels naturais da imagem do mapa (mesmo formato
@@ -13,13 +14,13 @@ export const STATUS_ICONS = {
 };
 
 const imageCache = new Map();
-function getImage(url, onLoad) {
+function getImage(rawUrl, onLoad) { const url = parseImageUrl(rawUrl);
   if (!url) return null;
   let img = imageCache.get(url);
   if (!img) {
     img = new Image();
     img.onload = () => onLoad && onLoad();
-    img.onerror = () => {};
+    img.onerror = () => { imageCache.delete(url); };
     img.src = url;
     imageCache.set(url, img);
   }

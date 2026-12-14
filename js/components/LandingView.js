@@ -2,6 +2,7 @@ import React from 'react';
 // js/components/LandingView.js
 import { OnboardingModal } from './OnboardingModal.js';
 import { parseImageUrl } from '../utils.js';
+import CharacterVault from './CharacterVault';
 
 function LandingViewBase({
   campaigns = [],
@@ -15,7 +16,7 @@ function LandingViewBase({
   onLogout,
   onClaimMaster,
   onRequestAccess,
-  onSelectHeroDirectly,
+  db, onSelectHeroDirectly, onOpenVaultCharacter,
   onOpenPatchNotes,
 }) {
   const { useState, useEffect, useRef } = React;
@@ -684,7 +685,8 @@ function LandingViewBase({
             activeTab === 'my-heroes' && (
               <div key={'tab-heroes'} className={'space-y-8 animate-fade-in'}>
                 {[
-                  myCharacters.length === 0 ? (
+                  <CharacterVault key={'character-vault'} db={db} user={user} userProfile={userProfile} campaigns={campaigns} myCharacters={myCharacters} onOpenVaultCharacter={onOpenVaultCharacter} />,
+              myCharacters.length === 0 ? (
                     <div
                       className={
                         'py-16 text-center bg-slate-900/50 rounded-3xl border border-slate-800 space-y-4'
