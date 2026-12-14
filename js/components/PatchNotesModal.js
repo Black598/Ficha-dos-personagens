@@ -3,6 +3,7 @@ import React from 'react';
 const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
+  { version: "v2.20.0", date: "14/12/2026", title: "Meus Mapas: fundação do editor de mapas", items: ["Editor de mapas: paleta sem teto escondido, com contador Mostrando X de Y assets e botão Carregar mais assets em lotes de 160, alcançando todos os assets das bibliotecas grandes (Screaming Brain, 1-Bit e Modern City) sem travar a página.", "Editor de mapas: barra de ferramentas compacta e fixa no topo, em uma linha só, sem empurrar o canvas para baixo.", "Editor de mapas: miniaturas maiores, com fundo quadriculado de transparência e renderização pixelated para tiles 16x16 ficarem legíveis (Pixemith/Jestan).", "Editor de mapas: indicador Carregando biblioteca... ao trocar de biblioteca enquanto o manifesto baixa, sem grade vazia sem explicação.", "Nova aba Meus Mapas ao lado de Minhas Campanhas e Meus Heróis: quem está logado cria mapas (nome + tipo: mapa-múndi, vila/cidade, interior, dungeon, mar/barcos, bioma, urbano, sci-fi, fazenda, hex, 1-bit, sketch e Cocítos) e eles ficam guardados na conta, igual aos personagens do Cofre.", "Dá para listar, abrir, renomear e excluir (com confirmação) os seus mapas. Ao abrir, entra a tela do editor (esqueleto do dia 1) com canvas, zoom, arrastar para mover, grade opcional e camadas terreno/água/caminhos/props/textos.", "Primeira biblioteca de assets instalada: Kenney Cartography Pack (CC0), com manifesto de nome/categoria/arquivo. O pincel de terreno chega na próxima etapa. Visitante vê o aviso para entrar na conta.", "Correção: abrir Patch Notes não deixa mais a tela em branco (entradas novas no formato items agora são exibidas normalmente).", "Meus Mapas: o botão Centralizar agora centraliza o mapa de verdade e o tamanho do mapa (largura × altura) é personalizável na criação e no editor.", "Correção no editor de mapas: a roda do mouse sobre o canvas agora só dá zoom, sem rolar a página junto.", "Editor de mapas ganhou pincel de terreno/água e borracha, props livres (mover, escala e rotação), textos/rótulos, desfazer/refazer, exportar PNG e Usar na mesa (gera a imagem e copia a URL para o fundo do battlemap). Novas bibliotecas: Kenney Map Pack, Tiny Town, Tiny Dungeon, Medieval RTS, Pirate Pack e Scribble Dungeons.", "Editor de mapas com mais camadas (Caminhos/rios, Estruturas, Natureza, Interior/mobiliário e Detalhes, além de Terreno, Água, Props livres e Textos) e biblioteca organizada por categorias: caminhos, itens, casas, torres, árvores, mesas e cadeiras, natureza, água, construções e marcadores.", "Editor de mapas com 24 bibliotecas Kenney instaladas e categorizadas (incluindo montanhas, terrenos e penhascos): Tiny Farm, Sci-Fi RTS, Roguelike, RPG Urban, 1-Bit, Monochrome, Sketch Town/Desert, Hexagon, RPG Base, Isometric Landscape e mais.", "Novas bibliotecas no editor de mapas: Pixemith Town/Interior/World, Jestan Classic RPG, Mossvale Free e Screaming Brain Dungeon, já categorizadas (montanhas, terrenos, casas, árvores, itens e mais).", "Correção: campanha oculta pelo mestre não volta a aparecer sozinha na lista de aventuras (o índice de campanhas não é mais regravado a partir de lista velha ou padrão).", "Editor de mapas: bibliotecas de assets compactadas (de 52 MB para 21 MB), a paleta carrega mais rápido."] },
   { version: 'v2.19.3', date: '13/12/2026', title: 'Importar do Cofre de dentro da mesa', items: ['Além do Levar para campanha no card do cofre (Meus Personagens), agora dá para importar de dentro da mesa: botão Importar do Cofre na seleção de personagem e no cabeçalho do mestre. Ele lista os personagens do seu cofre, copia o escolhido para a campanha aberta, confirma antes de substituir um personagem de mesmo nome e vincula à sua conta (myCharacters), mantendo a cópia do cofre.'] },
   { version: 'v2.19.2', date: '13/12/2026', title: 'Imagem do mapa voltou a renderizar', items: ['A tela do mapa abria só com a grade vazia: a BattlemapView tinha um parseImageUrl local que devolvia a URL crua, sombreando o parseImageUrl de verdade já importado — link do Drive (file/d, open?id, uc?export) era usado como se fosse imagem direta e não carregava, e o canvas ficava sem fundo com zoom/tamanho desajustados. Removido o parse local; view e canvas agora convertem o link do Drive para thumbnail, o zoom se ajusta ao mapa ao abrir/trocar de mapa e, se a imagem falhar, aparece aviso para conferir o link/permissão do Drive ou reenviar pelo painel do mestre.'] },
   { version: 'v2.19.1', date: '13/12/2026', title: 'Favoritos do dock: 3 de verdade', items: ['O limite de 3 favoritos do dock contava também favorito oculto/sem ação na tela atual (salvo antigo ou de outra tela), então com só 2 marcados ele já dizia que estava no máximo. Agora a contagem, os chips do Personalizar e os botões do dock consideram só favoritos visíveis/marcados nesta tela, com contador (x/3) no painel — dá para marcar o terceiro de verdade.'] },
@@ -445,6 +446,8 @@ export function PatchNotesModal({ isOpen, onClose }) {
   const currentPatch =
     PATCH_NOTES_DATA.find((p) => p.version === selectedVersion) ||
     PATCH_NOTES_DATA[0];
+  // Entradas recentes usam items; as antigas, highlights/details. Normaliza para nao quebrar.
+  const currentHighlights = currentPatch.highlights || currentPatch.items || [];
 
   return (
     <div
@@ -627,7 +630,7 @@ export function PatchNotesModal({ isOpen, onClose }) {
                           {['✨', 'Principais Destaques']}
                         </h4>,
                         <div className={'grid grid-cols-1 gap-2'}>
-                          {currentPatch.highlights.map((h, i) => (
+                          {currentHighlights.map((h, i) => (
                             <div
                               key={i}
                               className={
@@ -661,7 +664,7 @@ export function PatchNotesModal({ isOpen, onClose }) {
                             {['⚙️', cat.category]}
                           </h5>,
                           <ul className={'space-y-1.5 pl-2'}>
-                            {cat.items.map((it, itIdx) => (
+                            {(cat.items || []).map((it, itIdx) => (
                               <li
                                 key={itIdx}
                                 className={

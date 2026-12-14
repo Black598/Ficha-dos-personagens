@@ -2870,6 +2870,7 @@ function MasterViewBase({
                                 isPublic: visible,
                               },
                             );
+      await db.collection("artifacts").doc(currentAppId).collection("public").doc("data").collection("global").doc("session").set({ isPublic: visible }, { merge: true });
 
                             alert(
                               visible

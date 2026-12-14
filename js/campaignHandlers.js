@@ -11,6 +11,8 @@ export function createCampaignHandlers({
   setView,
   setCampaigns,
 }) {
+  const campaignListRef = () => db.collection("artifacts").doc("global_directory").collection("public").doc("campaign_list");
+  const updateCampaignList = async (mutate) => db.runTransaction(async (tx) => { const ref=campaignListRef(); const snap=await tx.get(ref); const list=(snap.exists && Array.isArray(snap.data().list)) ? snap.data().list : []; const next=mutate([...list]); if (next) tx.set(ref,{list:next},{merge:true}); return next; });
   const onEnterRoom = async (roomId, passwordProvided = null) => {
     const campaign = campaigns.find((c) => c.id === roomId);
     if (!campaign) return false;
@@ -71,21 +73,8 @@ export function createCampaignHandlers({
   const createNewCampaign = async (name, password = '') => {
     if (password) { const __pwStatus = await getRoomPasswordSetupStatus(); if (!__pwStatus.loggedIn) { alert('Para criar uma mesa com senha, faça login primeiro: visitante não consegue gravar a senha no servidor. Entre na sua conta e tente de novo, ou crie a mesa sem senha.'); return; } if (!__pwStatus.configured) { alert('A senha não pode ser gravada: o Worker de senha não está configurado neste build (VITE_ICON_WORKER_URL). Crie a mesa sem senha ou configure a URL do Worker e faça um novo deploy.'); return; } }
     const id = 'rpg-' + name.toLowerCase().replace(/[^a-z0-9]/g, '-');
-    const doc = await db
-      .collection('artifacts')
-      .doc('global_directory')
-      .collection('public')
-      .doc('campaign_list')
-      .get();
-    let list = doc.exists ? doc.data().list || [] : [];
-    if (list.some((c) => c.id === id)) return setCurrentAppId(id);
-    list.push({ id, name, hasPassword: !!password });
-    await db
-      .collection('artifacts')
-      .doc('global_directory')
-      .collection('public')
-      .doc('campaign_list')
-      .set({ list }, { merge: true });
+    const createdList = await updateCampaignList((list) => list.some((c) => c.id === id) ? null : [...list, { id, name, hasPassword: !!password, isPublic: true }]);
+      if (!createdList) return setCurrentAppId(id);
     if (password)
       await db
         .collection('artifacts')
@@ -146,19 +135,8 @@ export function createCampaignHandlers({
         !confirm('Nenhum personagem encontrado. Entrar mesmo assim?')
       )
         return;
-      list.push({
-        id: campaignId,
-        name: campaignId.replace('rpg-', '').toUpperCase(),
-        hasPassword: !!correctPassword || __impHasPw,
-        isPublic: true,
-      });
-      await db
-        .collection('artifacts')
-        .doc('global_directory')
-        .collection('public')
-        .doc('campaign_list')
-        .set({ list }, { merge: true });
-      setCampaigns(list);
+      const importedList = await updateCampaignList((current) => current.some((c) => c.id === campaignId) ? null : [...current, { id: campaignId, name: campaignId.replace("rpg-", "").toUpperCase(), hasPassword: !!correctPassword || __impHasPw, isPublic: true }]);
+      if (importedList) setCampaigns(importedList);
     }
 
     setCurrentAppId(campaignId);
@@ -235,13 +213,7 @@ export function createCampaignHandlers({
     );
 
     await batch.commit();
-    const newList = campaigns.filter((campaignItem) => campaignItem.id !== id);
-    await db
-      .collection('artifacts')
-      .doc('global_directory')
-      .collection('public')
-      .doc('campaign_list')
-      .set({ list: newList }, { merge: true });
+    await updateCampaignList((list) => list.filter((c) => c.id !== id));
     if (currentAppId === id) {
       setCurrentAppId(DEFAULT_APP_ID);
       setView('landing');

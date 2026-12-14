@@ -2,7 +2,8 @@ import React from 'react';
 // js/components/LandingView.js
 import { OnboardingModal } from './OnboardingModal.js';
 import { parseImageUrl } from '../utils.js';
-import CharacterVault from './CharacterVault';
+import CharacterVault from "./CharacterVault";
+import MyMapsView from "./MyMapsView";
 
 function LandingViewBase({
   campaigns = [],
@@ -361,6 +362,7 @@ function LandingViewBase({
                         </span>,
                       ]}
                     </button>,
+              <button key="tab-my-maps-btn" onClick={() => setActiveTab("my-maps")} className={"px-6 py-2.5 whitespace-nowrap rounded-full text-sm font-bold transition-all flex items-center gap-2 " + (activeTab === "my-maps" ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" : "text-slate-400 hover:text-slate-200")}>🗺️ MEUS MAPAS</button>,
                   ]}
                 </div>,
               ]}
@@ -848,7 +850,12 @@ function LandingViewBase({
               </div>
             ),
 
-            <footer key="k868-13"
+            activeTab === "my-maps" && (
+            <div key="tab-my-maps" className="max-w-6xl mx-auto w-full">
+              {[<h2 key="my-maps-title" className="text-2xl font-black text-amber-100 mb-1">🗺️ Meus Mapas</h2>, <p key="my-maps-sub" className="text-sm text-slate-400 mb-5">Crie mapas e guarde na sua conta, igual aos personagens do Cofre.</p>, <MyMapsView key="my-maps-view" user={user} db={db} onOpenAuth={onOpenAuth} />]}
+            </div>
+          ),
+          <footer key="k868-13"
               className={
                 'mt-8 pt-4 border-t border-slate-900/80 flex flex-wrap items-center justify-between gap-4 text-[11px] text-slate-600 select-none'
               }

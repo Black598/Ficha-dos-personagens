@@ -85,11 +85,7 @@ export function useSessionEffects({
               },
             ];
             publishCampaigns();
-            db.collection('artifacts')
-              .doc('global_directory')
-              .collection('public')
-              .doc('campaign_list')
-              .set({ list: directoryCampaigns }, { merge: true });
+        // Nao regravar o indice a partir do fallback: isso apagava isPublic:false (campanha oculta) e as demais entradas.
           }
         },
         (error) =>
@@ -133,6 +129,8 @@ export function useSessionEffects({
               data.name ||
               id.replace(/^rpg-/, '').replace(/-/g, ' ').toUpperCase(),
             hasPassword: data.hasPassword===true || Boolean(data.roomPassword),
+            isPublic: data.isPublic,
+            campaignImageUrl: data.campaignImageUrl,
           });
         });
 

@@ -146,6 +146,20 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ## 🗺️ BACKLOG FUTURO
 
+### �️ Próximo trabalho — Editor de mapas estilo Inkarnate dentro do Dungeon Delvers
+
+- [ ] **Editor de mapas estilo Inkarnate dentro do Dungeon Delvers** — decisão do usuário em 2026-12-13; é o próximo trabalho a partir de segunda-feira (2026-12-14), provavelmente ocupando a semana inteira.
+  - Aba própria no site para o editor de mapas.
+  - Usuário logado pode criar mapas guardados na própria conta, no mesmo espírito dos personagens do Cofre (criar sem depender de uma mesa/campanha e reabrir depois).
+  - Editor com camadas: terreno, água e relevo.
+  - Pincel de textura para pintar o mapa (terreno/água/relevo).
+  - Biblioteca de props (árvores, casas, montanhas, castelos etc.) para colocar no mapa, com props arrastáveis, escaláveis e rotacionáveis.
+  - **Perguntas de escopo abertas (decidir antes/durante a implementação):**
+    - Origem dos props: biblioteca própria/desenhada, pacote de assets com licença compatível, upload do usuário, geração por IA, ou combinação?
+    - Salvar como imagem final (PNG/JPG exportável), como projeto editável (camadas/props reabríveis), ou os dois?
+    - Relação com o battlemap e o atlas existentes: o mapa criado alimenta o battlemap da mesa, o atlas do mundo, os dois, ou fica como criação independente do usuário?
+
+
 ### 🗺️ Opção A: Gerador de Mapas & Masmorras Integrado
 
 1. **Procedural Instantâneo em Canvas:** Geração automática de masmorras (BSP / Cellular Automata) com paredes e portas já traçadas.
@@ -221,6 +235,29 @@ Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy 
 - [ ] **Chat avançado** — whisper (mensagem privada), emote, falar como NPC e macros de rolagem/ação.
 - [ ] **Cartas/decks** — baralhos e cartas (comprar, revelar e descartar) para sistemas e mecânicas que usam cartas.
 
+
+### Escopo aprovado (14/12/2026) — editor de mapas estilo Inkarnate
+
+- Aba própria **Meus Mapas** no Dungeon Delvers: usuário logado cria mapas guardados na conta, igual ao Cofre de Personagens (`users/{uid}/characters`). Projeto editável em JSON no Firestore (`users/{uid}/maps/{id}`) + exportar PNG + **usar na mesa** como fundo do battlemap.
+- Várias bibliotecas por estilo, duas camadas: **tiles** (chão/parede/terreno) e **props** (objetos livres: mesa, cadeira, armadura, moedas). Bibliotecas aprovadas (CC0 ou livres p/ uso comercial): Kenney Cartography Pack, Map Pack, Tiny Town, Tiny Dungeon, Tiny Farm, Medieval RTS, Sci-Fi RTS, Roguelike/RPG pack, Roguelike Indoors, Roguelike Caves & Dungeons, Roguelike Modern City, RPG Urban Pack, 1-Bit Pack, Monochrome RPG, Monochrome Pirates, Sketch Town (+Expansion), Sketch Desert, Scribble Dungeons, Pirate Pack; Pixemith Fantasy Asset Pack (5.070 sprites de armas/armaduras/tesouro), Pixemith Dungeon, Pixemith Town/Interior/World; Frozen Crypt (gelo/Cocítos); Overworld cor+pergaminho; Pirate Port Town Vol.2 (deck/casco de navio); Winter Forest Village; RPG Beach Tileset (Stealthix). **AJ Labs não entra** (packs grandes são pagos; só a demo 4-cores é grátis). Renders top-down dos kits 3D do Kenney (Graveyard, Castle, Fantasy Town, Pirate, Furniture, Food, Nature) viram biblioteca de props renderizados via Three.js. Upload de props próprios do usuário (PNG -> R2, igual GIF) monta a biblioteca pessoal.
+- Tipos de mapa: mapa-múndi, vila/cidade, interior de casa, dungeon, mar/barcos/praias/baías, interior de barco, biomas, urbano, sci-fi, fazenda, hex, 1-bit, sketch, e biblioteca Cocítos/Inferno de Dante (Season 2: gelo, lago congelado, traidores).
+- **Criador manual primeiro.** Gerador aleatório de mapas fica para o **final**, usando as mesmas bibliotecas. IA detectando parede/visão e relevo 3D estão estacionados (não fazer).
+- V1 do editor: camadas terreno/água, caminhos/rios, props, texto/rótulos, zoom/pan, desfazer/refazer, grid opcional.
+- Parede desenhada e visão por token **já existem** no battlemap (`BattlemapCanvas.js`/`BattlemapView.js`: `walls`/`currentWall`, portas `isDoor`/`open`, `blockingWalls`, `drawFog` com `visionRadius`/`visionType` normal e darkvision, `fogEnabled`) — não repropor.
+
+#### Dia 1 (14/12/2026) — fundação feita
+
+- [x] Modelo de dados JSON (`js/maps/mapModel.js`): nome, tipo, tamanho, grid, camadas terreno/água/caminhos/props/textos, thumbnail reservado.
+- [x] Aba **Meus Mapas** (`js/components/MyMapsView.js`, ligada na `LandingView`): visitante vê aviso de login; logado cria (nome + tipo), lista com thumbnail placeholder, abre editor-esqueleto (canvas, zoom/pan, grade e camadas), renomeia e exclui com confirmação; salva em `users/{uid}/maps/{id}`.
+- [x] Primeira biblioteca instalada: **Kenney Cartography Pack** (CC0) em `public/map-assets/kenney-cartography/` com `manifest.json` (nome, categoria, arquivo, camada) e `License.txt`; registro das bibliotecas em `js/maps/mapLibraries.js`.
+- [x] Ajustes pós-teste do Douglas (14/12/2026): botão Centralizar centraliza de verdade (zoom de ajuste + pan centrado no canvas); **tamanho personalizável** do mapa (largura × altura, 320–8192 px) na criação — padrão do tipo como sugestão — e edição do tamanho no editor, salvando no JSON. Mapa Selene (Vila/Cidade 1600×1200) validado logado pelo Douglas.
+- [x] **Progressão acelerada (14/12/2026)**: pincel de terreno/água + borracha com paleta dos manifestos, props livres (colocar/mover/escala/rotação/excluir), textos/rótulos (adicionar/editar/mover/excluir), desfazer/refazer (botões e Ctrl+Z/Y), exportar PNG (com miniatura) e **Usar na mesa** (envia PNG via upload de mídia/R2, copia a URL para colar em Alterar fundo do battlemap e guarda tableImageUrl no mapa). Bibliotecas instaladas: Kenney Cartography (88), Map Pack (192), Tiny Town (134), Tiny Dungeon (134), Medieval RTS (130), Pirate Pack (202) e Scribble Dungeons (138), todas CC0 com manifest.json + License.txt.
+- [x] Mais camadas pintáveis (Terreno, Água, Caminhos/rios, Estruturas, Natureza, Interior/mobiliário, Detalhes + Props livres + Textos) com migração suave de mapas antigos e biblioteca por categorias normalizadas (caminhos, itens, casas, torres, árvores, mesas e cadeiras, natureza, água, construções, marcadores, personagens, texturas) com contagem e camada sugerida ao escolher o asset.
+- [x] Bibliotecas categorizadas na entrada (nome/pasta + análise de cor dos PNGs genéricos tile_####) e novas categorias montanhas/terrenos/penhascos. Instaladas e categorizadas (CC0, License.txt): 24 bibliotecas Kenney no total (Cartography, Map, Tiny Town/Dungeon/Farm, Medieval/Sci-Fi RTS, Roguelike RPG/Indoors/Caves/Modern City, RPG Urban, 1-Bit, Monochrome RPG/Pirates, Sketch Town/+Expansion/Desert, Scribble Dungeons, Pirate, Hexagon, Top-down Shooter, RPG Base, Isometric Landscape), 5.196 assets. Bloqueios registrados: Pixemith/Frozen Crypt/Overworld/Pirate Port Town/Winter Forest/Beach/Jestan/Mossvale/Screaming Brain são itch.io sem download direto (exigem clique/preço zero na página) — não embutidos nesta leva; Larchrow não embutido (licença veda redistribuir os arquivos); Pixel Terrain Biomes é pago (US$ 6,49), fora da lista.
+- [x] Packs baixados manualmente pelo Douglas (DownloadsFora, pasta preservada) instalados e categorizados: Pixemith Town/Interior/World (CC0, tilesets fatiados 16x16 pelo índice + frame estático dos animados), Jestan Classic RPG (sheet fatiada), Mossvale Free (58 assets, uso comercial sem revender assets sozinhos) e Screaming Brain Top Down Dungeon (CC0, sheets 64x64 fatiadas, magenta removido para transparência).
+- [ ] Próximo: caminhos/rios desenhados, mais bibliotecas aprovadas (Pixemith, Frozen Crypt, Overworld etc.), upload de props pessoais e gerador aleatório no final.
+
+
 ## 📚 Histórico de Recursos Já Implementados
 
 <details>
@@ -252,3 +289,19 @@ Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy 
 
 - Item **Character vault** saiu do backlog: área Meus Personagens/Cofre na aba Meus Heróis (logado), criação sem mesa com o criador visual salvando em `users/{uid}/characters`, abertura/edição da ficha do cofre, cópia automática das fichas já vinculadas à conta e levar/copiar do cofre para uma campanha. Sem migração destrutiva; personagens de campanha seguem como antes.
 - Upload de GIF/arquivo pelo Worker/R2 quando `VITE_ICON_WORKER_URL` está configurado (original no R2, só URL no Firestore, limite claro de 8 MiB).
+
+## Frente futura — Monetização do Dungeon Delvers (anotação de backlog, 14/12/2026)
+
+> Anotação de backlog/frente futura aprovada pelo Douglas. NÃO é implementação aprovada; nada aqui foi implementado.
+
+- Contexto: os assets do editor de mapas são CC0 (uso comercial permitido), então monetizar não quebra licença.
+- Caminhos, do mais fácil ao mais trabalhoso:
+  1. Apoio/doação (Pix, Apoia-se/Patreon) — zero atrito, recomendado como primeiro passo.
+  2. Premium para mestre — gratuito para jogador, pago para mestre com extras (mais mapas no Meus Mapas/Cofre, upload maior, bibliotecas extras, sem limite de campanhas); o editor de mapas é o recurso âncora do plano pago.
+  3. Anúncios (AdSense) — rende pouco com tráfego pequeno, evitar.
+  4. Vender o produto (VTT/editor empacotado para outros mestres).
+- Recomendação registrada: hoje o site é do Douglas e da mesa dele; monetização de verdade pede usuários externos, divulgação, suporte e estabilidade. Passo certo: botão de apoio primeiro, premium desenhado para quando editor de mapas e Cofre estiverem redondos.
+
+### Assets do editor compactados (14/12/2026)
+
+- public/map-assets otimizado de 52,09 MB para 20,92 MB (9.267 arquivos, -59,8%), mantendo PNG e os mesmos caminhos (mapas salvos intactos): recompressão lossless, paleta de 256 cores onde não há perda ou onde a economia é grande, manifestos minificados.
