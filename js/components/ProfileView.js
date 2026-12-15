@@ -1,4 +1,4 @@
-﻿// js/components/ProfileView.js - area do perfil (conta, seguranca, pagamento).
+// js/components/ProfileView.js - area do perfil (conta, seguranca, pagamento).
 // O e-mail so aparece aqui dentro, na pagina do proprio usuario.
 import React, { useRef, useState } from 'react';
 import { getAuth, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'firebase/auth';
@@ -110,7 +110,7 @@ export function ProfileView({ user, userProfile, setUserProfile, db, auth, onBac
     finally { setBusy(''); }
   }
 
-  const inputCls = 'w-full rounded-lg bg-stone-900 border border-stone-700 px-3 py-2 text-stone-100 outline-none focus:border-amber-500';
+  const inputCls = 'w-full min-h-[44px] text-base sm:text-sm rounded-lg bg-stone-900 border border-stone-700 px-3 py-2 text-stone-100 outline-none focus:border-amber-500';
   const btnCls = 'rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-50 px-4 py-2 font-semibold text-stone-950';
 
   if (!user) return (

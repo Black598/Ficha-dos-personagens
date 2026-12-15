@@ -27,7 +27,7 @@ function BattlemapViewBase({
   const allAvailableNPCs = [...monsters, ...bestiary];
 
   // Estado da Câmera (Pan & Zoom)
-  const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 }); const pinchPointersRef = useRef(new Map()); const pinchRef = useRef(null);
   const [isMapImageDialogOpen, setIsMapImageDialogOpen] = useState(false);
   const [isDraggingCanvas, setIsDraggingCanvas] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -195,7 +195,7 @@ function BattlemapViewBase({
     return () => el.removeEventListener('wheel', fn);
   }, []);
   const panRef = useRef(null); const windowPointerRef = useRef(null);
-  const handlePointerDown = (e) => { 
+  const handlePointerDown = (e) => { pinchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinchPointersRef.current.size === 2) { const pts = [...pinchPointersRef.current.values()]; pinchRef.current = { d: Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)), camera: { ...camera }, cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2 }; return; } handlePointerDownSingle(e); }; const handlePointerMove = (e) => { if (pinchPointersRef.current.has(e.pointerId)) pinchPointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pinchPointersRef.current.size === 2 && pinchRef.current) { const pts = [...pinchPointersRef.current.values()]; const d = Math.max(1, Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)); const cx = (pts[0].x + pts[1].x) / 2; const cy = (pts[0].y + pts[1].y) / 2; const scale = Math.min(4, Math.max(0.15, pinchRef.current.camera.scale * d / pinchRef.current.d)); setCamera({ scale, x: pinchRef.current.camera.x + (cx - pinchRef.current.cx) / scale, y: pinchRef.current.camera.y + (cy - pinchRef.current.cy) / scale }); return; } handlePointerMoveSingle(e); }; const handlePointerUp = (e) => { pinchPointersRef.current.delete(e.pointerId); if (pinchPointersRef.current.size < 2) pinchRef.current = null; handlePointerUpSingle(e); }; const handlePointerDownSingle = (e) => { 
     const isTouch = e.pointerType === 'touch';
     if (e.button === 2) { e.preventDefault(); return; }
     if (e.button === 0 && !drawMode) {
@@ -403,9 +403,9 @@ function BattlemapViewBase({
     return pending.length ? pending[pending.length - 1].event : null;
   };
 
-  const handlePointerMove = (e) => { applyPointerMove(e); };
+  const handlePointerMoveSingle = (e) => { applyPointerMove(e); };
 
-  const handlePointerUp = (e) => {
+  const handlePointerUpSingle = (e) => {
     if (ruler) setRuler(null);
     setDragInfo(null);
     // Aplica o ultimo movimento pendente antes de soltar, para o token/
@@ -1130,7 +1130,7 @@ function BattlemapViewBase({
                         </button>,
                         <div
                           className={
-                            'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                            'absolute top-full pt-2 right-0 w-64 max-w-[88vw] max-h-[70vh] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                           }
                         >
                           {[
@@ -1175,7 +1175,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 max-w-[88vw] max-h-[70vh] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[
@@ -1256,7 +1256,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 max-w-[88vw] max-h-[70vh] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[
@@ -1400,7 +1400,7 @@ function BattlemapViewBase({
                         </button>,
                         <div
                           className={
-                            'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                            'absolute top-full pt-2 right-0 w-64 max-w-[88vw] max-h-[70vh] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                           }
                         >
                           {[
@@ -1454,7 +1454,7 @@ function BattlemapViewBase({
                       </button>,
                       <div
                         className={
-                          'absolute top-full pt-2 right-0 w-64 bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
+                          'absolute top-full pt-2 right-0 w-64 max-w-[88vw] max-h-[70vh] overflow-y-auto bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-[0_15px_50px_rgba(0,0,0,0.6)] opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all flex flex-col py-2 z-[200] transform origin-top group-hover:scale-100 scale-95 duration-200'
                         }
                       >
                         {[

@@ -90,15 +90,15 @@ export default function CharacterVault({ db, user, userProfile, campaigns, myCha
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" disabled={busyId === char.id} onClick={() => onOpenVaultCharacter && onOpenVaultCharacter(char)} className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-black hover:bg-amber-400 disabled:opacity-50">Abrir ficha</button>
-                <button type="button" disabled={busyId === char.id} onClick={() => removeFromVault(char)} className="rounded-lg border border-red-500/40 px-3 py-1.5 text-xs font-bold text-red-300 hover:bg-red-500/10 disabled:opacity-50">Excluir do cofre</button>
+                <button type="button" disabled={busyId === char.id} onClick={() => onOpenVaultCharacter && onOpenVaultCharacter(char)} className="rounded-lg bg-amber-500 px-3 py-1.5 min-h-[44px] text-xs font-black text-black hover:bg-amber-400 disabled:opacity-50">Abrir ficha</button>
+                <button type="button" disabled={busyId === char.id} onClick={() => removeFromVault(char)} className="rounded-lg border border-red-500/40 px-3 py-1.5 min-h-[44px] text-xs font-bold text-red-300 hover:bg-red-500/10 disabled:opacity-50">Excluir do cofre</button>
               </div>
               <div className="mt-2 flex gap-2">
                 <select value={targetByChar[char.id] || ''} onChange={(e) => setTargetByChar((prev) => ({ ...prev, [char.id]: e.target.value }))} className="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs text-slate-200">
                   <option value="">Levar para campanha…</option>
                   {campaignOptions.filter((c) => c.id !== char.sourceCampaignId).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
                 </select>
-                <button type="button" disabled={busyId === char.id || campaignOptions.length === 0} onClick={() => copyToCampaign(char)} className="rounded-lg border border-amber-500/50 px-3 py-1.5 text-xs font-black text-amber-300 hover:bg-amber-500/10 disabled:opacity-50">Levar</button>
+                <button type="button" disabled={busyId === char.id || campaignOptions.length === 0} onClick={() => copyToCampaign(char)} className="rounded-lg border border-amber-500/50 px-3 py-1.5 min-h-[44px] text-xs font-black text-amber-300 hover:bg-amber-500/10 disabled:opacity-50">Levar</button>
               </div>
             </article>
           ); })}
@@ -156,7 +156,7 @@ export function VaultImportButton({ db, user, campaignId, onImported }) {
                     <p className="truncate font-black text-white">{char.name}</p>{vaultSourceLabel(char) ? <div className='text-[11px] text-cyan-200/80'>{vaultSourceLabel(char)}</div> : null}
                     <p className="text-xs text-slate-400">{[info.Classe || char.senda, info.Raça || info.Raca].filter(Boolean).join(' • ')} • Nível {info.Nivel ?? info['Nível'] ?? 1}</p>
                   </div>
-                  <button type="button" disabled={busyId === char.id} onClick={() => importChar(char)} className="rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-black text-black hover:bg-amber-400 disabled:opacity-50">{busyId === char.id ? 'Importando…' : 'Importar'}</button>
+                  <button type="button" disabled={busyId === char.id} onClick={() => importChar(char)} className="rounded-lg bg-amber-500 px-3 py-1.5 min-h-[44px] text-xs font-black text-black hover:bg-amber-400 disabled:opacity-50">{busyId === char.id ? 'Importando…' : 'Importar'}</button>
                 </div>
               ); })}
             </div>

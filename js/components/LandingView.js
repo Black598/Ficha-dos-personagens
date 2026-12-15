@@ -136,11 +136,11 @@ function LandingViewBase({
 <header
           key={'user-bar'}
           className={
-            'w-full max-w-5xl bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-3 md:px-6 md:py-3.5 mb-8 flex flex-wrap items-center justify-between gap-4 shadow-2xl relative z-20'
+            'w-full max-w-5xl bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-3 md:px-6 md:py-3.5 mb-8 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 shadow-2xl relative z-20'
           }
         >
           {[
-            <button key='menu-hamburguer' type='button' aria-label='Abrir menu' aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((open) => !open)} className='flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/80 border border-white/10 text-white text-sm font-bold hover:bg-slate-700 transition-colors'>{'☰ Menu'}</button>,<div key='k131-13' className={'flex items-center gap-3.5'}>
+            <button key='menu-hamburguer' type='button' aria-label='Abrir menu' aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((open) => !open)} className='order-2 ml-auto shrink-0 flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-xl bg-slate-800/80 border border-white/10 text-white text-sm font-bold hover:bg-slate-700 transition-colors'>{'☰ Menu'}</button>,<div key='k131-13' className={'order-1 flex-1 basis-0 min-w-0 flex items-center gap-2.5 sm:gap-3.5'}>
               {[
                 <div key="k133-17"
                   className={
@@ -161,9 +161,9 @@ function LandingViewBase({
                   )}
                 </div>,
 
-                <div key="k152-17" className={'text-left'}>
+                <div key="k152-17" className={'text-left min-w-0 flex-1'}>
                   {[
-                    <div key="k154-21" className={'flex items-center gap-2'}>
+                    <div key="k154-21" className={'flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0'}>
                       {[
                         <h3 key="k156-25"
                           className={
@@ -199,7 +199,7 @@ function LandingViewBase({
                     </div>,
                     <p key="k188-21"
                       className={
-                        'text-[10px] text-slate-400 font-medium truncate max-w-[200px] md:max-w-xs'
+                        'text-[10px] text-slate-400 font-medium truncate max-w-[104px] sm:max-w-[200px] md:max-w-xs'
                       }
                     >
                       {isAnonymous
@@ -211,7 +211,7 @@ function LandingViewBase({
               ]}
             </div>,
 
-            <div key='k202-13' className={isMenuOpen ? 'flex flex-col items-stretch gap-2 w-full' : 'hidden'}>
+            <div key='k202-13' className={isMenuOpen ? 'flex flex-col items-stretch gap-2 order-3 w-full' : 'hidden'}>
               {[
                 <button key="k204-17"
                   onClick={() => { setIsMenuOpen(false); setShowOnboarding(true); }}
@@ -329,13 +329,13 @@ function LandingViewBase({
 
                 <div key="k317-17"
                   className={
-                    mapEditing ? 'hidden' : 'flex p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto'
+                    mapEditing ? 'hidden' : 'flex w-full sm:w-auto p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto'
                   }
                 >
                   {[
                     <button key="k323-21"
                       onClick={() => setActiveTab('campaigns')}
-                      className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+                      className={`min-w-0 flex-1 sm:flex-none justify-center px-1 sm:px-4 py-2 min-h-[44px] rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all flex items-center gap-1 sm:gap-2 ${
                         activeTab === 'campaigns'
                           ? 'bg-amber-500 text-slate-950 shadow-md font-black'
                           : 'text-slate-400 hover:text-white'
@@ -353,7 +353,7 @@ function LandingViewBase({
                     </button>,
                     <button key="k341-21"
                       onClick={() => setActiveTab('my-heroes')}
-                      className={`px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 ${
+                      className={`min-w-0 flex-1 sm:flex-none justify-center px-1 sm:px-4 py-2 min-h-[44px] rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide sm:tracking-wider transition-all flex items-center gap-1 sm:gap-2 ${
                         activeTab === 'my-heroes'
                           ? 'bg-amber-500 text-slate-950 shadow-md font-black'
                           : 'text-slate-400 hover:text-white'
@@ -369,7 +369,7 @@ function LandingViewBase({
                         </span>,
                       ]}
                     </button>,
-              <button key="tab-my-maps-btn" onClick={() => setActiveTab("my-maps")} className={"px-6 py-2.5 whitespace-nowrap rounded-full text-sm font-bold transition-all flex items-center gap-2 " + (activeTab === "my-maps" ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" : "text-slate-400 hover:text-slate-200")}>🗺️ MEUS MAPAS</button>,
+              <button key="tab-my-maps-btn" onClick={() => setActiveTab("my-maps")} className={"min-w-0 flex-1 sm:flex-none justify-center px-1 sm:px-4 py-2 min-h-[44px] whitespace-nowrap rounded-full text-[10px] sm:text-xs tracking-wide sm:tracking-wider font-bold transition-all flex items-center gap-1 sm:gap-2 " + (activeTab === "my-maps" ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20" : "text-slate-400 hover:text-slate-200")}>🗺️ MEUS MAPAS</button>,
                   ]}
                 </div>,
               ]}
@@ -394,13 +394,13 @@ function LandingViewBase({
                           ? '👑 Visualização Master Global: Você possui acesso irrestrito a todas as salas do servidor.'
                           : 'Selecione uma campanha para entrar ou insira o ID de uma nova sala.'}
                       </p>,
-                      <div key="k382-23" className={'flex items-center gap-2'}>
+                      <div key="k382-23" className={'flex flex-wrap items-center gap-2 w-full sm:w-auto'}>
                         {[
-                          <input key="room-search" type="search" value={roomSearch} onChange={(e) => setRoomSearch(e.target.value)} placeholder="Buscar por nome ou ID" aria-label="Buscar campanha por nome ou ID" className={'px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60 min-w-[170px]'} />,
+                          <input key="room-search" type="search" value={roomSearch} onChange={(e) => setRoomSearch(e.target.value)} placeholder="Buscar por nome ou ID" aria-label="Buscar campanha por nome ou ID" className={'px-3 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/60 flex-1 basis-full sm:basis-auto min-w-0 sm:min-w-[170px] min-h-[44px] text-base sm:text-xs'} />,
                       <button key="k384-27"
                             onClick={() => setIsJoinModalOpen(true)}
                             className={
-                              'p-2.5 px-4 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 hover:border-indigo-500/60 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm'
+                              'min-w-0 flex-1 sm:flex-none justify-center min-h-[44px] p-2.5 px-2 sm:px-4 rounded-xl bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-300 border border-indigo-500/30 hover:border-indigo-500/60 text-xs font-black uppercase tracking-wider transition-all flex items-center gap-2 shadow-sm'
                             }
                           >
                             {['📥', 'Entrar por ID / Senha']}
