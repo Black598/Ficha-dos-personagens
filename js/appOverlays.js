@@ -5,6 +5,7 @@ import VideoOverlay from './components/VideoOverlay.js';
 import { MasterKeyPrompt, requestMasterKey } from './components/MasterKeyModal.js';
 import { lazyNamed } from './lazyLoad.js';
 import { DiceOverlayGate } from './components/DiceOverlayGate.js';
+import { KeybindingsModal } from './components/KeybindingsModal.js';
 import { CreationMentor } from './components/CreationMentor.js';
 const LibraryView = lazyNamed(() => import('./components/LibraryView.js'), 'LibraryView');
 const BattlemapView = lazyNamed(() => import('./components/BattlemapView.js'), 'BattlemapView');
@@ -511,6 +512,7 @@ export function createAppOverlays({ stableNav, sheetChatMessages, stableCloseCut
       {MentorOverlay}
       {AudioSettingsOverlay}
       {CommandPaletteOverlay}
+      <KeybindingsModal />
       {SpellsModalOverlay}
       {ManualOverlay}
       {WarehouseOverlay}

@@ -17,6 +17,7 @@ import { useUserProfile } from './userProfile.js';
 import { useCharacterLoader } from './characterLoader.js';
 import { renderAppScreens } from './appScreens.js';
 import { createAppOverlays } from './appOverlays.js';
+import { isTypingTarget, matchesAction, setKeybindingRole } from './keybindings.js';
 import { useSessionEffects } from './sessionEffects.js';
 import { useAudioChatEffects } from './audioChatEffects.js';
 import { createCharacterActions } from './characterActions.js';
@@ -183,10 +184,13 @@ export function App() {
 
   // --- 2. EFEITOS (Hooks) ---
 
-  // Atalho Global para Command Palette (Ctrl + K / Cmd + K)
+  // Preferência de atalhos por papel, como o dock.
+  useEffect(() => { setKeybindingRole(view === "master" || isMasterAuthenticated ? "mestre" : user && !user.isAnonymous ? "jogador" : "local"); }, [view, user, isMasterAuthenticated]);
+
+  // Atalho global editável da paleta de comandos (padrão Ctrl + K / Cmd + K)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if (!isTypingTarget(e) && matchesAction(e, "commandPalette")) {
         e.preventDefault();
         setIsCommandPaletteOpen((prev) => !prev);
       }

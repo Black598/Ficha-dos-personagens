@@ -268,7 +268,7 @@ function LoginViewBase({
                                     className={
                                       'text-[8px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-red-950/60 text-red-300 border border-red-800/60 truncate max-w-[120px]'
                                     }
-                                    title={`Pertence a ${char.ownerName || char.ownerEmail || 'outro usuário'}`}
+                                    title={`Pertence a ${char.ownerName || 'outro usuário'}`}
                                   >{`🔒 ${char.ownerName || 'Ocupado'}`}</span>
                                 ),
                                 isPendingMyClaim && (

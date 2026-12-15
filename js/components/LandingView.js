@@ -3,6 +3,7 @@ import React from 'react';
 import { OnboardingModal } from './OnboardingModal.js';
 import { parseImageUrl } from '../utils.js';
 import CharacterVault from "./CharacterVault";
+import { openKeybindingsPanel } from '../keybindings.js';
 import MyMapsView from "./MyMapsView";
 
 function LandingViewBase({
@@ -19,9 +20,12 @@ function LandingViewBase({
   onRequestAccess,
   db, onSelectHeroDirectly, onOpenVaultCharacter,
   onOpenPatchNotes,
+  onOpenProfile,
 }) {
   const { useState, useEffect, useRef } = React;
   const [activeTab, setActiveTab] = useState('campaigns'); // 'campaigns' ou 'my-heroes'
+    const [mapEditing, setMapEditing] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
   const [joinCampId, setJoinCampId] = useState('');
@@ -109,8 +113,7 @@ function LandingViewBase({
 
   return (
     <div
-      className={
-        'min-h-screen bg-slate-950 flex flex-col items-center justify-start p-4 md:p-8 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/15 via-slate-950 to-slate-950 relative overflow-x-hidden text-slate-100'
+      className={(mapEditing ? 'h-screen overflow-hidden bg-slate-950 flex flex-col items-stretch justify-start p-2 md:p-3 ' : 'min-h-screen bg-slate-950 flex flex-col items-center justify-start p-4 md:p-8 ') + 'bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-950/15 via-slate-950 to-slate-950 relative overflow-x-hidden text-slate-100'
       }
     >
       {[
@@ -127,14 +130,17 @@ function LandingViewBase({
           }
         />,
 
-        <header
+        mapEditing ? (<div key={'map-fullscreen-top'} className={'w-full shrink-0 pb-2 text-center text-[11px] font-black tracking-[0.25em] text-amber-200/80'}>{'VTT RPG SYSTEM v0.3.5'}</div>) : null,
+/* Agente 4: menu inicial desrenderizado com mapa aberto (wrapper externo) */
+!mapEditing ? (
+<header
           key={'user-bar'}
           className={
             'w-full max-w-5xl bg-slate-900/80 backdrop-blur-2xl border border-white/10 rounded-3xl p-3 md:px-6 md:py-3.5 mb-8 flex flex-wrap items-center justify-between gap-4 shadow-2xl relative z-20'
           }
         >
           {[
-            <div key="k131-13" className={'flex items-center gap-3.5'}>
+            <button key='menu-hamburguer' type='button' aria-label='Abrir menu' aria-expanded={isMenuOpen} onClick={() => setIsMenuOpen((open) => !open)} className='flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800/80 border border-white/10 text-white text-sm font-bold hover:bg-slate-700 transition-colors'>{'☰ Menu'}</button>,<div key='k131-13' className={'flex items-center gap-3.5'}>
               {[
                 <div key="k133-17"
                   className={
@@ -167,7 +173,7 @@ function LandingViewBase({
                           {isAnonymous
                             ? 'Convidado (Visitante)'
                             : user.displayName ||
-                              user.email?.split('@')[0] ||
+                              
                               'Aventureiro'}
                         </h3>,
                         isMaster ? (
@@ -198,17 +204,17 @@ function LandingViewBase({
                     >
                       {isAnonymous
                         ? 'Faça login para salvar seus personagens permanentemente'
-                        : user.email}
+                        : 'Conta conectada'}
                     </p>,
                   ]}
                 </div>,
               ]}
             </div>,
 
-            <div key="k202-13" className={'flex items-center gap-2 flex-wrap'}>
+            <div key='k202-13' className={isMenuOpen ? 'flex flex-col items-stretch gap-2 w-full' : 'hidden'}>
               {[
                 <button key="k204-17"
-                  onClick={() => setShowOnboarding(true)}
+                  onClick={() => { setIsMenuOpen(false); setShowOnboarding(true); }}
                   className={
                     'px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95'
                   }
@@ -221,10 +227,11 @@ function LandingViewBase({
                   ]}
                 </button>,
 
-                // Botão de Patch Notes
+                <button type={'button'} onClick={() => { setIsMenuOpen(false); openKeybindingsPanel(); }} className={'px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5'} title={'Atalhos de teclado (Ctrl+Shift+K)'}>{['⌨️', <span key={'atalhos-label'} className={'hidden sm:inline'}>{'Atalhos'}</span>]}</button>,
+              // Botão de Patch Notes
                 onOpenPatchNotes && (
                   <button
-                    onClick={onOpenPatchNotes}
+                    onClick={() => { setIsMenuOpen(false); onOpenPatchNotes && onOpenPatchNotes(); }}
                     className={
                       'px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm hover:scale-105 active:scale-95'
                     }
@@ -239,7 +246,7 @@ function LandingViewBase({
                 ),
 
                 // Botão Login / Criar Conta (se for anônimo)
-                isAnonymous ? (
+                !isAnonymous && (<button key='menu-perfil' type='button' onClick={() => { setIsMenuOpen(false); onOpenProfile && onOpenProfile(); }} className='px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-black uppercase tracking-wider text-[10px] transition-all flex items-center justify-start gap-1.5'>{'👤 Perfil'}</button>), isAnonymous ? (
             <button
                     onClick={onOpenAuth}
                     className={
@@ -250,7 +257,7 @@ function LandingViewBase({
                   </button>
                 ) : (
                   <button
-                    onClick={onLogout}
+                    onClick={() => { setIsMenuOpen(false); onLogout && onLogout(); }}
                     className={
                       'px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-red-600/20 text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5'
                     }
@@ -262,16 +269,16 @@ function LandingViewBase({
               ]}
             </div>,
           ]}
-        </header>,
+        </header>) : null,
 
         <main
           key={'main-hub'}
-          className={'max-w-5xl w-full flex flex-col gap-8 relative z-10'}
+          className={mapEditing ? 'w-full max-w-none flex-1 min-h-0 flex flex-col relative z-10' : 'max-w-5xl w-full flex flex-col gap-8 relative z-10'}
         >
           {[
             <div key="k266-13"
               className={
-                'flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4'
+                mapEditing ? 'hidden' : 'flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-800 pb-4'
               }
             >
               {[
@@ -297,7 +304,7 @@ function LandingViewBase({
                             'text-amber-400 text-xs font-black uppercase tracking-widest'
                           }
                         >
-                          {'VTT RPG SYSTEM v3.5'}
+                          {'VTT RPG SYSTEM v0.3.5'}
                         </span>,
                       ]}
                     </div>,
@@ -322,7 +329,7 @@ function LandingViewBase({
 
                 <div key="k317-17"
                   className={
-                    'flex p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto'
+                    mapEditing ? 'hidden' : 'flex p-1 bg-slate-900 border border-slate-800 rounded-2xl self-start sm:self-auto'
                   }
                 >
                   {[
@@ -367,6 +374,7 @@ function LandingViewBase({
                 </div>,
               ]}
             </div>,
+
 
             // ================= ABA 1: CAMPANHAS =================
             activeTab === 'campaigns' && (
@@ -851,8 +859,8 @@ function LandingViewBase({
             ),
 
             activeTab === "my-maps" && (
-            <div key="tab-my-maps" className="max-w-6xl mx-auto w-full">
-              {[<h2 key="my-maps-title" className="text-2xl font-black text-amber-100 mb-1">🗺️ Meus Mapas</h2>, <p key="my-maps-sub" className="text-sm text-slate-400 mb-5">Crie mapas e guarde na sua conta, igual aos personagens do Cofre.</p>, <MyMapsView key="my-maps-view" user={user} db={db} onOpenAuth={onOpenAuth} />]}
+            <div key="tab-my-maps" className={mapEditing ? 'flex min-h-0 w-full flex-1 flex-col' : 'max-w-6xl mx-auto w-full'}>
+              {[mapEditing ? null : <h2 key="my-maps-title" className="text-2xl font-black text-amber-100 mb-1">🗺️ Meus Mapas</h2>, mapEditing ? null : <p key="my-maps-sub" className="text-sm text-slate-400 mb-5">Crie mapas e guarde na sua conta, igual aos personagens do Cofre.</p>, <MyMapsView key="my-maps-view" user={user} db={db} onOpenAuth={onOpenAuth} onEditingChange={setMapEditing} />]}
             </div>
           ),
           <footer key="k868-13"

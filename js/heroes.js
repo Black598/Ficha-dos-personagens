@@ -132,7 +132,7 @@ export const onClaimCharacter = async (
       {
         claimRequest: {
           uid: user.uid,
-          name: user.displayName || user.email?.split('@')[0] || 'Aventureiro',
+          name: user.displayName || 'Aventureiro',
           email: user.email || '',
           requestedAt: Date.now(),
         },

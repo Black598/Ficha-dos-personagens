@@ -1,4 +1,5 @@
 import React from 'react';
+import { openKeybindingsPanel } from '../keybindings.js';
 // js/components/HeroShowcase.js
 // Página inicial do VTT — Carrossel de features + CTA de login
 
@@ -322,6 +323,7 @@ function HeroShowcaseBase({ onEnter, onOpenAuth, onOpenPatchNotes, user }) {
                     {[<span key="k322-23">{'📜'}</span>, <span key="k322-44">{'Patch Notes'}</span>]}
                   </button>
                 ),
+<button key={'atalhos-hero'} type={'button'} onClick={() => openKeybindingsPanel()} title={'Atalhos de teclado (Ctrl+Shift+K)'} className={'px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-amber-300 border border-white/10 hover:border-amber-500/40 text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5'}>Atalhos</button>,
                 isAnonymous && (
                   <button
                     onClick={onOpenAuth}

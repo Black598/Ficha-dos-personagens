@@ -3,6 +3,7 @@ import React from 'react';
 import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
 import { BattlemapCanvas, tokenAtPoint, wallAtPoint, drawingAtPoint } from './BattlemapCanvas.js';
+import { isTypingTarget, matchesAction } from '../keybindings.js';
 
 const { useState, useRef, useEffect } = React;
 
@@ -82,10 +83,10 @@ function BattlemapViewBase({
     const handleKeyDown = (e) => {
       if (
         e.target &&
-        (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')
+        isTypingTarget(e)
       )
         return;
-      if (e.key === 'f' || e.key === 'F') {
+      if (matchesAction(e, "battlemapFocus")) {
         e.preventDefault();
         setIsFocusMode((prev) => !prev);
       } else if (e.key === 'Escape' && isFocusMode) {
@@ -511,7 +512,7 @@ function BattlemapViewBase({
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.ctrlKey && e.key.toLowerCase() === 'z') {
+      if (!isTypingTarget(e) && matchesAction(e, "undo")) {
         if (drawings.length > 0) {
           const newDrawings = [...drawings];
           newDrawings.pop();

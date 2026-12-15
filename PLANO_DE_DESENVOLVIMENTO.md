@@ -22,6 +22,12 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 
 ---
 
+## Fluxo de branches
+
+- `main` = produção.
+- `dev` = desenvolvimento (trabalho do dia a dia entra aqui).
+- Merge da `dev` para a `main` é decisão do Douglas.
+
 ## Entregas recentes (dez/2026, desde a última atualização)
 
 - [x] **Battlemap em canvas (v2.10)** e **Atlas (v2.11)**.
@@ -205,7 +211,7 @@ Documento mestre de organização, acompanhamento de sprints e roadmap de funcio
 - [ ] **Mesa com tema por campanha** — tema visual (cores, fundo, molduras) próprio de cada campanha/mesa.
 - [ ] **Mapa desenhado à mão dentro do VTT** — desenhar o mapa direto no battlemap, sem precisar de imagem externa.
 - [ ] **Ficha impressa/PDF** — exportar a ficha do personagem em PDF pronta para imprimir.
-- [ ] **Atalhos de teclado configuráveis** — cada usuário define suas teclas de atalho do VTT.
+- [x] **Atalhos de teclado configuráveis** - cada usuário define suas teclas de atalho do VTT. Feito na v2.21.0: registro central (js/keybindings.js), painel no dock/Ctrl+Shift+K, preferência em localStorage por papel, conflito sem sobrescrever, restaurar padrão e guarda de digitação.
 - [ ] **Histórico de dano/cura por personagem** — estatísticas da campanha: quanto cada personagem causou, sofreu e curou ao longo do tempo.
 - [ ] **Portas/armadilhas interativas clicáveis** — portas e armadilhas no mapa que respondem ao clique (abrir, disparar, desarmar).
 - [ ] **Relógio de sessão com pausa** — cronômetro do tempo real da sessão, com pausar/retomar (diferente do relógio dia/noite do mundo já implementado).
@@ -302,6 +308,28 @@ Itens identificados no comparativo com Roll20, Foundry, Owlbear Rodeo e Fantasy 
   4. Vender o produto (VTT/editor empacotado para outros mestres).
 - Recomendação registrada: hoje o site é do Douglas e da mesa dele; monetização de verdade pede usuários externos, divulgação, suporte e estabilidade. Passo certo: botão de apoio primeiro, premium desenhado para quando editor de mapas e Cofre estiverem redondos.
 
+### Editor de mapas - layout, autosave e navegação (14/12/2026, branch dev, sem commit)
+
+- Entrou nesta rodada: layout esquerda (ferramentas, propriedades, camadas com contagem/ativa/mostrar-ocultar, camada do pincel e tamanho do mapa), centro (mapa + barra inferior com zoom, centralizar, grade, Atalhos e estado do autosave) e direita (biblioteca); nome do mapa editável no topo; sliders com número para tamanho, rotação e opacidade do prop selecionado.
+- Atalhos fora da campanha: botão Atalhos na tela inicial, em Meus Mapas e no editor; Ctrl+Shift+K abre o mesmo painel editável nessas telas (o modal passou a ser montado também na landing/showcase), mantendo a preferência por papel.
+- Autosave com debounce de 2,5s só quando o conteúdo muda de verdade, indicador Salvando/Salvo/pendente/erro, botão Salvar manual mantido. Pan com botão direito e do meio em qualquer ferramenta, sem menu de contexto no canvas; arrastar com Selecionar faz retângulo e seleciona vários props/textos para mover e excluir juntos (Delete também exclui).
+- Limite do mapa: pincel/borracha só dentro de 0..largura e 0..altura, props/textos limitados à área ao colocar e arrastar, e a renderização/exportação usa clip no retângulo do mapa, inclusive para sobras já salvas em mapas existentes.
+- Próximos passos do editor (referência Inkarnate do Douglas, não entrou nesta rodada): recentes/favoritos na biblioteca, arrastar camadas para reordenar, barra superior contextual mais rica por ferramenta/seleção e miniaturas da grade padronizadas em 40-48px.
+
+### Land tool - desenhar o terreno (frente futura, pedido do Douglas inspirado no Inkarnate dele)
+
+- Ideia: pincel de forma livre que adiciona/remove terra sobre a água, com tamanho do pincel, rugosidade/suavidade da borda e textura do terreno trocável (areia, grama, neve, pedra, pergaminho etc.) usando assets das bibliotecas já instaladas.
+- Modelo de camadas (refino do Douglas): as camadas de base água e terra NÃO são pintadas com tiles/assets; são editáveis só pela forma desenhada. Água é o fundo; terra é a máscara desenhada por cima. As camadas acima da base (caminhos/rios, estruturas, natureza, interior, detalhes, props livres e texto) continuam recebendo tiles, props e assets normalmente. Quando o land tool existir, a paleta de assets não deve oferecer pintura nas camadas de base.
+- Modelo de dados proposto: campo novo e opcional no JSON do mapa, por exemplo base: { waterTexture, landTexture, landMask } com a máscara como lista de pinceladas vetoriais (pontos, raio, modo adicionar/remover, rugosidade) ou grade de células com cobertura; mapas antigos sem o campo continuam abrindo como hoje (compatível com o Selene).
+- Migração segura dos mapas existentes: tiles já pintados nas camadas Terreno/Água NÃO são apagados nem convertidos automaticamente na abertura; a base desenhada só passa a valer quando o usuário usar o land tool naquele mapa, com confirmação e desfazer disponível. Proposta: na primeira edição com land tool, gerar a máscara inicial a partir dos tiles de terra existentes e manter os tiles antigos ocultos por trás da base, sem perder o mapa salvo.
+- Renderização/exportação: desenhar água (fundo), depois a máscara de terra com a textura escolhida recortada pela máscara, depois as camadas acima; tudo dentro do clip do retângulo do mapa. A grade continua por cima da base e o PNG exportado e o uso na mesa usam a mesma função de desenho, então a base aparece igual nos três lugares.
+- Não implementar nesta rodada: é frente maior, separada da reformulação de layout/atalhos/autosave.
 ### Assets do editor compactados (14/12/2026)
 
 - public/map-assets otimizado de 52,09 MB para 20,92 MB (9.267 arquivos, -59,8%), mantendo PNG e os mesmos caminhos (mapas salvos intactos): recompressão lossless, paleta de 256 cores onde não há perda ou onde a economia é grande, manifestos minificados.
+
+### Seguranca - upgrade do Vite (frente futura, nao implementar agora)
+- Upgrade do Vite de 5.4.21 para 6.4.6+ por causa da CVE-2026-140097 (falha critica 9.1 no dev server do Vite, explorada desde 10/12/2026 contra dev servers expostos a rede; linhas 4.x/5.x nunca receberam patch).
+- Bundle de producao via vite build nao e afetado; o risco e o dev server alcancavel pela rede/tunel.
+- E upgrade major: merece frente propria, com teste de plugins/config e build, depois da rodada atual dos 4 agentes.
+- Enquanto isso: manter o dev server so em localhost e o tunel fechado quando nao estiver em uso.

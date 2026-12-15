@@ -1,6 +1,7 @@
 import React from 'react';
 import { parseImageUrl } from '../utils.js';
 import { ImageUrlDialog } from './ImageUrlDialog.js';
+import { openKeybindingsPanel } from '../keybindings.js';
 // js/components/ModernNavDock.js
 const { useState, useEffect, useRef } = React;
 
@@ -737,7 +738,8 @@ function ModernNavDockBase({
                             ),
 
 
-                            // Manual de Regras da Campanha
+                            <button key={'opt-keybindings-master'} onClick={() => { setIsMenuOpen(false); openKeybindingsPanel(); }} className={'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-2.5 transition-all'}>{[<span key="k-keybindings-master" className={'text-base'}>{'»'}</span>, 'Atalhos de Teclado']}</button>,
+// Manual de Regras da Campanha
 
 
                             // Chat / Mensagens
@@ -804,7 +806,8 @@ function ModernNavDockBase({
                             ),
 
                             <div key={'cat-player-biblioteca'} className="px-3 pb-1 pt-3 text-[10px] font-black uppercase tracking-[0.22em] text-amber-300/80 first:pt-1">Biblioteca</div>,
-                            // Manual de Regras da Campanha
+
+// Manual de Regras da Campanha
                             onOpenManual && (
                               <button
                                 key={'opt-manual-player'}
@@ -939,7 +942,8 @@ function ModernNavDockBase({
                               </button>
                             ),
 
-                            // Ajuda / Tutorial
+                            <button key={'opt-keybindings'} onClick={() => { setIsMenuOpen(false); openKeybindingsPanel(); }} className={'w-full text-left px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-bold flex items-center gap-2.5 transition-all'}>{[<span key="k-keybindings" className={'text-base'}>{'»'}</span>, 'Atalhos de Teclado']}</button>,
+// Ajuda / Tutorial
                             onOpenTutorial && (
                               <button
                                 key={'opt-tutorial-player'}

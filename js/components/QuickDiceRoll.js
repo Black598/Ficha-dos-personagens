@@ -1,5 +1,6 @@
 import React from 'react';
 const { useState, useEffect, useRef } = React;
+import { formatCombo, isTypingTarget, loadKeybindings, matchesAction } from '../keybindings.js';
 // Rolagem rapida leve (sem Three.js): presets locais, toast e historico sincronizado.
 export const MAX_DICE_PER_ROLL = 20;
 const PRESETS_KEY = 'dd-dice-presets-v1';
@@ -35,6 +36,8 @@ function loadPresets() {
 }
 export function QuickDiceRoll({ rollDice, recentRolls, onOpenRoller }) {
   const [open, setOpen] = useState(false);
+  const [quickCombo, setQuickCombo] = useState(() => loadKeybindings().quickDice);
+  useEffect(() => { const onChange = () => setQuickCombo(loadKeybindings().quickDice); window.addEventListener("dd:keybindings-changed", onChange); return () => window.removeEventListener("dd:keybindings-changed", onChange); }, []);
   const [expr, setExpr] = useState('1d20+5');
   const [presets, setPresets] = useState(loadPresets);
   const [toast, setToast] = useState(null);
@@ -43,7 +46,7 @@ export function QuickDiceRoll({ rollDice, recentRolls, onOpenRoller }) {
   const panelRef = useRef(null);
   useEffect(() => { try { localStorage.setItem(PRESETS_KEY, JSON.stringify(presets)); } catch (e) {} }, [presets]);
   useEffect(() => () => { if (toastTimer.current) clearTimeout(toastTimer.current); }, []);
-  useEffect(() => { const onKey = (e) => { if (e.altKey && (e.key === 'r' || e.key === 'R')) { e.preventDefault(); setOpen(v => !v); } }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, []);
+  useEffect(() => { const onKey = (e) => { if (!isTypingTarget(e) && matchesAction(e, "quickDice")) { e.preventDefault(); setOpen(v => !v); } }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, []);
   // Fecha no Esc e no clique fora do painel (botao D20 Rapido fica dentro do ref).
   useEffect(() => {
     if (!open) return undefined;
@@ -81,7 +84,7 @@ export function QuickDiceRoll({ rollDice, recentRolls, onOpenRoller }) {
           <div className='mt-3 border-t border-stone-800 pt-2'><div className='mb-1 text-xs font-bold uppercase tracking-wide text-stone-400'>Últimas rolagens da mesa</div>{history.length === 0 ? <div className='text-xs text-stone-500'>Nenhuma rolagem ainda.</div> : (<ul className='max-h-44 space-y-1 overflow-y-auto text-xs'>{history.map((r, i) => (<li key={r.id || i} className='flex items-baseline justify-between gap-2'><span className='min-w-0 truncate'><strong>{r.playerName || 'Jogador'}</strong> <span className='text-stone-400'>{r.label || ('d' + r.sides)}</span></span><strong className='text-amber-300'>{r.result}</strong></li>))}</ul>)}</div>
         </div>
       )}
-      <button type='button' title='Rolagem rápida (Alt+R)' className='rounded-full border border-amber-400/60 bg-stone-950/90 px-4 py-2.5 text-sm font-bold text-amber-200 shadow-xl hover:bg-stone-900' onClick={() => setOpen(v => !v)}>D20 Rápido</button>
+      <button type='button' title={"Rolagem rápida (" + formatCombo(quickCombo) + ")"} className='rounded-full border border-amber-400/60 bg-stone-950/90 px-4 py-2.5 text-sm font-bold text-amber-200 shadow-xl hover:bg-stone-900' onClick={() => setOpen(v => !v)}>D20 Rápido</button>
     </div>
   );
 }

@@ -8,8 +8,10 @@ import { RawDataEditor } from './components/RawDataEditor.js';
 import { TalentTooltip } from './components/TalentTooltip.js';
 import { AuthModal } from './components/AuthModal.js';
 import { LandingView } from './components/LandingView.js';
+import { ProfileView } from './components/ProfileView.js';
 import { HeroShowcase } from './components/HeroShowcase.js';
 import { PatchNotesModal } from './components/PatchNotesModal.js';
+import { KeybindingsModal } from './components/KeybindingsModal.js';
 import {
   onApproveClaim,
   onRejectClaim,
@@ -134,16 +136,29 @@ export function renderAppScreens(app) {
             auth={auth}
             db={db}
           />,
-          <PatchNotesModal
-            key={'patch-notes-modal-showcase'}
+          <KeybindingsModal
+            key={'keybindings-modal-showcase'}
             isOpen={isPatchNotesOpen}
-            onClose={stableNav.isPatchNotesOpenFalse}
-          />,
+            onClose={stableNav.isPatchNotesOpenFalse} 
+            />
         ]}
       </div>
     );
 
   // ─── LANDING (painel de campanhas) ──────────────────────────────────────────
+  if (routerTarget === 'profile') {
+    return (
+      <ProfileView
+        user={user}
+        userProfile={userProfile}
+        setUserProfile={setUserProfile}
+        db={db}
+        auth={auth}
+        onBack={() => setView('landing')}
+      />
+    );
+  }
+
   if (routerTarget === 'landing')
     return (
       <div key={'lw-base'}>
@@ -161,7 +176,7 @@ export function renderAppScreens(app) {
             userProfile={userProfile}
             onOpenAuth={stableNav.isAuthModalOpenTrue}
             onOpenPatchNotes={stableNav.isPatchNotesOpenTrue}
-            onLogout={async () => {
+            onOpenProfile={() => setView('profile')} onLogout={async () => {
               await auth.signOut();
               setUserProfile(null);
               setView('showcase');
@@ -215,7 +230,7 @@ export function renderAppScreens(app) {
             auth={auth}
             db={db}
           />,
-    <MasterKeyPrompt key={'master-key-landing'} />,
+          <MasterKeyPrompt key={'master-key-landing'} />, <KeybindingsModal key={'keybindings-modal-landing'} />,
           <PatchNotesModal
             key={'patch-notes-modal-landing'}
             isOpen={isPatchNotesOpen}
@@ -414,12 +429,12 @@ export function renderAppScreens(app) {
           showTooltip={(e, n, l) =>
             e
               ? setTooltip({
-                  show: true,
-                  content: { talentName: n, ...l },
-                  x: e.clientX,
-                  y: e.clientY,
-                  above: window.innerHeight - e.clientY < 250,
-                })
+                show: true,
+                content: { talentName: n, ...l },
+                x: e.clientX,
+                y: e.clientY,
+                above: window.innerHeight - e.clientY < 250,
+              })
               : setTooltip({ show: false })
           }
         />

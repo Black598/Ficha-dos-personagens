@@ -123,15 +123,18 @@ export function AuthModal({ isOpen, onClose, onSuccess, auth, db }) {
 
       // Garante que o documento do usuário exista no Firestore
       if (user) {
-        await db
-          .collection('users')
-          .doc(user.uid)
-          .set(
+        const userRef = db.collection('users').doc(user.uid);
+          const existingUser = await userRef.get().catch(() => null);
+          const savedDisplayName =
+            existingUser && existingUser.exists
+              ? existingUser.data().displayName
+              : '';
+          await userRef.set(
             {
               uid: user.uid,
               email: user.email || '',
               displayName:
-                user.displayName || user.email?.split('@')[0] || 'Aventureiro',
+                savedDisplayName || user.displayName || 'Aventureiro',
               photoURL: user.photoURL || '',
               lastLogin: firebase.firestore.FieldValue.serverTimestamp(),
             },

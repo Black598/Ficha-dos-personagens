@@ -347,20 +347,11 @@ function MasterViewBase({
                                   'Quer vincular a: ',
                                   <span key="k343-35" className={'text-amber-400 font-black'}>
                                     {char.claimRequest?.name ||
-                                      char.claimRequest?.email}
+                                      'Jogador Solicitante'}
                                   </span>,
                                 ]}
                               </p>,
-                              char.claimRequest?.email && (
-                                <p
-                                  key={'email'}
-                                  className={
-                                    'text-[9px] text-slate-500 font-mono truncate'
-                                  }
-                                >
-                                  {char.claimRequest.email}
-                                </p>
-                              ),
+                              
                             ]}
                           </div>,
                         ]}
@@ -854,18 +845,10 @@ function MasterViewBase({
                                           }
                                         >
                                           {char.claimRequest.name ||
-                                            char.claimRequest.email ||
+                                            
                                             'Jogador Solicitante'}
                                         </p>,
-                                        char.claimRequest.email && (
-                                          <p
-                                            className={
-                                              'text-[9px] text-indigo-300 font-mono truncate'
-                                            }
-                                          >
-                                            {char.claimRequest.email}
-                                          </p>
-                                        ),
+                                        
                                       ]}
                                     </div>,
                                     <div key="k866-37"
