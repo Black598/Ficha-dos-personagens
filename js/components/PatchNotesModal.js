@@ -4,7 +4,7 @@ const { useState } = React;
 
 export const PATCH_NOTES_DATA = [
   { version: "v2.21.0", date: "14/12/2026", title: "Atalhos de teclado do seu jeito", items: [ 'Celular, editor de mapas deitado: mapa dominante sem colunas fixas, ferramentas/camadas e biblioteca em gavetas que abrem por botão e fecham tocando fora, um dedo pinta/move, dois dedos dão zoom e arrastam o mapa, zoom e centralizar grandes sempre visíveis, dica para virar o celular em retrato, canvas preenchendo a área disponível em retrato e paisagem com o mapa centralizado ao girar ou redimensionar, cabeçalho quebrando em duas linhas sem cortar Exportar, Usar e Salvar, controles sem duplicação no mobile (só a barra mobile, com Grade e Atalhos compactos) e aba Meus Mapas cabendo inteira na tela.', 'Celular, battlemap: menus da barra abrem ao toque, dois dedos dão zoom e arrastam a câmera, painéis limitados à largura da tela com rolagem e alvos de toque maiores no Cofre e campos do Perfil com fonte maior.', 'Celular: cabeçalho da tela inicial com avatar, nome e selo à esquerda e botão Menu à direita na mesma linha; abas Campanhas, Meus Heróis e Meus Mapas cabendo na tela com contadores; busca de campanhas em largura total com Entrar por ID/Senha e Nova Campanha lado a lado abaixo, com alvos de toque maiores.', 'Cofre com heróis vinculados: personagens já vinculados a uma campanha aparecem no Cofre ao vivo, com selo da campanha de origem, sem duplicar a ficha no banco; dá para importar para outra mesa e excluir do Cofre sem apagar a ficha da campanha.', 'Página de perfil: foto, nome de exibição, troca de senha com confirmação da senha atual e seção de pagamento em preparação, sem cobrança, acessível pelo item Perfil do menu.', 'Menu hambúrguer na tela inicial: avatar, nome e selo visíveis na barra superior, e Perfil, Como Usar, Atalhos, Patch Notes e Sair dentro da gaveta do menu.', 'E-mail fora da interface: o e-mail não aparece mais embaixo do nome nem nas outras telas; ele continua só nos dados da conta.',            'Mapa em tela cheia: ao abrir um mapa, o menu inicial sai da tela e o editor ocupa praticamente toda a janela, com o nome do app pequeno no topo (VTT RPG System v0.3.5, fase de teste). Voltar para Meus Mapas continua no editor.',
-"Novo painel Atalhos de Teclado no menu de configurações do dock (ou Ctrl+Shift+K): clique numa ação, pressione a nova tecla e ela salva na hora, por perfil de mestre/jogador.", "Dá para restaurar o padrão de uma ação ou de todas, limpar uma tecla e o painel avisa conflito sem sobrescrever o atalho da outra ação.", "Valem para paleta de comandos, dado rápido, modo foco da mesa, desfazer/refazer e ferramentas do editor de mapas (mover, pincel, borracha, prop, texto, centralizar e salvar). Atalho não dispara enquanto você digita.", 'Botão Atalhos também na tela inicial, em Meus Mapas e no editor de mapas (e Ctrl+Shift+K abre o painel nessas telas).', 'Editor de mapas reformulado: ferramentas, camadas e tamanho do mapa à esquerda, mapa no centro e biblioteca à direita; nome do mapa editável no topo com estado de salvamento.', 'Autosave no editor de mapas: salva sozinho alguns segundos depois de editar, com indicador Salvando/Salvo; o botão Salvar continua.', 'Navegação do mapa com botão direito ou do meio em qualquer ferramenta; arrastar com Selecionar escolhe vários props/textos para mover ou excluir juntos.', 'Nada é pintado ou salvo fora do limite do mapa: pincel, borracha, props e textos ficam dentro da área, e a exportação recorta qualquer sobra antiga.'] },
+"Novo painel Atalhos de Teclado no menu de configurações do dock (ou Ctrl+Shift+K): clique numa ação, pressione a nova tecla e ela salva na hora, por perfil de mestre/jogador.", "Dá para restaurar o padrão de uma ação ou de todas, limpar uma tecla e o painel avisa conflito sem sobrescrever o atalho da outra ação.", "Valem para paleta de comandos, dado rápido, modo foco da mesa, desfazer/refazer e ferramentas do editor de mapas (mover, pincel, borracha, prop, texto, centralizar e salvar). Atalho não dispara enquanto você digita.", 'Botão Atalhos também na tela inicial, em Meus Mapas e no editor de mapas (e Ctrl+Shift+K abre o painel nessas telas).', 'Editor de mapas reformulado: ferramentas, camadas e tamanho do mapa à esquerda, mapa no centro e biblioteca à direita; nome do mapa editável no topo com estado de salvamento.', 'Autosave no editor de mapas: salva sozinho alguns segundos depois de editar, com indicador Salvando/Salvo; o botão Salvar continua.', 'Navegação do mapa com botão direito ou do meio em qualquer ferramenta; arrastar com Selecionar escolhe vários props/textos para mover ou excluir juntos.', 'Nada é pintado ou salvo fora do limite do mapa: pincel, borracha, props e textos ficam dentro da área, e a exportação recorta qualquer sobra antiga.', 'Patch Notes: o selo Mais Recente agora aparece só na versão mais nova da lista (antes ele também ficava em versões antigas).'] },
   { version: "v2.20.0", date: "14/12/2026", title: "Meus Mapas: fundação do editor de mapas", items: ["Editor de mapas: paleta sem teto escondido, com contador Mostrando X de Y assets e botão Carregar mais assets em lotes de 160, alcançando todos os assets das bibliotecas grandes (Screaming Brain, 1-Bit e Modern City) sem travar a página.", "Editor de mapas: barra de ferramentas compacta e fixa no topo, em uma linha só, sem empurrar o canvas para baixo.", "Editor de mapas: miniaturas maiores, com fundo quadriculado de transparência e renderização pixelated para tiles 16x16 ficarem legíveis (Pixemith/Jestan).", "Editor de mapas: indicador Carregando biblioteca... ao trocar de biblioteca enquanto o manifesto baixa, sem grade vazia sem explicação.", "Nova aba Meus Mapas ao lado de Minhas Campanhas e Meus Heróis: quem está logado cria mapas (nome + tipo: mapa-múndi, vila/cidade, interior, dungeon, mar/barcos, bioma, urbano, sci-fi, fazenda, hex, 1-bit, sketch e Cocítos) e eles ficam guardados na conta, igual aos personagens do Cofre.", "Dá para listar, abrir, renomear e excluir (com confirmação) os seus mapas. Ao abrir, entra a tela do editor (esqueleto do dia 1) com canvas, zoom, arrastar para mover, grade opcional e camadas terreno/água/caminhos/props/textos.", "Primeira biblioteca de assets instalada: Kenney Cartography Pack (CC0), com manifesto de nome/categoria/arquivo. O pincel de terreno chega na próxima etapa. Visitante vê o aviso para entrar na conta.", "Correção: abrir Patch Notes não deixa mais a tela em branco (entradas novas no formato items agora são exibidas normalmente).", "Meus Mapas: o botão Centralizar agora centraliza o mapa de verdade e o tamanho do mapa (largura × altura) é personalizável na criação e no editor.", "Correção no editor de mapas: a roda do mouse sobre o canvas agora só dá zoom, sem rolar a página junto.", "Editor de mapas ganhou pincel de terreno/água e borracha, props livres (mover, escala e rotação), textos/rótulos, desfazer/refazer, exportar PNG e Usar na mesa (gera a imagem e copia a URL para o fundo do battlemap). Novas bibliotecas: Kenney Map Pack, Tiny Town, Tiny Dungeon, Medieval RTS, Pirate Pack e Scribble Dungeons.", "Editor de mapas com mais camadas (Caminhos/rios, Estruturas, Natureza, Interior/mobiliário e Detalhes, além de Terreno, Água, Props livres e Textos) e biblioteca organizada por categorias: caminhos, itens, casas, torres, árvores, mesas e cadeiras, natureza, água, construções e marcadores.", "Editor de mapas com 24 bibliotecas Kenney instaladas e categorizadas (incluindo montanhas, terrenos e penhascos): Tiny Farm, Sci-Fi RTS, Roguelike, RPG Urban, 1-Bit, Monochrome, Sketch Town/Desert, Hexagon, RPG Base, Isometric Landscape e mais.", "Novas bibliotecas no editor de mapas: Pixemith Town/Interior/World, Jestan Classic RPG, Mossvale Free e Screaming Brain Dungeon, já categorizadas (montanhas, terrenos, casas, árvores, itens e mais).", "Correção: campanha oculta pelo mestre não volta a aparecer sozinha na lista de aventuras (o índice de campanhas não é mais regravado a partir de lista velha ou padrão).", "Editor de mapas: bibliotecas de assets compactadas (de 52 MB para 21 MB), a paleta carrega mais rápido."] },
   { version: 'v2.19.3', date: '13/12/2026', title: 'Importar do Cofre de dentro da mesa', items: ['Além do Levar para campanha no card do cofre (Meus Personagens), agora dá para importar de dentro da mesa: botão Importar do Cofre na seleção de personagem e no cabeçalho do mestre. Ele lista os personagens do seu cofre, copia o escolhido para a campanha aberta, confirma antes de substituir um personagem de mesmo nome e vincula à sua conta (myCharacters), mantendo a cópia do cofre.'] },
   { version: 'v2.19.2', date: '13/12/2026', title: 'Imagem do mapa voltou a renderizar', items: ['A tela do mapa abria só com a grade vazia: a BattlemapView tinha um parseImageUrl local que devolvia a URL crua, sombreando o parseImageUrl de verdade já importado — link do Drive (file/d, open?id, uc?export) era usado como se fosse imagem direta e não carregava, e o canvas ficava sem fundo com zoom/tamanho desajustados. Removido o parse local; view e canvas agora convertem o link do Drive para thumbnail, o zoom se ajusta ao mapa ao abrir/trocar de mapa e, se a imagem falhar, aparece aviso para conferir o link/permissão do Drive ou reenviar pelo painel do mestre.'] },
@@ -21,7 +21,6 @@ export const PATCH_NOTES_DATA = [
   {
     version: 'v2.18.4',
     date: '13/12/2026',
-    badge: 'Mais Recente',
     title: 'Foto do personagem no cabeçalho e GIF animado',
     highlights: [
       'O cabeçalho da ficha agora lê a foto real do personagem (characterImageUrl) acima do nome, com links do Drive tratados; o d20 só aparece se não houver foto.',
@@ -33,7 +32,6 @@ export const PATCH_NOTES_DATA = [
   {
     version: 'v2.18.3',
     date: '13/12/2026',
-    badge: 'Mais Recente',
     title: 'Personalizar menu fecha ao concluir',
     highlights: [
       'Ao clicar em Concluir no painel Personalizar menu, o painel e o menu MAIS fecham de vez.',
@@ -45,7 +43,6 @@ export const PATCH_NOTES_DATA = [
   {
     version: 'v2.18.2',
     date: '13/12/2026',
-    badge: 'Mais Recente',
     title: 'Foto na ficha, imagem da mesa e senha ao criar',
     highlights: [
       'O cabeçalho da ficha mostra a foto do personagem (o d20 só aparece se não houver foto), com campos vazios escondidos.',
@@ -57,7 +54,6 @@ export const PATCH_NOTES_DATA = [
   {
     version: 'v2.18.1',
     date: '13/12/2026',
-    badge: 'Mais Recente',
     title: 'Lista de campanhas mais limpa',
     highlights: [
       'A tela inicial não mostra mais o ID da sala nos cards — só o nome da campanha.',
@@ -68,7 +64,6 @@ export const PATCH_NOTES_DATA = [
   {
     version: 'v2.18.0',
     date: '13/12/2026',
-    badge: 'Mais Recente',
     title: 'Menu personalizável, criador redesenhado e ficha nova',
     highlights: [
       'Menu flutuante personalizável: escolha o que fica no acesso rápido e o que fica no MAIS, com reset para o padrão.',
@@ -80,8 +75,8 @@ export const PATCH_NOTES_DATA = [
     ],
     details: [],
   },
-  { version: 'v2.17.0', date: '12/12/2026', badge: 'Mais Recente', title: 'Dados mais rapidos: rolagem rapida, presets e historico da mesa', highlights: ['Os dados 3D carregam sob demanda e sao pre-carregados em segundo plano, sem pesar a abertura da mesa.', 'Novo botao D20 Rapido (Alt+R): role 1d20+5, 2d6+3, vantagem e presets sem abrir a pagina dos dados.', 'Presets ficam salvos neste aparelho e rolam em um clique.', 'As ultimas 20 rolagens da mesa ficam visiveis no painel rapido, com quem rolou e o resultado.', 'Cena 3D em cache entre aberturas e animacao mais curta; limite de 20 dados por rolagem mantido, com alerta visivel.'], details: [] },
-  { version: "v2.16.0", date: "12/12/2026", badge: "Mais Recente", title: "Correções: erros visíveis, deslocamento, CA e chat", highlights: ["Falhas agora mostram erro claro: ID de campanha inexistente, link de áudio inválido e dados acima do limite.", "Deslocamento corrigido (humano 9m), CA da revisão soma o escudo, palavra gigante não estoura mais o chat, editor visual com rótulos em português e atributo limitado a 3 caracteres (1-30)."], details: [] },
+  { version: 'v2.17.0', date: '12/12/2026', title: 'Dados mais rapidos: rolagem rapida, presets e historico da mesa', highlights: ['Os dados 3D carregam sob demanda e sao pre-carregados em segundo plano, sem pesar a abertura da mesa.', 'Novo botao D20 Rapido (Alt+R): role 1d20+5, 2d6+3, vantagem e presets sem abrir a pagina dos dados.', 'Presets ficam salvos neste aparelho e rolam em um clique.', 'As ultimas 20 rolagens da mesa ficam visiveis no painel rapido, com quem rolou e o resultado.', 'Cena 3D em cache entre aberturas e animacao mais curta; limite de 20 dados por rolagem mantido, com alerta visivel.'], details: [] },
+  { version: "v2.16.0", date: "12/12/2026", title: "Correções: erros visíveis, deslocamento, CA e chat", highlights: ["Falhas agora mostram erro claro: ID de campanha inexistente, link de áudio inválido e dados acima do limite.", "Deslocamento corrigido (humano 9m), CA da revisão soma o escudo, palavra gigante não estoura mais o chat, editor visual com rótulos em português e atributo limitado a 3 caracteres (1-30)."], details: [] },
   { version: "v2.15.0", date: "12/12/2026", badge: "Atualização", title: "Menu do mestre organizado e aviso de mensagem", highlights: ["O menu MAIS do mestre agora é dividido em categorias (Navegação, Itens, Biblioteca, Mensagens, Mesa e Configurações), com Alquimia e Forja visíveis em Itens — sem precisar da busca.", "Quando um jogador manda mensagem, o mestre vê um aviso no canto da tela com quem mandou e um trecho do texto; clicar abre as Mensagens da Mesa."], details: [] },
   { version: "v2.14.0", date: "12/12/2026", badge: "Atualização", title: "Subir de nível e receitas do mestre", highlights: ["Ao subir de nível, a ficha já sugere o dado de vida da sua classe e mostra o que você ganhou: vida, proficiência, espaços de magia e características novas.", "Ponto de atributo agora só aparece nos níveis certos de cada classe. No fim, um resumo mostra tudo e dá para desfazer.", "O mestre pode enviar uma receita para um herói ou para todos, direto na área de alquimia/crafting.", "Quem recebe vê um aviso de conquista na tela. Se estiver fora, o aviso aparece quando entrar. A receita fica guardada e marcada como NOVA até abrir."], details: [] },
   {
@@ -535,8 +530,9 @@ export function PatchNotesModal({ isOpen, onClose }) {
                     >
                       {'Versões'}
                     </p>,
-                    PATCH_NOTES_DATA.map((patch) => {
+                    PATCH_NOTES_DATA.map((patch, index) => {
                       const isSelected = patch.version === currentPatch.version;
+                      const badgeLabel = index === 0 ? 'Mais Recente' : patch.badge;
                       return (
                         <button
                           key={patch.version}
@@ -556,13 +552,13 @@ export function PatchNotesModal({ isOpen, onClose }) {
                                 >
                                   {[
                                     patch.version,
-                                    patch.badge && (
+                                    badgeLabel && (
                                       <span
                                         className={
                                           'text-[8px] font-bold bg-amber-500 text-slate-950 px-1.5 py-0.2 rounded'
                                         }
                                       >
-                                        {patch.badge}
+                                        {badgeLabel}
                                       </span>
                                     ),
                                   ]}
